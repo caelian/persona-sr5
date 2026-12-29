@@ -1,0 +1,119 @@
+// A sigil of code: two brackets, code between them, Edge at the core.
+
+use crate::pen::{letters, mix, polar, tracked};
+use crate::stats::{cornered, field, mirrored, places, ring, size, slab, special, stat, titled, DARK, EIGHTH, INK, WHITE};
+
+const CORE = (0.0, 104.0);
+const DEGREE = 0.017453292519943295;
+// The mark above the sigil, in bits from bright to faint.
+const MARK = ["+..#..+", ".#.#.#.", "..###..", "###.###", "..###..", "...#...", "+..#..+"];
+const BIT = 6.7;
+
+pub fn draw(c, s) {
+    mark(c, s);
+    // From and to a distance, and from and to an angle in degrees.
+    for (inner, outer, from, to) in [
+        (68.0, 79.0, -17.0, 17.0), (83.0, 94.0, -16.0, 16.0), (98.0, 108.0, -15.0, 15.0),
+        (68.0, 79.0, 163.0, 197.0), (83.0, 94.0, 163.0, 197.0), (98.0, 110.0, 163.0, 197.0),
+        (125.0, 137.0, 34.0, 87.0), (125.0, 137.0, 93.0, 119.0), (125.0, 137.0, 241.0, 267.0), (125.0, 137.0, 273.0, 326.0),
+    ] {
+        code(c, s, inner, outer, from, to);
+    }
+    let size = size(c, s, 28.0, 40.0);
+    for (all, tone, side) in [(s.physical, s.light, -1.0), (s.mental, s.dark, 1.0)] {
+        for i in 0..4 {
+            let (x, y) = [(58.2, 32.1), (88.5, 77.0), (88.5, 131.0), (60.2, 176.9)][i];
+            slab(c, tone, mirrored(side, bracket(22.0 + 34.0 * i as f64)), y - 30.0, y + 30.0);
+            stat(c, all[i], tone, side * x, y, size);
+        }
+    }
+    core(c, s);
+    plate(c, s, Some(s.essence), -116.0, 214.0);
+    plate(c, s, s.special, 116.0, 214.0);
+}
+
+fn at(radius, degrees) {
+    polar(CORE, radius, degrees * DEGREE)
+}
+
+fn mark(c, s) {
+    let bits = [];
+    for (row, line) in MARK.iter().enumerate() {
+        for (column, kind) in line.chars().enumerate() {
+            if kind == '.' { continue; }
+            let (x, y) = ((column as f64 - 3.5) * BIT + 0.45, -68.0 + row as f64 * BIT + 0.45);
+            let wide = BIT - 0.9;
+            bits.push((kind, [(x, y), (x + wide, y), (x + wide, y + wide), (x, y + wide)]));
+        }
+    }
+    for (_, bit) in bits { c.polygon(bit, #{ fill: INK, stroke: INK, width: 4.2 }); }
+    for (kind, bit) in bits {
+        c.polygon(bit, #{ fill: if kind == '#' { mix(s.accent, WHITE, 0.35) } else { mix(DARK, s.accent, 0.72) } });
+    }
+}
+
+// A dark band of a ring, with three rows of bits that are dim, bright or missing.
+fn code(c, s, inner, outer, from, to) {
+    let steps = ((to - from) / 7.5).round();
+    let band = [];
+    for k in 0..=(steps as i64) { band.push(at(outer, from + (to - from) * k as f64 / steps)); }
+    for k in 0..=(steps as i64) { band.push(at(inner, to - (to - from) * k as f64 / steps)); }
+    c.polygon(band, #{ fill: DARK, stroke: INK, width: 2.6 });
+    c.polygon(band, #{ stroke: mix(s.look.band, s.accent, 0.6), width: 0.7 });
+    let (first, long) = (from + 0.8, to - from - 1.6);
+    let count = (long * DEGREE * (inner + outer) / 6.8).floor();
+    let (step, tall) = (long / count, (outer - inner - 3.0) / 3.0);
+    for i in 0..(count as i64) {
+        // Every fourth column stays free, as between words.
+        if i % 4 == 3 { continue; }
+        for row in 0..3 {
+            let luck = s.chance.draw();
+            if luck < 0.42 { continue; }
+            let (a, b) = (first + step * (i as f64 + 0.1), first + step * (i as f64 + 0.92));
+            let (low, high) = (inner + 1.85 + tall * row as f64, inner + 1.15 + tall * (row as f64 + 1.0));
+            let color = if luck > 0.72 { mix(s.accent, WHITE, 0.25) } else { mix(DARK, s.accent, 0.42) };
+            c.polygon([at(high, a), at(high, b), at(low, b), at(low, a)], #{ fill: color });
+        }
+    }
+}
+
+// The field of an attribute, from an angle on: round outside, with cut corners, and inside along the octagon.
+fn bracket(from) {
+    let to = from + 34.0;
+    let gap = |radius| 1.7 / radius / DEGREE;
+    let (a, b) = (from + gap(120.0), to - gap(120.0));
+    let corner = 7.0 / 120.0 / DEGREE;
+    let points = [at(113.0, a), at(120.0, a + corner), at(120.0, (a + b) / 2.0), at(120.0, b - corner), at(113.0, b)];
+    let along = |t| at(62.0 / ((t % 45.0 - 22.5) * DEGREE).cos(), t);
+    let (a, b) = (from + gap(62.0), to - gap(62.0));
+    points.push(along(b));
+    for corner in [135.0, 90.0, 45.0] {
+        if corner > a + 1.0 && corner < b - 1.0 { points.push(along(corner)); }
+    }
+    points.push(along(a));
+    points
+}
+
+// As many boxes as there are places of Edge, clockwise from the foot; eight of them make an octagon.
+fn core(c, s) {
+    let count = places(s);
+    let outer = ring(CORE, 55.5 / (8.0 * EIGHTH / count as f64).cos(), count, 8.0 * EIGHTH);
+    let inner = ring(CORE, 43.0 / (8.0 * EIGHTH / count as f64).cos(), count, 8.0 * EIGHTH);
+    let toward = |m, n, t| (m.0 + (n.0 - m.0) * t, m.1 + (n.1 - m.1) * t);
+    for i in 0..count {
+        let (p, q, u, v) = (outer[i], outer[(i + 1) % count], inner[i], inner[(i + 1) % count]);
+        let place = [toward(p, q, 0.06), toward(p, q, 0.94), toward(u, v, 0.94), toward(u, v, 0.06)];
+        c.polygon(place, #{ stroke: INK, width: 2.8 });
+        if !field(c, s, i, place) { c.polygon(place, #{ fill: DARK }); }
+        c.polygon(place, #{ stroke: s.accent, width: 0.8 });
+    }
+    slab(c, s.dark, ring(CORE, 37.3, 8, 0.0), 69.5, 138.5);
+    titled(c, s.edge, 0.0, 96.0, 112.0, 45.0, tracked("bold", 11.5, s.dark.name, 0.3), letters("condensed", 28.0, s.dark.ink));
+}
+
+// For Essence and Resonance.
+fn plate(c, s, own, x, y) {
+    slab(c, s.dark, cornered(x, y, 29.0, 24.0, 9.0), y - 24.0, y + 24.0);
+    if own.is_none() { special(c, s, own, x, y, 43.5); return; }
+    titled(c, own.unwrap(), x, y - 8.2, y + 5.8, 45.0, tracked("bold", 10.5, s.dark.name, 0.2), letters("condensed", 24.0, s.dark.ink));
+}

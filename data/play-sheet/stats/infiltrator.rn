@@ -1,0 +1,108 @@
+// Cloak and dagger, smoke and mirrors: nobody was here.
+
+use crate::pen::{letters, mix, tracked};
+use crate::stats::{cornered, cut, diamond, field, grown, metal, mirrored, named, oblong, part, places, ring, size, slab, stat, titled, whole, DARK, EIGHTH, INK, WHITE};
+
+pub fn draw(c, s) {
+    let accent = s.accent;
+    cloak(c, s);
+    smoke(c, s);
+    let size = size(c, s, 28.0, 39.0);
+    for (all, tone, side) in [(s.physical, s.light, -1.0), (s.mental, s.dark, 1.0)] {
+        for i in 0..4 {
+            // Read from left to right on both sides.
+            let k = if side < 0.0 { 1 - i % 2 } else { i % 2 };
+            holder(c, s, all[i], tone, side, side * (53.0 + 60.0 * k as f64), 97.0 + 62.0 * (i / 2) as f64, size);
+        }
+    }
+    dagger(c, s);
+    clasp(c, s, Some(s.essence), -83.0, 211.0);
+    clasp(c, s, s.special, 83.0, 211.0);
+}
+
+// Smoke that creeps out from under the hem and curls up at its ends.
+fn smoke(c, s) {
+    for (root, pull, tip, wide) in [
+        ((0.0, 226.0), (92.0, 240.0), (145.0, 196.0), 13.0),
+        ((14.0, 236.0), (84.0, 216.0), (138.0, 232.0), 8.0),
+        ((26.0, 218.0), (70.0, 238.0), (112.0, 206.0), 7.0),
+        ((60.0, 236.0), (120.0, 240.0), (146.0, 214.0), 5.0),
+    ] {
+        for side in [-1.0, 1.0] {
+            let wisp = grown((side * root.0, root.1), (side * pull.0, pull.1), (side * tip.0, tip.1), [0.5, wide * 0.7, wide, wide * 0.55, 0.3]);
+            c.faded(38, || c.polygon(wisp.outline, #{ fill: mix(s.look.band, s.accent, 0.6) }));
+            c.faded(60, || cut(c, wisp.left.clone(), mix(s.look.band, s.accent, 0.8), 0.7));
+        }
+    }
+}
+
+fn cloak(c, s) {
+    let accent = s.accent;
+    let shape = whole([(22.0, 4.0), (44.0, 24.0), (92.0, 36.0), (124.0, 50.0), (140.0, 80.0), (146.0, 130.0), (143.0, 190.0), (146.0, 214.0), (128.0, 204.0), (112.0, 224.0), (94.0, 208.0), (74.0, 232.0), (54.0, 212.0), (36.0, 236.0), (18.0, 216.0), (0.0, 240.0)]);
+    c.polygon(shape, #{ stroke: INK, width: 4.0 });
+    c.sheen(shape, (-90.0, 30.0), (90.0, 220.0), [(0.0, mix(s.look.band, accent, 0.22)), (0.4, s.look.band), (1.0, mix(0, s.look.band, 0.35))]);
+    c.polygon(shape, #{ stroke: accent, width: 0.9 });
+    for side in [-1.0, 1.0] {
+        for fold in [[(30.0, 24.0), (19.0, 80.0), (20.0, 212.0)], [(50.0, 32.0), (82.0, 110.0), (75.0, 226.0)], [(92.0, 40.0), (144.0, 150.0), (142.0, 192.0)], [(40.0, 28.0), (50.0, 120.0), (54.0, 208.0)]] {
+            cut(c, mirrored(side, fold), mix(s.look.band, accent, 0.4), 0.8);
+        }
+    }
+    // The hood, and nothing in it but a look.
+    let hood = whole([(0.0, -73.0), (12.0, -68.0), (24.0, -52.0), (30.0, -30.0), (35.0, -8.0), (40.0, 14.0), (30.0, 32.0), (12.0, 42.0)]);
+    c.polygon(hood, #{ stroke: INK, width: 3.6 });
+    c.sheen(hood, (-26.0, -60.0), (28.0, 34.0), [(0.0, mix(s.look.band, accent, 0.6)), (0.4, mix(s.look.band, accent, 0.15)), (1.0, mix(0, s.look.band, 0.5))]);
+    c.polygon(hood, #{ stroke: accent, width: 0.9 });
+    let dark = whole([(0.0, -55.0), (10.0, -47.0), (18.0, -30.0), (21.0, -8.0), (17.0, 12.0), (0.0, 27.0)]);
+    c.polygon(dark, #{ fill: 0x060708, stroke: INK, width: 2.0 });
+    c.polygon(dark, #{ stroke: mix(s.look.band, accent, 0.6), width: 0.8 });
+    for side in [-1.0, 1.0] {
+        cut(c, mirrored(side, [(5.0, -69.0), (21.0, -40.0), (27.0, -4.0), (24.0, 24.0)]), mix(s.look.band, accent, 0.5), 0.8);
+        let eye = mirrored(side, [(4.5, -11.0), (14.0, -14.5), (12.0, -11.0), (7.0, -9.6)]);
+        c.faded(40, || c.polygon(eye, #{ stroke: accent, width: 5.0 }));
+        c.polygon(eye, #{ fill: mix(accent, WHITE, 0.6) });
+    }
+}
+
+// Pockets in the lining, each with a flap and a stud.
+fn holder(c, s, a, tone, side, x, y, size) {
+    let pocket = [(x - 26.5, y - 24.0), (x + 26.5, y - 24.0), (x + 26.5, y + 23.0), (x + 22.0, y + 29.0), (x - 22.0, y + 29.0), (x - 26.5, y + 23.0)];
+    slab(c, tone, pocket, y - 28.0, y + 29.0);
+    for (p, q) in [((-23.5, -14.0), (-23.5, 21.6)), ((-23.5, 21.6), (-20.6, 26.0)), ((-20.6, 26.0), (20.6, 26.0)), ((20.6, 26.0), (23.5, 21.6)), ((23.5, 21.6), (23.5, -14.0))] {
+        let n = (((q.0 - p.0).abs() + (q.1 - p.1).abs()) / 5.0).floor().max(1.0);
+        for m in 0..(n as i64) { let (t, u) = ((m as f64 + 0.15) / n, (m as f64 + 0.75) / n); cut(c, [(x + p.0 + (q.0 - p.0) * t, y + p.1 + (q.1 - p.1) * t), (x + p.0 + (q.0 - p.0) * u, y + p.1 + (q.1 - p.1) * u)], tone.edge, 0.9); }
+    }
+    let flap = [(x - 28.0, y - 28.5), (x + 28.0, y - 28.5), (x + 28.0, y - 23.0), (x + 8.0, y - 18.0), (x - 8.0, y - 18.0), (x - 28.0, y - 23.0)];
+    slab(c, tone, flap, y - 28.5, y - 18.0);
+    c.polygon(ring((x, y - 24.0), 2.6, 8, EIGHTH), #{ fill: 0xaab2b9, stroke: INK, width: 0.9 });
+    stat(c, a, tone, x, y + 6.0, size);
+}
+
+// A special attribute in one line, in letters as large as those of the pockets.
+fn clasp(c, s, own, x, y) {
+    part(c, s, cornered(x, y, 47.0, 14.0, 6.0));
+    named(c, s, own, x, y, 78.0, 6.0, tracked("bold", 11.5, s.dark.name, 0.3), letters("condensed", 26.0, s.dark.ink));
+}
+
+fn dagger(c, s) {
+    let accent = s.accent;
+    // The blade points down; its fuller holds the boxes of Edge.
+    let blade = whole([(12.5, 70.0), (13.0, 178.0), (9.0, 206.0), (0.0, 238.0)]);
+    c.polygon(blade, #{ stroke: INK, width: 3.8 });
+    c.sheen(blade, (-13.0, 0.0), (13.0, 0.0), [(0.0, WHITE), (0.48, 0xb9c1c8), (0.52, 0x6f777e), (1.0, 0x9aa3ab)]);
+    c.polygon(blade, #{ stroke: accent, width: 0.8 });
+    cut(c, [(0.0, 196.0), (0.0, 232.0)], INK, 1.0);
+    let count = places(s);
+    let step = 110.0 / count as f64;
+    c.polygon(oblong(0.0, 141.0, 9.4, 57.0), #{ fill: INK });
+    for i in 0..count {
+        let box_at = oblong(0.0, 86.0 + step * (i as f64 + 0.5), 7.4, (step * 0.4).min(5.8));
+        if !field(c, s, i, box_at) { c.polygon(box_at, #{ fill: DARK, stroke: mix(s.look.band, accent, 0.6), width: 0.6 }); }
+    }
+    // The grip, held where a hand would be, and the guard with its name.
+    metal(c, s, whole([(6.0, 27.0), (7.5, 31.0), (6.0, 48.0)]), (-7.0, 30.0), (7.0, 50.0), 0.35);
+    c.polygon(diamond(0.0, 24.0, 6.5), #{ fill: accent, stroke: INK, width: 1.2 });
+    metal(c, s, whole([(26.0, 40.0), (44.0, 32.0), (41.0, 50.0), (24.0, 66.0)]), (-44.0, 40.0), (44.0, 70.0), 0.4);
+    let shield = whole([(26.0, 33.0), (31.0, 38.0), (31.0, 57.0), (15.0, 75.0), (0.0, 79.0)]);
+    slab(c, s.dark, shield, 33.0, 79.0);
+    titled(c, s.edge, 0.0, 45.5, 58.5, 40.0, tracked("bold", 11.5, s.dark.name, 0.3), letters("condensed", 28.0, s.dark.ink));
+}

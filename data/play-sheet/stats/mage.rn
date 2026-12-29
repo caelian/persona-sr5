@@ -1,0 +1,67 @@
+// An open grimoire, and what rises from it.
+
+use crate::pen::{letters, mix, right, tracked};
+use crate::stats::{crystal, cut, field, mirrored, named, part, places, rhomb, size, slab, stacked, HALF, INK};
+
+fn above(c, s) {
+    for (u, v) in [(26.0, -52.0), (30.0, -30.0), (12.0, -66.0)] {
+        for side in [-1.0, 1.0] { cut(c, [(0.0, 4.0), (side * u, v)], s.accent, 0.8); }
+    }
+    for (x, top, foot, wide) in [(-25.0, -50.0, -28.0, 4.0), (25.0, -50.0, -28.0, 4.0), (-17.0, -68.0, -54.0, 2.6), (17.0, -68.0, -54.0, 2.6)] { crystal(c, s, x, top, foot, wide); }
+}
+
+// The cover, with tabs that look out below it.
+fn cover(c, s) {
+    for (side, own) in [(-1.0, Some(s.essence)), (1.0, s.special)] {
+        part(c, s, mirrored(side, [(36.0, 195.0), (132.0, 195.0), (132.0, 231.0), (124.0, 239.0), (44.0, 239.0), (36.0, 231.0)]));
+        named(c, s, own, side * 84.0, 221.0, 84.0, 6.0, letters("display", 11.0, s.accent), letters("condensed", 24.0, s.look.ink));
+    }
+    part(c, s, [(-HALF, -13.0), (-26.0, -13.0), (0.0, 2.0), (26.0, -13.0), (HALF, -13.0), (HALF, 202.0), (26.0, 202.0), (0.0, 209.0), (-26.0, 202.0), (-HALF, 202.0)]);
+    for side in [-1.0, 1.0] {
+        for (y, down) in [(-13.0, 1.0), (202.0, -1.0)] {
+            c.polygon(mirrored(side, [(HALF, y), (HALF, y + 24.0 * down), (HALF - 24.0, y)]), #{ fill: s.accent, stroke: INK, width: 1.0 });
+        }
+    }
+}
+
+fn paper(c, tone, side) {
+    for k in [3.0, 2.0, 1.0, 0.0] {
+        slab(c, tone, mirrored(side, [(1.0, 8.0 + k), (24.0, -7.0 + k), (136.0 + k * 1.8, -7.0 + k), (136.0 + k * 1.8, 191.0 + k * 1.6), (24.0, 191.0 + k * 1.6), (1.0, 201.0 + k)]), -7.0, 193.0);
+    }
+    c.polygon(mirrored(side, [(1.0, 8.0), (24.0, -7.0), (24.0, 191.0), (1.0, 201.0)]), #{ fill: mix(tone.low, tone.foot, 0.45) });
+    cut(c, mirrored(side, [(24.0, -6.0), (24.0, 190.0)]), tone.edge, 0.8);
+}
+
+// The ribbon that marks the page, with the boxes of Edge, and Edge itself at its end.
+fn ribbon(c, s) {
+    let shape = [(-21.0, 5.0), (0.0, 16.0), (21.0, 5.0), (21.0, 240.0), (0.0, 232.0), (-21.0, 240.0)];
+    part(c, s, shape);
+    let count = places(s);
+    let step = 164.0 / count as f64;
+    for i in 0..count {
+        let y = 24.0 + step * (i as f64 + 0.5);
+        let gem = rhomb(0.0, y, (step * 0.72).min(14.0), step * 0.45);
+        c.polygon(gem, #{ stroke: s.accent, width: 0.8 });
+        field(c, s, i, gem);
+    }
+    stacked(c, s, Some(s.edge), 0.0, 211.0, 36.0, 25.0);
+}
+
+pub fn draw(c, s) {
+    above(c, s);
+    cover(c, s);
+    let size = size(c, s, 48.0, 55.0);
+    for (all, tone, side) in [(s.physical, s.light, -1.0), (s.mental, s.dark, 1.0)] {
+        paper(c, tone, side);
+        let (l, r) = if side < 0.0 { (-129.0, -31.0) } else { (31.0, 129.0) };
+        for i in 0..4 {
+            let y = 18.0 + 49.5 * i as f64;
+            let name = tracked("bold", 17.0, tone.name, 0.2);
+            c.text(l, y + 17.0 * 0.36, all[i].short, name);
+            right(c, r, y + size * 0.36, all[i].value, letters("condensed", size, tone.ink));
+            if i < 3 { cut(c, [(l, y + 24.7), (r, y + 24.7)], tone.edge, 0.9); }
+        }
+    }
+    ribbon(c, s);
+    crystal(c, s, 0.0, -70.0, 2.0, 11.0);
+}

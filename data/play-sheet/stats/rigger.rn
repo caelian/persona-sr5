@@ -1,0 +1,64 @@
+// A drone with eight rotors, seen from above.
+
+use crate::pen::{mix, polar};
+use crate::stats::{cord, cut, field, lit, mirrored, oblong, part, places, ring, size, slab, special, stacked, stat, whole, DARK, EIGHTH, INK};
+
+const ROTORS = [(62.0, 23.0), (109.5, 72.0), (62.0, 121.0), (109.5, 170.0)];
+
+pub fn draw(c, s) {
+    // The arms, under everything.
+    for side in [-1.0, 1.0] {
+        for (from, to) in [((14.0, 40.0), ROTORS[0]), ((14.0, 54.0), ROTORS[1]), ((14.0, 118.0), ROTORS[2]), ((14.0, 142.0), ROTORS[3])] {
+            cord(c, mirrored(side, [from, to]), s.accent, 9.0);
+            cut(c, mirrored(side, [from, to]), DARK, 7.4);
+            cut(c, mirrored(side, [from, to]), s.accent, 0.7);
+        }
+        // Tail fins, for what is neither body nor mind.
+        part(c, s, mirrored(side, [(14.0, 184.0), (40.0, 198.0), (88.0, 211.0), (94.0, 217.0), (94.0, 239.0), (14.0, 233.0)]));
+    }
+    let size = size(c, s, 30.0, 44.5);
+    for (all, tone, side) in [(s.physical, s.light, -1.0), (s.mental, s.dark, 1.0)] {
+        for i in 0..4 { rotor(c, s, all[i], tone, (side * ROTORS[i].0, ROTORS[i].1), size); }
+    }
+    hull(c, s);
+    special(c, s, Some(s.essence), -54.0, 222.0, 68.0);
+    special(c, s, s.special, 54.0, 222.0, 68.0);
+}
+
+fn rotor(c, s, a, tone, at, size) {
+    // A ring, blades that turn in it, and the hub with the value.
+    c.polygon(ring(at, 36.5, 8, EIGHTH), #{ fill: s.look.band, stroke: INK, width: 5.0 });
+    c.polygon(ring(at, 36.5, 8, EIGHTH), #{ stroke: tone.tip, width: 2.6 });
+    let turn = 1.5 * s.chance.draw();
+    for k in 0..4 {
+        let angle = turn + 4.0 * EIGHTH * k as f64;
+        lit(c, tone, [polar(at, 20.0, angle - 0.2), polar(at, 34.0, angle - 0.16), polar(at, 34.0, angle + 0.3), polar(at, 20.0, angle + 0.5)], polar(at, 34.0, angle + 0.3), polar(at, 34.0, angle - 0.16));
+    }
+    slab(c, tone, ring(at, 29.0, 8, EIGHTH), at.1 - 28.0, at.1 + 28.0);
+    stat(c, a, tone, at.0, at.1 - 1.0, size);
+}
+
+fn hull(c, s) {
+    let accent = s.accent;
+    let shape = whole([(3.0, -70.0), (9.0, -60.0), (15.0, -34.0), (24.0, -8.0), (24.0, 60.0), (22.0, 168.0), (15.0, 200.0), (15.0, 226.0), (10.0, 236.0)]);
+    c.polygon(shape, #{ stroke: INK, width: 4.0 });
+    c.sheen(shape, (-24.0, 0.0), (24.0, 0.0), [(0.0, mix(0, s.look.band, 0.6)), (0.4, mix(s.look.band, accent, 0.2)), (1.0, mix(0, s.look.band, 0.5))]);
+    c.polygon(shape, #{ stroke: accent, width: 1.0 });
+    // The camera at its nose.
+    c.polygon(whole([(5.0, -56.0), (10.5, -34.0), (7.0, -22.0)]), #{ fill: accent, stroke: INK, width: 1.0 });
+    c.polygon(whole([(3.0, -50.0), (6.0, -36.0), (3.0, -30.0)]), #{ fill: DARK });
+    // Its bay, with Edge over two rows of hatches.
+    part(c, s, whole([(16.0, -12.0), (20.5, -6.0), (20.0, 168.0), (16.0, 172.0)]));
+    stacked(c, s, Some(s.edge), 0.0, 13.0, 34.0, 26.0);
+    let rows = (places(s) + 1) / 2;
+    let step = 131.0 / rows as f64;
+    for i in 0..rows * 2 {
+        let (x, y) = (if i % 2 == 0 { -9.6 } else { 9.6 }, 36.0 + step * ((i / 2) as f64 + 0.5));
+        let hatch = oblong(x, y, 7.8, (step * 0.42).min(12.5));
+        if !field(c, s, i, hatch) {
+            c.polygon(hatch, #{ stroke: s.accent, width: 0.8 });
+        }
+    }
+    for v in [178.0, 184.0] { cut(c, [(-14.0, v), (0.0, v - 4.0), (14.0, v)], accent, 0.9); }
+    for v in [206.0, 212.0, 218.0] { cut(c, [(-9.0, v), (9.0, v)], accent, 1.2); }
+}

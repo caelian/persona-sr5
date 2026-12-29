@@ -1,0 +1,95 @@
+// Windows in the air over a deck of dark glass.
+
+use crate::pen::mix;
+use crate::stats::{cord, cut, field, places, rhomb, size, special, stat, DARK, INK, WHITE};
+
+pub fn draw(c, s) {
+    node(c, s);
+    under(c, s);
+    let size = size(c, s, 34.0, 53.0);
+    for (all, tone, row) in [(s.physical, s.light, 0.0), (s.mental, s.dark, 1.0)] {
+        for i in [0, 3, 1, 2] {
+            // In an arc around whoever looks: the outer ones are nearer.
+            let k = i as f64 - 1.5;
+            let (x, y) = (k * 72.5, 33.0 + 77.0 * row + (row * 2.0 - 1.0) * (k.abs() - 0.5) * 4.0);
+            let near = |u| 32.0 + 2.6 * (k + u * 0.5) * if k < 0.0 { -1.0 } else { 1.0 };
+            let p = [(x - 33.0, y - near(-1.0)), (x + 33.0, y - near(1.0)), (x + 33.0, y + near(1.0)), (x - 33.0, y + near(-1.0))];
+            pane(c, s, tone, p, (if k < 0.0 { -1.4 } else { 1.4 }, -2.4));
+            stat(c, all[i], tone, x, y, size);
+        }
+    }
+}
+
+// One more window, that waits for a command.
+fn node(c, s) {
+    for u in [-109.0, -36.0, 36.0, 109.0] {
+        cord(c, [(u * 0.2, -34.0), (u * 0.45, -22.0), (u, -22.0), (u, 4.0)], s.accent, 1.3);
+        c.polygon(rhomb(u, -22.0, 2.6, 2.6), #{ fill: s.accent, stroke: INK, width: 1.0 });
+    }
+    let p = [(-29.0, -69.0), (29.0, -69.0), (29.0, -27.0), (-29.0, -27.0)];
+    pane(c, s, s.dark, p, (0.0, -1.6));
+    cut(c, [(-15.0, -57.0), (-5.0, -48.0), (-15.0, -39.0)], s.accent, 3.6);
+    c.polygon([(1.0, -41.5), (16.0, -41.5), (16.0, -37.5), (1.0, -37.5)], #{ fill: s.accent });
+}
+
+fn on(u, p) {
+    (u * (0.79 + 0.21 * p), 160.0 + 68.0 * p)
+}
+
+fn quad(u, w, p, q) {
+    [on(u - w, p), on(u + w, p), on(u + w, q), on(u - w, q)]
+}
+
+// A slab of dark glass, thin as a blade, in which the windows are mirrored.
+fn under(c, s) {
+    let glow = mix(s.deep, s.accent, 0.6);
+    let face = [on(-134.0, 0.0), on(120.0, 0.0), on(143.0, 0.22), on(143.0, 1.0), on(-120.0, 1.0), on(-143.0, 0.8), on(-143.0, 0.06)];
+    // It floats on its own light.
+    for (d, a) in [(11.0, 30), (7.0, 50), (4.0, 80)] { c.faded(a, || c.moved(0.0, d, || c.polygon(face, #{ fill: glow }))); }
+    c.moved(0.0, 4.5, || { c.polygon(face, #{ stroke: INK, width: 4.0 }); c.polygon(face, #{ fill: s.accent }); });
+    c.polygon(face, #{ stroke: INK, width: 3.4 });
+    c.sheen(face, (0.0, 160.0), (0.0, 228.0), [(0.0, mix(DARK, s.look.band, 0.9)), (0.45, DARK), (1.0, 0x08080a)]);
+    c.clipped(face, || {
+        for k in 0..4 {
+            let u = -108.0 + 72.0 * k as f64;
+            c.faded(26, || c.polygon([(u - 32.0, 150.0), (u + 32.0, 150.0), (u * 1.04 + 33.0, 180.0), (u * 1.04 - 33.0, 180.0)], #{ fill: s.accent }));
+        }
+        c.faded(16, || c.polygon([(18.0, 155.0), (74.0, 155.0), (22.0, 235.0), (-34.0, 235.0)], #{ fill: WHITE }));
+        c.faded(10, || c.polygon([(86.0, 155.0), (98.0, 155.0), (46.0, 235.0), (34.0, 235.0)], #{ fill: WHITE }));
+    });
+    c.polygon(face, #{ stroke: s.accent, width: 1.0 });
+    // Lines of light in the glass, that lead to the cells.
+    for side in [-1.0, 1.0] {
+        let run = |points| cut(c, points.iter().map(|p| on(side * p.0, p.1)).collect::<Vec>(), s.accent, 1.2);
+        run([(0.0, 0.14), (84.0, 0.14), (104.0, 0.26), (112.0, 0.26)]);
+        run([(0.0, 0.07), (60.0, 0.07)]);
+    }
+    let count = places(s);
+    let step = 224.0 / count as f64;
+    for i in 0..count {
+        let cell = quad(-112.0 + step * (i as f64 + 0.5), step / 2.0 - 2.4, 0.3, 0.62);
+        c.polygon(cell, #{ fill: 0x08080a, stroke: s.accent, width: 0.9 });
+        field(c, s, i, cell);
+    }
+    let y = on(0.0, 0.81).1;
+    special(c, s, Some(s.essence), -83.0, y, 76.0);
+    special(c, s, Some(s.edge), 0.0, y, 80.0);
+    special(c, s, s.special, 83.0, y, 76.0);
+    for u in [-42.0, 42.0] { cut(c, [on(u, 0.7), on(u, 0.92)], s.accent, 0.8); }
+}
+
+// A pane that hangs in the air, with two of its echoes behind it, and brackets at its corners.
+fn pane(c, s, tone, p, away) {
+    let glow = mix(s.deep, s.accent, 0.6);
+    for k in [2.0, 1.0] {
+        c.faded(110 - 35 * k as i64, || c.moved(away.0 * k, away.1 * k, || { c.polygon(p, #{ fill: s.look.band }); c.polygon(p, #{ stroke: glow, width: 1.0 }); }));
+    }
+    c.polygon(p, #{ stroke: INK, width: 2.6 });
+    c.sheen(p, p[0], p[2], [(0.0, tone.high), (0.48, tone.high), (0.5, mix(tone.high, tone.low, 0.35)), (1.0, tone.low)]);
+    c.polygon(p, #{ stroke: tone.line, width: 0.8 });
+    for i in 0..4 {
+        let (a, b, d) = (p[i], p[(i + 1) % 4], p[(i + 3) % 4]);
+        let toward = |q| { let l = ((q.0 - a.0) * (q.0 - a.0) + (q.1 - a.1) * (q.1 - a.1)).sqrt(); (a.0 + (q.0 - a.0) / l * 11.0, a.1 + (q.1 - a.1) / l * 11.0) };
+        cord(c, [toward(b), a, toward(d)], s.accent, 2.4);
+    }
+}

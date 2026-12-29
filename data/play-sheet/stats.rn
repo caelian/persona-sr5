@@ -1,0 +1,265 @@
+// What the blocks of attributes share: the values, their colors, and the boxes of Edge. Each trade has a
+// block of its own in stats/, drawn from the middle of its upper edge: at most `HALF` to either side, from
+// -14 down to `FOOT`, and in the middle, 30 to either side, up to -70. Whatever its form, the physical
+// attributes stand together, light with dark numbers, and so do the mental ones, dark with light numbers;
+// the special ones stand where they suit the picture; and nothing but the boxes of Edge is a white field.
+
+use crate::look::FRAME;
+use crate::pen::{centered, letters, mix, polar, tracked};
+use crate::words;
+
+pub mod adept;
+pub mod decker;
+pub mod face;
+pub mod infiltrator;
+pub mod mage;
+pub mod mystic_adept;
+pub mod rigger;
+pub mod samurai;
+pub mod shaman;
+pub mod technomancer;
+
+pub const HALF = 146.0;
+pub const FOOT = 240.0;
+pub const INK = 0x141417;
+pub const WHITE = 0xffffff;
+pub const DARK = FRAME;
+// Half a side of an octagon, seen from its middle: turns one onto its side.
+pub const EIGHTH = 0.39269908169872414;
+
+// What a block gets to show.
+pub fn of(sheet, form) {
+    let look = sheet.themes.dark;
+    let all = form.attributes.iter().map(|a| #{ short: a.short, value: words::value_of(a), natural: a.natural, now: a.value }).collect::<Vec>();
+    let edge = form.special_attributes.iter().find(|a| a.short == "EDG");
+    let special = form.special_attributes.iter().find(|a| a.short != "EDG");
+    #{
+        physical: all.iter().take(4).collect::<Vec>(),
+        mental: all.iter().skip(4).collect::<Vec>(),
+        essence: ("ESS", `${form.essence}`),
+        edge: ("EDGE", edge.map(|a| words::value_of(a)).unwrap_or("")),
+        special: special.map(|a| (a.short, words::value_of(a))),
+        count: form.edge,
+        look,
+        accent: look.accent,
+        light: tone(look, sheet.themes.deep, true),
+        dark: tone(look, sheet.themes.deep, false),
+        deep: sheet.themes.deep,
+        chance: ::draw::chance(sheet.name),
+    }
+}
+
+// The colors of a side: `high` to `low` are behind text, `line` around it. Ornaments go from `foot` over
+// `body` to `tip`, with `edge` for fine lines and `hot` for what glows.
+fn tone(look, deep, physical) {
+    if physical {
+        let metal = |v| mix((v * 0.97, v * 0.985, v), deep, 0.05);
+        #{ high: metal(1.0), low: metal(0.84), line: INK, name: deep, ink: INK, hot: mix(deep, look.accent, 0.5),
+           foot: metal(0.42), body: metal(0.76), tip: metal(1.0), edge: metal(0.5) }
+    } else {
+        let dark = mix(0, look.band, 0.55);
+        #{ high: mix(dark, look.band, 0.9), low: dark, line: look.accent, name: look.accent, ink: look.ink, hot: look.accent,
+           foot: dark, body: look.band, tip: mix(look.band, look.accent, 0.8), edge: mix(dark, look.accent, 0.7) }
+    }
+}
+
+// One size for the values of all eight, so that the widest fits: 12 (16).
+pub fn size(c, s, most, room) {
+    let size = most;
+    for all in [s.physical, s.mental] {
+        for a in all { size = size.min(c.fit(a.value, letters("condensed", most, INK), room)); }
+    }
+    size
+}
+
+// A name with its value below, around a point.
+pub fn stat(c, a, tone, x, y, size) {
+    let small = tracked("bold", 11.5, tone.name, 0.3);
+    centered(c, x, y - size * 0.36 - 1.0, a.short, small);
+    centered(c, x, y + size * 0.36 + 5.0, a.value, letters("condensed", size, tone.ink));
+}
+
+// A special attribute in one line around a point; `None` leaves an ornament.
+pub fn special(c, s, own, x, y, room) {
+    named(c, s, own, x, y, room, 4.5, letters("display", 8.5, s.accent), letters("condensed", 17.0, s.look.ink));
+}
+
+// The same in letters of one's own, with a gap between name and value.
+pub fn named(c, s, own, x, y, room, gap, name, number) {
+    if own.is_none() {
+        for u in [-9.0, 0.0, 9.0] { c.polygon(diamond(x + u, y, 2.4), #{ fill: s.accent }); }
+        return;
+    }
+    let (short, value) = own.unwrap();
+    let before = c.measure(short, name) + gap;
+    number.size = c.fit(value, number, room - before);
+    let left = x - (before + c.measure(value, number)) / 2.0;
+    c.text(left, y + name.size * 0.36, short, name);
+    c.text(left + before, y + number.size * 0.36, value, number);
+}
+
+// The value below the name.
+pub fn stacked(c, s, own, x, y, room, most) {
+    if own.is_none() {
+        special(c, s, own, x, y, room);
+        return;
+    }
+    titled(c, own.unwrap(), x, y - most * 0.36, y + most * 0.22, room, letters("display", most * 0.38, s.accent), letters("condensed", most, s.look.ink));
+}
+
+// The same in letters of one's own: the name stands on `y`, and the value is centered on `middle`.
+pub fn titled(c, own, x, y, middle, room, name, number) {
+    let (short, value) = own;
+    number.size = c.fit(value, number, room);
+    centered(c, x, y, short, name);
+    centered(c, x, middle + number.size * 0.36, value, number);
+}
+
+// A plate for one, as wide as told.
+pub fn plaque(c, s, own, x, y, wide) {
+    part(c, s, cornered(x, y, wide / 2.0, 9.5, 5.0));
+    special(c, s, own, x, y, wide - 10.0);
+}
+
+// A box of Edge, if there is one with this number. White in every look, so that a pen can tick it.
+// Its corners go clockwise from the top left.
+pub fn field(c, s, i, corners) {
+    if i < s.count {
+        c.polygon(corners, #{ fill: WHITE });
+        c.tick(`edge-${i}`, corners, INK, s.deep);
+        true
+    } else {
+        false
+    }
+}
+
+// How many places there are: eight, and more for whoever has more.
+pub fn places(s) {
+    s.count.max(8)
+}
+
+pub fn diamond(x, y, r) {
+    rhomb(x, y, r, r)
+}
+
+pub fn rhomb(x, y, wide, tall) {
+    [(x, y - tall), (x + wide, y), (x, y + tall), (x - wide, y)]
+}
+
+pub fn oblong(x, y, wide, tall) {
+    [(x - wide, y - tall), (x + wide, y - tall), (x + wide, y + tall), (x - wide, y + tall)]
+}
+
+// An oblong without its corners, clockwise from the upper left.
+pub fn cornered(x, y, wide, tall, cut) {
+    let (l, r, t, f) = (x - wide, x + wide, y - tall, y + tall);
+    [(l + cut, t), (r - cut, t), (r, t + cut), (r, f - cut), (r - cut, f), (l + cut, f), (l, f - cut), (l, t + cut)]
+}
+
+// With as many corners as told, the first one at an angle.
+pub fn ring(at, r, corners, turn) {
+    let all = [];
+    for k in 0..corners { all.push(polar(at, r, turn + 6.283185307179586 * k as f64 / corners as f64)); }
+    all
+}
+
+// Both halves of an outline, of which the right one is given from the top down.
+pub fn whole(right) {
+    let all = right.clone();
+    for p in right.iter().rev() {
+        if p.0 != 0.0 { all.push((-p.0, p.1)); }
+    }
+    all
+}
+
+pub fn mirrored(side, points) {
+    points.iter().map(|p| (side * p.0, p.1)).collect::<Vec>()
+}
+
+// A dark part, set off from the paper and from what lies below.
+pub fn part(c, s, outline) {
+    c.polygon(outline, #{ stroke: INK, width: 3.0 });
+    c.polygon(outline, #{ fill: DARK, stroke: s.accent, width: 0.8 });
+}
+
+// What bears text, light from above.
+pub fn slab(c, tone, outline, top, foot) {
+    c.polygon(outline, #{ stroke: INK, width: 3.0 });
+    c.sheen(outline, (0.0, top), (0.0, foot), [(0.0, tone.high), (1.0, tone.low)]);
+    c.polygon(outline, #{ stroke: tone.line, width: 1.0 });
+}
+
+// Steel, with light from the first point to the second.
+pub fn metal(c, s, points, from, to, high) {
+    c.polygon(points, #{ stroke: INK, width: 3.2 });
+    c.sheen(points, from, to, [(0.0, mix(0x3b4147, WHITE, high)), (0.45, mix(0x26292e, 0x9aa3ab, high)), (1.0, 0x1b1d21)]);
+    c.polygon(points, #{ stroke: s.accent, width: 0.8 });
+}
+
+// What bears none, lit from its foot to its tip.
+pub fn lit(c, tone, outline, foot, tip) {
+    c.polygon(outline, #{ stroke: INK, width: 2.4 });
+    c.sheen(outline, foot, tip, [(0.0, tone.foot), (0.45, tone.body), (1.0, tone.tip)]);
+    c.polygon(outline, #{ stroke: tone.line, width: 0.8 });
+}
+
+pub fn cut(c, points, color, width) {
+    c.path(points, #{ stroke: color, width });
+}
+
+// A line with an edge of its own, for what is thin.
+pub fn cord(c, points, color, width) {
+    cut(c, points, INK, width + 1.8);
+    cut(c, points, color, width);
+}
+
+// A crystal cut in facets, with light from the left.
+pub fn crystal(c, s, x, top, foot, u) {
+    let tall = foot - top;
+    let (high, low) = (top + tall * 0.3, foot - tall * 0.3);
+    let outline = [(x, top), (x + u, high), (x + u, low), (x, foot), (x - u, low), (x - u, high)];
+    let v = u * 0.35;
+    c.polygon(outline, #{ stroke: INK, width: 3.0 });
+    c.polygon(outline, #{ fill: s.accent });
+    c.polygon([(x, top), (x - v, high + u * 0.4), (x - v, low - u * 0.4), (x, foot), (x - u, low), (x - u, high)], #{ fill: mix(s.accent, WHITE, 0.6) });
+    c.polygon([(x, top), (x + u, high), (x + u, low), (x, foot), (x + v, low - u * 0.4), (x + v, high + u * 0.4)], #{ fill: mix(s.look.band, s.accent, 0.35) });
+    for side in [1.0, -1.0] {
+        cut(c, [(x, top), (x + side * v, high + u * 0.4), (x + side * v, low - u * 0.4), (x, foot)], WHITE, 0.6);
+    }
+    c.polygon(outline, #{ stroke: s.accent, width: 0.7 });
+}
+
+// What grows along a bent line, from its root over a point that pulls it to its tip: half as wide as told,
+// at equal parts of the way. Has its outline and the line itself.
+pub fn grown(root, pull, tip, widths) {
+    let (left, right, axis) = ([], [], []);
+    for i in 0..=28 {
+        let t = i as f64 / 28.0;
+        let q = 1.0 - t;
+        let at = (q * q * root.0 + 2.0 * q * t * pull.0 + t * t * tip.0, q * q * root.1 + 2.0 * q * t * pull.1 + t * t * tip.1);
+        let (dx, dy) = (q * (pull.0 - root.0) + t * (tip.0 - pull.0), q * (pull.1 - root.1) + t * (tip.1 - pull.1));
+        let long = (dx * dx + dy * dy).sqrt().max(0.001);
+        let s = t * (widths.len() - 1) as f64;
+        let k = (s.floor() as i64).min(widths.len() as i64 - 2);
+        let part = s - k as f64;
+        let soft = part * part * (3.0 - 2.0 * part);
+        let w = widths[k] + (widths[k + 1] - widths[k]) * soft;
+        left.push((at.0 + dy / long * w, at.1 - dx / long * w));
+        right.push((at.0 - dy / long * w, at.1 + dx / long * w));
+        axis.push(at);
+    }
+    let outline = left.clone();
+    outline.extend(right.iter().rev());
+    #{ outline, axis, left, right }
+}
+
+// A line beside the one it grows along, from one part of its points to another.
+pub fn vein(g, part, from, to) {
+    let all = [];
+    for i in from..=to {
+        let (a, b) = (g.axis[i], if part < 0.0 { g.left[i] } else { g.right[i] });
+        let p = part.abs();
+        all.push((a.0 + (b.0 - a.0) * p, a.1 + (b.1 - a.1) * p));
+    }
+    all
+}

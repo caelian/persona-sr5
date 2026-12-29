@@ -1,0 +1,119 @@
+// Two paths in one sign: each half inlaid with four fields; the special attributes hang beside it.
+
+use crate::pen::{letters, mix, polar, tracked};
+use crate::stats::{cut, diamond, field, places, ring, size, slab, stat, titled, DARK, EIGHTH, INK, WHITE};
+
+const MIDDLE = (0.0, 113.0);
+const WIDE = 125.0;
+
+pub fn draw(c, s) {
+    c.polygon(ring(MIDDLE, WIDE, 72, 0.0), #{ stroke: INK, width: 7.0 });
+    let upper = (0..=48).iter().map(|k| polar(MIDDLE, WIDE, EIGHTH * (k as f64 / 6.0 - 4.0))).collect::<Vec>();
+    for k in 1..48 { let x = WIDE - WIDE * k as f64 / 24.0; upper.push((x, wave(x))); }
+    ground(c, s, upper, true);
+    ground(c, s, turned(upper), false);
+    let size = size(c, s, 26.0, 35.0);
+    for (all, tone, lower, y) in [(s.physical, s.light, false, 48.0), (s.mental, s.dark, true, 178.0)] {
+        for i in 0..4 {
+            slab(c, tone, if lower { turned(inlay(3 - i)) } else { inlay(i) }, y - 45.0, y + 45.0);
+            stat(c, all[i], tone, [-69.5, -23.5, 23.5, 69.5][i], y, size);
+        }
+    }
+    eye(c, s, s.dark, -68.0, 117.0, 10.0);
+    eye(c, s, s.light, 68.0, 109.0, 10.0);
+    rim(c, s, 130.0, 141.0, 0.62, 1.80);
+    crest(c, s);
+    badge(c, s, Some(s.essence), -116.5, 211.5);
+    badge(c, s, s.special, 116.5, 211.5);
+}
+
+// The line between the halves.
+fn wave(x) {
+    MIDDLE.1 - 38.0 * (8.0 * EIGHTH * x / WIDE).sin()
+}
+
+// The lower half is the upper one, turned around.
+fn turned(points) {
+    points.iter().map(|p| (-p.0, 2.0 * MIDDLE.1 - p.1)).collect::<Vec>()
+}
+
+// One of the four fields of the upper half, between the rim and the wave.
+fn inlay(i) {
+    let (left, right) = [(-119.5, -48.5), (-45.5, -1.5), (1.5, 45.5), (48.5, 119.5)][i];
+    let (upper, lower) = ([], []);
+    for k in 0..=16 {
+        let x = left + (right - left) * k as f64 / 16.0;
+        let (top, foot) = (MIDDLE.1 - (120.0 * 120.0 - x * x).sqrt(), wave(x) - 4.5);
+        if foot - top < 1.5 { continue; }
+        upper.push((x, top));
+        lower.push((x, foot));
+    }
+    upper.extend(lower.iter().rev());
+    upper
+}
+
+// Edge on both sides along the rim, from the top down; angles go clockwise from the top.
+fn rim(c, s, inner, outer, first, last) {
+    let count = places(s);
+    let each = (count + 1) / 2;
+    let step = (last - first) / each as f64;
+    for i in 0..count {
+        let side = if i < each { -1.0 } else { 1.0 };
+        // Upwards on the left and down on the right, so that the row reads from left to right.
+        let k = if i < each { each - 1 - i } else { i - each };
+        let (a, b) = (first + step * (k as f64 + 0.07), first + step * (k as f64 + 0.93));
+        let at = if side > 0.0 {
+            [polar(MIDDLE, outer, a), polar(MIDDLE, outer, b), polar(MIDDLE, inner, b), polar(MIDDLE, inner, a)]
+        } else {
+            [polar(MIDDLE, inner, -a), polar(MIDDLE, inner, -b), polar(MIDDLE, outer, -b), polar(MIDDLE, outer, -a)]
+        };
+        c.polygon(at, #{ stroke: INK, width: 3.4 });
+        if !field(c, s, i, at) { c.polygon(at, #{ fill: DARK }); }
+        c.polygon(at, #{ stroke: s.accent, width: 0.8 });
+    }
+}
+
+// A special attribute on one of the halves, name above value.
+fn beneath(c, s, own, tone, x, y, most, room) {
+    if own.is_none() {
+        c.polygon(diamond(x, y, 6.0), #{ fill: tone.edge });
+        return;
+    }
+    titled(c, own.unwrap(), x, y - most * 0.36 - 1.0, y + 4.6, room, tracked("bold", 11.0, tone.name, 0.2), letters("condensed", most, tone.ink));
+}
+
+fn eye(c, s, tone, x, y, r) {
+    c.polygon(ring((x, y), r, 24, 0.0), #{ fill: tone.low, stroke: INK, width: 2.4 });
+    c.polygon(ring((x, y), r, 24, 0.0), #{ stroke: s.accent, width: 0.9 });
+}
+
+// Edge, Essence and Magic beside the sign, each on a plate of the same shape.
+fn badge(c, s, own, x, y) {
+    // A new moon in the arms of a crescent.
+    let moon = ring((x, y), 31.0, 56, 0.0);
+    c.polygon(moon, #{ stroke: INK, width: 3.4 });
+    c.sheen(moon, (x - 20.0, y), (x + 24.0, y + 24.0), [(0.0, mix(s.accent, WHITE, 0.65)), (1.0, mix(s.look.band, s.accent, 0.75))]);
+    let disc = ring((x, y - 3.8), 27.0, 56, 0.0);
+    c.polygon(disc, #{ stroke: INK, width: 2.0 });
+    c.sheen(disc, (x, y - 31.0), (x, y + 23.0), [(0.0, s.dark.high), (1.0, s.dark.low)]);
+    beneath(c, s, own, s.dark, x, y - 5.0, 25.0, 39.0);
+}
+
+// Edge above the sign, on a plate of its own.
+fn crest(c, s) {
+    // A thin arm to both sides leads to the boxes on the rim.
+    for side in [-1.0, 1.0] {
+        let arm = (0..=8).iter().map(|k| polar(MIDDLE, 135.0, side * (0.12 + 0.06 * k as f64))).collect::<Vec>();
+        cut(c, arm, INK, 6.0);
+        cut(c, arm.clone(), s.accent, 2.4);
+    }
+    badge(c, s, Some(s.edge), 0.0, -41.0);
+}
+
+// The ground of a half, a step darker than what is set into it.
+fn ground(c, s, outline, light) {
+    c.polygon(outline, #{ stroke: INK, width: 4.4 });
+    let base = if light { mix(s.light.low, s.look.band, 0.3) } else { mix(0x050608, s.look.band, 0.45) };
+    c.polygon(outline, #{ fill: base });
+    c.polygon(outline, #{ stroke: s.accent, width: 1.1 });
+}

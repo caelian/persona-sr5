@@ -1,0 +1,100 @@
+// A thunderbird with spread wings, from which the feathers hang.
+
+use crate::pen::{centered, letters, mix, tracked};
+use crate::stats::{cut, diamond, field, lit, mirrored, part, places, rhomb, size, special, stacked, whole, DARK, INK, WHITE};
+
+fn head(c, s) {
+    // The head: a crest, eyes, and a beak that points down.
+    for (u, v, wide) in [(24.0, -46.0, 5.0), (17.0, -62.0, 5.0), (0.0, -70.0, 5.0)] {
+        for side in [-1.0, 1.0] { lit(c, s.dark, mirrored(side, [(u * 0.3 - wide * 0.6, -36.0), (u - wide * 0.4, v + 8.0), (u, v), (u + wide * 0.8, v + 10.0), (u * 0.3 + wide, -30.0)]), (0.0, -34.0), (0.0, v)); }
+    }
+    part(c, s, whole([(9.0, -52.0), (17.0, -42.0), (18.0, -26.0), (10.0, -10.0), (0.0, -4.0)]));
+    for side in [-1.0, 1.0] {
+        c.polygon(mirrored(side, [(4.0, -37.0), (15.0, -43.0), (14.0, -32.0), (7.0, -29.0)]), #{ fill: s.accent });
+        c.polygon(rhomb(side * 9.8, -35.6, 2.4, 3.0), #{ fill: INK });
+        cut(c, mirrored(side, [(2.0, -42.0), (14.0, -48.0)]), s.accent, 1.4);
+    }
+    c.polygon(whole([(4.5, -31.0), (6.5, -22.0), (0.0, 3.0)]), #{ fill: mix(s.accent, WHITE, 0.55), stroke: INK, width: 1.2 });
+    cut(c, [(0.0, -31.0), (0.0, 1.0)], INK, 0.6);
+}
+
+fn body(c, s) {
+    part(c, s, whole([(13.0, -10.0), (23.0, 4.0), (23.0, 48.0), (18.0, 150.0), (10.0, 194.0), (0.0, 208.0)]));
+    // Where the body ends at a height.
+    let edge = |v| if v < 150.0 { 22.0 - 5.0 * (v - 48.0) / 102.0 } else { 17.0 - 8.0 * (v - 150.0) / 44.0 };
+    let count = places(s);
+    let step = 138.0 / count as f64;
+    for i in 0..count {
+        let y = 60.0 + step * i as f64;
+        for side in [-1.0, 1.0] { c.polygon(mirrored(side, [(edge(y + 2.0), y + 2.0), (edge(y + 2.0) - 8.0, y + step / 2.0), (edge(y + step - 2.0), y + step - 2.0)]), #{ fill: s.accent }); }
+        let gem = rhomb(0.0, y, 11.0, (step * 0.52).min(9.6));
+        c.polygon(gem, #{ stroke: s.accent, width: 0.6 });
+        field(c, s, i, gem);
+    }
+    stacked(c, s, Some(s.edge), 0.0, 27.0, 38.0, 25.0);
+    head(c, s);
+}
+
+fn tail(c, s) {
+    for side in [-1.0, 1.0] {
+        part(c, s, mirrored(side, [(4.0, 182.0), (34.0, 206.0), (84.0, 209.0), (94.0, 222.0), (84.0, 236.0), (22.0, 240.0), (4.0, 226.0)]));
+    }
+    special(c, s, Some(s.essence), -52.0, 222.0, 66.0);
+    special(c, s, s.special, 52.0, 222.0, 66.0);
+}
+
+// How large the values are: what is added stands below, as large as the natural value.
+fn tall(c, s, most, room) {
+    let widest = 0.0;
+    for all in [s.physical, s.mental] {
+        for a in all { widest = widest.max(c.measure(if a.natural == a.now { `${a.now}` } else { `(${a.now})` }, letters("condensed", most, INK))); }
+    }
+    most * (room / widest).min(1.0)
+}
+
+// A feather that hangs from its quill, with its text from `text` down.
+fn feather(c, tone, a, x, side, top, tip, text, size) {
+    let at = |u, v| (x + side * u, v);
+    let outline = [at(-15.2, top), at(15.2, top), at(15.2, tip - 44.0), at(11.0, tip - 38.0), at(15.0, tip - 32.0), at(12.0, tip - 14.0), at(1.0, tip), at(-11.0, tip - 14.0), at(-15.2, tip - 32.0)];
+    c.polygon(outline, #{ stroke: INK, width: 3.0 });
+    c.sheen(outline, (0.0, top), (0.0, tip), [(0.0, tone.high), (0.6, tone.low), (0.82, tone.body), (1.0, tone.foot)]);
+    c.polygon(outline, #{ stroke: tone.line, width: 0.9 });
+    let v = text + 72.0;
+    cut(c, [at(0.0, v - 6.0), at(1.0, tip - 2.0)], tone.hot, 1.6);
+    while v < tip - 12.0 {
+        for turn in [-1.0, 1.0] { cut(c, [at(0.0, v), at(turn * 10.5, v - 7.0)], tone.edge, 0.7); }
+        v += 5.5;
+    }
+    centered(c, x, text, a.short, tracked("bold", 11.5, tone.name, 0.1));
+    let number = letters("condensed", size, tone.ink);
+    centered(c, x, text + 5.0 + size * 0.75, `${a.natural}`, number);
+    if a.natural != a.now { centered(c, x, text + 7.0 + size * 1.68, `(${a.now})`, number); }
+}
+
+fn band(c, s, tone, side, arm) {
+    part(c, s, arm);
+    c.clipped(arm, || {
+        for i in 0..12 {
+            let u = 14.0 + 11.5 * i as f64;
+            c.polygon(mirrored(side, [(u, 25.0), (u + 5.75, 8.0), (u + 11.5, 25.0)]), #{ fill: tone.tip });
+            c.polygon(mirrored(side, [(u + 3.4, 25.0), (u + 5.75, 17.0), (u + 8.1, 25.0)]), #{ fill: DARK });
+            c.polygon(diamond(side * (u + 11.5), 5.0, 2.6), #{ fill: s.accent });
+        }
+        cut(c, mirrored(side, [(0.0, 28.5), (146.0, 28.5)]), s.accent, 1.6);
+        cut(c, mirrored(side, [(0.0, -2.5), (146.0, -2.5)]), s.accent, 1.2);
+    });
+    c.polygon(arm, #{ stroke: s.accent, width: 0.9 });
+}
+
+pub fn draw(c, s) {
+    tail(c, s);
+    let size = tall(c, s, 34.0, 23.5);
+    for (all, tone, side) in [(s.physical, s.light, -1.0), (s.mental, s.dark, 1.0)] {
+        for i in 0..4 {
+            let far = 3 - i;
+            feather(c, tone, all[if side < 0.0 { i } else { far }], side * (38.5 + 30.7 * far as f64), side, 14.0, [176.0, 186.0, 194.0, 200.0][far], 56.0, size);
+        }
+        band(c, s, tone, side, mirrored(side, [(8.0, 0.0), (44.0, -13.0), (112.0, -14.0), (146.0, -2.0), (146.0, 20.0), (128.0, 36.0), (100.0, 33.0), (70.0, 37.0), (40.0, 34.0), (12.0, 42.0)]));
+    }
+    body(c, s);
+}
