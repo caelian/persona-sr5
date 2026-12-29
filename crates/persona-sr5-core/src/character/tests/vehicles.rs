@@ -421,3 +421,14 @@ fn the_duelist_has_swords_of_its_own() {
     assert_eq!(attack.pool.unwrap().total(), 8);
     assert!(gear.grips(None).is_empty());
 }
+
+#[test]
+fn factory_parts_are_built_in_until_they_are_bought() {
+    let rules = rules();
+    let built_in = |pick: &GearPick| pick.built_in(&rules).count();
+    let boat = gear(&rules, "vehicle/morgan-cutlass");
+    let included = boat.includes.len();
+    assert_eq!(built_in(&new_pick(boat)), included + 2);
+    let bought = gunner("vehicle/morgan-cutlass", &[]);
+    assert_eq!(built_in(&bought.gear[0]), included);
+}

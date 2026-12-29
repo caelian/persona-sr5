@@ -1834,3 +1834,33 @@ fn a_career_logs_what_edits_buy() {
     let gone = edit(&server, json!([{ "edit": "end-career" }]), false);
     assert!(gone.is_err());
 }
+
+#[test]
+fn items_are_read_with_rating_amount_and_parts() {
+    let server = started();
+    let count = only(&server.desk()).gear.len();
+    let gear = json!([
+        { "edit": "buy-gear", "pick": { "id": "device/stealth-tags", "quantity": 2 } },
+        { "edit": "buy-gear", "pick": { "id": "identity/fake-sin", "rating": 2, "detail": "Jane Doe",
+            "with": [{ "id": "identity/fake-license", "rating": 1, "detail": "Pistols" }] } },
+        { "edit": "buy-gear", "pick": { "id": "medical/stim-patch", "rating": 3 } },
+        { "edit": "buy-gear", "pick": { "id": "device/erika-mcd-1" } },
+    ]);
+    edit(&server, gear, false).unwrap();
+    let read = server.desk().read(None).unwrap();
+    let items = &read["values"]["gear"].as_array().unwrap()[count..];
+    let value = |item: &str, rating: Value, amount: u32, used_up: bool| {
+        json!({ "item": item, "detail": null, "rating": rating, "amount": amount,
+            "used-up": used_up, "built-in": [], "parts": [] })
+    };
+    assert_eq!(items[0], value("Stealth tags", json!(null), 20, false));
+    assert_eq!(items[1]["detail"], "Jane Doe");
+    let license = &items[1]["parts"][0];
+    assert_eq!(
+        [&license["detail"], &license["rating"]],
+        [&json!("Pistols"), &json!(1)]
+    );
+    assert_eq!(items[2], value("Stim patch", json!(3), 1, true));
+    let module = json!([{ "item": "Sim module with hot-sim", "rating": null }]);
+    assert_eq!(items[3]["built-in"], module);
+}

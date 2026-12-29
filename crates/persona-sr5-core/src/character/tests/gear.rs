@@ -603,3 +603,38 @@ fn ratings_above_six_are_beyond_creation() {
     assert_eq!(excess(6), None);
     assert_eq!(excess(7).unwrap(), "Rating 7, at most 6");
 }
+
+/// What the user ruled on 2026-12-29.
+#[test]
+fn some_items_are_used_up() {
+    let rules = rules();
+    let used_up = |id: &str| rules.gear.iter().find(|g| g.id == id).unwrap().used_up;
+    for id in [
+        "ammo/apds",
+        "weapon/injection-arrow",
+        "explosive/gas-grenade",
+        "explosive/detonator-cap",
+        "drug/jazz",
+        "medical/chem-patch",
+        "magic/reagents",
+    ] {
+        assert!(used_up(id), "{id}");
+    }
+    for id in [
+        "weapon/shuriken",
+        "weapon/bow",
+        "explosive/flash-pak",
+        "medical/medkit",
+        "tool/catalyst-stick",
+        "magic/magical-lodge-materials",
+    ] {
+        assert!(!used_up(id), "{id}");
+    }
+}
+
+#[test]
+fn packs_count_each_item() {
+    let rules = rules();
+    let c = kyra("[[gear]]\nid = \"device/stealth-tags\"\nquantity = 2");
+    assert_eq!(c.gear[0].amount(&rules), 20);
+}

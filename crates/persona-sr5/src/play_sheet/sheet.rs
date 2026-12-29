@@ -934,8 +934,7 @@ fn item_name(rules: &Rules, pick: &GearPick) -> String {
     if let Some(detail) = gear_detail(rules, pick).filter(|_| pick.names_detail(rules)) {
         name += &format!(": {detail}");
     }
-    let pack = pick.gear(rules).map_or(1, |g| g.pack);
-    times_text(name, u32::from(pick.quantity) * u32::from(pack))
+    times_text(name, pick.amount(rules))
 }
 
 /// "Smartgun, Gas-Vent 2 (…)"

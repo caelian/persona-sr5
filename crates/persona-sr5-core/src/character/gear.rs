@@ -51,6 +51,12 @@ impl GearPick {
         })
     }
 
+    /// How many there are, each in a pack counted; as a part, in one of its host.
+    pub fn amount(&self, rules: &Rules) -> u32 {
+        let pack = self.gear(rules).map_or(1, |g| g.pack);
+        u32::from(self.quantity) * u32::from(pack)
+    }
+
     /// The pick with the grade of the implant it is part of.
     pub fn in_grade(&self, grade: Grade) -> GearPick {
         GearPick {

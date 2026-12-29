@@ -1448,22 +1448,14 @@ fn note_row(text: String, cx: &App) -> Div {
     ruled_row(cx).py_2().child(text.flex_1().min_w_0())
 }
 
-/// What is built into the item, first what is sold by itself too; it can't be removed and costs nothing.
+/// What is built into the item; it can't be removed and costs nothing.
 fn included_rows(rules: &Rules, pick: &GearPick, cx: &App) -> impl Iterator<Item = Div> {
     let gear = pick.gear(rules);
-    // Once bought they are parts of their own.
-    let sold = gear.filter(|_| pick.with.iter().all(|p| !p.factory));
-    let sold = sold.into_iter().flat_map(Gear::factory_parts);
-    let sold = sold.map(|part| {
+    let rows = pick.built_in(rules).map(move |part| {
         let rating = part.rating.map(|n| format!(" {n}")).unwrap_or_default();
-        display_name(rules, "gear", part.id) + &rating
-    });
-    let items = gear.map_or(&[][..], |g| &g.includes);
-    let items = items.iter().map(|id| display_name(rules, "gear", id));
-    let rows = sold.chain(items).map(move |name| {
         ruled_row(cx)
             .gap_2()
-            .child(name)
+            .child(display_name(rules, "gear", part.id) + &rating)
             .child(note(tr!("Included").into(), cx))
     });
     let features = gear.map_or(&[][..], |g| &g.features);

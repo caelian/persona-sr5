@@ -305,12 +305,29 @@ def concealability(id, category):
         return [f"concealability = {used}", f"concealability-compact = {smallest}"]
     return [f"concealability = {value}"]
 
+# Gone once used, at the table (ruling, user 2026-12-29); throwing weapons are picked up again.
+USED_UP = {
+    "ammunition", "grenades", "rockets-and-missiles", "explosives", "toxins", "drugs", "btls",
+    "weapon/arrow", "weapon/injection-arrow", "weapon/bolt", "weapon/injection-bolt",
+    *(f"medical/{kind}-patch" for kind in ("antidote", "chem", "stim", "tranq", "trauma")),
+    "medical/disposable-syringe", "medical/medkit-supplies", "magic/reagents", "tool/light-stick",
+    "tool/magnesium-torch",
+}
+# No grenade as such: its charges come back (Core p.435 / GRW p.438).
+RECHARGED = {"explosive/flash-pak"}
+UNUSED_USED_UP = USED_UP | RECHARGED
+
+def used_up(id, category):
+    UNUSED_USED_UP.difference_update((id, category))
+    return ["used-up = true"] if {id, category} & USED_UP and id not in RECHARGED else []
+
 def g(id, en, de, category, cost, avail=0, legality=None, device=None, extra=()):
     """`device`: the Device Rating, or "rated" where it is the item's Rating."""
     kind = KIND[category]
     id = id if "/" in id else f"{kind}/{id}"
     assert id.startswith(kind + "/"), f"{id} is {category}"
-    lines = ["[[gear]]", f"id = {q(id)}", f"category = {q(category)}", *concealability(id, category), *extra]
+    lines = ["[[gear]]", f"id = {q(id)}", f"category = {q(category)}", *concealability(id, category),
+             *used_up(id, category), *extra]
     if device == "rated":
         lines.append("rated-device = true")
     elif device:
@@ -1283,11 +1300,12 @@ HEAD = """# Gear (Core p.243-246, p.267, p.318-320, p.421-466 / GRW p.241-243, p
 # autosoft it is sold with. `toxin`: `penetration` is like AP, `speed` in Combat Turns unless it says `minutes`, `damage`: does its
 # Power as damage; `vectors`: how it gets into a body; `doses`: holds one of a substance with any of these
 # vectors, `dose-avail`: whose availability adds to its own. `weapon-mount`: the kind of mount a modification is; `size`: how large a weapon for one is.
-# `neural-interface`: connects the brain to devices, for VR.
+# `neural-interface`: connects the brain to devices, for VR. `used-up`: gone once used.
 # `drug`: `duration`: `hours` less Body, `tens-of-minutes` = 10 x 1D6 minutes; `effects` last that long, `afterwards`
 # as long again; `crash`: unresisted Stun damage in between. `addiction`: how hard it is to give up,
 # without `kind` where the books print none."""
 assert not UNUSED_CONCEALABILITY, UNUSED_CONCEALABILITY
+assert not UNUSED_USED_UP, UNUSED_USED_UP
 write("data/gear.toml", "\n\n".join([HEAD] + [x[3] for x in G]) + "\n")
 write("data/lang/en/gear.toml", texts(G, 1, "sr5", {"identity/fake-license": LICENSES}, does=FOCUS_DOES))
 write("data/lang/de/gear.toml", texts(G, 2, "sr5-de", {"identity/fake-license": LICENSES}, does=FOCUS_DOES))
