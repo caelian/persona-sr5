@@ -309,16 +309,26 @@ notes = [
 ["quality/code-of-honor"]
 name = "Ehrenkodex"
 source = { book = "book/sr5-de", page = 89 }
-notes = [
-    "Schutz einer Gruppe: will jemand ein Mitglied töten, Probe auf Charisma + Willenskraft (4); misslingt sie, muss der Charakter sofort einschreiten",
-    "Gegen die Gruppe nur nichttödliche Mittel; der Spielleiter würfelt jedes Mal 1W6, bei einer 1 gibt es eine Komplikation",
-    "Jedes getötete Mitglied: 1 Karma weniger für den Run. Jedes überlebende, das sich an den Charakter erinnern kann: Prominenz +1",
-    "Stattdessen Credo des Assassinen: 1 Karma weniger und Prominenz +1 für jeden unbezahlten oder unabsichtlichen Mord",
-    "Stattdessen Kriegerkodex: 1 Karma weniger für jede unbewaffnete oder wehrlose Person, die der Charakter tötet oder töten lässt",
-]
 
 ["quality/code-of-honor".choices]
-detail = "Kodex"
+code = "Kodex"
+protected-group = "Geschützte Gruppe"
+assassins-creed = "Credo des Assassinen"
+warriors-code = "Kriegerkodex"
+detail = "Gruppe"
+
+["quality/code-of-honor".choice-notes]
+protected-group = [
+    "Will jemand ein Mitglied der Gruppe töten: Probe auf Charisma + Willenskraft (4); misslingt sie, muss der Charakter sofort einschreiten",
+    "Gegen die Gruppe nur nichttödliche Mittel; der Spielleiter würfelt jedes Mal 1W6, bei einer 1 gibt es eine Komplikation",
+    "Jedes getötete Mitglied: 1 Karma weniger für den Run. Jedes überlebende, das sich an den Charakter erinnern kann: Prominenz +1",
+]
+assassins-creed = [
+    "1 Karma weniger und Prominenz +1 für jeden unbezahlten oder unabsichtlichen Mord",
+]
+warriors-code = [
+    "1 Karma weniger für jede unbewaffnete oder wehrlose Person, die der Charakter tötet oder töten lässt",
+]
 
 ["quality/codeblock"]
 name = "Programmierniete"

@@ -335,6 +335,10 @@ fn choices(
         let options = options.iter().filter_map(|o| {
             let mut other = pick.clone();
             other.parts.insert(part.clone(), o.id.clone());
+            // What only the option before had to name.
+            if quality.takes_detail(&pick.parts) && !quality.takes_detail(&other.parts) {
+                other.detail = None;
+            }
             let karma = price(&other).unwrap_or(o.karma.into());
             let label = match karma {
                 0 => name(&o.id),
@@ -352,7 +356,7 @@ fn choices(
     }
     if chooses_dependency(&quality.effects) {
         let habits = habit_menu(rules, character, quality, pick, i, &id, cx);
-        choices.push((detail_title(rules, quality), habits));
+        choices.push((detail_title(rules, quality, pick), habits));
         if has_open_kind(rules, pick) {
             let kinds = Dependency::ALL.map(|kind| {
                 let pick = QualityPick {
@@ -439,7 +443,7 @@ fn habit_menu(
     // The draft has a text field for it.
     let typed = match i {
         Some(i) => {
-            let title = detail_title(rules, quality);
+            let title = detail_title(rules, quality, pick);
             Node::Item(
                 tr!("Something else…").into(),
                 ask_action(title, move |_, c, text| {
@@ -498,8 +502,8 @@ fn chooses_hand(rules: &Rules, character: &Character, quality: &Quality) -> bool
 }
 
 /// What the quality's `detail` names, such as "Allergen".
-fn detail_title(rules: &Rules, quality: &Quality) -> String {
-    if quality.detail {
+fn detail_title(rules: &Rules, quality: &Quality, pick: &QualityPick) -> String {
+    if quality.takes_detail(&pick.parts) {
         choice_name(rules, "qualities", &quality.id, "detail")
     } else {
         tr!("Detail").into()
@@ -519,12 +523,12 @@ fn detail_control(
     // The detail of a chosen skill is the exotic skill's name, that of an addiction a choice.
     if chooses_skill(&quality.effects)
         || chooses_dependency(&quality.effects)
-        || !quality.detail && pick.detail.is_none()
+        || !quality.takes_detail(&pick.parts) && pick.detail.is_none()
     {
         return None;
     }
     let repeatable = quality.repeatable;
-    let title = detail_title(rules, quality);
+    let title = detail_title(rules, quality, pick);
     let name = display_name(rules, "qualities", &quality.id);
     let mut items = detail_items(
         format!("{name}: {}", in_sentence(&title)),
@@ -535,7 +539,7 @@ fn detail_control(
     let Some(detail) = &pick.detail else {
         return Some(detail_button(id, format!("{title}…"), items, cx));
     };
-    if !asks_detail(quality) {
+    if !quality.takes_detail(&pick.parts) {
         let clear = rules_action(move |_, c| edit_at(c, i, repeatable, |p| p.detail = None));
         items.push((tr!("Clear").into(), clear));
     }
@@ -673,11 +677,6 @@ fn typed_picks(
     Some(picks)
 }
 
-/// Told apart by the detail alone, so adding one asks for it.
-fn asks_detail(quality: &Quality) -> bool {
-    quality.repeatable == Repeatable::PerDetail
-}
-
 /// A valid new pick: rating 1 and the cheapest options, or the first others not taken.
 fn new_pick(character: &Character, quality: &Quality) -> Option<QualityPick> {
     let first = QualityPick {
@@ -704,7 +703,11 @@ fn new_pick(character: &Character, quality: &Quality) -> Option<QualityPick> {
     });
     std::iter::once(first.clone())
         .chain(others)
-        .find(|p| asks_detail(quality) || !clashes(character, None, p, quality.repeatable))
+        // Told apart by the detail alone, which is still to come.
+        .find(|p| {
+            let by_detail = quality.repeatable == Repeatable::PerDetail;
+            by_detail || !clashes(character, None, p, quality.repeatable)
+        })
 }
 
 /// A quality the character may add.
@@ -811,14 +814,14 @@ fn finished(
         return Err(not_chosen(title));
     }
     let mut pick = pick.clone();
-    if quality.detail {
+    if quality.takes_detail(&pick.parts) {
         pick.detail = typed_detail(&pick.detail, text);
     }
     if chooses_dependency(&quality.effects) && pick.detail.is_none() {
         return Err(tr!("Choose what the addiction is to").into());
     }
-    if asks_detail(quality) && pick.detail.is_none() {
-        return Err(not_typed(&detail_title(rules, quality)));
+    if pick.lacks_detail(quality) {
+        return Err(not_typed(&detail_title(rules, quality, &pick)));
     }
     if chooses_dependency(&quality.effects) && pick.depends(rules).is_none() {
         return Err(not_chosen(tr!("Dependency")));
@@ -848,11 +851,8 @@ fn quality_details(
     if chooses_dependency(&quality.effects) {
         let typed = draft.detail.is_none();
         body = body.children(typed.then(|| text_line(tr!("Or something else").into(), text, cx)));
-    } else if quality.detail {
-        let mut title = detail_title(rules, quality);
-        if !asks_detail(quality) {
-            title += tr!(" (optional)");
-        }
+    } else if quality.takes_detail(&draft.parts) {
+        let title = detail_title(rules, quality, draft);
         let options = quality_options(rules, character, draft);
         let chosen = draft.detail.as_ref();
         let lines = draft_detail(title, chosen, options, text, cx, |this, d| {
@@ -1112,7 +1112,8 @@ mod tests {
         let before = c.check(&rules);
         // Home Ground is offered until each category is taken, never one twice.
         let ground = |c: &Character| offer(&rules, c, "quality/home-ground");
-        while let Some(pick) = ground(&c) {
+        while let Some(mut pick) = ground(&c) {
+            pick.detail = Some(Picked::custom("Redmond"));
             add(&rules, &mut c, pick, Repeatable::PerPart);
         }
         assert_eq!(c.qualities.len(), 1 + 6);
@@ -1172,8 +1173,19 @@ mod tests {
         add(&rules, &mut c, fire, Repeatable::PerDetail);
         assert_eq!(missing(finish(&c, focus, "Fire")), "Already listed");
         assert!(finish(&c, focus, "Water").is_ok());
-        // Optional, and not kept for a quality that names nothing.
-        assert_eq!(finish(&c, "quality/allergy", "").unwrap().detail, None);
+        assert_eq!(
+            missing(finish(&c, "quality/allergy", "")),
+            "Enter the allergen"
+        );
+        // Only the protected group has a name.
+        let honor = "quality/code-of-honor";
+        assert_eq!(missing(finish(&c, honor, "")), "Enter the group");
+        let quality = rules.qualities.iter().find(|q| q.id == honor).unwrap();
+        let mut creed = new_pick(&c, quality).unwrap();
+        creed.parts = BTreeMap::from([("code".into(), "assassins-creed".into())]);
+        let creed = finished(&rules, &c, quality, &creed, "").unwrap();
+        assert_eq!(creed.detail, None);
+        // Not kept for a quality that names nothing.
         assert_eq!(finish(&c, "quality/catlike", "x").unwrap().detail, None);
     }
 }

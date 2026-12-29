@@ -388,6 +388,23 @@ fn check_quality_picks() {
         "id = \"quality/allergy\"\nattribute = \"body\"",
         "allergy`: takes no attribute",
     );
+    for detail in ["", "[quality.detail]\ncustom = \" \"\n"] {
+        let named = "[quality.detail]\ncustom = \"Pollen\"\n";
+        assert_check(&rules, named, detail, "allergy`: needs a detail");
+    }
+    // Of the codes only the protected group has a name.
+    let honor = |more: &str| {
+        let code = format!("[[quality]]\nid = \"quality/code-of-honor\"\n{more}\n\n{allergy}");
+        let character = Character::from_toml(&PRIORITY.replacen(allergy, &code, 1)).unwrap();
+        character.check(&rules).texts()
+    };
+    let group = "parts = { code = \"protected-group\" }";
+    let unnamed = ["quality `quality/code-of-honor`: needs a detail"];
+    assert_eq!(honor(group), unnamed);
+    let children = format!("{group}\ndetail = {{ custom = \"Children\" }}");
+    assert_eq!(honor(&children), Vec::<String>::new());
+    let creed = "parts = { code = \"assassins-creed\" }";
+    assert_eq!(honor(creed), Vec::<String>::new());
     let twice = |id: &str, a: &str, b: &str| {
         format!("[[quality]]\nid = \"{id}\"\n{a}\n[[quality]]\nid = \"{id}\"\n{b}\n{allergy}")
     };
@@ -421,8 +438,14 @@ fn check_quality_picks() {
     );
     let home = twice(
         "quality/home-ground",
-        &category("street-politics"),
-        &category("on-the-lam"),
+        &format!(
+            "{}\ndetail = {{ custom = \"Redmond\" }}",
+            category("street-politics")
+        ),
+        &format!(
+            "{}\ndetail = {{ custom = \"Redmond\" }}",
+            category("on-the-lam")
+        ),
     );
     let character = Character::from_toml(&PRIORITY.replacen(allergy, &home, 1)).unwrap();
     assert_eq!(character.check(&rules).texts(), Vec::<String>::new());

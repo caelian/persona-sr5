@@ -1926,6 +1926,27 @@ fn items_are_read_with_rating_amount_and_parts() {
 }
 
 #[test]
+fn a_quality_without_the_name_it_needs_is_refused() {
+    let server = started();
+    let add = |code: &str, detail: Value| {
+        let pick = json!({ "id": "quality/code-of-honor", "parts": { "code": code },
+            "detail": detail });
+        edit(
+            &server,
+            json!([{ "edit": "add-quality", "pick": pick }]),
+            false,
+        )
+    };
+    let error = add("protected-group", Value::Null).unwrap_err();
+    assert!(error.contains("needs a `detail`: Group"), "{error}");
+    add("assassins-creed", Value::Null).unwrap();
+    let unnamed = json!({ "id": "quality/code-of-honor", "parts": { "code": "protected-group" } });
+    let change = json!([{ "edit": "set-quality", "quality": 0, "pick": unnamed }]);
+    let error = edit(&server, change, false).unwrap_err();
+    assert!(error.contains("needs a `detail`: Group"), "{error}");
+}
+
+#[test]
 fn an_unknown_detail_is_refused_and_own_text_is_marked() {
     let server = started();
     let with = |detail: Value| {
