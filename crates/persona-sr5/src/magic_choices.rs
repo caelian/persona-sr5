@@ -66,23 +66,8 @@ pub(super) fn way_chooser(
 /// The free adept powers `character` can still pick.
 fn free_power_lines(rules: &Rules, character: &Character) -> Vec<(String, String)> {
     let free = character.mentor_powers(rules).1;
-    let lines = free.iter().map(|free| {
-        let entry = free.entry;
-        let names: Vec<_> = free
-            .powers
-            .iter()
-            .map(|id| display_name(rules, "adept-powers", id))
-            .collect();
-        let attribute = entry.attribute.map(|a| attribute_name(a).to_owned());
-        let choice = attribute.unwrap_or_else(|| skills_text(rules, &entry.skills));
-        let amount = match (entry.points, entry.level) {
-            (Some(points), _) => tr!("free for {points} PP", points = decimal(points)),
-            (None, Some(level)) => tr!("free, level {level}", level),
-            (None, None) => tr!("free").into(),
-        };
-        (with_choice(names.join(tr!(" or ")), &choice), amount)
-    });
-    lines.collect()
+    let lines = free.iter();
+    lines.map(|free| free_power(rules, free)).collect()
 }
 
 fn tradition_entry<'a>(rules: &'a Rules, character: &Character, id: &str) -> Option<Entry<'a>> {
@@ -195,18 +180,6 @@ fn mentor_entry<'a>(
         sections,
         unmodelled: mentor.unmodelled,
     })
-}
-
-/// "Charisma + Willpower (3) test"
-pub(super) fn mentor_test_text(test: &MentorTest) -> String {
-    let [a, b] = test.attributes;
-    let threshold = test.threshold.map_or(String::new(), |n| format!(" ({n})"));
-    tr!(
-        "{a} + {b}{threshold} test",
-        a = attribute_name(a),
-        b = attribute_name(b),
-        threshold
-    )
 }
 
 /// What the Way costs now.

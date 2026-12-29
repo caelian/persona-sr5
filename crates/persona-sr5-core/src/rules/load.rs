@@ -1211,7 +1211,7 @@ impl Rules {
                         None => problems.push(format!("`{id}` not found in {category}")),
                         Some(parts) => {
                             let (names, kind) = text.parts(category);
-                            for s in names.keys() {
+                            for s in names.keys().chain(text.choice_notes.keys()) {
                                 if !parts.contains(&s.as_str()) {
                                     problems.push(format!("unknown {kind} `{s}`"));
                                 }

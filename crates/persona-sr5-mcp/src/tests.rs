@@ -1276,6 +1276,30 @@ fn edits_of_qualities_and_drakes() {
 }
 
 #[test]
+fn qualities_and_mentors_say_what_they_do() {
+    let server = started();
+    let edits = json!([
+        { "edit": "set-magic-type", "id": "magic-type/adept" },
+        { "edit": "add-quality", "pick": { "id": "quality/exceptional-attribute", "attribute": "agility" } },
+        { "edit": "set-mentor", "id": "mentor/eagle" },
+    ]);
+    edit(&server, edits, false).unwrap();
+    let read = server.desk().read(None).unwrap();
+    let qualities = &read["values"]["qualities"];
+    assert_eq!(qualities[0]["quality"], "Exceptional Attribute (Agility)");
+    assert_eq!(qualities[0]["does"], json!(["Maximum of Agility +1"]));
+    assert_eq!(qualities[1]["mentor"][0], "Advantage: Perception +2 dice");
+    // The Allergy comes with the mentor.
+    assert_eq!(qualities[2]["from"], "Eagle");
+
+    let rules = rules_as_written();
+    let shown = lookup::show(&rules, "mentor-spirits", &["mentor/cat".into()]).unwrap();
+    let does = shown[0]["does"].as_array().unwrap();
+    assert!(does.contains(&json!("As magician: Illusion spells +2 dice")));
+    assert!(does.contains(&json!("As adept: Light Body (free, level 2)")));
+}
+
+#[test]
 fn edits_of_what_an_item_is_like() {
     let server = started();
     let apds = json!({ "id": "ammo/apds", "class": "heavy-pistols" });

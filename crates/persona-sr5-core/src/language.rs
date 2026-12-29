@@ -146,6 +146,11 @@ pub fn grouped(number: u32) -> String {
     text
 }
 
+/// `450,000¥`, with points in German.
+pub fn nuyen(amount: u32) -> String {
+    grouped(amount) + "¥"
+}
+
 /// How many values the text takes.
 #[doc(hidden)]
 pub const fn placeholders(text: &str) -> usize {

@@ -1,4 +1,3 @@
-use super::gear::bonus_texts;
 use super::weapons::{speed_text, vectors_text};
 use super::*;
 

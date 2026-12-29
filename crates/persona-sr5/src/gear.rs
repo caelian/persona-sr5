@@ -1391,15 +1391,6 @@ fn wifi_text(rules: &Rules, pick: &GearPick) -> String {
     }
 }
 
-/// "Reaction +1", "Noticing by sight +2 dice"
-pub(super) fn bonus_texts(rules: &Rules, bonuses: &[SourceBonus]) -> Vec<String> {
-    let texts = bonuses.iter().map(|bonus| {
-        let (to, by) = bonus_text(rules, bonus);
-        format!("{to} {by}").trim_end().to_owned()
-    });
-    texts.collect()
-}
-
 pub(super) fn effects_text(rules: &Rules, pick: &GearPick) -> String {
     let Some(gear) = pick.gear(rules) else {
         return String::new();

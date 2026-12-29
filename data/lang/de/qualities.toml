@@ -168,9 +168,6 @@ source = { book = "book/sr5-de", page = 86 }
 name = "Abhängigkeit"
 source = { book = "book/sr5-de", page = 88 }
 notes = [
-    "Verlangen: leicht einmal im Monat, mittel alle zwei Wochen, schwer jede Woche, ausgebrannt jeden Tag; ohne Schuss eine Entzugsprobe, misslingt sie, Entzug",
-    "Ein Schuss: leicht und mittel 1 Dosis oder Stunde, schwer 2, ausgebrannt mindestens 3",
-    "Eine misslungene Abhängigkeitsprobe erhöht die Schwere um eine Stufe; ausgebrannt senkt sie Konstitution oder Willenskraft, den höheren Wert, und sein Maximum dauerhaft um 1",
     "Zum Abkaufen: so viele Wochen clean bleiben wie der Abhängigkeitswert, dann eine Abhängigkeitsprobe bestehen",
 ]
 
@@ -181,6 +178,24 @@ moderate = "Mittel"
 severe = "Schwer"
 burnout = "Ausgebrannt"
 detail = "Süchtig nach"
+
+["quality/addiction".choice-notes]
+mild = [
+    "Verlangen einmal im Monat: braucht 1 Dosis oder Stunde, sonst eine Entzugsprobe; misslingt sie, Entzug",
+    "Eine misslungene Abhängigkeitsprobe macht sie mittel",
+]
+moderate = [
+    "Verlangen alle zwei Wochen: braucht 1 Dosis oder Stunde, sonst eine Entzugsprobe; misslingt sie, Entzug",
+    "Eine misslungene Abhängigkeitsprobe macht sie schwer",
+]
+severe = [
+    "Verlangen jede Woche: braucht 2 Dosen oder Stunden, sonst eine Entzugsprobe; misslingt sie, Entzug",
+    "Eine misslungene Abhängigkeitsprobe führt zu Ausgebrannt",
+]
+burnout = [
+    "Verlangen jeden Tag: braucht mindestens 3 Dosen oder Stunden, sonst eine Entzugsprobe; misslingt sie, Entzug",
+    "Eine misslungene Abhängigkeitsprobe senkt Konstitution oder Willenskraft, den höheren Wert, und sein Maximum dauerhaft um 1",
+]
 
 ["quality/allergy"]
 name = "Allergie"
@@ -314,7 +329,6 @@ name = "SIN-Mensch"
 source = { book = "book/sr5-de", page = 93 }
 notes = [
     "Hat eine echte SIN und muss sie von Gesetzes wegen senden",
-    "Steuern auf das Bruttoeinkommen: Staatlich und Kriminell 15 %, Eingeschränkte Konzern-SIN 20 %, Konzernbürger 10 %",
 ]
 
 ["quality/sinner-layered".choices]
@@ -324,6 +338,20 @@ criminal = "Kriminell"
 corporate-limited = "Eingeschränkte Konzern-SIN"
 corporate = "Konzernbürger"
 detail = "Aussteller"
+
+["quality/sinner-layered".choice-notes]
+national = [
+    "Steuern: 15 % des Bruttoeinkommens",
+]
+criminal = [
+    "Steuern: 15 % des Bruttoeinkommens",
+]
+corporate-limited = [
+    "Steuern: 20 % des Bruttoeinkommens",
+]
+corporate = [
+    "Steuern: 10 % des Bruttoeinkommens",
+]
 
 ["quality/social-stress"]
 name = "Sozialstress"

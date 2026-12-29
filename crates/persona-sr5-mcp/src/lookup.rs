@@ -1,4 +1,5 @@
-use persona_sr5_core::character::Character;
+use persona_sr5_core::character::{Character, QualityPick};
+use persona_sr5_core::described::{mentor_overview, quality_texts};
 use persona_sr5_core::edit::allowed;
 use persona_sr5_core::names::display_name;
 use persona_sr5_core::rules::Rules;
@@ -98,7 +99,23 @@ pub fn show(rules: &Rules, category: &str, ids: &[String]) -> Result<Value, Stri
         let (id, values) = entries
             .swap_remove(i.ok_or_else(|| format!("no `{id}` in {category}, or named twice"))?);
         let texts = texts(rules, category, &id);
-        Ok(json!({ "id": id, "values": values, "texts": texts }))
+        let mut shown = json!({ "id": id, "values": values, "texts": texts });
+        // In words, as far as it says so without the choices made for it.
+        let does = match category {
+            "qualities" => quality_texts(
+                rules,
+                &QualityPick {
+                    id: id.clone(),
+                    ..Default::default()
+                },
+            ),
+            "mentor-spirits" => mentor_overview(rules, &id),
+            _ => Vec::new(),
+        };
+        if !does.is_empty() {
+            shown["does"] = json!(does);
+        }
+        Ok(shown)
     });
     shown.collect()
 }

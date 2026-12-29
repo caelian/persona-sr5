@@ -418,9 +418,31 @@ C = [
 assert len({c[0] for c in C}) == len(C)
 C.sort()
 
+# These only say when, not which tests: those are told with them.
+TESTS_OPEN = {
+    "allergen-exposure",
+    "at-night-or-in-the-shade",
+    "attuned-area-in-trouble",
+    "chosen-mentor-advantage",
+    "current-tide",
+    "face-not-hidden",
+    "in-combat",
+    "in-daylight-hours",
+    "in-the-attuned-area",
+    "in-withdrawal",
+    "outside-in-daylight",
+    "outside-urban-areas",
+    "residents-of-the-attuned-area",
+    "resisting-attunement",
+    "sitting-on-the-tail",
+    "unsteady-hands-episode",
+}
+assert TESTS_OPEN <= {c[0] for c in C}
+
 rules = ("# Situations a conditional effect applies in (`when` on `dice`, `threshold`, `glitch`).\n"
          "# Such effects are listed next to a pool, never added to it.\n\n")
-write("data/conditions.toml", rules + "\n".join(f'[[condition]]\nid = {q("condition/" + c[0])}\n' for c in C))
+write("data/conditions.toml", rules + "\n".join(
+    f'[[condition]]\nid = {q("condition/" + c[0])}\n' + ("tests-open = true\n" if c[0] in TESTS_OPEN else "") for c in C))
 
 write("data/lang/en/conditions.toml", texts(C, 1, "sr5", kind="condition"))
 write("data/lang/de/conditions.toml", texts(C, 2, "sr5-de", kind="condition"))

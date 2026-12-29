@@ -796,11 +796,6 @@ pub(super) fn parse_nuyen(text: &str) -> Option<u32> {
     digits.then(|| text.parse().ok()).flatten()
 }
 
-/// `450,000¥`, with points in German.
-pub(super) fn nuyen(amount: u32) -> String {
-    grouped(amount) + "¥"
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;

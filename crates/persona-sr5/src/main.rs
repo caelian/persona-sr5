@@ -39,20 +39,20 @@ use persona_sr5_core::character::{
     SkillPick, Source, SourceBonus, SpritePick, Toll, Value, is_mastery, is_way,
     mentor_offers_skill, power_allows_skill, power_cost,
 };
+use persona_sr5_core::described::*;
 use persona_sr5_core::edit::*;
 use persona_sr5_core::files::replace_file;
-use persona_sr5_core::language::{Language, decimal, grouped, in_sentence, text, translated};
+use persona_sr5_core::language::{Language, decimal, in_sentence, nuyen, text, translated};
 use persona_sr5_core::names::*;
 use persona_sr5_core::profiles::*;
 use persona_sr5_core::rules::{
     ANY_SPIRIT, AdeptPower, Attribute, AttributeKind, CORE_BOOK, Dependency, Drake, DrakeAttack,
     DrakePower, Effect, FormTarget, Gear, GearCategory, GearChoice, Grade, KnowledgeSkill,
     Legality, LimbPlace, Limit, MagicOption, MagicType, MatrixAttribute, MatrixTest, MentorKind,
-    MentorSpirit, MentorTest, PoolTarget, PowerChoice, PriorityRow, Quality, QualityKind,
-    Repeatable, ResonanceTest, Rules, Skill, SkillCategory, SkillRef, SkillSet, Spell,
-    SpellCategory, SpellDamage, SpellRange, SpellRule, SpellVersion, Sprite, Stat, Test, Tradition,
-    chooses_dependency, chooses_group, chooses_limit, chooses_matrix_action, chooses_skill,
-    chooses_spirit, data_dir,
+    MentorSpirit, PowerChoice, PriorityRow, Quality, QualityKind, Repeatable, ResonanceTest, Rules,
+    Skill, SkillCategory, Spell, SpellCategory, SpellDamage, SpellRange, SpellRule, SpellVersion,
+    Sprite, Stat, Test, Tradition, chooses_dependency, chooses_group, chooses_limit,
+    chooses_matrix_action, chooses_skill, chooses_spirit, data_dir,
 };
 use persona_sr5_core::tr;
 
