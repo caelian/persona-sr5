@@ -12,7 +12,7 @@ use persona_sr5_core::character::{
     Stricture, WeaponModification, is_way, unknown_detail,
 };
 use persona_sr5_core::edit::{self, gear, qualities};
-use persona_sr5_core::names::listed_specialization;
+use persona_sr5_core::names::{choice_name, listed_specialization};
 use persona_sr5_core::profiles::Profiles;
 use persona_sr5_core::rules::{
     Attribute, CORE_BOOK, Gear, GearCategory, GearChoice, Grade, LifestyleCategory, LimbPlace,
@@ -1571,6 +1571,10 @@ fn plain_quality<'a>(rules: &'a Rules, pick: &QualityPick) -> Result<&'a Quality
     };
     if let Some(edit) = own_edit {
         return Err(format!("use {edit} for quality `{id}`"));
+    }
+    if pick.lacks_detail(quality) {
+        let what = choice_name(rules, "qualities", id, "detail");
+        return Err(format!("quality `{id}` needs a `detail`: {what}"));
     }
     Ok(quality)
 }

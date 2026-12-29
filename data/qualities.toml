@@ -331,8 +331,8 @@ effects = [{ modify = { stat = "notoriety", by = 3 } }]
 [[quality]]
 id = "quality/code-of-honor"
 kind = "negative"
-karma = 15
-detail = true
+# The group is any the gamemaster accepts; other codes than the printed ones are house rules.
+karma-parts.code = [{ id = "protected-group", karma = 15, detail = true }, { id = "assassins-creed", karma = 15 }, { id = "warriors-code", karma = 15 }]
 
 [[quality]]
 id = "quality/codeblock"

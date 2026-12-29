@@ -370,7 +370,7 @@ fn karma_part_dice() {
         let picks = format!(
             "\n[[quality]]\nid = \"quality/resistance-to-pathogens-toxins\"\n\
              parts = {{ resists = \"{resists}\" }}\n\
-             \n[[quality]]\nid = \"quality/home-ground\"\nparts = {{ category = \"{category}\" }}\n"
+             \n[[quality]]\nid = \"quality/home-ground\"\nparts = {{ category = \"{category}\" }}\ndetail = {{ custom = \"Redmond\" }}\n"
         );
         Character::from_toml(&format!("{BRICK}{picks}")).unwrap()
     };
@@ -488,7 +488,7 @@ fn notoriety_and_chosen_limits() {
     let picks = concat!(
         "\n[[quality]]\nid = \"quality/bad-rep\"\n",
         "\n[[quality]]\nid = \"quality/lucky\"\n",
-        "\n[[quality]]\nid = \"quality/sinner-layered\"\nparts = { sin = \"criminal\" }\n",
+        "\n[[quality]]\nid = \"quality/sinner-layered\"\nparts = { sin = \"criminal\" }\ndetail = { custom = \"UCAS\" }\n",
         "\n[[quality]]\nid = \"quality/indomitable\"\nrating = 3\nlimits = { physical = 2, social = 1 }\n",
     );
     let character = with(picks);
@@ -1248,7 +1248,7 @@ fn tradition_free_qualities() {
     let shaman = character(
         "magic-type/magician",
         "tradition/shamanic-traditionalist",
-        &quality("quality/code-of-honor"),
+        &(quality("quality/code-of-honor") + "parts = { code = \"warriors-code\" }\n"),
     );
     assert_eq!((costs(&shaman), warnings(&shaman)), ((0, 0), vec![]));
 

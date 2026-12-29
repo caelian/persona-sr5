@@ -445,7 +445,8 @@ impl Rules {
         let qualities = self.qualities.iter().map(|q| {
             let options = q.karma_parts.values().flatten().map(|o| &*o.id);
             let parts = q.karma_parts.keys().map(String::as_str).chain(options);
-            let detail = q.detail.then_some("detail");
+            let by_option = q.karma_parts.values().flatten().any(|o| o.detail);
+            let detail = (q.detail || by_option).then_some("detail");
             let details = q.details.iter().map(String::as_str);
             (
                 ("qualities", &*q.id),
@@ -815,6 +816,7 @@ impl Rules {
             let details = power.details.iter().map(|id| PartOption {
                 id: id.clone(),
                 karma: 0,
+                detail: false,
             });
             let parts = BTreeMap::from([("detail".to_owned(), details.collect())]);
             let effects = &power.effects;

@@ -590,6 +590,9 @@ impl Character {
             if let Some(id) = pick.unknown_detail(rules) {
                 errors.add(area(), tr!("{name}: unknown detail `{id}`", name, id));
             }
+            if pick.lacks_detail(quality) {
+                errors.add(area(), tr!("{name}: needs a detail", name));
+            }
             match (chooses_group(&quality.effects), &pick.group) {
                 (true, None) => errors.add(area(), tr!("{name}: needs a skill group", name)),
                 (false, Some(_)) => errors.add(area(), tr!("{name}: takes no skill group", name)),

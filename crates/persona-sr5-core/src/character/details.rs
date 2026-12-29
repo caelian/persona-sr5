@@ -1,7 +1,7 @@
 //! What a `detail` can be chosen from; anything else is the player's own text.
 
 use super::*;
-use crate::rules::{Gear, GearChoice, Weapon};
+use crate::rules::{Gear, GearChoice, Quality, Weapon};
 
 impl Rules {
     /// What the exotic skill can be for: the weapons used with it, also natural ones, which
@@ -112,6 +112,12 @@ impl QualityPick {
 
     pub fn unknown_detail(&self, rules: &Rules) -> Option<&str> {
         unknown_detail(&self.listed_details(rules), self.detail.as_ref())
+    }
+
+    /// Whether it leaves out what the quality has to name, such as the allergen.
+    pub fn lacks_detail(&self, quality: &Quality) -> bool {
+        let named = self.detail.as_ref();
+        quality.takes_detail(&self.parts) && named.is_none_or(|d| d.stored().trim().is_empty())
     }
 
     pub(super) fn update_details(&mut self, rules: &Rules) {

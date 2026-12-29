@@ -478,6 +478,7 @@ rating = 2
 [[quality]]
 id = "quality/allergy"
 parts = { prevalence = "common", severity = "mild" }
+detail = { custom = "Pollen" }
 "#;
 
 fn converted(rules: &Rules, text: &str, sum_to_ten: bool) -> Character {

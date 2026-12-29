@@ -63,7 +63,9 @@ fn the_kind_is_chosen_where_the_books_print_none() {
     let kind = "dependency = \"physiological\"";
     let problems = |to: &str| addict("mild", to, "").check(&rules).texts();
     assert_eq!(problems(&to("addiction/alcohol")).len(), 1);
-    assert_eq!(problems("").len(), 1);
+    // What it is to is missing too.
+    assert_eq!(problems("").len(), 2);
+    assert_eq!(problems(kind).len(), 1);
     for of in ["addiction/alcohol", "cyber/skillwires", "Gambling"] {
         let to = format!("{}\n{kind}", to(of));
         assert_eq!(problems(&to), Vec::<String>::new(), "{of}");

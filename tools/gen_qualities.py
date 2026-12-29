@@ -194,7 +194,8 @@ q("astral-beacon", N, "karma = 10", ("Astral Beacon", 78), ("Astrales Leuchtfeue
   requires=MAGIC)
 q("bad-luck", N, "karma = 12", ("Bad Luck", 79), ("Unglück", 95))
 q("bad-rep", N, "karma = 7", ("Bad Rep", 79), ("Berüchtigt", 89))
-q("code-of-honor", N, "karma = 15", ("Code of Honor", 79), ("Ehrenkodex", 89))
+# The group is any the gamemaster accepts; other codes than the printed ones are house rules.
+q("code-of-honor", N, 'karma-parts.code = [{ id = "protected-group", karma = 15, detail = true }, { id = "assassins-creed", karma = 15 }, { id = "warriors-code", karma = 15 }]', ("Code of Honor", 79), ("Ehrenkodex", 89))
 q("codeblock", N, "karma = 10", ("Codeblock", 80), ("Programmierniete", 92),
   extra='''# Not on actions the character is never likely to take (Core p.80 / GRW p.92):
 # left to the GM, not checked.
@@ -832,7 +833,11 @@ CHOICES = {
         ("corporate", "Corporate", "Konzernbürger"), ("detail", "Issuer", "Aussteller")],
     "volks-sin": [("sin", "SIN", "SIN"), ("normal", "Normal", "Normal"),
                   ("criminal", "Criminal", "Kriminell")],
-    "code-of-honor": [("detail", "Code", "Kodex")],
+    "code-of-honor": [
+        ("code", "Code", "Kodex"), ("protected-group", "Protected group", "Geschützte Gruppe"),
+        ("assassins-creed", "Assassin's Creed", "Credo des Assassinen"),
+        ("warriors-code", "Warrior's Code", "Kriegerkodex"),
+        ("detail", "Group", "Gruppe")],
     "distinctive-style": [("detail", "Style", "Stil"), ("glamour", "Glamour", "Feenglanz")],
     "scorched": [
         ("detail", "Effect", "Auswirkung"),
@@ -848,6 +853,7 @@ CHOICES = {
     "practice-practice-practice": [("detail", "Skill", "Fertigkeit")],
 }
 TAKES_DETAIL = {id for id, names in CHOICES.items() if any(name[0] == "detail" for name in names)}
+TAKES_DETAIL -= {"code-of-honor"}  # only with one of its options
 
 # What no value shows, in our own words; line by line the same in German.
 NOTES = {
@@ -866,7 +872,6 @@ NOTES = {
     "astral-beacon": ["The character's astral signatures last twice as long", "Others have a threshold 1 lower to assense them"],
     "bad-luck": ["Roll 1D6 when using Edge: on a 1 the point is spent, but does the exact opposite", "Strikes only once per game session; after that there is no roll"],
     "bad-rep": ["This Notoriety only goes away once its cause is resolved; only then can the quality be bought off"],
-    "code-of-honor": ["Protecting a group: when anyone tries to kill a member, Charisma + Willpower (4) test; on a failure the character has to stop it at once", "Only nonlethal means against the group; the gamemaster rolls 1D6 each time, and a 1 brings a complication", "Each member killed: 1 Karma less for the adventure. Each one left alive who can remember the character: Public Awareness +1", "Assassin's Creed instead: 1 Karma less and Public Awareness +1 for each unpaid or unintended killing", "Warrior's Code instead: 1 Karma less for each unarmed or defenseless person killed or left to be killed"],
     "combat-paralysis": ["In the first Combat Turn the Initiative Score is halved (rounded down), in astral and Matrix combat too"],
     "dependents": ["Long-term projects take 50% longer too"],
     "elf-poser": ["Can pass for an elf and so avoid the Social modifiers for not being one", "An elf who finds out is likely to be hostile; prejudiced humans may see a traitor"],
@@ -913,7 +918,6 @@ NOTES_DE = {
     "astral-beacon": ["Astrale Signaturen des Charakters halten doppelt so lange", "Andere haben einen um 1 niedrigeren Schwellenwert, um sie zu askennen"],
     "bad-luck": ["Beim Einsatz von Edge 1W6 würfeln: bei einer 1 ist der Punkt ausgegeben, bewirkt aber das genaue Gegenteil", "Tritt nur einmal pro Spielsitzung ein; danach wird nicht mehr gewürfelt"],
     "bad-rep": ["Dieser Schlechte Ruf verschwindet erst, wenn seine Ursache beseitigt ist; erst dann lässt sich der Nachteil abkaufen"],
-    "code-of-honor": ["Schutz einer Gruppe: will jemand ein Mitglied töten, Probe auf Charisma + Willenskraft (4); misslingt sie, muss der Charakter sofort einschreiten", "Gegen die Gruppe nur nichttödliche Mittel; der Spielleiter würfelt jedes Mal 1W6, bei einer 1 gibt es eine Komplikation", "Jedes getötete Mitglied: 1 Karma weniger für den Run. Jedes überlebende, das sich an den Charakter erinnern kann: Prominenz +1", "Stattdessen Credo des Assassinen: 1 Karma weniger und Prominenz +1 für jeden unbezahlten oder unabsichtlichen Mord", "Stattdessen Kriegerkodex: 1 Karma weniger für jede unbewaffnete oder wehrlose Person, die der Charakter tötet oder töten lässt"],
     "combat-paralysis": ["In der ersten Kampfrunde wird das Initiativeergebnis halbiert (abgerundet), auch im Astral- und Matrixkampf"],
     "dependents": ["Auch Langzeitprojekte dauern 50 % länger"],
     "elf-poser": ["Kann als Elf durchgehen und so Soziale Modifikatoren für Nicht-Elfen umgehen", "Ein Elf, der es herausfindet, wird wahrscheinlich feindselig; Menschen mit Vorurteilen sehen womöglich einen Verräter"],
@@ -954,6 +958,11 @@ def by_sin(taxes):
     return {sin: [taxes.format(n)] for sin, n in {"national": 15, "criminal": 15, "corporate-limited": 20, "corporate": 10}.items()}
 FORGETS = ["After slotting a BTL chip: forgets it and makes another Withdrawal Test at once; on a failure craving and withdrawal are back", "After meeting IC: Memory test with a threshold 1 higher; on a failure gaps in memory"]
 CHOICE_NOTES = {
+    "code-of-honor": {
+        "protected-group": ["When anyone tries to kill a member of the group: Charisma + Willpower (4) test; on a failure the character has to stop it at once", "Only nonlethal means against the group; the gamemaster rolls 1D6 each time, and a 1 brings a complication", "Each member killed: 1 Karma less for the adventure. Each one left alive who can remember the character: Public Awareness +1"],
+        "assassins-creed": ["1 Karma less and Public Awareness +1 for each unpaid or unintended killing"],
+        "warriors-code": ["1 Karma less for each unarmed or defenseless person killed or left to be killed"],
+    },
     "home-ground": {
         "astral-acclimation": ["Ignores up to 2 points of background count there"],
         "you-know-a-guy": ["People from there are friendly toward the character, unless given a reason not to be", "Street Cred +2 when negotiating with them"],
@@ -989,6 +998,11 @@ CHOICE_NOTES = {
 }
 FORGETS_DE = ["Nach einem BTL-Chip: vergisst ihn und legt sofort eine weitere Entzugsprobe ab; misslingt sie, sind Verlangen und Entzug wieder da", "Nach Begegnung mit IC: Erinnerungsprobe mit um 1 höherem Schwellenwert; misslingt sie, Gedächtnislücken"]
 CHOICE_NOTES_DE = {
+    "code-of-honor": {
+        "protected-group": ["Will jemand ein Mitglied der Gruppe töten: Probe auf Charisma + Willenskraft (4); misslingt sie, muss der Charakter sofort einschreiten", "Gegen die Gruppe nur nichttödliche Mittel; der Spielleiter würfelt jedes Mal 1W6, bei einer 1 gibt es eine Komplikation", "Jedes getötete Mitglied: 1 Karma weniger für den Run. Jedes überlebende, das sich an den Charakter erinnern kann: Prominenz +1"],
+        "assassins-creed": ["1 Karma weniger und Prominenz +1 für jeden unbezahlten oder unabsichtlichen Mord"],
+        "warriors-code": ["1 Karma weniger für jede unbewaffnete oder wehrlose Person, die der Charakter tötet oder töten lässt"],
+    },
     "home-ground": {
         "astral-acclimation": ["Ignoriert dort bis zu 2 Punkte Hintergrundstrahlung"],
         "you-know-a-guy": ["Leute von dort sind dem Charakter freundlich gesinnt, solange er es sich nicht verdirbt", "Straßenruf +2 bei Verhandlungen mit ihnen"],

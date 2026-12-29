@@ -309,16 +309,26 @@ notes = [
 ["quality/code-of-honor"]
 name = "Code of Honor"
 source = { book = "book/sr5", page = 79 }
-notes = [
-    "Protecting a group: when anyone tries to kill a member, Charisma + Willpower (4) test; on a failure the character has to stop it at once",
-    "Only nonlethal means against the group; the gamemaster rolls 1D6 each time, and a 1 brings a complication",
-    "Each member killed: 1 Karma less for the adventure. Each one left alive who can remember the character: Public Awareness +1",
-    "Assassin's Creed instead: 1 Karma less and Public Awareness +1 for each unpaid or unintended killing",
-    "Warrior's Code instead: 1 Karma less for each unarmed or defenseless person killed or left to be killed",
-]
 
 ["quality/code-of-honor".choices]
-detail = "Code"
+code = "Code"
+protected-group = "Protected group"
+assassins-creed = "Assassin's Creed"
+warriors-code = "Warrior's Code"
+detail = "Group"
+
+["quality/code-of-honor".choice-notes]
+protected-group = [
+    "When anyone tries to kill a member of the group: Charisma + Willpower (4) test; on a failure the character has to stop it at once",
+    "Only nonlethal means against the group; the gamemaster rolls 1D6 each time, and a 1 brings a complication",
+    "Each member killed: 1 Karma less for the adventure. Each one left alive who can remember the character: Public Awareness +1",
+]
+assassins-creed = [
+    "1 Karma less and Public Awareness +1 for each unpaid or unintended killing",
+]
+warriors-code = [
+    "1 Karma less for each unarmed or defenseless person killed or left to be killed",
+]
 
 ["quality/codeblock"]
 name = "Codeblock"

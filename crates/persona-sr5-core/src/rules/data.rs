@@ -343,6 +343,15 @@ fn one_or_more<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Vec<String>, D:
 }
 
 impl Quality {
+    /// Whether a pick with these `parts` has to name something as its `detail`.
+    pub fn takes_detail(&self, parts: &BTreeMap<String, String>) -> bool {
+        self.detail
+            || parts.iter().any(|(part, chosen)| {
+                let options = self.karma_parts.get(part).into_iter().flatten();
+                options.into_iter().any(|o| o.detail && o.id == *chosen)
+            })
+    }
+
     /// Whether `parts` names one option for each karma part.
     pub fn parts_valid(&self, parts: &BTreeMap<String, String>) -> bool {
         parts.len() == self.karma_parts.len()
@@ -649,6 +658,9 @@ pub enum QualityKind {
 pub struct PartOption {
     pub id: String,
     pub karma: u16,
+    /// Only with this option the pick's `detail` names something; see `Quality::detail`.
+    #[serde(default)]
+    pub detail: bool,
 }
 
 /// What a contact is, such as a fixer.
