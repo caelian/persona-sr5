@@ -51,7 +51,8 @@ fn theme(trade, night) {
 
 // `page`; `dark` on bars, plates and stickers; `panel` on panels. `lead` begins a bar: its ground
 // and what stands on it; `edge` is around a bar, and `deep` the accent on metal. `art` is how strong the
-// artwork is, in percent: in the open, and behind text. `is_night` colors the paper.
+// artwork is, in percent: in the open, and behind text. `is_night` colors the paper,
+// `is_ink` is for greys.
 pub fn themes(trade, look) {
     if look == "ink" {
         return ink();
@@ -61,7 +62,7 @@ pub fn themes(trade, look) {
     let dark = theme(trade, true);
     let panel = theme(trade, true);
     panel.tint = panel.ground;
-    #{ page, dark, panel, lead: (page.accent, page.on_accent), edge: dark.accent, deep: trade.day.0, art: if is_night { (60.0, 8.0) } else { (50.0, 5.0) }, is_night }
+    #{ page, dark, panel, lead: (page.accent, page.on_accent), edge: dark.accent, deep: trade.day.0, art: if is_night { (60.0, 8.0) } else { (50.0, 5.0) }, is_night, is_ink: false }
 }
 
 fn ink() {
@@ -90,5 +91,5 @@ fn ink() {
     dark.ground = 0;
     let panel = page();
     panel.band = 0xffffff;
-    #{ page: page(), dark, panel, lead: (0xffffff, 0), edge: 0, deep: 0, art: (20.0, 0.0), is_night: false }
+    #{ page: page(), dark, panel, lead: (0xffffff, 0), edge: 0, deep: 0, art: (20.0, 0.0), is_night: false, is_ink: true }
 }

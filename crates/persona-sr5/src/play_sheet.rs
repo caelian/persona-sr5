@@ -16,6 +16,7 @@ use std::fmt::Display;
 mod archetype;
 mod gear;
 mod matrix;
+mod profile;
 mod rule_cards;
 mod sheet;
 mod spirits;
@@ -406,10 +407,11 @@ mod tests {
             "id = \"drug/jazz\"",
             "id = \"medical/stim-patch\"\nrating = 2",
             "id = \"tool/crowbar\"",
+            "id = \"identity/fake-sin\"\nrating = 4\ndetail = \"Jane\"\nwith = [{ id = \"identity/fake-license\", rating = 3, detail = \"firearms\" }]",
         ] {
             character.gear.push(toml::from_str(device).unwrap());
         }
-        character.rules = toml::from_str("books = [\"book/rg\"]").unwrap();
+        character.rules = toml::from_str("books = [\"book/rg\", \"book/rf\"]").unwrap();
         for id in ["skill/pistols", "skill/summoning", "skill/binding"] {
             character.skills.push(SkillPick {
                 id: id.into(),
@@ -419,7 +421,17 @@ mod tests {
         }
         let allergy =
             "id = \"quality/allergy\"\nparts = { prevalence = \"common\", severity = \"mild\" }";
-        character.qualities = vec![toml::from_str(allergy).unwrap()];
+        let sinner = "id = \"quality/sinner-layered\"\nparts.sin = \"national\"";
+        character.qualities = [allergy, sinner].map(|q| toml::from_str(q).unwrap()).into();
+        // Nothing is told of the second one.
+        let unknown = Contact {
+            connection: 0,
+            loyalty: 0,
+            ..contact("")
+        };
+        character.contacts = vec![contact("Fixer"), unknown];
+        let low = "id = \"lifestyle/low\"\nname = \"Attic\"";
+        character.lifestyles = vec![toml::from_str(low).unwrap()];
         // By itself, as the sheet has a dracoform only for a character without errors.
         let mut drake = persona_sr5_core::edit::new_character(&rules, None).unwrap();
         drake.attributes.insert(Attribute::Magic, 1);
@@ -483,6 +495,9 @@ mod tests {
                     "Supplies",
                     "Equipment",
                     "Profile",
+                    "Contacts",
+                    "Identities",
+                    "Lifestyle",
                 ] {
                     assert!(titles.contains(&tr(chapter)), "{chapter}: {titles:?}");
                 }

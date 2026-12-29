@@ -1,0 +1,208 @@
+//! Who the character is to others: reputation, identities and homes.
+
+use super::sheet::{Line, known_gear, line, times_text};
+use super::*;
+use persona_sr5_core::character::LifestylePick;
+use persona_sr5_core::rules::LifestyleCategory;
+
+pub(super) const FAKE_SIN: &str = "identity/fake-sin";
+
+#[derive(Debug, PartialEq, Serialize)]
+pub(super) struct Reputation {
+    street_cred: i64,
+    notoriety: u8,
+}
+
+#[derive(Debug, PartialEq, Serialize)]
+pub(super) struct Identity {
+    /// "SIN: National", "Fake SIN"
+    kind: String,
+    /// Who issued a real one, or whose a fake one is.
+    name: String,
+    /// `None` for a real one.
+    rating: Option<u8>,
+    licenses: Vec<License>,
+}
+
+#[derive(Debug, PartialEq, Serialize)]
+struct License {
+    name: String,
+    rating: u8,
+}
+
+#[derive(Debug, Serialize)]
+pub(super) struct Home {
+    /// "Low"
+    lifestyle: String,
+    /// What the player calls it.
+    name: Option<String>,
+    /// "2,000¥ a month", "3 months paid"
+    costs: Vec<String>,
+    options: Vec<String>,
+    /// Without Run Faster there are none.
+    levels: Vec<Level>,
+}
+
+#[derive(Debug, Serialize)]
+struct Level {
+    label: &'static str,
+    level: i16,
+    about: Vec<String>,
+}
+
+impl Reputation {
+    pub(super) fn of(rules: &Rules, character: &Character) -> Self {
+        let earned = character.career.as_ref().map_or(0, |c| c.karma_earned());
+        Self {
+            // Core p.368, GRW p.371.
+            street_cred: earned / 10,
+            notoriety: character.derived(rules).notoriety,
+        }
+    }
+}
+
+pub(super) fn identities(rules: &Rules, character: &Character) -> Vec<Identity> {
+    let sinner = "quality/sinner-layered";
+    let real = character.qualities.iter().filter(|q| q.id == sinner);
+    let real = real.map(|pick| {
+        let named = |choice: &str| choice_name(rules, "qualities", sinner, choice);
+        let of = pick.parts.get("sin").map(|kind| named(kind));
+        Identity {
+            kind: [Some(named("sin")), of]
+                .into_iter()
+                .flatten()
+                .collect::<Vec<_>>()
+                .join(": "),
+            name: pick.detail.clone().unwrap_or_default(),
+            rating: None,
+            licenses: Vec::new(),
+        }
+    });
+    let name = |pick: &GearPick| {
+        let name = gear_detail(rules, pick).unwrap_or_default();
+        times_text(name, pick.amount(rules))
+    };
+    let fakes = known_gear(rules, character).filter(|(_, gear)| gear.id == FAKE_SIN);
+    let fakes = fakes.map(|(pick, _)| Identity {
+        kind: display_name(rules, "gear", FAKE_SIN),
+        name: name(pick),
+        rating: Some(pick.rating.unwrap_or(1)),
+        licenses: pick
+            .with
+            .iter()
+            .map(|license| License {
+                name: name(license),
+                rating: license.rating.unwrap_or(1),
+            })
+            .collect(),
+    });
+    real.chain(fakes).collect()
+}
+
+pub(super) fn homes(rules: &Rules, character: &Character) -> Vec<Home> {
+    let costs = character.lifestyle_costs(rules);
+    let homes = character.lifestyles.iter().zip(&costs);
+    let homes = homes.map(|(pick, cost)| {
+        let paid = counted(pick.months.into(), tr!("month"), tr!("months"));
+        let levels = LifestyleCategory::ALL.map(|category| {
+            let (short, about) = category_text(rules, character, pick, category);
+            Level {
+                label: category.name(),
+                level: pick.level(rules, category).level.max(0),
+                about: std::iter::once(short)
+                    .chain(about.lines().map(str::to_owned))
+                    .collect(),
+            }
+        });
+        Home {
+            lifestyle: display_name(rules, "lifestyles", &pick.id),
+            name: Some(pick.name.clone()).filter(|name| !name.is_empty()),
+            costs: match pick.permanent {
+                true => vec![tr!("permanent").into()],
+                false => vec![a_month(cost.month), tr!("{months} paid", months = paid)],
+            },
+            options: home_options(rules, pick),
+            levels: if advanced(character) {
+                levels.into()
+            } else {
+                Vec::new()
+            },
+        }
+    });
+    homes.collect()
+}
+
+/// The options and entertainments of a home.
+pub(super) fn home_options(rules: &Rules, pick: &LifestylePick) -> Vec<String> {
+    let options = pick.options.iter();
+    let options = options.map(|id| display_name(rules, "lifestyle-options", id));
+    let fun = pick.entertainments.iter();
+    options
+        .chain(fun.map(|e| entertainment_label(rules, e)))
+        .collect()
+}
+
+/// What has to be paid besides the homes.
+pub(super) fn expenses(rules: &Rules, character: &Character) -> Vec<Line> {
+    let all = super::super::lifestyles::expenses(rules, character).into_iter();
+    all.map(|(label, cost)| line(label, a_month(cost)))
+        .collect()
+}
+
+fn a_month(cost: u32) -> String {
+    tr!("{label} a month", label = nuyen(cost))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn identities_have_their_licenses() {
+        let (rules, mut character) = with_gear(
+            r#"gear = [{ id = "identity/fake-sin", rating = 4, detail = "Jane Doe", with = [
+                { id = "identity/fake-license", rating = 3, detail = "Possession of firearms" }] }]"#,
+        );
+        let sinner = "id = \"quality/sinner-layered\"\ndetail = \"UCAS\"\nparts.sin = \"criminal\"";
+        character.qualities = vec![toml::from_str(sinner).unwrap()];
+        let [real, fake] = &identities(&rules, &character)[..] else {
+            panic!("not two")
+        };
+        assert_eq!((&*real.kind, &*real.name), ("SIN: Criminal", "UCAS"));
+        assert_eq!((&*fake.name, fake.rating), ("Jane Doe", Some(4)));
+        let license = &fake.licenses[0];
+        assert_eq!(
+            (&*license.name, license.rating),
+            ("Possession of firearms", 3)
+        );
+        // A criminal SIN is known.
+        assert_eq!(Reputation::of(&rules, &character).notoriety, 1);
+    }
+
+    #[test]
+    fn street_cred_is_a_tenth_of_all_karma() {
+        let (rules, mut character) = rules_and_human();
+        assert_eq!(Reputation::of(&rules, &character).street_cred, 0);
+        character.career = Some(persona_sr5_core::character::Career {
+            created: Box::new(character.clone()),
+            log: Vec::new(),
+        });
+        persona_sr5_core::edit::add_reward(&mut character, "Run".into(), 29, 0);
+        assert_eq!(Reputation::of(&rules, &character).street_cred, 2);
+    }
+
+    #[test]
+    fn homes_have_levels_with_run_faster() {
+        let (rules, mut character) = rules_and_human();
+        let low = "id = \"lifestyle/low\"\nname = \"Attic\"\nmonths = 2";
+        character.lifestyles = vec![toml::from_str(low).unwrap()];
+        let home = homes(&rules, &character).remove(0);
+        assert_eq!(home.costs, ["2,000¥ a month", "2 months paid"]);
+        assert_eq!(home.name.as_deref(), Some("Attic"));
+        assert!(home.levels.is_empty());
+        character.rules = toml::from_str("books = [\"book/rf\"]").unwrap();
+        let home = homes(&rules, &character).remove(0);
+        assert_eq!(home.levels.len(), 3);
+        assert_eq!(home.levels[0].about[0], "Fatigue 2S");
+    }
+}

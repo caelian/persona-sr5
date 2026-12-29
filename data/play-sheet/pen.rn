@@ -173,6 +173,15 @@ pub fn board(c, theme, mark, x, top, width, foot) {
     });
 }
 
+// The same with paper on it, from `top` on.
+pub fn paper_on_board(c, themes, x, y, width, foot, top) {
+    board(c, themes.panel, c.mark(), x, y, width, foot);
+    let l = x - 3.0;
+    let r = x + width + 3.0;
+    let b = foot - 4.0;
+    c.polygon([(l, top), (r, top), (r, b), (l + 7.0, b), (l, b - 7.0)], #{ fill: themes.page.inner });
+}
+
 // Labels with their values one after the other; returns their height.
 pub fn inline(c, theme, cells, x, y, room, draw) {
     let label_style = letters("regular", 7.4, theme.muted);

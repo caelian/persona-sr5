@@ -689,3 +689,90 @@ switch = "Active: Simple Action to activate one, Free Action to end it"
 one = "One each: Only one focus adds its Force to a test"
 end = "End: All end if you pass out; one that you lose ends as well"
 addiction = "Addiction: More active Force than {safe-force} risks focus addiction"
+
+["rule-card/street-cred"]
+name = "Street Cred"
+source = { book = "book/sr5", page = 368 }
+
+["rule-card/street-cred".choices]
+limit = "Limit: Raises your Social limit where your name is known"
+notoriety = "Clear your name: Give up 2 for good to remove 1 Notoriety"
+
+["rule-card/notoriety"]
+name = "Notoriety"
+source = { book = "book/sr5", page = 368 }
+
+["rule-card/notoriety".choices]
+help = "Help: The higher, the less contacts and others in the shadows want to help you"
+
+["rule-card/public-awareness"]
+name = "Public Awareness"
+source = { book = "book/sr5", page = 369 }
+
+["rule-card/public-awareness".choices]
+0 = "0–3: Known to the shadows only"
+4 = "4–6: Known to those who watch the shadows"
+7 = "7–9: Known to journalists, police, officials"
+10 = "10+: Known to everyone"
+
+["rule-card/fake-sin"]
+name = "Fake SIN"
+source = { book = "book/sr5", page = 363 }
+
+["rule-card/fake-sin".choices]
+1 = "1: Anyone's data: age, nation and sex may not fit"
+2 = "2: Rough fit: the sex is right, age and nation nearly"
+3 = "3: Sex, age and nation fit; the rest is plainly made up"
+4 = "4: Sex, age and nation fit; survives a quick look"
+5 = "5: All of it fits, with the biometrics and samples of someone else"
+6 = "6: A second life: fitting biometrics with samples, and a believable history"
+
+["rule-card/checking-a-fake"]
+name = "When a fake is checked"
+source = { book = "book/sr5", page = 364 }
+
+["rule-card/checking-a-fake".choices]
+test = "Test: The system rolls twice its Device Rating; its hits count against the rating of the SIN or license"
+fewer = "Fewer hits than the rating: No problem"
+equal = "As many: Something seems odd, the operator is told to look closer"
+more = "More: Exposed, and burned. Every further use in that country fails"
+
+["rule-card/connection"]
+name = "Connection"
+source = { book = "book/sr5", page = 387 }
+
+["rule-card/connection".choices]
+1 = "1: Knows no one who matters"
+2 = "2: Has a friend or two"
+3 = "3: Has a few friends"
+4 = "4: Has a say in the neighborhood"
+5 = "5: Has a say in the city"
+6 = "6: Known across the state"
+7 = "7: Known across the nation"
+8 = "8: Known in several states"
+9 = "9: Known on the continent"
+10 = "10: Known worldwide"
+11 = "11: Known worldwide, high up"
+12 = "12: A global power"
+
+["rule-card/loyalty"]
+name = "Loyalty"
+source = { book = "book/sr5", page = 387 }
+
+["rule-card/loyalty".choices]
+1 = "1: strictly business"
+2 = "2: business with respect"
+3 = "3: an acquaintance of yours"
+4 = "4: a friend of yours"
+5 = "5: stands by you"
+6 = "6: a friend for life"
+
+["rule-card/asking-a-contact"]
+name = "Asking a contact"
+source = { book = "book/sr5", page = 389 }
+
+["rule-card/asking-a-contact".choices]
+reach = "To reach one: 2D6, at least as high as the Connection"
+price = "Price: Information costs about Connection × 100¥, goods or services up to Connection × 1,000¥; friends take up to Loyalty × 10% off"
+haggling = "Haggling: Negotiation + CHA [Social]{negotiation}, and as many more dice as the Loyalty; each net hit is 10%"
+favors = "Favors: Rated up to the Loyalty they are granted, others take a Negotiation Test; you owe one in return"

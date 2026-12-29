@@ -1,7 +1,7 @@
 // The persona with what it can do, and the devices of the character in the Matrix.
 
 use crate::look::FRAME;
-use crate::pen::{board, boxes_in, boxes_width, centered, fitted, headline, hexagon, in_two, letters, line, mix, monitor, monitor_height, note, noted, right, tracked};
+use crate::pen::{board, paper_on_board, boxes_in, boxes_width, centered, fitted, headline, hexagon, in_two, letters, line, mix, monitor, monitor_height, note, noted, right, tracked};
 use crate::{flow, tables, words};
 
 const LINE = 9.8;
@@ -40,11 +40,6 @@ pub fn chapter(c, sheet, pages) {
         sections,
         ornament: traces,
     }
-}
-
-// The rule card of this name; the app has it for everyone.
-fn card(own, id) {
-    own.rules.matrix.iter().find(|card| card.id == id).unwrap()
 }
 
 // By skill; the limit keeps its name, since what fails and what is illegal depends on it.
@@ -88,7 +83,7 @@ fn asked(c, own, matrix) {
         (test.label, `${test.dice.total}`, told)
     }).collect::<Vec>();
     e.ways = matrix.ways.iter().enumerate().map(|(i, way)| {
-        let about = card(own, way.id);
+        let about = words::card(own.rules.matrix, way.id);
         let told = about.remarks.clone();
         if i == 0 {
             told.extend(matrix.lacks.clone());
@@ -96,7 +91,7 @@ fn asked(c, own, matrix) {
         (about.name, way.initiative.replace(" ", ""), told)
     }).collect::<Vec>();
     if ["attack", "sleaze"].iter().any(|key| words::shown(matrix, key).unwrap_or("0") != "0") {
-        e.illegal = Some(card(own, "illegal-actions"));
+        e.illegal = Some(words::card(own.rules.matrix, "illegal-actions"));
     } else {
         e.illegal = None;
     }
@@ -242,9 +237,7 @@ pub fn devices(c, sheet, pages) {
     let told = [];
     if !entries.is_empty() {
         for id in if all.networks.is_empty() { ["devices"] } else { ["devices", "slaves"] } {
-            for row in card(sheet.own, id).rows {
-                told.push(`${row.label}: ${row.value}`);
-            }
+            told.extend(words::rules(words::card(sheet.own.rules.matrix, id)));
         }
         let first = words::entry("");
         first.notes = told;
@@ -261,7 +254,7 @@ pub fn devices(c, sheet, pages) {
     kind.top = HEAD;
     kind.head = head;
     kind.deeper = 11.0;
-    kind.ground = |c, sheet, x, y, width, foot, opens| ground(c, sheet, x, y, width, foot, y + HEAD + if opens { tall - 10.0 } else { 1.0 });
+    kind.ground = |c, sheet, x, y, width, foot, opens| paper_on_board(c, sheet.themes, x, y, width, foot, y + HEAD + if opens { tall - 10.0 } else { 1.0 });
     flow::whole(c.tr("Devices"), kind, entries)
 }
 
@@ -270,13 +263,6 @@ fn head(c, sheet, section, opening, x, y, width) {
     headline(c, sheet.themes.panel, title, x + 4.0, y + 17.0, width - 8.0, false);
 }
 
-fn ground(c, sheet, x, y, width, foot, list) {
-    board(c, sheet.themes.panel, c.mark(), x, y, width, foot);
-    let l = x - 3.0;
-    let r = x + width + 3.0;
-    let b = foot - 4.0;
-    c.polygon([(l, list), (r, list), (r, b), (l + 7.0, b), (l, b - 7.0)], #{ fill: sheet.themes.page.inner });
-}
 
 fn general(c, sheet, e, x, y, width, draw) {
     let theme = sheet.themes.panel;

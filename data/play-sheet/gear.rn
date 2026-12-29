@@ -26,12 +26,7 @@ const COUNTED = 5;
 
 pub fn chapter(c, sheet, pages) {
     let own = sheet.own;
-    let kind = |row, key, grouped| {
-        let kind = cards::plain(sign, key);
-        kind.row = row;
-        kind.grouped = grouped;
-        kind
-    };
+    let kind = |row, key, grouped| cards::drawn(row, sign, key, grouped);
     let worn = kind(wearing, "", false);
     worn.beside = true;
     let armor = flow::half(c.tr("Armor and clothing"), worn, all_worn(c, own, "armor"));
@@ -83,16 +78,6 @@ fn parted(c, value) {
     e
 }
 
-// The rule card of this name; the app has it for everyone.
-fn card(own, id) {
-    own.rules.gear.iter().find(|card| card.id == id).unwrap()
-}
-
-// Its rows as notes.
-fn rules(card) {
-    card.rows.iter().map(|row| `${row.label}: ${row.value}`).collect::<Vec>()
-}
-
 fn vehicles(c, own) {
     let cars = [];
     let drones = [];
@@ -102,9 +87,9 @@ fn vehicles(c, own) {
         e.tracks = (0..value.quantity).iter().map(|_| value.monitor).collect::<Vec>();
         if value.drone { drones.push(e); } else { cars.push(e); }
     }
-    let common = rules(card(own, "vehicles-and-drones"));
+    let common = words::rules(words::card(own.rules.gear, "vehicles-and-drones"));
     if !drones.is_empty() {
-        let told = rules(card(own, "drones"));
+        let told = words::rules(words::card(own.rules.gear, "drones"));
         if drones.iter().any(|e| e.values.itself.iter().any(|roll| roll.doubtful)) {
             told.push(c.tr("Outlined dice: no autosoft for it and no printed rule, so ask your gamemaster"));
         }
@@ -154,11 +139,7 @@ fn all_foci(c, own) {
         e
     }).collect::<Vec>();
     if !all.is_empty() {
-        let card = card(own, "using-foci");
-        let e = words::entry(card.name);
-        e.source = words::shown(card, "source");
-        e.notes = rules(card);
-        all.push(e);
+        all.push(words::ruled(words::card(own.rules.gear, "using-foci")));
     }
     all
 }

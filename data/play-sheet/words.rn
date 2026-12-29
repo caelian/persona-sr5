@@ -142,6 +142,24 @@ pub fn merged(all) {
     said.iter().map(|(remark, of)| if of.len() == all.len() { remark } else { `${joined(of, ", ")}: ${remark}` }).collect::<Vec>()
 }
 
+// The rule card of this name; the app has these for everyone.
+pub fn card(cards, id) {
+    cards.iter().find(|card| card.id == id).unwrap()
+}
+
+// Its rows as notes.
+pub fn rules(card) {
+    card.rows.iter().map(|row| `${row.label}: ${row.value}`).collect::<Vec>()
+}
+
+// The entry that `cards::general` draws of it.
+pub fn ruled(card) {
+    let e = entry(card.name);
+    e.source = shown(card, "source");
+    e.notes = rules(card);
+    e
+}
+
 // Labels with their values, as a legend tells them.
 pub fn told(sheet, key) {
     let all = [];
