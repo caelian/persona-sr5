@@ -75,7 +75,7 @@ pub fn dice(value) {
     }
 }
 
-const NOTES = ["remarks", "bonuses", "notes", "limits", "item", "toxin", "by_itself", "skills", "powers"];
+const NOTES = ["remarks", "bonuses", "notes", "limits", "item", "toxin", "by_itself", "skills", "powers", "features"];
 
 // The entry of a thing of the sheet, with the cells of these keys.
 pub fn thing(c, value, keys) {

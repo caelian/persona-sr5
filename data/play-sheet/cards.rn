@@ -1,6 +1,6 @@
 // The kinds of sections that are cards, each on a ground of its own below its group.
 
-use crate::pen::{centered, fitted, inline, letters, line, mix, note, noted, right, tracked};
+use crate::pen::{centered, column, fitted, inline, letters, line, mix, note, noted, right, tracked};
 use crate::tables::{remarks_of, title};
 
 // From one line to the next.
@@ -86,7 +86,7 @@ pub fn crystal(c, theme, x, y, r, shards) {
 }
 
 // What leads the cards of a category.
-fn category(c, sheet, sign, name, x, y, width) {
+pub fn category(c, sheet, sign, name, x, y, width) {
     let theme = sheet.themes.page;
     c.polygon(stone(x + 9.0, y + 9.0, 9.0), #{ fill: theme.accent });
     sign(c, name, x + 9.0, y + 9.0, 4.6, theme.on_accent);
@@ -169,6 +169,20 @@ fn card(c, sheet, section, number, x, top, width, draw) {
             c.text(left, start + 12.0 + 10.4 * i as f64, line, bold);
         }
         right(c, x + width - 5.0, start + 11.8, source, small);
+    }
+    y + APART - top
+}
+
+// Rules in few words, on a card of their own among others: the `notes` below the name.
+pub fn general(c, theme, e, x, top, width, draw) {
+    let mark = if draw { c.mark() } else { 0 };
+    if draw {
+        c.text(x + 8.0, top + 12.0, e.name.to_uppercase(), tracked("condensed", 9.4, theme.ink, 0.6));
+        right(c, x + width - 5.0, top + 11.8, e.source.unwrap_or(""), letters("regular", 7.4, theme.muted));
+    }
+    let y = column(c, theme, e.notes, x + 8.0, top + 17.0, width - 16.0, letters("regular", 7.8, theme.ink), draw) + 5.0;
+    if draw {
+        ground(c, theme, mark, x, top, x + width, y);
     }
     y + APART - top
 }

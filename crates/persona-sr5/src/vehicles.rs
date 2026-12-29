@@ -89,8 +89,7 @@ pub(super) fn autopilot_texts(
     let Some(auto) = character.autopilot(rules, pick) else {
         return Vec::new();
     };
-    let programs = auto.matrix.as_ref().is_some_and(|m| m.programs);
-    if auto.initiative.is_none() && !auto.runs_autosofts() && !programs {
+    if !auto.acts() {
         return Vec::new();
     }
     let vehicle = pick.vehicle(rules);
@@ -119,7 +118,8 @@ pub(super) fn autopilot_texts(
     let matrix = auto.matrix.as_ref();
     let matrix =
         matrix.map(|m| matrix_texts(m, character.master(rules, pick).and_then(|m| m.gear(rules))));
-    let programs = (auto.shared && programs).then(|| tr!("Programs of the console").to_owned());
+    let programs =
+        (auto.shared && auto.runs_programs()).then(|| tr!("Programs of the console").to_owned());
     let matrix = matrix.into_iter().flatten().chain(programs).collect();
     let lines = [
         (tr!("By itself"), own),

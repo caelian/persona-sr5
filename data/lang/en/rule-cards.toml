@@ -664,3 +664,28 @@ source = { book = "book/sr5", page = 233 }
 ["rule-card/slaves".choices]
 defense = "Slave: Defends with the better ratings of itself and its master, but only with its own against a direct connection"
 marks = "Marks: One on a slave is one on its master as well"
+
+["rule-card/vehicles-and-drones"]
+name = "Vehicles and drones"
+source = { book = "book/sr5", page = 199 }
+
+["rule-card/vehicles-and-drones".choices]
+damage = "Damage: They ignore Stun damage, but electricity counts as Physical; no damage unless the DV exceeds the Armor"
+evasive-driving = "Evasive driving: Interrupt Action, -10 Initiative Score: +{intuition} dice on your Defense, but not against ramming"
+
+["rule-card/drones"]
+name = "Drones"
+source = { book = "book/sr5", page = 205 }
+
+["rule-card/drones".choices]
+evasion = "Attacked: By itself it defends with Evasion"
+
+["rule-card/using-foci"]
+name = "Using foci"
+source = { book = "book/sr5", page = 318 }
+
+["rule-card/using-foci".choices]
+switch = "Active: Simple Action to activate one, Free Action to end it"
+one = "One each: Only one focus adds its Force to a test"
+end = "End: All end if you pass out; one that you lose ends as well"
+addiction = "Addiction: More active Force than {safe-force} risks focus addiction"

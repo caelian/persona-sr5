@@ -1,7 +1,7 @@
 // What can be summoned, for looking up, and cards for the pen for those that serve.
 
 use crate::cards::{crystal, stone, titled};
-use crate::pen::{board, boxes_in, centered, column, fitted, headline, in_two, letters, line, monitor, mix, monitor_height, plate, polar, right, tracked};
+use crate::pen::{board, boxed, boxes_in, centered, column, fitted, headline, in_two, letters, line, monitor, mix, monitor_height, plate, polar, right, tracked};
 use crate::{cards, flow, magic, rules, tables, words};
 
 const TAU = 6.283185307179586;
@@ -340,7 +340,7 @@ fn to_fill(c, theme, left, top, r, draw) {
         for (head, share) in heads {
             let own = share * scale;
             centered(c, x + own / 2.0, top + 8.0, head.to_uppercase(), fitted(c, head.to_uppercase(), small, own));
-            boxed(c, theme, x + 1.0, top + 10.4, own - 2.0, tall);
+            boxed(c, theme, "", x + 1.0, top + 10.4, own - 2.0, tall, false);
             x += own;
         }
         let own = (r - left - TITLES) / 3.0;
@@ -349,7 +349,7 @@ fn to_fill(c, theme, left, top, r, draw) {
             c.text(left, y + 10.8, who.to_uppercase(), fitted(c, who.to_uppercase(), tracked("condensed", 8.4, theme.muted, 0.4), TITLES - 3.0));
             for (k, (name, parts)) in tests.iter().enumerate() {
                 let x = left + TITLES + own * k as f64;
-                boxed(c, theme, x, y, 21.0, tall);
+                boxed(c, theme, "", x, y, 21.0, tall, false);
                 if name == "" {
                     line(c, (x + 24.0, y + tall), (r, y + tall), theme.rule, 0.7);
                 }
@@ -359,11 +359,4 @@ fn to_fill(c, theme, left, top, r, draw) {
         }
     }
     dice + row * made_of.len() as f64
-}
-
-// To write in, light by night too.
-fn boxed(c, theme, x, y, width, height) {
-    let r = x + width;
-    let b = y + height;
-    c.polygon([(x, y), (r, y), (r, b - 4.5), (r - 4.5, b), (x, b)], #{ fill: theme.outer, stroke: theme.accent, width: 0.8 });
 }

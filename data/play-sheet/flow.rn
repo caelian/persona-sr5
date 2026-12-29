@@ -14,7 +14,8 @@
 //   again    how much a group that goes on takes to be named again, with `head_again` to do it
 //   ground   |c, sheet, x, y, width, foot, opens| draws what is beneath a column, or beneath both,
 //            if it is paired; `opens` as above; it adds `deeper` to the height
-// The last three are optional. `sheet` is what layout.rn makes of it.
+//   beside   two such sections stand beside each other, if each has room in a column of its own
+// The last four are optional. `sheet` is what layout.rn makes of it.
 
 use crate::{art, page};
 
@@ -128,15 +129,32 @@ fn taken(pieces, at, columns, place, y) {
     if room > 70.0 && begins && (room > DEAD || !fresh) { Some(next) } else { None }
 }
 
+// How high some pieces are in one column.
+fn tall(pieces, from, to) {
+    let all = pieces[from].first;
+    for i in from + 1..to {
+        all += pieces[i].below;
+    }
+    all
+}
+
+// Where the second of two sections begins that stand beside each other.
+fn beside(pieces, from, to, height) {
+    if pieces[from].number > 0 || (from..to).iter().any(|i| pieces[i].section.kind.get("beside").is_none()) {
+        return None;
+    }
+    let starts = (from + 1..to).iter().filter(|i| pieces[i].number == 0).collect::<Vec>();
+    if starts.len() == 1 && tall(pieces, from, starts[0]) <= height && tall(pieces, starts[0], to) <= height { Some(starts[0]) } else { None }
+}
+
 // The columns of a page, about as high as each other.
 fn balanced(pieces, from, to, columns, height) {
+    if let Some(second) = beside(pieces, from, to, height) {
+        return [second - from, to - second];
+    }
     let fits = |height| sum(split(pieces, from, to, columns, height)) == to - from;
     if fits(height) {
-        let all = pieces[from].first;
-        for i in from + 1..to {
-            all += pieces[i].below;
-        }
-        let low = all / columns as f64 * 0.5;
+        let low = tall(pieces, from, to) / columns as f64 * 0.5;
         while height - low > 0.25 {
             let middle = (low + height) / 2.0;
             if fits(middle) { height = middle; } else { low = middle; }

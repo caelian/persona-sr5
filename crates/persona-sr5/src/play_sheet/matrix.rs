@@ -267,16 +267,6 @@ impl Device {
 mod tests {
     use super::*;
 
-    fn with_gear(gear: &str) -> (Rules, Character) {
-        let (rules, mut character) = rules_and_human();
-        #[derive(Deserialize)]
-        struct Bag {
-            gear: Vec<GearPick>,
-        }
-        character.gear = toml::from_str::<Bag>(gear).unwrap().gear;
-        (rules, character)
-    }
-
     #[test]
     fn a_persona_tells_the_ways_online() {
         let (rules, mut character) = with_gear("gear = [{ id = \"device/erika-mcd-1\" }]");

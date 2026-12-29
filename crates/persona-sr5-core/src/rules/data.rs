@@ -911,6 +911,8 @@ pub enum CardSection {
     SpiritServices,
     /// The ways to be online, what is illegal, and how devices defend.
     Matrix,
+    /// Vehicles, drones and foci.
+    Gear,
 }
 
 #[derive(Debug, Deserialize)]

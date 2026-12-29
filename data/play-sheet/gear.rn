@@ -1,0 +1,550 @@
+// What the character owns: vehicles by what is rolled for them, what is worn or built in, foci,
+// drugs, what is used up with room for the pen, and a list of the rest.
+
+use crate::cards::{general, ground, stone};
+use crate::look::FRAME;
+use crate::pen::{boxed, boxes_in, centered, column, fitted, inline, letters, line, mix, monitor, monitor_height, rect, right, tracked};
+use crate::{cards, flow, matrix, tables, words};
+
+const LINE = 9.8;
+// Below a card.
+const APART = 8.0;
+// A box with dice.
+const PLATE = 21.0;
+const TALL = 14.5;
+// Where the tests of a vehicle begin, behind who rolls them.
+const TESTS = 48.0;
+// Where the texts on a drug begin.
+const TITLES = 48.0;
+// The boxes for how many there are, with five digits, and for how many are left.
+const COUNT = 38.0;
+const REST = 46.0;
+const AMOUNT = 88.0;
+const HIGH = 18.0;
+// Boxes are only counted, as they bring no penalties.
+const COUNTED = 5;
+
+pub fn chapter(c, sheet, pages) {
+    let own = sheet.own;
+    let kind = |row, key, grouped| {
+        let kind = cards::plain(sign, key);
+        kind.row = row;
+        kind.grouped = grouped;
+        kind
+    };
+    let worn = kind(wearing, "", false);
+    worn.beside = true;
+    let armor = flow::half(c.tr("Armor and clothing"), worn, all_worn(c, own, "armor"));
+    armor.apart = true;
+    let foci = flow::half(c.tr("Foci"), kind(focus, c.tr("Force"), false), all_foci(c, own));
+    foci.apart = true;
+    let left = c.tr("Count, and what is left");
+    let heads = [("rating", c.tr("Rtg"), 28.0), ("amount", c.tr("Qty"), 28.0)];
+    let sections = [
+        flow::half(c.tr("Vehicles and drones"), kind(vehicle, "", true), vehicles(c, own)),
+        armor,
+        flow::half(c.tr("Implants"), worn, all_worn(c, own, "implants")),
+        foci,
+        flow::half(c.tr("Drugs"), kind(drug, left, false), words::list(own, "drugs").iter().map(|value| drug_of(c, value)).collect::<Vec>()),
+        flow::half(c.tr("Supplies"), kind(supply, left, false), words::list(own, "supplies").iter().map(|value| {
+            let e = words::thing(c, value, []);
+            e.figure = Some(`${value.amount}`);
+            e.about = words::text(value, "weapon");
+            e
+        }).collect::<Vec>()),
+        flow::half(c.tr("Equipment"), tables::table(heads), equipment(c, own, heads)),
+    ];
+    // Without a persona there is no chapter for them.
+    if words::part(own, "matrix").is_none() {
+        sections.push(matrix::devices(c, sheet, pages));
+    }
+    #{
+        title: c.tr("Gear"),
+        about: c.tr("vehicles · armor · implants · foci · supplies"),
+        sections,
+        ornament: cargo,
+    }
+}
+
+// An entry with its parts one by one, and what state it is in.
+fn parted(c, value) {
+    let e = words::entry(value.name);
+    e.source = words::shown(value, "source");
+    e.fitted = value.fitted;
+    for (key, state) in [("stowed", c.tr("Stowed")), ("wifi_off", c.tr("WiFi off"))] {
+        if value[key] {
+            e.notes.push(state);
+        }
+    }
+    e.notes.extend(words::shown(value, "taken").iter().collect::<Vec>());
+    for key in ["remarks", "notes", "features"] {
+        e.notes.extend(words::list(value, key).clone());
+    }
+    e
+}
+
+// The rule card of this name; the app has it for everyone.
+fn card(own, id) {
+    own.rules.gear.iter().find(|card| card.id == id).unwrap()
+}
+
+// Its rows as notes.
+fn rules(card) {
+    card.rows.iter().map(|row| `${row.label}: ${row.value}`).collect::<Vec>()
+}
+
+fn vehicles(c, own) {
+    let cars = [];
+    let drones = [];
+    for value in words::list(own, "vehicles") {
+        let e = parted(c, value);
+        e.values = value;
+        e.tracks = (0..value.quantity).iter().map(|_| value.monitor).collect::<Vec>();
+        if value.drone { drones.push(e); } else { cars.push(e); }
+    }
+    let common = rules(card(own, "vehicles-and-drones"));
+    if !drones.is_empty() {
+        let told = rules(card(own, "drones"));
+        if drones.iter().any(|e| e.values.itself.iter().any(|roll| roll.doubtful)) {
+            told.push(c.tr("Outlined dice: no autosoft for it and no printed rule, so ask your gamemaster"));
+        }
+        // What holds for both is said once.
+        if cars.is_empty() {
+            common.extend(told);
+        } else {
+            drones[0].common = told;
+        }
+    }
+    let all = words::under(c.tr("Vehicles"), cars);
+    all.extend(words::under(c.tr("Drones"), drones));
+    if !all.is_empty() {
+        all[0].common = common;
+    }
+    all
+}
+
+// Armor or implants.
+fn all_worn(c, own, key) {
+    words::list(own, key).iter().map(|value| {
+        let e = parted(c, value);
+        e.figure = words::shown(value, "armor");
+        e.stowed = value.stowed;
+        e.cells = words::list(value, "attributes").iter().map(|line| (line.label, line.value)).collect::<Vec>();
+        if let Some(grade) = words::shown(value, "grade") {
+            e.about = c.tr("{grade}  ·  {essence} Essence").replace("{grade}", grade).replace("{essence}", value.essence);
+        }
+        e
+    }).collect::<Vec>()
+}
+
+fn all_foci(c, own) {
+    let all = words::list(own, "foci").iter().map(|value| {
+        let e = words::entry(value.name);
+        e.source = words::shown(value, "source");
+        e.figure = Some(`${value.force}`);
+        for (key, told) in [("does", "{}"), ("within", c.tr("In: {}"))] {
+            if let Some(text) = words::shown(value, key) {
+                e.notes.push(told.replace("{}", text));
+            }
+        }
+        e.notes.extend(value.notes.clone());
+        if !value.bonded {
+            e.notes.push(c.tr("Not bonded: does nothing yet"));
+        }
+        e
+    }).collect::<Vec>();
+    if !all.is_empty() {
+        let card = card(own, "using-foci");
+        let e = words::entry(card.name);
+        e.source = words::shown(card, "source");
+        e.notes = rules(card);
+        all.push(e);
+    }
+    all
+}
+
+fn drug_of(c, value) {
+    let e = words::thing(c, value, []);
+    e.figure = Some(`${value.amount}`);
+    let row = |title, texts| if !texts.is_empty() { e.cells.push((title, words::joined(texts, "  ·  "))); };
+    row(c.tr("Taken"), value.about);
+    row(c.tr("In effect"), value.in_effect);
+    row(c.tr("Afterwards"), value.afterwards);
+    if let Some(addiction) = words::shown(value, "addiction") {
+        e.cells.push((c.tr("Addiction"), addiction));
+    }
+    e
+}
+
+fn equipment(c, own, heads) {
+    let all = [];
+    for group in words::list(own, "equipment") {
+        all.extend(words::under(group.title, group.entries.iter().map(|value| {
+            let e = words::row(c, value, heads);
+            e.values.rating = words::text(value, "rating");
+            e
+        }).collect::<Vec>()));
+    }
+    all
+}
+
+// The sign of vehicles or drones within a circle.
+fn sign(c, name, x, y, r, color) {
+    let shape = |points, paint| c.polygon(points.iter().map(|p| (x + p.0 * r, y + p.1 * r)).collect::<Vec>(), paint);
+    let solid = #{ fill: color };
+    if name == c.tr("Drones") {
+        // Four rotors around a body.
+        for (u, v) in [(-0.7, -0.7), (0.7, -0.7), (0.7, 0.7), (-0.7, 0.7)] {
+            line(c, (x, y), (x + u * r, y + v * r), color, 0.9);
+            shape([(u, v - 0.34), (u + 0.34, v), (u, v + 0.34), (u - 0.34, v)], solid);
+        }
+        shape([(0.0, -0.36), (0.36, 0.0), (0.0, 0.36), (-0.36, 0.0)], solid);
+    } else {
+        // A wheel.
+        let ring = |r| [(0.41, -1.0), (1.0, -0.41), (1.0, 0.41), (0.41, 1.0), (-0.41, 1.0), (-1.0, 0.41), (-1.0, -0.41), (-0.41, -1.0)].iter().map(|p| (p.0 * r, p.1 * r)).collect::<Vec>();
+        shape(ring(0.95), #{ stroke: color, width: (r * 0.17).max(0.8) });
+        shape(ring(0.4), solid);
+    }
+}
+
+fn label(theme) {
+    tracked("condensed", 8.4, theme.muted, 0.4)
+}
+
+// Who or what rolls at the left, the dice of its tests beside it; returns the height.
+fn tests(c, theme, whose, left, top, r, draw) {
+    let y = top;
+    for (who, rolls) in whose {
+        if rolls.is_empty() {
+            continue;
+        }
+        let at = left + TESTS;
+        if draw {
+            c.text(left, y + 10.4, who.to_uppercase(), fitted(c, who.to_uppercase(), label(theme), TESTS - 3.0));
+        }
+        for roll in rolls {
+            let plain = fitted(c, roll.label, letters("regular", 8.0, theme.ink), r - left - TESTS - 60.0);
+            let wide = PLATE.max(c.measure(roll.dice, letters("condensed", 12.5, theme.ink)) + 7.0);
+            let taken = wide + 4.0 + c.measure(roll.label, plain);
+            if at > left + TESTS && at + taken > r {
+                at = left + TESTS;
+                y += TALL + 3.0;
+            }
+            if draw {
+                boxed(c, theme, roll.dice, at, y, wide, TALL, !roll.doubtful);
+                c.text(at + wide + 4.0, y + 10.4, roll.label, plain);
+            }
+            at += taken + 9.0;
+        }
+        y += TALL + 4.0;
+    }
+    y - top
+}
+
+// What is built into a thing hangs below it on a line; returns the height.
+fn branches(c, theme, parts, left, top, r, style, draw) {
+    let y = top;
+    for part in parts {
+        for (i, text) in c.wrap(part, style, r - left - 11.0).iter().enumerate() {
+            if draw {
+                if i == 0 {
+                    line(c, (left + 2.0, y + 4.8), (left + 8.0, y + 4.8), theme.accent, 0.8);
+                    line(c, (left + 2.0, top - 1.0), (left + 2.0, y + 5.2), theme.accent, 0.8);
+                }
+                c.text(left + 11.0, y + 7.4, text, style);
+            }
+            y += LINE;
+        }
+    }
+    y - top
+}
+
+// The values in one line as in the books, then who rolls what, and the monitor of each.
+fn vehicle(c, sheet, section, number, x, top, width, draw) {
+    let theme = sheet.themes.page;
+    let e = section.entries[number];
+    let own = e.values;
+    let y = top;
+    let small = letters("regular", 7.6, theme.muted);
+    let plain = letters("regular", 7.8, theme.ink);
+    if let Some(group) = e.group {
+        if draw {
+            cards::category(c, sheet, sign, group, x, y + 1.0, width);
+        }
+        y = column(c, theme, e.common, x + 23.0, y + 24.0, width - 28.0, plain, draw) + 6.0;
+    }
+    let start = y;
+    let mark = if draw { c.mark() } else { 0 };
+    let left = x + 8.0;
+    let r = x + width - 8.0;
+    let source = e.source.unwrap_or("");
+    let bold = letters("bold", 10.0, theme.ink);
+    let names = c.wrap(e.name, bold, r - left - c.measure(source, small) - 8.0);
+    if draw {
+        right(c, r, y + 12.6, source, small);
+        for (i, text) in names.iter().enumerate() {
+            c.text(left, y + 12.6 + 11.0 * i as f64, text, bold);
+        }
+    }
+    y += 11.0 * (names.len() - 1) as f64;
+    if draw {
+        // The same value at the same place on every card.
+        let titles = [
+            ("handling", c.tr("Handl")), ("speed", c.tr("Speed")), ("acceleration", c.tr("Accel")), ("body", c.tr("Body")), ("armor", c.tr("Armor")),
+            ("soak", c.tr("Soak")), ("pilot", c.tr("Pilot")), ("sensor", c.tr("Sensor")), ("seats", c.tr("Seats")),
+        ];
+        let wide = (r - left) / titles.len() as f64;
+        for (i, (key, title)) in titles.iter().enumerate() {
+            let middle = left + wide * (i as f64 + 0.5);
+            let title = title.to_uppercase();
+            let value = words::shown(own, key).unwrap_or("–");
+            centered(c, middle, y + 26.0, title, fitted(c, title, label(theme), wide - 2.0));
+            // Rolled, unlike the others.
+            if key == "soak" {
+                boxed(c, theme, value, middle - PLATE / 2.0, y + 27.6, PLATE, TALL, true);
+            } else {
+                centered(c, middle, y + 37.6, value, letters("bold", 9.2, theme.ink));
+            }
+        }
+        line(c, (left, y + 45.0), (r, y + 45.0), theme.rule, 0.5);
+    }
+    y += 49.0;
+    y += tests(c, theme, [(c.tr("You"), own.driver), (c.tr("By itself"), own.itself)], left, y, r, draw);
+    for (i, count) in e.tracks.iter().enumerate() {
+        // Several of a kind are numbered.
+        let from = left + if e.tracks.len() > 1 { 28.0 } else { 0.0 };
+        let in_row = boxes_in(r - from, COUNTED);
+        if draw {
+            if from > left {
+                c.text(left, y + 9.6, c.tr("No. {number}").replace("{number}", `${i + 1}`).to_uppercase(), label(theme));
+            }
+            monitor(c, theme, theme.ink, count, from, y + 2.0, in_row, COUNTED);
+        }
+        y += monitor_height(count, in_row) + 5.0;
+    }
+    y += branches(c, theme, e.fitted, left, y, r, plain, draw);
+    y = column(c, theme, e.notes, left, y, r - left, small, draw) + 4.0;
+    if draw {
+        ground(c, theme, mark, x, start, x + width, y);
+    }
+    y + APART - top
+}
+
+// The name with its source at the right.
+fn named(c, theme, e, left, y, r, quiet) {
+    let small = letters("regular", 7.4, theme.muted);
+    let source = e.source.unwrap_or("");
+    right(c, r, y, source, small);
+    let bold = letters("bold", 9.2, if quiet { theme.muted } else { theme.ink });
+    c.text(left, y, e.name, fitted(c, e.name, bold, r - left - c.measure(source, small) - 6.0));
+}
+
+// What is worn or built into the body: its armor on a plate, and what is in it.
+fn wearing(c, sheet, section, number, x, top, width, draw) {
+    let theme = sheet.themes.page;
+    let e = section.entries[number];
+    let r = x + width - 4.0;
+    let left = x + if e.figure.is_some() { 34.0 } else { 4.0 };
+    let quiet = letters("regular", 7.6, theme.muted);
+    if draw {
+        if let Some(armor) = e.figure {
+            if e.stowed {
+                centered(c, x + 16.0, top + 14.2, armor, letters("condensed", 12.5, theme.muted));
+            } else {
+                boxed(c, theme, armor, x + 4.0, top + 2.5, 24.0, TALL, true);
+            }
+        }
+        named(c, theme, e, left, top + 12.0, r, e.stowed);
+    }
+    let y = top + 16.0;
+    if e.about != "" {
+        if draw {
+            c.text(left, y + 7.2, e.about, quiet);
+        }
+        y += LINE;
+    }
+    if !e.cells.is_empty() {
+        y += inline(c, theme, e.cells, left, y, r - left, draw);
+    }
+    y += branches(c, theme, e.fitted, left, y, r, letters("regular", 7.8, if e.stowed { theme.muted } else { theme.ink }), draw);
+    y = (column(c, theme, tables::remarks_of(e), left, y, r - left, quiet, draw) + 3.5).max(top + 21.0);
+    if draw {
+        line(c, (x, y), (x + width, y), theme.rule, 0.5);
+    }
+    y + 2.5 - top
+}
+
+// Its Force in a crystal, what it does, and a box to tick while it is active.
+fn focus(c, sheet, section, number, x, top, width, draw) {
+    let theme = sheet.themes.page;
+    let e = section.entries[number];
+    if e.figure.is_none() {
+        return 4.0 + general(c, theme, e, x, top + 4.0, width, draw);
+    }
+    let left = x + 30.0;
+    let r = x + width - 4.0;
+    let y = top + 17.0;
+    if draw {
+        c.polygon(stone(x + 13.0, top + 14.0, 11.5), #{ fill: theme.accent });
+        centered(c, x + 13.0, top + 18.4, e.figure.unwrap(), letters("condensed", 12.5, theme.on_accent));
+        named(c, theme, e, left, top + 11.6, r, false);
+        right(c, r - 14.0, y + 7.2, c.tr("Active"), letters("regular", 7.6, theme.muted));
+        let l = r - 10.0;
+        c.tick("box", [(l + 1.1, y), (l + 9.0, y), (l + 7.9, y + 9.0), (l, y + 9.0)], theme.ink, theme.accent);
+    }
+    y = (column(c, theme, e.notes, left, y, r - left - 42.0, letters("regular", 7.8, theme.ink), draw) + 4.0).max(top + 29.0);
+    if draw {
+        line(c, (x, y), (x + width, y), theme.rule, 0.5);
+    }
+    y + 2.5 - top
+}
+
+// How many there are, and an empty box for how many are left.
+fn amount(c, theme, count, r, y) {
+    boxed(c, theme, "", r - REST, y, REST, HIGH, false);
+    boxed(c, theme, count, r - AMOUNT, y, COUNT, HIGH, true);
+}
+
+fn drug(c, sheet, section, number, x, top, width, draw) {
+    let theme = sheet.themes.page;
+    let e = section.entries[number];
+    let mark = if draw { c.mark() } else { 0 };
+    let left = x + 8.0;
+    let r = x + width - 8.0;
+    let plain = letters("regular", 7.8, theme.ink);
+    let small = letters("regular", 7.4, theme.muted);
+    if draw {
+        let end = left + c.text(left, top + 14.6, e.name, fitted(c, e.name, letters("bold", 10.0, theme.ink), 95.0));
+        c.text(end + 7.0, top + 14.6, e.source.unwrap_or(""), small);
+        amount(c, theme, e.figure.unwrap(), r, top + 3.0);
+    }
+    let y = top + 25.0;
+    for (title, told) in e.cells {
+        let title = title.to_uppercase();
+        let lines = c.wrap(told, plain, r - left - TITLES);
+        if draw {
+            c.text(left, y + 7.6, title, fitted(c, title, label(theme), TITLES - 3.0));
+            for (i, text) in lines.iter().enumerate() {
+                c.text(left + TITLES, y + 7.6 + LINE * i as f64, text, plain);
+            }
+        }
+        y += LINE * lines.len() as f64 + 1.6;
+    }
+    y = column(c, theme, tables::remarks_of(e), left, y, r - left, small, draw) + 4.0;
+    if draw {
+        ground(c, theme, mark, x, top, x + width, y);
+    }
+    y + APART - top
+}
+
+fn supply(c, sheet, section, number, x, top, width, draw) {
+    let theme = sheet.themes.page;
+    let e = section.entries[number];
+    let left = x + 4.0;
+    let r = x + width - 4.0;
+    let small = letters("regular", 7.6, theme.muted);
+    let bold = letters("bold", 8.8, theme.ink);
+    let room = r - AMOUNT - 8.0 - left;
+    let source = e.source.unwrap_or("");
+    let lines = c.wrap(e.name, bold, room - c.measure(source, small) - 6.0).iter().map(|text| (text, bold)).collect::<Vec>();
+    if e.about != "" {
+        lines.extend(c.wrap(e.about, small, room).iter().map(|text| (text, small)).collect::<Vec>());
+    }
+    // A single line stands level with the boxes.
+    let first = top + if lines.len() > 1 { 10.0 } else { 14.0 };
+    if draw {
+        for (i, (text, style)) in lines.iter().enumerate() {
+            c.text(left, first + LINE * i as f64, text, style);
+        }
+        right(c, left + room, first, source, small);
+        amount(c, theme, e.figure.unwrap(), r, top + 2.0);
+    }
+    let y = (first + LINE * lines.len() as f64 - 5.6).max(top + HIGH + 4.0);
+    y = column(c, theme, tables::remarks_of(e), left, y - 1.0, r - left, small, draw) + 1.0;
+    if draw {
+        line(c, (x, y), (x + width, y), theme.rule, 0.5);
+    }
+    y + 0.6 - top
+}
+
+// Cargo: cases with handles between stacks of crates, lower and darker to the right.
+fn cargo(c, sheet, from, y) {
+    let chance = ::draw::chance(`${sheet.name}Gear`);
+    let dark = sheet.themes.dark;
+    let floor = y + 17.0;
+    let l = from + 4.0;
+    let stacks = 0;
+    let look = 0;
+    let faces = (3, 3);
+    while l < from + 84.0 {
+        let part = (l - from) / 92.0;
+        let case = stacks > 1 || stacks > 0 && chance.draw() < 0.5;
+        stacks = if case { 0 } else { stacks + 1 };
+        let wide = (if case { 11.0 } else { 9.0 } + 7.0 * chance.draw()).min(from + 94.0 - l);
+        let high = if case { 9.4 + 2.0 * chance.draw() } else { 5.8 + 2.2 * chance.draw() };
+        let boxes = [(l, l + wide, floor - high, floor)];
+        if !case && chance.draw() > part * 0.8 {
+            // The upper crate is smaller, and stands somewhere on the lower one.
+            let less = wide * 0.35 * chance.draw();
+            let at = l + less * chance.draw();
+            boxes.push((at, at + wide - less, y + 3.0, floor - high - 0.8));
+        }
+        for (l, r, t, b) in boxes {
+            look = (look + 1 + (chance.draw() * 2.0) as i64) % 3;
+            // Ribs are for crates: with a handle they make a trash can.
+            let free = (0..4).iter().filter(|face| face != faces.0 && face != faces.1 && !(case && face == 2)).collect::<Vec>();
+            let face = free[(chance.draw() * free.len() as f64) as i64];
+            faces = (faces.1, face);
+            let color = mix(FRAME, if look == 1 { dark.ink } else { dark.accent }, 1.0 - 0.5 * part);
+            // Solid with dark marks, or an outline with marks of its color.
+            let (body, mark) = if look == 2 { (FRAME, color) } else { (color, FRAME) };
+            let m = (l + r) / 2.0;
+            if case {
+                c.path([(m - 2.6, t), (m - 2.6, t - 2.2), (m + 2.6, t - 2.2), (m + 2.6, t)], #{ stroke: color, width: 1.1 });
+            }
+            c.polygon([(l + 0.4, t + 0.4), (r - 0.4, t + 0.4), (r - 0.4, b - 0.4), (l + 0.4, b - 0.4)], #{ fill: body, stroke: color, width: 0.8 });
+            crate_face(c, face, l, r, t, b, mark);
+        }
+        l += wide + 1.4;
+    }
+}
+
+fn crate_face(c, face, l, r, t, b, mark) {
+    let wide = r - l;
+    let m = (l + r) / 2.0;
+    let n = (t + b) / 2.0;
+    let paint = || #{ fill: mark };
+    match face {
+        // A lid with its latches.
+        0 => {
+            let lid = t + 0.4 * (b - t);
+            line(c, (l + 0.8, lid), (r - 0.8, lid), mark, 0.8);
+            for k in [m - 0.28 * wide, m + 0.28 * wide] {
+                rect(c, k - 0.8, lid - 0.9, 1.6, 2.4, paint());
+            }
+        }
+        // First aid.
+        1 => {
+            rect(c, m - 0.7, n - 2.0, 1.4, 4.0, paint());
+            rect(c, m - 2.0, n - 0.7, 4.0, 1.4, paint());
+        }
+        // The ribs of a container.
+        2 => {
+            let ribs = ((wide / 2.4) as i64).max(3);
+            for k in 1..ribs {
+                let x = l + wide * k as f64 / ribs as f64;
+                line(c, (x, t + 1.7), (x, b - 1.7), mark, 0.8);
+            }
+        }
+        // Hazard stripes, as many as fit, at least three.
+        _ => {
+            let lean = 0.25 * (b - t);
+            let room = wide / 2.0 - lean - 1.4;
+            let more = ((room / 2.7) as i64).max(1);
+            for k in (0 - more)..=more {
+                let k = m + room.min(2.7) * k as f64;
+                line(c, (k - lean, b - 1.5), (k + lean, t + 1.5), mark, 1.0);
+            }
+        }
+    }
+}

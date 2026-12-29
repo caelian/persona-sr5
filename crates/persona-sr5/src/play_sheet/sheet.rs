@@ -3,6 +3,7 @@
 
 use super::archetype::archetype;
 use super::drugs::{drug_notes, habit_text, taken_title};
+use super::gear::{Drug, Focus, Owned, Roll, driver_rolls, own_rolls};
 use super::matrix::{Devices, Matrix};
 use super::rule_cards::RuleCards;
 use super::spirits::Spirits;
@@ -70,6 +71,12 @@ pub(super) struct Sheet {
     vehicles: Vec<Vehicle>,
     /// What has no place of its own, by category.
     gear: Vec<Group<Item>>,
+    /// The same again, by what it takes at the table: foci, also those in weapons, drugs, what is
+    /// used up, and the rest below broad headings. Identities are not in it.
+    foci: Vec<Focus>,
+    drugs: Vec<Drug>,
+    supplies: Vec<Owned>,
+    equipment: Vec<Group<Owned>>,
     lifestyles: Vec<Lifestyle>,
     /// What else has to be paid.
     upkeep: Vec<Line>,
@@ -104,7 +111,7 @@ pub(super) struct Listed {
 
 #[derive(Debug, PartialEq, Serialize)]
 pub(super) struct Dice {
-    total: i32,
+    pub(super) total: i32,
     /// What changes them only sometimes.
     pub(super) remarks: Vec<String>,
 }
@@ -366,17 +373,21 @@ struct Quality {
     metatype: bool,
 }
 
-#[derive(Debug, Serialize)]
-struct Item {
-    name: String,
+#[derive(Debug, PartialEq, Serialize)]
+pub(super) struct Item {
+    pub(super) name: String,
     source: Option<String>,
     parts: Option<String>,
+    /// The parts one by one, and what is built in.
+    fitted: Vec<String>,
+    /// What it can do, unless that is among the notes; not the usual things of a commlink.
+    features: Vec<String>,
     /// What the toxin or drug it is or holds is and does, and what it defends with as a slave.
-    notes: Vec<String>,
+    pub(super) notes: Vec<String>,
     /// Of a drug that was taken, or what holds it.
     taken: Option<String>,
     /// Not worn, or switched off.
-    stowed: bool,
+    pub(super) stowed: bool,
     bonded: bool,
     wifi_off: bool,
 }
@@ -417,6 +428,12 @@ struct Vehicle {
     /// Boxes of the monitor of each.
     monitor: u8,
     by_itself: Vec<String>,
+    drone: bool,
+    /// What the character rolls with it, and what it rolls itself.
+    driver: Vec<Roll>,
+    itself: Vec<Roll>,
+    /// What changes these, and what is missing.
+    remarks: Vec<String>,
 }
 
 #[derive(Debug, Serialize)]
@@ -858,6 +875,10 @@ impl Sheet {
             implants: implants(rules, character),
             vehicles: vehicles(rules, character),
             gear: other_gear(rules, character),
+            foci: gear::foci(rules, character),
+            drugs: gear::drugs(rules, character),
+            supplies: gear::supplies(rules, character),
+            equipment: gear::equipment(rules, character),
             lifestyles: lifestyles(rules, character),
             upkeep: upkeep
                 .map(|(label, cost)| line(label, nuyen(cost)))
@@ -1079,7 +1100,7 @@ impl Weapon {
             name,
             skill: Some(way.skill),
             usage: way.usage,
-            control: way.control,
+            control: control_title(way.control),
             differs: way.differs,
             dice: way.pool.map(|pool| dice_beside(rules, &pool, way.counted)),
             accuracy: way.accuracy,
@@ -1183,17 +1204,38 @@ pub(super) fn item_label(rules: &Rules, pick: &GearPick) -> String {
     name
 }
 
-/// "Smartgun, Gas-Vent 2 (…)"
+/// "Smartgun", "Gas-Vent 2 (…)"
+fn part_texts(rules: &Rules, parts: &[GearPick]) -> Vec<String> {
+    let parts = parts.iter().map(|part| {
+        let inner = part_texts(rules, &part.with).join(", ");
+        match inner.is_empty() {
+            true => item_name(rules, part),
+            false => format!("{} ({inner})", item_name(rules, part)),
+        }
+    });
+    parts.collect()
+}
+
 fn parts_text(rules: &Rules, pick: &GearPick) -> Option<String> {
-    fn list(rules: &Rules, parts: &[GearPick]) -> String {
-        let parts = parts.iter().map(|part| match list(rules, &part.with) {
-            inner if inner.is_empty() => item_name(rules, part),
-            inner => format!("{} ({inner})", item_name(rules, part)),
-        });
-        parts.collect::<Vec<_>>().join(", ")
-    }
-    let parts = list(rules, &pick.with);
+    let parts = part_texts(rules, &pick.with).join(", ");
     (!parts.is_empty()).then_some(parts)
+}
+
+fn fitted(rules: &Rules, pick: &GearPick) -> Vec<String> {
+    let mut all = part_texts(rules, &pick.with);
+    all.extend(pick.built_in(rules).map(|part| {
+        let name = display_name(rules, "gear", part.id);
+        let rating = part.rating.map(|n| format!(" {n}")).unwrap_or_default();
+        tr!("{part}, built in", part = name + &rating)
+    }));
+    all
+}
+
+fn features(rules: &Rules, pick: &GearPick) -> Vec<String> {
+    let told = |g: &&Gear| !g.runs_persona() && !g.is_substance() && g.addiction.is_none();
+    let gear = pick.gear(rules).filter(told);
+    let features = gear.map_or(&[][..], |g| &g.features);
+    feature_names(rules, features).collect()
 }
 
 fn skill_categories() -> [SkillCategory; 7] {
@@ -1362,11 +1404,13 @@ fn qualities(rules: &Rules, character: &Character, kind: QualityKind) -> Vec<Qua
     all.collect()
 }
 
-fn item(rules: &Rules, character: &Character, pick: &GearPick) -> Item {
+pub(super) fn item(rules: &Rules, character: &Character, pick: &GearPick) -> Item {
     Item {
         name: item_name(rules, pick),
         source: source(rules, "gear", &pick.id),
         parts: parts_text(rules, pick),
+        fitted: fitted(rules, pick),
+        features: features(rules, pick),
         notes: toxin_notes(rules, character, pick)
             .into_iter()
             .chain(drug_notes(rules, character, pick))
@@ -1396,7 +1440,12 @@ pub(super) fn known_gear<'a>(
     picks.filter_map(|pick| Some((pick, pick.gear(rules)?)))
 }
 
-fn is_armor(gear: &Gear) -> bool {
+/// By name, what is not worn at the end.
+fn worn_first(item: &Item) -> (bool, String) {
+    (item.stowed, sort_key(&item.name))
+}
+
+pub(super) fn is_armor(gear: &Gear) -> bool {
     GearArea::of(gear.category) == GearArea::Armor
 }
 
@@ -1409,7 +1458,9 @@ fn armor(rules: &Rules, character: &Character) -> Vec<Armor> {
             (None, bonus) => bonus.map(|n| format!("+{n}")),
         },
     });
-    worn.collect()
+    let mut worn: Vec<_> = worn.collect();
+    worn.sort_by_cached_key(|armor| worn_first(&armor.item));
+    worn
 }
 
 fn implants(rules: &Rules, character: &Character) -> Vec<Implant> {
@@ -1426,12 +1477,17 @@ fn implants(rules: &Rules, character: &Character) -> Vec<Implant> {
             attributes: limb.collect(),
         }
     });
-    implants.collect()
+    let mut implants: Vec<_> = implants.collect();
+    implants.sort_by_cached_key(|implant| worn_first(&implant.item));
+    implants
 }
 
 fn vehicles(rules: &Rules, character: &Character) -> Vec<Vehicle> {
     let vehicles = character.vehicles(rules).map(|(pick, vehicle)| {
         let pool = character.vehicle_pool(rules, pick);
+        let (driver, mut remarks) = driver_rolls(rules, character, pick);
+        let (itself, more) = own_rolls(rules, character, pick);
+        remarks.extend(more);
         Vehicle {
             item: item(rules, character, pick),
             quantity: pick.quantity,
@@ -1448,9 +1504,15 @@ fn vehicles(rules: &Rules, character: &Character) -> Vec<Vehicle> {
             seats: vehicle.seats,
             monitor: vehicle.monitor(),
             by_itself: autopilot_texts(rules, character, pick),
+            drone: vehicle.is_drone(),
+            driver,
+            itself,
+            remarks,
         }
     });
-    vehicles.collect()
+    let mut vehicles: Vec<_> = vehicles.collect();
+    vehicles.sort_by_cached_key(|v| (v.drone, sort_key(&v.item.name)));
+    vehicles
 }
 
 fn other_gear(rules: &Rules, character: &Character) -> Vec<Group<Item>> {
