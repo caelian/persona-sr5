@@ -293,7 +293,7 @@ fn check_knowledge() {
     assert_check(
         &rules,
         "native = true",
-        "native = true\nspecializations = [\"Speak\"]",
+        "native = true\nspecializations = [\"speak\"]",
         "a native language has no specialization",
     );
     assert_check(
@@ -302,6 +302,28 @@ fn check_knowledge() {
         "rating = 4\npoints = 4\nspecialization-points = 1",
         "Seattle gangs`: more specialization points than specializations",
     );
+    assert_check(
+        &rules,
+        "\"knowledge-skill/japanese\"",
+        "\"Japanese\"",
+        "unknown knowledge `Japanese`",
+    );
+    // One in brackets asks for another, which `custom-specializations` or a skill that answers it has.
+    let special = |skill: &str, id: &str| {
+        let text = format!("name = \"knowledge-skill/{skill}\"\nspecializations = [\"{id}\"]");
+        BRICK.replace("name = \"knowledge-skill/english\"", &text)
+    };
+    let unknown = |skill: &str, id: &str| {
+        let problems = Character::from_toml(&special(skill, id))
+            .unwrap()
+            .check(&rules);
+        let problem = format!("unknown specialization `{id}`");
+        problems.texts().iter().any(|p| p.contains(&problem))
+    };
+    assert!(!unknown("mr-johnsons", "syndicates"));
+    assert!(!unknown("mr-johnsons", "aztechnology"));
+    assert!(unknown("mr-johnsons", "corporation"));
+    assert!(unknown("mr-johnsons", "speak"));
 }
 
 #[test]

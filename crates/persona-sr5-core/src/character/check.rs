@@ -1,4 +1,5 @@
 use super::*;
+use crate::names::{listed_specialization, picked_name};
 
 impl Character {
     /// Unknown ids and malformed picks. Budgets and rating limits are not checked here.
@@ -345,7 +346,7 @@ impl Character {
             if pick.points > pick.rating.saturating_sub(group.max(free)) {
                 errors.add(Area::Skills, tr!("{name}: more points than ranks", name));
             }
-            let specializations = pick.specializations.len() + pick.custom_specializations.len();
+            let specializations = pick.specialization_count();
             if usize::from(pick.specialization_points) > specializations {
                 errors.add(
                     Area::Skills,
@@ -361,7 +362,20 @@ impl Character {
         }
 
         for k in &self.knowledge {
-            let name = tr!("knowledge `{name}`", name = k.name);
+            let name = picked_name(rules, "knowledge-skills", &k.name);
+            let name = tr!("knowledge `{name}`", name);
+            let id = k.name.id();
+            if id.is_some_and(|id| rules.knowledge_skill(id).is_none()) {
+                errors.add(Area::Knowledge, tr!("unknown {name}", name));
+            }
+            for s in &k.specializations {
+                if listed_specialization(rules, id.unwrap_or(""), s).is_none() {
+                    errors.add(
+                        Area::Knowledge,
+                        tr!("{name}: unknown specialization `{id}`", name, id = s),
+                    );
+                }
+            }
             match (k.native, k.rating) {
                 (true, _) if k.kind != KnowledgeKind::Language => {
                     errors.add(
@@ -384,13 +398,13 @@ impl Character {
                 }
                 _ => {}
             }
-            if k.native && !k.specializations.is_empty() {
+            if k.native && k.specialization_count() > 0 {
                 errors.add(
                     Area::Knowledge,
                     tr!("{name}: a native language has no specialization", name),
                 );
             }
-            if usize::from(k.specialization_points) > k.specializations.len() {
+            if usize::from(k.specialization_points) > k.specialization_count() {
                 errors.add(
                     Area::Knowledge,
                     tr!(
@@ -559,6 +573,7 @@ impl Character {
                 ),
                 (true, None, Some(known)) => {
                     if !self.knowledge.iter().any(|k| k.name == *known) {
+                        let known = known.stored();
                         errors.add(
                             area(),
                             tr!("{name}: no knowledge skill `{known}`", name, known),

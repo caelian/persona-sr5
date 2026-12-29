@@ -215,8 +215,7 @@ impl Character {
             let in_group = in_group.next().flatten();
             !(pick.detail.is_none()
                 && in_group == Some(pick.rating)
-                && pick.specializations.is_empty()
-                && pick.custom_specializations.is_empty())
+                && pick.specialization_count() == 0)
         });
     }
 }

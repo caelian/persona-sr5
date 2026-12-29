@@ -155,10 +155,9 @@ fn edit_listed(
         }
     };
     let pick = &mut skills[i];
-    let count = |p: &SkillPick| p.specializations.len() + p.custom_specializations.len();
-    let (old, had) = (pick.rating, count(pick));
+    let (old, had) = (pick.rating, pick.specialization_count());
     change(pick);
-    let specs = count(pick);
+    let specs = pick.specialization_count();
     let ranks = pick.rating.saturating_sub(old.max(floor));
     pick.points = pick.points.min(pick.rating.saturating_sub(floor));
     pick.specialization_points = pick.specialization_points.min(specs as u8);

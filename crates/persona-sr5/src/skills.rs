@@ -423,9 +423,7 @@ fn skill_row(
         .find(|p| &p.id == id && p.detail == detail);
     let rating = character.skill_rating(rules, id, detail.as_deref());
     let rating = rating.max(floor);
-    let specs = pick.map_or(0, |p| {
-        p.specializations.len() + p.custom_specializations.len()
-    }) as u8;
+    let specs = pick.map_or(0, SkillPick::specialization_count) as u8;
     let set = |f: fn(&mut SkillPick, u8)| {
         let (id, detail) = (id.clone(), detail.clone());
         move |r: &Rules, c: &mut Character, value: u8| {
@@ -491,23 +489,18 @@ fn skill_row(
             move |r: &Rules, c: &mut Character, choice: Specialty| {
                 let several = c.career.is_some();
                 edit_skill(r, c, &id, detail.as_deref(), floor, |p| {
-                    let (listed, custom) = match &choice {
-                        Specialty::Custom(_) => (Specialty::None, choice),
-                        Specialty::Drop(_) => (choice.clone(), choice),
-                        _ => (choice, Specialty::None),
-                    };
-                    listed.apply(&mut p.specializations, several);
-                    custom.apply(&mut p.custom_specializations, several);
+                    let lists = [&mut p.specializations, &mut p.custom_specializations];
+                    choice.apply(lists, several)
                 })
             }
         };
         let named = |s: &String| (spec_name(s), s.clone());
-        let custom = pick.map_or(&[][..], |p| &p.custom_specializations);
-        let custom = custom.iter().map(|s| (s.clone(), s.clone()));
-        let own = pick.map_or(&[][..], |p| &p.specializations);
+        let own = pick.map_or(Vec::new(), |p| {
+            own_specialties(&p.specializations, &p.custom_specializations, spec_name)
+        });
         let career = character.career.as_ref();
         let specializations = Specializations {
-            own: own.iter().map(named).chain(custom).collect(),
+            own,
             listed: skill.specializations.iter().map(named).collect(),
             price: career.map(|_| character.specialization_price(rules, id)),
         };
@@ -538,43 +531,63 @@ fn skill_row(
 
 /// What a skill is or can be specialized in, each by its name and the value it is stored as.
 pub(super) struct Specializations {
-    pub(super) own: Vec<(String, String)>,
+    pub(super) own: Vec<(String, Specialty)>,
     pub(super) listed: Vec<(String, String)>,
     /// The Karma for another one in play; at creation a skill takes only one.
     pub(super) price: Option<u32>,
 }
 
 /// A choice in a `specialization_menu`.
-#[derive(Clone)]
+#[derive(Clone, PartialEq)]
 pub(super) enum Specialty {
     None,
-    /// The value of a listed one.
+    /// The id of a listed one.
     Listed(String),
     /// What the player typed.
     Custom(String),
     /// Gives up one the skill has.
-    Drop(String),
+    Drop(Box<Specialty>),
 }
 
 impl Specialty {
-    /// It joins those in `list` if there can be `several`, else it takes their place.
-    pub(super) fn apply(self, list: &mut Vec<String>, several: bool) {
+    /// It joins those in the lists of `listed` ones and the player's `own` if there can be
+    /// `several`, else it takes their place.
+    pub(super) fn apply(self, [listed, own]: [&mut Vec<String>; 2], several: bool) {
         match self {
-            Specialty::Drop(old) => list.retain(|s| *s != old),
+            Specialty::Drop(old) => match *old {
+                Specialty::Listed(old) => listed.retain(|s| *s != old),
+                Specialty::Custom(old) => own.retain(|s| *s != old),
+                _ => {}
+            },
             _ if !several => {
-                list.clear();
-                self.apply(list, true);
+                listed.clear();
+                own.clear();
+                self.apply([listed, own], true);
             }
-            Specialty::Listed(new) | Specialty::Custom(new) if !list.contains(&new) => {
-                list.push(new)
-            }
+            Specialty::Listed(new) if !listed.contains(&new) => listed.push(new),
+            Specialty::Custom(new) if !own.contains(&new) => own.push(new),
             _ => {}
         }
     }
 }
 
+/// Those a skill has, each by its name.
+pub(super) fn own_specialties(
+    listed: &[String],
+    own: &[String],
+    name: impl Fn(&String) -> String,
+) -> Vec<(String, Specialty)> {
+    let listed = listed.iter();
+    let listed = listed.map(|s| (name(s), Specialty::Listed(s.clone())));
+    let own = own
+        .iter()
+        .map(|s| (s.clone(), Specialty::Custom(s.clone())));
+    listed.chain(own).collect()
+}
+
 /// Chooses the one specialization a skill takes at creation, so every choice replaces it, or
-/// adds one more in play. `answers`: the usual ones to a listed value that asks for a detail.
+/// adds one more in play. `answers`: the usual ones, by name and id, to a listed one that asks
+/// for a detail.
 pub(super) fn specialization_menu(
     key: &str,
     of: &str,
@@ -583,7 +596,7 @@ pub(super) fn specialization_menu(
         mut listed,
         price,
     }: Specializations,
-    answers: impl Fn(&str) -> Vec<String>,
+    answers: impl Fn(&str) -> Vec<(String, String)>,
     cx: &mut Context<Persona>,
     set: impl Fn(&Rules, &mut Character, Specialty) + Clone + 'static,
 ) -> AnyElement {
@@ -606,13 +619,17 @@ pub(super) fn specialization_menu(
         ask_action(title, move |r, c, text| set(r, c, Specialty::Custom(text)))
     };
     if price.is_some() {
-        listed.retain(|entry| !own.contains(entry));
+        listed.retain(|(_, id)| {
+            !own.iter()
+                .any(|(_, has)| *has == Specialty::Listed(id.clone()))
+        });
     }
     let mut nodes = specialization_nodes(listed, answers, choose, ask);
     if let Some(price) = price {
         // In the place of "None": each is dropped on its own.
         let own = own.into_iter();
-        let own = own.map(|(name, value)| Node::Checked(name, action(Specialty::Drop(value))));
+        let own =
+            own.map(|(name, value)| Node::Checked(name, action(Specialty::Drop(value.into()))));
         let price = Node::Disabled(tr!("{price} Karma each", price));
         nodes.splice(..1, own.chain([price]));
     }
@@ -623,7 +640,7 @@ pub(super) fn specialization_menu(
 /// `ask` has the player type one, or the detail a listed one asks for.
 pub(super) fn specialization_nodes(
     listed: Vec<(String, String)>,
-    answers: impl Fn(&str) -> Vec<String>,
+    answers: impl Fn(&str) -> Vec<(String, String)>,
     choose: impl Fn(Option<String>) -> MenuAction,
     ask: impl Fn(Option<&str>) -> MenuAction,
 ) -> Vec<Node> {
@@ -638,7 +655,7 @@ pub(super) fn specialization_nodes(
             return Node::Item(format!("{detail}…"), other);
         }
         let usual = usual.into_iter();
-        let usual = usual.map(|name| Node::Item(name.clone(), choose(Some(name))));
+        let usual = usual.map(|(name, s)| Node::Item(name, choose(Some(s))));
         let other = Node::Item(tr!("Other…").into(), other);
         Node::Group(detail.into(), usual.chain([other]).collect())
     }));
@@ -698,17 +715,29 @@ mod tests {
     #[test]
     fn a_specialization_replaces_the_last_only_at_creation() {
         let listed = |s: &str| Specialty::Listed(s.into());
-        let mut list = Vec::new();
-        listed("a").apply(&mut list, false);
-        listed("b").apply(&mut list, false);
-        assert_eq!(list, ["b"]);
-        Specialty::Custom("c".into()).apply(&mut list, true);
-        listed("b").apply(&mut list, true);
-        Specialty::None.apply(&mut list, true);
-        assert_eq!(list, ["b", "c"]);
-        Specialty::Drop("b".into()).apply(&mut list, true);
-        assert_eq!(list, ["c"]);
-        Specialty::None.apply(&mut list, false);
-        assert!(list.is_empty());
+        let custom = |s: &str| Specialty::Custom(s.into());
+        let (mut ids, mut own) = (Vec::new(), Vec::new());
+        let mut choose = |choice: Specialty, several| {
+            choice.apply([&mut ids, &mut own], several);
+            (ids.join(" "), own.join(" "))
+        };
+        let is = |ids: &str, own: &str| (ids.to_owned(), own.to_owned());
+        choose(listed("a"), false);
+        assert_eq!(choose(listed("b"), false), is("b", ""));
+        assert_eq!(choose(custom("c"), false), is("", "c"));
+        choose(listed("b"), true);
+        choose(custom("b"), true);
+        choose(listed("b"), true);
+        assert_eq!(choose(Specialty::None, true), is("b", "c b"));
+        // Of the two with the same text only the one that is meant.
+        assert_eq!(
+            choose(Specialty::Drop(listed("b").into()), true),
+            is("", "c b")
+        );
+        assert_eq!(
+            choose(Specialty::Drop(custom("c").into()), true),
+            is("", "b")
+        );
+        assert_eq!(choose(Specialty::None, false), is("", ""));
     }
 }

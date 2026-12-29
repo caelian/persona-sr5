@@ -558,7 +558,10 @@ fn chosen_skill_qualities() {
     assert_eq!(above(&c), Vec::<String>::new());
     let c = with(
         &japanese_7,
-        &quality("quality/aptitude", "knowledge = \"Japanese\""),
+        &quality(
+            "quality/aptitude",
+            "knowledge = \"knowledge-skill/japanese\"",
+        ),
     );
     assert_eq!(above(&c), Vec::<String>::new());
     let c = with(
@@ -604,12 +607,15 @@ fn chosen_skill_qualities() {
         &[],
         &quality(
             "quality/loss-of-confidence",
-            "knowledge = \"Seattle gangs\""
+            "knowledge = { custom = \"Seattle gangs\" }"
         )
     )));
     let c = with(
         &[],
-        &quality("quality/loss-of-confidence", "knowledge = \"English\""),
+        &quality(
+            "quality/loss-of-confidence",
+            "knowledge = \"knowledge-skill/english\"",
+        ),
     );
     assert!(low(&c));
     let grapple = grapple.replace("quality/aptitude", "quality/loss-of-confidence");
@@ -638,13 +644,13 @@ fn chosen_skill_qualities() {
             "takes no detail",
         ),
         (
-            quality("quality/aptitude", "knowledge = \"Klingon\""),
+            quality("quality/aptitude", "knowledge = { custom = \"Klingon\" }"),
             "no knowledge skill `Klingon`",
         ),
         (
             quality(
                 "quality/aptitude",
-                "skill = \"skill/pistols\"\nknowledge = \"Japanese\"",
+                "skill = \"skill/pistols\"\nknowledge = \"knowledge-skill/japanese\"",
             ),
             "names both a skill and a knowledge skill",
         ),

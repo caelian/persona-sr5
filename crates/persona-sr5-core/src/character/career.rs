@@ -82,19 +82,18 @@ pub enum Advance {
         rating: u8,
     },
     Knowledge {
-        name: String,
+        name: Picked,
         rating: u8,
     },
     Specialization {
         skill: String,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         detail: Option<String>,
-        /// An id of the skill's or a name of the player's own.
-        name: String,
+        name: Picked,
     },
     KnowledgeSpecialization {
-        knowledge: String,
-        name: String,
+        knowledge: Picked,
+        name: Picked,
     },
     Spell {
         pick: Formula,
@@ -303,7 +302,7 @@ impl Career {
         }
     }
 
-    fn rename_knowledge(&mut self, old: &str, new: &str) {
+    fn rename_knowledge(&mut self, old: &Picked, new: &Picked) {
         for entry in &mut self.log {
             if let Some(
                 Advance::Knowledge { name, .. }
@@ -313,7 +312,7 @@ impl Career {
             ) = &mut entry.advance
                 && name == old
             {
-                new.clone_into(name);
+                name.clone_from(new);
             }
         }
     }
@@ -438,13 +437,10 @@ impl Character {
                 let rating =
                     |c: &Character| c.skill_rating(rules, &skill.id, detail.map(String::as_str));
                 let [created, from, to] = [&*career.created, before, self].map(rating);
-                let special = |c: &Character| -> Vec<String> {
+                let special = |c: &Character| -> Vec<Picked> {
                     let mut picks = c.skills.iter();
                     let pick = picks.find(|p| p.id == skill.id && p.detail.as_ref() == detail);
-                    let names = pick.into_iter();
-                    let names = names
-                        .flat_map(|p| p.specializations.iter().chain(&p.custom_specializations));
-                    names.cloned().collect()
+                    pick.map_or(Vec::new(), SkillPick::specialties)
                 };
                 let [given, had, has] = [&*career.created, before, self].map(special);
                 if from == to && had == has {
@@ -472,7 +468,7 @@ impl Character {
     }
 
     fn log_knowledge(&self, before: &Character, rules: &Rules, career: &mut Career) {
-        let named = |c: &Character, name: &str| c.knowledge.iter().any(|k| k.name == name);
+        let named = |c: &Character, name: &Picked| c.knowledge.iter().any(|k| k.name == *name);
         let mut known = before.knowledge.clone();
         for (old, new) in known.iter_mut().zip(&self.knowledge) {
             // In the same place, and each name only on one side: it was renamed.
@@ -504,9 +500,9 @@ impl Character {
             });
             let price = self.knowledge_specialization_price(rules, k.kind);
             career.list(
-                &created.specializations,
-                &old.specializations,
-                &new.specializations,
+                &created.specialties(),
+                &old.specialties(),
+                &new.specialties(),
                 price,
                 |name| Advance::KnowledgeSpecialization {
                     knowledge: k.name.clone(),
@@ -576,10 +572,10 @@ impl Character {
         let mut members = rules.members(group);
         let rating = self.skill_rating(rules, &members.next()?.id, None);
         let even = members.all(|s| self.skill_rating(rules, &s.id, None) == rating);
-        let special = self.skills.iter().any(|p| {
-            let has = !p.specializations.is_empty() || !p.custom_specializations.is_empty();
-            has && rules.members(group).any(|s| s.id == p.id)
-        });
+        let special = self
+            .skills
+            .iter()
+            .any(|p| p.specialization_count() > 0 && rules.members(group).any(|s| s.id == p.id));
         (even && !special).then_some(rating)
     }
 

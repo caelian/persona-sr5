@@ -160,7 +160,7 @@ impl Character {
                             return vec![(0, 0)];
                         }
                     }
-                    let specs = pick.specializations.len() + pick.custom_specializations.len();
+                    let specs = pick.specialization_count();
                     (0..=pick.rating)
                         .flat_map(|p| {
                             (0..=specs).map(move |q| {
@@ -186,8 +186,7 @@ impl Character {
                         .iter()
                         .zip(options)
                         .map(|(pick, o)| {
-                            let specs =
-                                pick.specializations.len() + pick.custom_specializations.len() + 1;
+                            let specs = pick.specialization_count() + 1;
                             ((o / specs) as u8, (o % specs) as u8)
                         })
                         .collect(),
@@ -267,7 +266,7 @@ impl Character {
                         rates.active_skill,
                     );
             }
-            let specializations = pick.specializations.len() + pick.custom_specializations.len();
+            let specializations = pick.specialization_count();
             karma.specializations +=
                 cost.specializations_karma(rules, specializations, pick.specialization_points);
         }
@@ -282,8 +281,11 @@ impl Character {
             karma.knowledge +=
                 cost.karma * steps(k.points, k.rating.unwrap_or(0), rates.knowledge_skill);
             // Core p.107 / GRW p.106: the same for active, knowledge and language skills.
-            karma.specializations +=
-                cost.specializations_karma(rules, k.specializations.len(), k.specialization_points);
+            karma.specializations += cost.specializations_karma(
+                rules,
+                k.specialization_count(),
+                k.specialization_points,
+            );
         }
         for c in &self.contacts {
             karma.contacts += u32::from(c.connection) + u32::from(c.loyalty);

@@ -143,24 +143,26 @@ rating = 5
 points = 5
 
 [[knowledge]]
-name = "English"
+name = "knowledge-skill/english"
 kind = "language"
 native = true
 
 [[knowledge]]
-name = "Seattle gangs"
 kind = "street"
 rating = 4
 points = 4
 
+[knowledge.name]
+custom = "Seattle gangs"
+
 [[knowledge]]
-name = "Japanese"
+name = "knowledge-skill/japanese"
 kind = "language"
 rating = 6
 points = 6
 
 [[knowledge]]
-name = "Elven wine"
+name = "knowledge-skill/elven-wine"
 kind = "interest"
 rating = 6
 points = 6
@@ -444,14 +446,16 @@ id = "skill/unarmed-combat"
 rating = 2
 
 [[knowledge]]
-name = "English"
+name = "knowledge-skill/english"
 kind = "language"
 native = true
 
 [[knowledge]]
-name = "Seattle gangs"
 kind = "street"
 rating = 3
+
+[knowledge.name]
+custom = "Seattle gangs"
 
 [[contact]]
 name = "Fixer"

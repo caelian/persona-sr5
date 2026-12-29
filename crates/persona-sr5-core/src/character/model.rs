@@ -472,7 +472,8 @@ pub struct SkillPick {
 #[derive(Debug, Default, Clone, PartialEq, Deserialize, Serialize, JsonSchema)]
 #[serde(rename_all = "kebab-case", deny_unknown_fields)]
 pub struct KnowledgePick {
-    pub name: String,
+    /// The id of a listed skill, or what the player calls their own.
+    pub name: Picked,
     pub kind: KnowledgeKind,
     /// Absent for a native language.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -481,9 +482,11 @@ pub struct KnowledgePick {
     pub points: u8,
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub native: bool,
-    /// Free text like the name.
+    /// Ids of those listed for the skill, or for the one that `answers` an open one of it.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub specializations: Vec<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub custom_specializations: Vec<String>,
     #[serde(default, skip_serializing_if = "is_zero")]
     pub specialization_points: u8,
 }
@@ -874,9 +877,9 @@ pub struct QualityPick {
     /// the specific skill for exotic ones.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub skill: Option<String>,
-    /// The knowledge or language skill, by name, instead of `skill`.
+    /// The `name` of the knowledge or language skill, instead of `skill`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub knowledge: Option<String>,
+    pub knowledge: Option<Picked>,
     /// The skill group a quality's `chosen` group effects apply to.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub group: Option<String>,
@@ -956,7 +959,7 @@ pub enum MentorSide {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum SkillKey<'a> {
     Active(&'a str, Option<&'a str>),
-    Knowledge(&'a str),
+    Knowledge(&'a Picked),
 }
 
 impl QualityPick {

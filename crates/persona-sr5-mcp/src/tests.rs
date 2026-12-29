@@ -283,9 +283,21 @@ fn edits_out_of_range_are_refused() {
         json!({ "edit": "set-skill", "id": "skill/pistols", "points": 1 }),
         json!({ "edit": "set-skill", "id": "skill/pistols", "detail": "x", "rating": 1 }),
         json!({ "edit": "set-skill-group", "id": "skill-group/firearms", "rating": 200 }),
-        json!({ "edit": "set-knowledge", "name": "Bars" }),
-        json!({ "edit": "set-knowledge", "name": "Bars", "kind": "street", "rating": 99 }),
-        json!({ "edit": "remove-knowledge", "name": "Bars" }),
+        json!({ "edit": "set-knowledge", "name": { "custom": "Bars" } }),
+        json!({ "edit": "set-knowledge", "name": { "custom": "Bars" }, "kind": "street", "rating": 99 }),
+        json!({ "edit": "remove-knowledge", "name": { "custom": "Bars" } }),
+        json!({ "edit": "set-knowledge", "name": "Biology", "kind": "academic" }),
+        json!([
+            { "edit": "set-knowledge", "name": { "custom": "Bars" }, "kind": "street" },
+            { "edit": "set-knowledge", "name": { "custom": "Bars" }, "new-name": "Biology" },
+        ]),
+        json!([
+            { "edit": "set-knowledge", "name": "knowledge-skill/biology", "specializations": ["parazoology"] },
+            { "edit": "set-knowledge", "name": "knowledge-skill/biology", "new-name": { "custom": "Bars" } },
+        ]),
+        json!({ "edit": "set-knowledge", "name": "knowledge-skill/biology", "specializations": ["Parazoology"] }),
+        json!({ "edit": "set-knowledge", "name": { "custom": "Bars" }, "kind": "street", "specializations": ["parazoology"] }),
+        json!({ "edit": "set-skill", "id": "skill/pistols", "rating": 1, "specializations": ["Holdouts"] }),
         json!({ "edit": "add-quality", "pick": { "id": "quality/mentor-spirit" } }),
         json!({ "edit": "remove-quality", "id": "quality/ambidextrous" }),
         json!({ "edit": "set-way", "id": "quality/ambidextrous" }),
@@ -659,10 +671,11 @@ fn skills_and_gear() {
     let server = started();
     let edits = json!([
         { "edit": "set-skill", "id": "skill/pistols", "rating": 4, "points": 3 },
-        { "edit": "set-knowledge", "name": "English", "kind": "language", "native": true },
-        { "edit": "set-knowledge", "name": "Bars", "kind": "street", "rating": 2 },
-        { "edit": "set-knowledge", "name": "Bars", "new-name": "Clubs" },
-        { "edit": "set-knowledge", "name": "biologie", "specializations": ["Parazoology"] },
+        { "edit": "set-knowledge", "name": "knowledge-skill/english", "kind": "language", "native": true },
+        { "edit": "set-knowledge", "name": { "custom": "Bars" }, "kind": "street", "rating": 2 },
+        { "edit": "set-knowledge", "name": { "custom": "Bars" }, "new-name": { "custom": "Clubs" } },
+        { "edit": "set-knowledge", "name": "knowledge-skill/biology",
+          "specializations": ["parazoology"], "custom-specializations": ["Whales"] },
         { "edit": "buy-gear", "pick": { "id": "identity/fake-sin", "rating": 2, "detail": "Ann Smith" } },
         { "edit": "buy-gear", "into": [0],
           "pick": { "id": "identity/fake-license", "rating": 2, "detail": "Pistol" } },
@@ -683,17 +696,25 @@ fn skills_and_gear() {
     assert_eq!((c.skills[0].rating, c.skills[0].points), (4, 3));
     // The Force follows from the power.
     assert_eq!(c.gear[4].rating, Some(3));
-    let knowledge: Vec<_> = c.knowledge.iter().map(|k| (&*k.name, k.rating)).collect();
+    let knowledge: Vec<_> = c
+        .knowledge
+        .iter()
+        .map(|k| (k.name.stored(), k.rating))
+        .collect();
     assert_eq!(
         knowledge,
-        [("English", None), ("Clubs", Some(2)), ("biologie", Some(1))]
+        [
+            ("knowledge-skill/english", None),
+            ("Clubs", Some(2)),
+            ("knowledge-skill/biology", Some(1))
+        ]
     );
     // A listed one brings its kind.
     let biology = &c.knowledge[2];
     assert_eq!(biology.kind, KnowledgeKind::Academic);
-    assert_eq!(biology.specializations, ["Parazoology"]);
-    let open =
-        json!([{ "edit": "set-knowledge", "name": "Urban Brawl", "specializations": ["[Team]"] }]);
+    assert_eq!(biology.specializations, ["parazoology"]);
+    assert_eq!(biology.custom_specializations, ["Whales"]);
+    let open = json!([{ "edit": "set-knowledge", "name": "knowledge-skill/urban-brawl", "specializations": ["team"] }]);
     assert!(edit(&server, open, false).is_err());
     let c = only(&server.desk());
     assert_eq!(c.knowledge.len(), 3);
@@ -730,9 +751,10 @@ fn skills_and_gear() {
           "dice": null },
         { "skill": "Clubs", "kind": "street", "native": false, "rating": 2,
           "dice": { "total": 3, "base": "Rating 2 + Intuition 1" } },
-        { "skill": "biologie", "kind": "academic", "native": false, "rating": 1,
+        { "skill": "Biology", "kind": "academic", "native": false, "rating": 1,
           "dice": { "total": 2, "base": "Rating 1 + Logic 1", "not-in-total": [
-            { "when": "Parazoology", "by": 2, "to": "dice", "from": "Biology" }] } },
+            { "when": "Parazoology", "by": 2, "to": "dice", "from": "Biology" },
+            { "when": "Whales", "by": 2, "to": "dice", "from": "Biology" }] } },
     ]);
     assert_eq!(read["values"]["knowledge"], knowledge);
 }
@@ -947,7 +969,7 @@ fn absurd_documents_are_answered() {
         "skill": [{ "id": "skill/pistols", "rating": 255, "points": 255,
             "specialization-points": 255 }],
         "gear-karma": 255,
-        "knowledge": [{ "name": "", "kind": "street", "rating": 255, "points": 255 }],
+        "knowledge": [{ "name": { "custom": "" }, "kind": "street", "rating": 255, "points": 255 }],
         "contact": [{ "name": "", "connection": 255, "loyalty": 255 }],
         "quality": [{ "id": "quality/toughness", "rating": 255 }],
         "gear": vec![gear; 9],

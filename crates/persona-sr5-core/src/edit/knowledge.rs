@@ -1,7 +1,7 @@
 use super::*;
 
 /// Adds the skill at its first rank.
-pub fn add_named_knowledge(rules: &Rules, c: &mut Character, name: String, kind: KnowledgeKind) {
+pub fn add_named_knowledge(rules: &Rules, c: &mut Character, name: Picked, kind: KnowledgeKind) {
     let pick = KnowledgePick {
         name,
         kind,
@@ -23,6 +23,7 @@ pub fn add_knowledge_pick(rules: &Rules, c: &mut Character, pick: KnowledgePick)
         k.rating = pick.rating;
         k.native = pick.native;
         k.specializations = pick.specializations;
+        k.custom_specializations = pick.custom_specializations;
     });
 }
 
@@ -51,19 +52,20 @@ pub fn edit_knowledge(
     let Some(k) = character.knowledge.get_mut(i) else {
         return;
     };
-    let (old, had) = (k.rating.unwrap_or(0), k.specializations.len());
+    let (old, had) = (k.rating.unwrap_or(0), k.specialization_count());
     change(k);
     k.native &= k.kind == KnowledgeKind::Language;
     if k.native {
         k.rating = None;
         k.points = 0;
         k.specializations.clear();
+        k.custom_specializations.clear();
     } else if k.rating.is_none() {
         k.rating = Some(1);
     }
     let rating = k.rating.unwrap_or(0);
     k.points = k.points.min(rating);
-    let specs = k.specializations.len();
+    let specs = k.specialization_count();
     k.specialization_points = k.specialization_points.min(specs as u8);
     let ranks = rating.saturating_sub(old);
     let pool = KNOWLEDGE_POINTS;
@@ -87,7 +89,7 @@ pub fn remove_knowledge(c: &mut Character, i: usize) {
 
 /// Qualities naming the knowledge skill follow the rename, unless another skill
 /// still has the name.
-pub fn rename_knowledge(c: &mut Character, i: usize, value: String) {
+pub fn rename_knowledge(c: &mut Character, i: usize, value: Picked) {
     let Some(k) = c.knowledge.get_mut(i) else {
         return;
     };
@@ -108,7 +110,7 @@ mod tests {
     use super::*;
 
     fn add_knowledge(rules: &Rules, c: &mut Character) {
-        add_named_knowledge(rules, c, String::new(), KnowledgeKind::Street);
+        add_named_knowledge(rules, c, Picked::default(), KnowledgeKind::Street);
     }
 
     #[test]
@@ -150,7 +152,12 @@ mod tests {
         add_knowledge(&rules, &mut c);
         edit_knowledge(&rules, &mut c, 0, |k| k.rating = Some(3));
         // The one free point left doesn't pay for an academic rank, which costs two.
-        add_named_knowledge(&rules, &mut c, "Law".into(), KnowledgeKind::Academic);
+        add_named_knowledge(
+            &rules,
+            &mut c,
+            Picked::listed("knowledge-skill/law"),
+            KnowledgeKind::Academic,
+        );
         assert_eq!((c.knowledge[0].points, c.knowledge[1].points), (3, 0));
     }
 
@@ -160,7 +167,8 @@ mod tests {
         // (1 + 1) x 2 free points: 2 ranks, a specialization and one left.
         c.attributes = NATURAL.map(|a| (a, 1)).into();
         add_knowledge(&rules, &mut c);
-        let special = |k: &mut KnowledgePick, name: &str| k.specializations = vec![name.into()];
+        let special =
+            |k: &mut KnowledgePick, name: &str| k.custom_specializations = vec![name.into()];
         edit_knowledge(&rules, &mut c, 0, |k| {
             k.kind = KnowledgeKind::Language;
             k.rating = Some(2);
@@ -175,7 +183,7 @@ mod tests {
         edit_knowledge(&rules, &mut c, 0, |k| k.specialization_points = 1);
         edit_knowledge(&rules, &mut c, 0, |k| k.native = true);
         assert_eq!(paid(&c), (0, 0));
-        assert!(c.knowledge[0].specializations.is_empty());
+        assert!(c.knowledge[0].custom_specializations.is_empty());
     }
 
     #[test]
@@ -184,10 +192,10 @@ mod tests {
         // (1 + 1) x 2 free points.
         c.attributes = NATURAL.map(|a| (a, 1)).into();
         let pick = KnowledgePick {
-            name: "Law".into(),
+            name: Picked::listed("knowledge-skill/law"),
             kind: KnowledgeKind::Academic,
             rating: Some(3),
-            specializations: vec!["UCAS".into()],
+            custom_specializations: vec!["UCAS".into()],
             ..Default::default()
         };
         add_knowledge_pick(&rules, &mut c, pick.clone());
@@ -204,7 +212,7 @@ mod tests {
         let (_, mut c) = rules_and_human();
         for name in ["Law", ""] {
             c.knowledge.push(KnowledgePick {
-                name: name.into(),
+                name: Picked::custom(name),
                 kind: KnowledgeKind::Academic,
                 rating: Some(4),
                 ..Default::default()
@@ -212,18 +220,18 @@ mod tests {
         }
         c.qualities.push(QualityPick {
             id: "quality/aptitude".into(),
-            knowledge: Some("Law".into()),
+            knowledge: Some(Picked::custom("Law")),
             ..Default::default()
         });
         let named = |c: &Character| c.qualities[0].knowledge.clone().unwrap();
         // Another skill that had the name for a while does not take the quality along.
-        rename_knowledge(&mut c, 1, "Law".into());
-        rename_knowledge(&mut c, 1, "Law enforcement".into());
-        assert_eq!(named(&c), "Law");
-        rename_knowledge(&mut c, 0, "UCAS law".into());
-        assert_eq!(named(&c), "UCAS law");
+        rename_knowledge(&mut c, 1, Picked::custom("Law"));
+        rename_knowledge(&mut c, 1, Picked::custom("Law enforcement"));
+        assert_eq!(named(&c), Picked::custom("Law"));
+        rename_knowledge(&mut c, 0, Picked::custom("UCAS law"));
+        assert_eq!(named(&c), Picked::custom("UCAS law"));
         remove_knowledge(&mut c, 1);
-        assert_eq!(named(&c), "UCAS law");
+        assert_eq!(named(&c), Picked::custom("UCAS law"));
         remove_knowledge(&mut c, 0);
         assert!(c.qualities.is_empty());
         // Nothing there any more.

@@ -3,7 +3,7 @@
 use crate::character::{
     Advance, Base, BasePart, Bonus, BonusKind, Character, ComplexFormPick, Contact, CreationMethod,
     EntertainmentPick, Entry, Essence, Formula, GearPick, Initiative, KnowledgeKind, Level,
-    LifestylePick, MentorSide, PowerPick, QualityPick, RitualPick, Scope, Side, Source,
+    LifestylePick, MentorSide, Picked, PowerPick, QualityPick, RitualPick, Scope, Side, Source,
     Specialized, Stricture, changed_part, ritual_spirit,
 };
 use crate::language::filled;
@@ -20,6 +20,14 @@ pub fn display_name(rules: &Rules, category: &str, id: &str) -> String {
         .text(category, id)
         .or_else(|| rules.text_named(category, id))
         .map_or(id.to_string(), |t| t.name.clone())
+}
+
+/// The name of the entry chosen, or the player's own text.
+pub fn picked_name(rules: &Rules, category: &str, picked: &Picked) -> String {
+    match picked {
+        Picked::Listed(id) => display_name(rules, category, id),
+        Picked::Custom { custom } => custom.clone(),
+    }
 }
 
 /// Orders names as a dictionary does, with umlauts beside their vowels.
@@ -104,23 +112,29 @@ pub fn gear_detail(rules: &Rules, pick: &GearPick) -> Option<String> {
         }
         Some(GearChoice::Spell(_)) => display_name(rules, "spells", detail),
         _ => {
-            let usual = rules.part_named("gear", Some(&pick.id), detail);
             // Agents may give the id of a usual one, as the data lists those.
-            usual.map_or_else(
-                || choice_name(rules, "gear", &pick.id, detail),
-                str::to_owned,
-            )
+            let usual = rules.part_named("gear", &pick.id, detail).unwrap_or(detail);
+            choice_name(rules, "gear", &pick.id, usual)
         }
     })
 }
 
-/// The name of one of the skill's usual specializations; any other names itself. Those of a
-/// knowledge skill are stored by name, like the skill.
+/// The name of a specialization listed for the knowledge skill: one of its own, or a usual
+/// answer to one that asks for something. `None` for anything else, also for those that ask.
+pub fn listed_specialization<'a>(rules: &'a Rules, skill: &str, id: &str) -> Option<&'a str> {
+    rules.specializing(skill).find_map(|k| {
+        let text = rules.text("knowledge-skills", &k.id)?;
+        let name = text.specializations.get(id)?;
+        asked_detail(name).is_none().then_some(name.as_str())
+    })
+}
+
+/// The name of one of the skill's usual specializations; any other names itself.
 pub fn specialization_name(rules: &Rules, skill: &str, specialization: &str) -> String {
     let text = rules.text("skills", skill);
     let name = match text {
         Some(text) => text.specializations.get(specialization).map(String::as_str),
-        None => rules.part_named("knowledge-skills", None, specialization),
+        None => listed_specialization(rules, skill, specialization),
     };
     name.unwrap_or(specialization).to_owned()
 }
@@ -267,6 +281,10 @@ pub fn form_label(rules: &Rules, pick: &ComplexFormPick) -> String {
 /// What was bought in play, "Body 4", or the note on what came in, which may be empty.
 pub fn entry_label(rules: &Rules, entry: &Entry) -> String {
     let special = |skill: String, name: String| format!("{skill}: {name}");
+    let specialty = |skill: &str, name: &Picked| match name {
+        Picked::Listed(id) => specialization_name(rules, skill, id),
+        Picked::Custom { custom } => custom.clone(),
+    };
     let what = entry.advance.as_ref().map(|advance| match advance {
         Advance::Attribute { attribute, rating } => {
             format!("{} {rating}", attribute_name(*attribute))
@@ -277,17 +295,18 @@ pub fn entry_label(rules: &Rules, entry: &Entry) -> String {
         Advance::SkillGroup { id, rating } => {
             format!("{} {rating}", display_name(rules, "skill-groups", id))
         }
-        Advance::Knowledge { name, rating } => format!("{name} {rating}"),
+        Advance::Knowledge { name, rating } => {
+            let name = picked_name(rules, "knowledge-skills", name);
+            format!("{name} {rating}")
+        }
         Advance::Specialization {
             skill,
             detail,
             name,
-        } => special(
-            skill_label(rules, skill, detail),
-            specialization_name(rules, skill, name),
-        ),
+        } => special(skill_label(rules, skill, detail), specialty(skill, name)),
         Advance::KnowledgeSpecialization { knowledge, name } => {
-            special(knowledge.clone(), name.clone())
+            let name = specialty(knowledge.stored(), name);
+            special(picked_name(rules, "knowledge-skills", knowledge), name)
         }
         Advance::Spell { pick } => formula_label(rules, pick),
         Advance::Preparation { pick } => {
@@ -905,14 +924,17 @@ mod tests {
         for stored in ["Law", "law", "Jura"] {
             let shown = in_both(&|| display_name(&rules, "knowledge-skills", stored));
             assert_eq!(shown, ["Law", "Jura"]);
-            for special in ["Criminal", "Strafrecht"] {
-                let shown = in_both(&|| specialization_name(&rules, stored, special));
-                assert_eq!(shown, ["Criminal", "Strafrecht"]);
-            }
             let soft = named("software/knowsoft", stored);
             let shown = in_both(&|| gear_detail(&rules, &soft).unwrap());
             assert_eq!(shown, ["Law", "Jura"]);
         }
+        let special = |skill: &str, id: &str| {
+            let skill = format!("knowledge-skill/{skill}");
+            in_both(&|| specialization_name(&rules, &skill, id))
+        };
+        assert_eq!(special("law", "criminal"), ["Criminal", "Strafrecht"]);
+        // From the skill that answers its "[Corporation]".
+        assert_eq!(special("mr-johnsons", "aztechnology"), ["Aztechnology"; 2]);
         let license = |detail| named("identity/fake-license", detail);
         let shown = in_both(&|| gear_detail(&rules, &license("Concealed carry")).unwrap());
         assert_eq!(shown, ["Concealed carry", "Verborgenes Tragen"]);

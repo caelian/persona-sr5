@@ -2,7 +2,7 @@ use super::*;
 
 const EXTRA_SKILLS: &str = "[[skill]]\nid = \"skill/perception\"\nrating = 6\n\n\
     [[skill]]\nid = \"skill/sneaking\"\nrating = 6\n\n\
-    [[skill]]\nid = \"skill/gymnastics\"\nrating = 6\n\n[[knowledge]]\nname = \"English\"";
+    [[skill]]\nid = \"skill/gymnastics\"\nrating = 6\n\n[[knowledge]]\nname = \"knowledge-skill/english\"";
 
 #[test]
 fn convert_brick() {
@@ -51,9 +51,10 @@ fn convert_brick() {
 
     // Edge at minimum, 38 skill points: skills A covers all, B loses 6, so
     // skills take A and the troll, at A or B only, takes B.
-    let busy = BRICK
-        .replace("edge = 2", "edge = 1")
-        .replace("[[knowledge]]\nname = \"English\"", EXTRA_SKILLS);
+    let busy = BRICK.replace("edge = 2", "edge = 1").replace(
+        "[[knowledge]]\nname = \"knowledge-skill/english\"",
+        EXTRA_SKILLS,
+    );
     let busy = converted(&rules, &busy, false);
     let p = priorities([B, D, A, C]);
     assert_eq!(
@@ -100,7 +101,10 @@ fn convert_buys_complete_groups() {
             "id = \"skill/unarmed-combat\"\nrating = 2",
             "id = \"skill/unarmed-combat\"\nrating = 4",
         )
-        .replace("[[knowledge]]\nname = \"English\"", EXTRA_SKILLS);
+        .replace(
+            "[[knowledge]]\nname = \"knowledge-skill/english\"",
+            EXTRA_SKILLS,
+        );
     let c = converted(&rules, &text, false);
     let p = priorities([A, D, B, C]);
     assert_eq!(

@@ -11,7 +11,8 @@ use persona_sr5_core::edit::{attribute_range, attribute_start, losses, new_chara
 use persona_sr5_core::files::replace_file;
 use persona_sr5_core::names::{
     base_text, bonus_condition, bonus_source, display_name, feature_names, focus_text, gear_detail,
-    gear_label, initiative_text, lifestyle_label, rule_changes, skill_label, sum_text, test_name,
+    gear_label, initiative_text, lifestyle_label, picked_name, rule_changes, skill_label, sum_text,
+    test_name,
 };
 use persona_sr5_core::profiles::Profiles;
 use persona_sr5_core::rules::{
@@ -210,6 +211,7 @@ impl Desk {
         let failed = |e: String| format!("couldn't open {}: {e}", path.display());
         let text = std::fs::read_to_string(&path).map_err(|e| failed(e.to_string()))?;
         let mut character = Character::parse(&text).map_err(failed)?;
+        character.update_choices(&self.base);
         let profile = match &character.rules.profile {
             Some(copy) => self.profiles()?.changed(copy).cloned(),
             None => None,
@@ -994,7 +996,7 @@ fn values(rules: &Rules, c: &Character) -> Value {
     let knowledge = c.knowledge.iter().map(|k| {
         let pool = c.knowledge_pool(rules, k);
         json!({
-            "skill": k.name,
+            "skill": picked_name(rules, "knowledge-skills", &k.name),
             "kind": k.kind,
             "native": k.native,
             "rating": k.rating,

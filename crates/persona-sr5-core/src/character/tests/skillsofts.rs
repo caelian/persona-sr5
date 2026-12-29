@@ -250,7 +250,7 @@ fn knowledge_pools_use_the_attribute_of_the_kind() {
     c.attributes.insert(Attribute::Logic, 5);
     c.attributes.insert(Attribute::Intuition, 2);
     let know = |more: &str| -> KnowledgePick {
-        toml::from_str(&format!("name = \"My own street\"\n{more}")).unwrap()
+        toml::from_str(&format!("name = {{ custom = \"My own street\" }}\n{more}")).unwrap()
     };
     let total = |c: &Character, kind: &str| {
         let k = know(&format!("kind = \"{kind}\"\nrating = 3"));
@@ -261,7 +261,7 @@ fn knowledge_pools_use_the_attribute_of_the_kind() {
 
     let native = know("kind = \"language\"\nnative = true");
     assert!(c.knowledge_pool(&rules, &native).is_none());
-    let special = know("kind = \"street\"\nrating = 3\nspecializations = [\"Bars\"]");
+    let special = know("kind = \"street\"\nrating = 3\ncustom-specializations = [\"Bars\"]");
     let pool = c.knowledge_pool(&rules, &special).unwrap();
     assert_eq!((pool.total(), pool.bonuses[0].by), (5, 2));
 
@@ -275,20 +275,20 @@ fn knowledge_pools_use_the_attribute_of_the_kind() {
     c.knowledge.push(special.clone());
     assert_eq!(softs(&c), [Some(4), Some(8), Some(3)]);
 
-    // The character's own under its German name, with what a quality gives it.
-    let mut german = c.clone();
-    german.knowledge.push(KnowledgePick {
-        name: "Jura".into(),
+    // The character's own, with what a quality gives it.
+    let mut own = c.clone();
+    own.knowledge.push(KnowledgePick {
+        name: Picked::listed("knowledge-skill/law"),
         kind: KnowledgeKind::Academic,
         rating: Some(1),
         ..Default::default()
     });
-    german.qualities.push(QualityPick {
+    own.qualities.push(QualityPick {
         id: "quality/loss-of-confidence".into(),
-        knowledge: Some("Jura".into()),
+        knowledge: Some(Picked::listed("knowledge-skill/law")),
         ..Default::default()
     });
-    assert_eq!(softs(&german), [Some(4), Some(6), Some(3)]);
+    assert_eq!(softs(&own), [Some(4), Some(6), Some(3)]);
 
     let before = situational_of(&c, &rules);
     c.add_gear(&rules, pick("bio/mnemonic-enhancer", 2, ""));

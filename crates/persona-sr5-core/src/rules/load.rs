@@ -5,8 +5,9 @@ use std::{fmt, fs, io};
 use serde::de::DeserializeOwned;
 
 use super::*;
-use crate::character::{GearPick, Level, Priority};
+use crate::character::{GearPick, Level, Picked, Priority};
 use crate::language::Language;
+use crate::names::listed_specialization;
 
 /// A defect in the data; `file` is relative to the data directory.
 #[derive(Debug)]
@@ -291,19 +292,14 @@ impl Rules {
         self.text(category, id?.0)
     }
 
-    /// The name of the specialization or choice that has this one in some language;
-    /// one of the entry `of`, or of any.
-    pub fn part_named(&self, category: &str, of: Option<&str>, name: &str) -> Option<&str> {
+    /// The id of the specialization or choice of the entry `of` that has this name in some
+    /// language.
+    pub fn part_named(&self, category: &str, of: &str, name: &str) -> Option<&str> {
         let named = same_name(name);
-        let (id, part) = self.in_languages(category).find_map(|texts| {
-            let mut entries = texts.iter().filter(|(id, _)| of.is_none_or(|of| of == *id));
-            entries.find_map(|(id, text)| {
-                let mut parts = text.parts(category).0.iter();
-                Some((id, parts.find(|(_, name)| named(name))?.0))
-            })
-        })?;
-        let names = self.text(category, id)?.parts(category).0;
-        names.get(part).map(String::as_str)
+        self.in_languages(category).find_map(|texts| {
+            let mut parts = texts.get(of)?.parts(category).0.iter();
+            Some(parts.find(|(_, name)| named(name))?.0.as_str())
+        })
     }
 
     /// The item that is the same thing as the feature (its `same-as`), if one is sold.
@@ -335,10 +331,42 @@ impl Rules {
         listed.find(|k| self.is_named("knowledge-skills", &k.id, name))
     }
 
-    /// Whether both name the same knowledge skill or language, be it in different languages.
-    pub fn same_knowledge(&self, a: &str, b: &str) -> bool {
-        let id = |name| self.knowledge_named(name).map(|k| &k.id);
-        a == b || id(a).is_some_and(|a| id(b) == Some(a))
+    pub fn knowledge_skill(&self, id: &str) -> Option<&KnowledgeSkill> {
+        self.knowledge_skills.iter().find(|k| k.id == id)
+    }
+
+    /// The listed knowledge skills whose specializations the one with this `id` can have: itself,
+    /// then those that answer its open ones.
+    pub(crate) fn specializing(&self, id: &str) -> impl Iterator<Item = &KnowledgeSkill> {
+        let skill = self.knowledge_skill(id);
+        let open = skill.map_or(&[][..], |k| &k.specializations);
+        let mut others = self.knowledge_skills.iter();
+        let answering = std::iter::from_fn(move || {
+            others.find(|k| k.answers.as_ref().is_some_and(|a| open.contains(a)))
+        });
+        skill.into_iter().chain(answering)
+    }
+
+    /// The knowledge skill or language that is meant by a text which may be its id, its name in
+    /// any language, or the player's own.
+    pub fn knowledge_meant(&self, text: &str) -> Picked {
+        let listed = self.knowledge_skill(text);
+        let listed = listed.or_else(|| self.knowledge_named(text));
+        listed.map_or_else(|| Picked::custom(text), |k| Picked::listed(&*k.id))
+    }
+
+    /// The same for a specialization of the knowledge skill.
+    pub(crate) fn knowledge_specialization_meant(&self, skill: &Picked, text: &str) -> Picked {
+        let id = skill.id().unwrap_or_default();
+        let listed = self.specializing(id).find_map(|k| {
+            let mut ids = k.specializations.iter().map(String::as_str);
+            let same = ids.find(|id| *id == text);
+            same.or_else(|| self.part_named("knowledge-skills", &k.id, text))
+        });
+        match listed.filter(|special| listed_specialization(self, id, special).is_some()) {
+            Some(special) => Picked::listed(special),
+            None => Picked::custom(text),
+        }
     }
 
     /// Whether any language's text for the entry cites Core or a book `allows`

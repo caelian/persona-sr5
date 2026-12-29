@@ -5,7 +5,9 @@ use serde::de::DeserializeOwned;
 use toml::{Table, Value};
 
 use crate::changes::document;
-use crate::character::{Career, Character, CreationMethod, Initiation, NATURAL, Side, SkillPick};
+use crate::character::{
+    Career, Character, CreationMethod, Initiation, NATURAL, Picked, Side, SkillPick,
+};
 use crate::edit::{Gone, attribute_start, found_losses};
 use crate::language::{in_sentence, translated};
 use crate::names::*;
@@ -174,7 +176,7 @@ impl Wording<'_> {
             return;
         }
         let some = before.or(after);
-        if some.is_some_and(Value::is_table) {
+        if some.is_some_and(|v| v.is_table() && own_text(v).is_none()) {
             let none = Table::new();
             let [b, a] = [before, after].map(|v| v.and_then(Value::as_table).unwrap_or(&none));
             let title = match key {
@@ -273,7 +275,8 @@ impl Wording<'_> {
         let mut details = Vec::new();
         for (field, value) in table {
             // Most labels have the choice in them.
-            let told = value.is_str() && label.contains(&self.value(&inner, field, value));
+            let told = (value.is_str() || own_text(value).is_some())
+                && label.contains(&self.value(&inner, field, value));
             if !told && !["id", "name"].contains(&&**field) {
                 self.details(&inner, field, value, &mut details);
             }
@@ -293,7 +296,7 @@ impl Wording<'_> {
     /// Titles and values of what a field holds.
     fn details(&self, at: &At, key: &str, value: &Value, found: &mut Vec<(String, String)>) {
         match value {
-            Value::Table(fields) => {
+            Value::Table(fields) if own_text(value).is_none() => {
                 let at = At {
                     table: key,
                     ..at.clone()
@@ -327,6 +330,9 @@ impl Wording<'_> {
     }
 
     fn value(&self, at: &At, key: &str, value: &Value) -> String {
+        if let Some(own) = own_text(value) {
+            return format!("\"{own}\"");
+        }
         let text = match value {
             Value::String(text) => text,
             Value::Boolean(true) if at.table == "strictures" => return tr!("broken").into(),
@@ -342,7 +348,10 @@ impl Wording<'_> {
                 let mentor = entry.get("mentor").and_then(Value::as_str);
                 return choice_name(self.rules, "mentor-spirits", mentor.unwrap_or(""), text);
             }
-            ("knowledge", "specializations", _) => return format!("\"{text}\""),
+            ("knowledge", "specializations", Some((_, entry))) => {
+                let skill = entry.get("name").and_then(Value::as_str);
+                return specialization_name(self.rules, skill.unwrap_or(""), text);
+            }
             (_, "specializations", Some((_, entry))) => {
                 return specialization_name(self.rules, id(entry), text);
             }
@@ -353,7 +362,8 @@ impl Wording<'_> {
             (_, "detail", Some(("power", entry))) => {
                 return choice_name(self.rules, "adept-powers", id(entry), text);
             }
-            (_, "name" | "detail" | "knowledge" | "custom-specializations", _) => {
+            ("knowledge", "name", _) | (_, "knowledge", _) => "knowledge-skills",
+            (_, "name" | "detail" | "custom-specializations", _) => {
                 return format!("\"{text}\"");
             }
             (_, "method", _) => {
@@ -393,6 +403,7 @@ impl Wording<'_> {
         };
         let label = match key {
             "skill" => typed(entry).map(|p: SkillPick| skill_label(rules, &p.id, &p.detail)),
+            "knowledge" => table.get("name").map(|name| self.value(at, key, name)),
             "gear" | "with" => typed(entry).map(|p| gear_label(rules, &p)),
             "power" => typed(entry).map(|p| power_label(rules, &p)),
             "spell" | "preparation" => typed(entry).map(|f| formula_label(rules, &f)),
@@ -409,6 +420,14 @@ impl Wording<'_> {
         };
         let name = || table.get("name").and_then(Value::as_str).unwrap_or("");
         label.unwrap_or_else(|| format!("\"{}\"", name()))
+    }
+}
+
+/// What a [`Picked::Custom`] holds.
+fn own_text(value: &Value) -> Option<&str> {
+    match typed(value.is_table().then_some(value)?)? {
+        Picked::Custom { .. } => value.get("custom")?.as_str(),
+        Picked::Listed(_) => None,
     }
 }
 
@@ -523,7 +542,7 @@ mod tests {
             ..Default::default()
         }];
         c.knowledge = vec![KnowledgePick {
-            name: "Law".into(),
+            name: Picked::custom("Law"),
             points: 4,
             ..Default::default()
         }];
@@ -543,6 +562,29 @@ mod tests {
             told(&c, &points(2)),
             [vec!["Skill points".to_owned()], fewer]
         );
+    }
+
+    #[test]
+    fn what_is_picked_is_told_by_name() {
+        let (rules, before) = rules_and_human();
+        let mut after = before.clone();
+        let own = "name = { custom = \"Bars\" }\nkind = \"street\"\nrating = 1";
+        let law = "name = \"knowledge-skill/law\"\nkind = \"academic\"\nrating = 2\nspecializations = [\"criminal\"]";
+        after.knowledge = [own, law].map(|k| toml::from_str(k).unwrap()).into();
+        let told = changes_in_words(&rules, &before, &after);
+        assert!(
+            told[0].starts_with("Added knowledge skill \"Bars\" ("),
+            "{told:?}"
+        );
+        assert!(
+            told[1].starts_with("Added knowledge skill Law ("),
+            "{told:?}"
+        );
+        assert!(told[1].contains("Criminal"), "{told:?}");
+        let before = after.clone();
+        after.knowledge[0].name = Picked::custom("Pubs");
+        let told = changes_in_words(&rules, &before, &after);
+        assert_eq!(told, ["\"Bars\": Name \"Bars\" → \"Pubs\""]);
     }
 
     #[test]

@@ -560,7 +560,10 @@ fn chosen(rules: &Rules, pick: &QualityPick) -> Option<String> {
         .map(|a| attribute_name(a).to_owned())
         .or_else(|| pick.limits.keys().next().map(|l| limit_name(*l).to_owned()))
         .or_else(|| skill.map(|id| skill_label(rules, id, &pick.detail)))
-        .or_else(|| name("knowledge-skills", &pick.knowledge))
+        .or_else(|| {
+            let knowledge = pick.knowledge.as_ref()?;
+            Some(picked_name(rules, "knowledge-skills", knowledge))
+        })
         .or_else(|| name("skill-groups", &pick.group))
         .or_else(|| name("matrix-actions", &pick.matrix_action))
         .or_else(|| name("spirits", &pick.spirit))
@@ -610,7 +613,7 @@ fn typed_picks(
             });
         let known = character.knowledge.iter();
         // A native language has no rating to change.
-        let known = known.filter(|k| !k.native && !k.name.trim().is_empty());
+        let known = known.filter(|k| !k.native && !k.name.stored().trim().is_empty());
         let known = known.map(|k| QualityPick {
             skill: None,
             knowledge: Some(k.name.clone()),
@@ -938,7 +941,7 @@ fn quality_details(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use persona_sr5_core::character::KnowledgePick;
+    use persona_sr5_core::character::{KnowledgePick, Picked};
 
     fn offer(rules: &Rules, c: &Character, id: &str) -> Option<QualityPick> {
         picks(rules, c, id).into_iter().next()
@@ -1028,7 +1031,7 @@ mod tests {
             ..Default::default()
         });
         c.knowledge.push(KnowledgePick {
-            name: "Law".into(),
+            name: Picked::listed("knowledge-skill/law"),
             kind: KnowledgeKind::Academic,
             rating: Some(4),
             ..Default::default()
@@ -1073,7 +1076,7 @@ mod tests {
         let options = typed_picks(&rules, &c, quality, &exotic).unwrap();
         let law = options.last().unwrap();
         assert_eq!((&law.skill, &law.detail), (&None, &None));
-        assert_eq!(law.knowledge.as_deref(), Some("Law"));
+        assert_eq!(law.knowledge, Some(Picked::listed("knowledge-skill/law")));
         // Indomitable starts with one level.
         let limits: Vec<_> = picks(&rules, &c, "quality/indomitable");
         assert_eq!(limits.len(), 3);

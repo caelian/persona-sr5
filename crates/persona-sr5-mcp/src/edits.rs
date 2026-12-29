@@ -8,11 +8,11 @@ mod magic;
 use persona_sr5_core::character::{
     Career, Character, ComplexFormPick, Contact, Creation, CreationMethod, DrugPhase, Formula,
     GearPick, Grip, InPlay, Initiation, KnowledgeKind, Level, Loaded, MENTOR_SPIRIT, MagicalGroup,
-    MentorSide, PowerPick, Priority, QualityPick, RitualPick, Side, SpritePick, Stricture,
-    WeaponModification, is_way,
+    MentorSide, Picked, PowerPick, Priority, QualityPick, RitualPick, Side, SkillPick, SpritePick,
+    Stricture, WeaponModification, is_way,
 };
 use persona_sr5_core::edit::{self, gear, qualities};
-use persona_sr5_core::names::asked_detail;
+use persona_sr5_core::names::listed_specialization;
 use persona_sr5_core::profiles::Profiles;
 use persona_sr5_core::rules::{
     Attribute, CORE_BOOK, Gear, GearCategory, GearChoice, Grade, LifestyleCategory, LimbPlace,
@@ -266,24 +266,29 @@ pub enum Edit {
     },
     /// Adds the knowledge or language skill if there is none of the name.
     SetKnowledge {
-        name: String,
-        new_name: Option<String>,
-        /// Needed for a new one that `knowledge-skills` doesn't list.
+        /// An id of `knowledge-skills`, or `{ "custom": "..." }` for one that isn't listed.
+        name: Picked,
+        new_name: Option<Picked>,
+        /// Needed for a new one that isn't listed.
         kind: Option<KnowledgeKind>,
         rating: Option<u8>,
         /// How many of the ranks points pay for.
         points: Option<u8>,
         /// Languages only; a native language has no rating.
         native: Option<bool>,
-        /// Free text; one at creation, none for a native language. A listed one in brackets
-        /// stands for a name to fill in: "Texas Rattlers" for "[Team]".
+        /// Ids listed for the skill; replaces the ones it has. One at creation, those in
+        /// `custom-specializations` included, none for a native language.
         specializations: Option<Vec<String>>,
+        /// Not listed for the skill; replaces the ones it has. A listed one in brackets stands
+        /// for a name to fill in here, "Texas Rattlers" for "[Team]", or for an id of the skill
+        /// that `answers` it.
+        custom_specializations: Option<Vec<String>>,
         /// How many of the specializations points pay for.
         specialization_points: Option<u8>,
     },
     /// Also removes the qualities that name it.
     RemoveKnowledge {
-        name: String,
+        name: Picked,
     },
     AddContact {
         name: String,
@@ -996,7 +1001,7 @@ fn make(
         Edit::SetKnowledge { .. } => set_knowledge(rules, c, edit)?,
         Edit::RemoveKnowledge { name } => {
             let i = c.knowledge.iter().position(|k| k.name == *name);
-            let i = i.ok_or_else(|| format!("no knowledge skill `{name}`"))?;
+            let i = i.ok_or_else(|| format!("no knowledge skill `{}`", name.stored()))?;
             edit::remove_knowledge(c, i);
         }
         Edit::AddContact {
@@ -1401,6 +1406,10 @@ fn set_skill(rules: &Rules, c: &mut Character, edit: &Edit) -> Result<(), String
         (false, Some(_)) => return Err(format!("skill `{id}` takes no detail")),
         _ => {}
     }
+    let mut ids = specializations.iter().flatten();
+    if let Some(id) = ids.find(|id| !skill.specializations.contains(id)) {
+        return Err(format!("no specialization `{id}` in skill `{}`", skill.id));
+    }
     let floor = edit::skill_floor(rules, c, skill);
     if let Some(rating) = *rating {
         let range = edit::skill_range(rules, c, skill, detail);
@@ -1424,9 +1433,7 @@ fn set_skill(rules: &Rules, c: &mut Character, edit: &Edit) -> Result<(), String
     if let Some(points) = *specialization_points {
         let mut picks = c.skills.iter();
         let pick = picks.find(|p| p.id == *id && p.detail.as_deref() == detail);
-        let count = pick.map_or(0, |p| {
-            p.specializations.len() + p.custom_specializations.len()
-        });
+        let count = pick.map_or(0, SkillPick::specialization_count);
         within("specialization points", points, 0..=count as u8)?;
         edit::edit_skill(rules, c, id, detail, floor, |p| {
             p.specialization_points = points
@@ -1444,25 +1451,26 @@ fn set_knowledge(rules: &Rules, c: &mut Character, edit: &Edit) -> Result<(), St
         points,
         native,
         specializations,
+        custom_specializations,
         specialization_points,
     } = edit
     else {
         unreachable!("only called for its own edit")
     };
+    for id in [Some(name), new_name.as_ref()].into_iter().flatten() {
+        id.id()
+            .map_or(Ok(()), |id| known(rules, "knowledge-skills", id))?;
+    }
     let i = match c.knowledge.iter().position(|k| k.name == *name) {
         Some(i) => i,
         None => {
-            let listed = || rules.knowledge_named(name).map(|k| k.kind);
+            let listed = || Some(rules.knowledge_skill(name.id()?)?.kind);
             let kind = kind.or_else(listed);
             let kind = kind.ok_or("a new knowledge skill needs a kind")?;
             edit::add_named_knowledge(rules, c, name.clone(), kind);
             c.knowledge.len() - 1
         }
     };
-    let mut names = specializations.iter().flatten();
-    if let Some(open) = names.find(|name| asked_detail(name).is_some()) {
-        return Err(format!("{open} stands for a name: give that instead"));
-    }
     if let Some(rating) = *rating {
         let range = edit::knowledge_range(rules, c, &c.knowledge[i]);
         within("the rating", rating, range)?;
@@ -1471,8 +1479,11 @@ fn set_knowledge(rules: &Rules, c: &mut Character, edit: &Edit) -> Result<(), St
         k.kind = kind.unwrap_or(k.kind);
         k.native = native.unwrap_or(k.native);
         k.rating = rating.or(k.rating);
-        if let Some(names) = specializations {
-            k.specializations.clone_from(names);
+        if let Some(ids) = specializations {
+            k.specializations.clone_from(ids);
+        }
+        if let Some(names) = custom_specializations {
+            k.custom_specializations.clone_from(names);
         }
     });
     // After the ranks, which take points by themselves.
@@ -1481,12 +1492,22 @@ fn set_knowledge(rules: &Rules, c: &mut Character, edit: &Edit) -> Result<(), St
         edit::edit_knowledge(rules, c, i, |k| k.points = points);
     }
     if let Some(points) = *specialization_points {
-        let count = c.knowledge[i].specializations.len();
+        let count = c.knowledge[i].specialization_count();
         within("specialization points", points, 0..=count as u8)?;
         edit::edit_knowledge(rules, c, i, |k| k.specialization_points = points);
     }
     if let Some(new_name) = new_name {
         edit::rename_knowledge(c, i, new_name.clone());
+    }
+    // Also those it had before it became another skill.
+    let k = &c.knowledge[i];
+    let skill = k.name.id().unwrap_or_default();
+    let mut ids = k.specializations.iter();
+    if let Some(id) = ids.find(|id| listed_specialization(rules, skill, id).is_none()) {
+        return Err(format!(
+            "no specialization `{id}` to choose for that skill: one that isn't listed, or that \
+             an open one asks for, goes in `custom-specializations`"
+        ));
     }
     Ok(())
 }

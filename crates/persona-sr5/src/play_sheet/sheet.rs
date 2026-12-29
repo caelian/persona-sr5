@@ -1377,7 +1377,7 @@ fn qualities(rules: &Rules, character: &Character, kind: QualityKind) -> Vec<Qua
         let choices = choices.chain(
             pick.knowledge
                 .iter()
-                .map(|name| display_name(rules, "knowledge-skills", name)),
+                .map(|name| picked_name(rules, "knowledge-skills", name)),
         );
         let choices = choices
             .chain(habit.as_ref().and_then(habit_text))

@@ -1,5 +1,6 @@
 use super::*;
 use crate::language::decimal;
+use crate::names::picked_name;
 
 /// The pool for knowledge and language skills, there with every creation method.
 pub const KNOWLEDGE_POINTS: &str = "free knowledge points";
@@ -225,7 +226,7 @@ impl Character {
             }
             // Core p.89 + p.129 / GRW p.72 + p.129, also for Karma in step seven. RF and
             // SL-DE are silent, so point-buy follows the general rule (user, 2026-12-19).
-            let specializations = pick.specializations.len() + pick.custom_specializations.len();
+            let specializations = pick.specialization_count();
             if creating && specializations > 1 {
                 errors.add(
                     Area::Skills,
@@ -249,19 +250,20 @@ impl Character {
         }
 
         for pick in &self.knowledge {
+            let name = picked_name(rules, "knowledge-skills", &pick.name);
             let max = self.skill_max(rules, SkillKey::Knowledge(&pick.name));
             if pick.rating.is_some_and(|r| r > max) {
                 errors.add(
                     Area::Knowledge,
-                    tr!("knowledge `{name}`: above {max}", name = pick.name, max),
+                    tr!("knowledge `{name}`: above {max}", name, max),
                 );
             }
-            if creating && pick.specializations.len() > 1 {
+            if creating && pick.specialization_count() > 1 {
                 errors.add(
                     Area::Knowledge,
                     tr!(
                         "knowledge `{name}`: only one specialization at creation",
-                        name = pick.name
+                        name
                     ),
                 );
             }
