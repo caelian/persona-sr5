@@ -1394,7 +1394,13 @@ fn wifi_text(rules: &Rules, pick: &GearPick) -> String {
 pub(super) fn bonus_texts(rules: &Rules, bonuses: &[SourceBonus]) -> Vec<String> {
     let texts = bonuses.iter().map(|bonus| {
         let (to, by) = bonus_text(rules, bonus);
-        format!("{by} {to}").trim_start().to_owned()
+        // A condition comes first, as everywhere else.
+        let text = if bonus.when.is_some() {
+            format!("{to} {by}")
+        } else {
+            format!("{by} {to}")
+        };
+        text.trim().to_owned()
     });
     texts.collect()
 }
@@ -2327,7 +2333,7 @@ mod tests {
         };
         assert_eq!(
             wifi("vision/enhancement", false),
-            "Needs WiFi: +1 die Noticing by sight"
+            "Needs WiFi: Noticing by sight +1 die"
         );
         assert_eq!(
             wifi("cyber/wired-reflexes", true),

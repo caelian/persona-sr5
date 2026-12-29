@@ -275,7 +275,7 @@ name = "Füllt ein Medkit auf, fällig nach so vielen Anwendungen wie seine Stuf
 source = { book = "book/sr5-de", page = 454 }
 
 ["feature/docwagon-team"]
-name = "Bewaffnetes Rettungsteam in 10 Minuten; Reanimation und HTR-Einsatz je 5.000"
+name = "Bewaffnetes Rettungsteam in 10 Minuten; Reanimation und HTR-Einsatz je 5.000¥"
 source = { book = "book/sr5-de", page = 455 }
 
 ["feature/docwagon-gold"]

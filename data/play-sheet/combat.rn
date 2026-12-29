@@ -5,7 +5,7 @@ use crate::pen::mix;
 use crate::{flow, tables, words};
 
 pub fn chapter(c, sheet) {
-    let heads = [("damage", c.tr("DV"), 46.0), ("ap", c.tr("AP"), 26.0), ("accuracy", c.tr("Acc"), 96.0), ("modes", c.tr("Mode"), 44.0), ("recoil", c.tr("RC"), 34.0), ("ammo", c.tr("Ammo"), 42.0), ("range", c.tr("Range"), 74.0), ("reach", c.tr("Reach"), 32.0)];
+    let heads = [("damage", c.tr("DV"), 46.0), ("ap", c.tr("AP"), 26.0), ("accuracy", c.tr("Acc"), 96.0), ("modes", c.tr("Mode"), 44.0), ("recoil", c.tr("RC"), 34.0), ("ammo", c.tr("Ammo"), 42.0), ("range", c.tr("Ranges"), 74.0), ("reach", c.tr("Reach"), 32.0)];
     let more = [("blast", c.tr("Blast")), ("loaded", c.tr("Loaded"))];
     let weapons = words::list(sheet.own, "weapons").iter().map(|weapon| {
         let e = words::row(c, weapon, heads);

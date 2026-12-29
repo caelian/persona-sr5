@@ -411,7 +411,7 @@ fn home(c, sheet, section, number, x, top, width, draw) {
             c.polygon([(left, y), (left + plate, y), (left + plate, y + 9.0), (left + plate - 4.5, y + 13.5), (left, y + 13.5)], #{ fill: theme.tint });
             centered(c, left + plate / 2.0, y + 11.0, `${level.level}`, letters("condensed", 12.0, theme.ink));
             for (k, text) in titles.iter().enumerate() {
-                c.text(left + plate + 6.0, y + 9.8 + LINE * k as f64, text, fitted(c, text, label.clone(), 62.0));
+                c.text(left + plate + 6.0, y + 9.8 + LINE * k as f64, text, fitted(c, text, label.clone(), 58.0));
             }
             for (k, text) in lines.iter().enumerate() {
                 note(c, told_at, y + 9.6 + LINE * k as f64, text, small, theme.accent);

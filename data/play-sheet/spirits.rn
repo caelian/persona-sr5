@@ -1,7 +1,7 @@
 // What can be summoned, for looking up, and cards for the pen for those that serve.
 
 use crate::cards::{crystal, stone, titled};
-use crate::pen::{board, boxed, boxes_in, centered, column, fitted, headline, in_two, letters, line, monitor, mix, monitor_height, plate, polar, right, tracked};
+use crate::pen::{board, boxed, boxes_in, centered, column, fitted, headline, in_two, letters, line, monitor, mix, monitor_height, plate, polar, right, shorter, tracked};
 use crate::{cards, flow, magic, rules, tables, words};
 
 const TAU = 6.283185307179586;
@@ -129,9 +129,10 @@ fn of_type(c, spirits, one) {
     }
     e.notes.extend(one.notes.clone());
     e.lit = `${spirits.magic}`;
-    e.heads = [(c.tr("Force"), 26.0)];
+    let head = tracked("condensed", 8.0, 0, 0.3);
+    e.heads = [(shorter(c, c.tr("Force"), c.tr("F"), head, 26.0), 26.0)];
     e.heads.extend(attributes(c));
-    e.heads.extend([(c.tr("Initiative"), 43.0), (c.tr("Phys"), 21.0), (c.tr("Unarmed"), 33.0)]);
+    e.heads.extend([(c.tr("Initiative"), 43.0), (c.tr("Phys"), 21.0), (shorter(c, c.tr("Unarmed"), c.tr("Attack"), head, 36.0), 33.0)]);
     e.rows = one.forces.iter().map(|values| {
         let row = [`${values.force}`];
         row.extend(values.attributes.iter().map(|n| `${n}`).collect::<Vec>());
@@ -227,7 +228,8 @@ fn circle(c, theme, at, force) {
     let small = tracked("condensed", 7.4, theme.accent, 0.3);
     centered(c, at.0, at.1 - 9.3, c.tr("up to").to_uppercase(), small);
     centered(c, at.0, at.1 + 6.2, force, fitted(c, force, letters("condensed", 19.0, theme.ink), 24.0));
-    centered(c, at.0, at.1 + 14.6, c.tr("Force").to_uppercase(), small);
+    let title = c.tr("Force").to_uppercase();
+    centered(c, at.0, at.1 + 14.6, title, fitted(c, title, small, 31.0));
 }
 
 // What a service buys.

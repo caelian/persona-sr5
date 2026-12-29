@@ -104,17 +104,24 @@ fn label(c, theme, row, side, x, pin, top) {
     let bold = tracked("condensed", 10.6, theme.ink, 0.5);
     let plain = letters("regular", 7.8, theme.ink);
     let small = letters("regular", 7.4, theme.muted);
+    // Two lines, if the edge of the panel is too near; the name makes room for them.
+    let lines = c.wrap(effects, plain, 146.0);
+    let top = if lines.len() > 1 { top - 3.0 } else { top };
     let name = name.to_uppercase();
     let most = c.tr("DV up to {most}").replace("{most}", most);
     if side < 0.0 {
         let at = l - 6.0;
         right(c, at, top + 8.4, name, bold);
         right(c, at - c.measure(name, bold) - 6.0, top + 8.2, most, small);
-        right(c, at, top + 18.6, effects, plain);
+        for (i, line) in lines.iter().enumerate() {
+            right(c, at, top + 18.6 + 8.8 * i as f64, line, plain);
+        }
     } else {
         let at = r + lean + 5.0;
         let end = at + c.text(at, top + 8.4, name, bold);
         c.text(end + 6.0, top + 8.2, most, small);
-        c.text(at, top + 18.6, effects, plain);
+        for (i, line) in lines.iter().enumerate() {
+            c.text(at, top + 18.6 + 8.8 * i as f64, line, plain);
+        }
     }
 }

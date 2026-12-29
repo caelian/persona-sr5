@@ -275,7 +275,7 @@ name = "Restocks a medkit, due after as many uses as its Rating"
 source = { book = "book/sr5", page = 450 }
 
 ["feature/docwagon-team"]
-name = "Armed trauma team within 10 minutes; resuscitation and High Threat Response 5,000 each"
+name = "Armed trauma team within 10 minutes; resuscitation and High Threat Response 5,000¥ each"
 source = { book = "book/sr5", page = 450 }
 
 ["feature/docwagon-gold"]

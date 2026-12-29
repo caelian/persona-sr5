@@ -1,11 +1,13 @@
 // Skills with a rating, those without one, languages and knowledge, Edge and healing.
 
-use crate::pen::rect;
+use crate::pen::{letters, rect};
 use crate::{flow, rules, tables, words};
 
 pub fn chapter(c, sheet) {
     let own = sheet.own;
-    let heads = [("attribute", c.tr("Attr"), 30.0), ("rating", c.tr("Rtg"), 26.0), ("limit", c.tr("Limit"), 34.0)];
+    // The longest that stands there.
+    let limit = c.measure(c.tr("Force"), letters("bold", 8.4, 0)) + 3.0;
+    let heads = [("attribute", c.tr("Attr"), 30.0), ("rating", c.tr("Rtg"), 26.0), ("limit", c.tr("Limit"), limit.max(34.0))];
     let known = [("rating", c.tr("Rtg"), 26.0), ("limit", c.tr("Limit"), 34.0)];
     let active = [];
     for group in words::list(own, "skills") {

@@ -3,7 +3,7 @@
 
 use crate::cards::{general, ground, stone};
 use crate::look::FRAME;
-use crate::pen::{boxed, boxes_in, centered, column, fitted, inline, letters, line, mix, monitor, monitor_height, rect, right, tracked};
+use crate::pen::{boxed, boxes_in, centered, column, fitted, inline, letters, line, mix, monitor, monitor_height, rect, right, shorter, tracked};
 use crate::{cards, flow, matrix, tables, words};
 
 const LINE = 9.8;
@@ -271,15 +271,26 @@ fn vehicle(c, sheet, section, number, x, top, width, draw) {
     if draw {
         // The same value at the same place on every card.
         let titles = [
-            ("handling", c.tr("Handl")), ("speed", c.tr("Speed")), ("acceleration", c.tr("Accel")), ("body", c.tr("Body")), ("armor", c.tr("Armor")),
+            ("handling", c.tr("Handl")), ("speed", shorter(c, c.tr("Speed"), c.tr("Spd"), label(theme), 36.0)), ("acceleration", c.tr("Accel")), ("body", c.tr("Bod")), ("armor", c.tr("Armor")),
             ("soak", c.tr("Soak")), ("pilot", c.tr("Pilot")), ("sensor", c.tr("Sensor")), ("seats", c.tr("Seats")),
         ];
-        let wide = (r - left) / titles.len() as f64;
+        // Columns as wide as each other, or as their titles need, all in one size.
+        let even = (r - left) / titles.len() as f64;
+        let needs = titles.iter().map(|title| c.measure(title.1.to_uppercase(), label(theme)) + 4.0).collect::<Vec>();
+        let long = needs.iter().any(|need| need > even + 2.0);
+        let part = (r - left) / needs.iter().fold(0.0, |all, need| all + need);
+        let small = label(theme);
+        if long {
+            small.size *= part.min(1.0);
+        }
+        let at = left;
         for (i, (key, title)) in titles.iter().enumerate() {
-            let middle = left + wide * (i as f64 + 0.5);
+            let wide = if long { needs[i] * part } else { even };
+            let middle = at + wide / 2.0;
+            at += wide;
             let title = title.to_uppercase();
             let value = words::shown(own, key).unwrap_or("–");
-            centered(c, middle, y + 26.0, title, fitted(c, title, label(theme), wide - 2.0));
+            centered(c, middle, y + 26.0, title, small);
             // Rolled, unlike the others.
             if key == "soak" {
                 boxed(c, theme, value, middle - PLATE / 2.0, y + 27.6, PLATE, TALL, true);
@@ -404,7 +415,7 @@ fn drug(c, sheet, section, number, x, top, width, draw) {
         let title = title.to_uppercase();
         let lines = c.wrap(told, plain, r - left - TITLES);
         if draw {
-            c.text(left, y + 7.6, title, fitted(c, title, label(theme), TITLES - 3.0));
+            c.text(left, y + 7.6, title, fitted(c, title, label(theme), TITLES - 6.0));
             for (i, text) in lines.iter().enumerate() {
                 c.text(left + TITLES, y + 7.6 + LINE * i as f64, text, plain);
             }

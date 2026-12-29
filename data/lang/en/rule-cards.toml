@@ -147,8 +147,8 @@ notes = [
     "Still above 0 after the pass: you act again",
     "Only one of the Simple Actions can be an attack",
     "The Free Action can wait for later in the pass",
-    "Interrupts at any time, if your score pays. Some cost another amount",
-    "Surprised: -10, and no defense. Wounds lower the score too",
+    "Interrupts at any time, if your score pays",
+    "Surprised: -10, no defense. Wounds lower the score too",
     "Delayed action: -1 die",
 ]
 
@@ -234,7 +234,7 @@ matrix-action = "Matrix Action: Most of them"
 jump-in = "Jump In: Into a vehicle or drone"
 sprint = "Sprint: Running + STR [{physical-limit}]"
 use-skill = "Use Skill: Any other one"
-sacrifice-move = "Sacrifice Move: Like Shove, with STR + BOD; both end up prone"
+sacrifice-move = "Sacrifice Move: Shove with STR + BOD; both end up prone"
 reading-the-defense = "Reading the Defense: Skill + INT (3): +3 dice on your next melee attack on that opponent"
 playing-possum = "Playing Possum: Look beaten: who believes it has no defense"
 
@@ -247,7 +247,7 @@ notes = [
 ]
 
 ["rule-card/interrupt".choices]
-dodge-block-parry = "Dodge, Block, Parry: -5: a skill on one defense in melee"
+dodge-block-parry = "In Melee: -5: Dodge, Block or Parry: a skill on one defense"
 full-defense = "Full Defense: -10: +{willpower} dice on defense all Combat Turn"
 intercept = "Intercept: -5: hit who passes within 1 meter + Reach"
 hit-the-dirt = "Hit the Dirt: -5: prone, out of suppressive fire"
