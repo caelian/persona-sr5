@@ -105,7 +105,11 @@ pub fn gear_detail(rules: &Rules, pick: &GearPick) -> Option<String> {
         Some(GearChoice::Spell(_)) => display_name(rules, "spells", detail),
         _ => {
             let usual = rules.part_named("gear", Some(&pick.id), detail);
-            usual.unwrap_or(detail).to_owned()
+            // Agents may give the id of a usual one, as the data lists those.
+            usual.map_or_else(
+                || choice_name(rules, "gear", &pick.id, detail),
+                str::to_owned,
+            )
         }
     })
 }
@@ -912,6 +916,8 @@ mod tests {
         let license = |detail| named("identity/fake-license", detail);
         let shown = in_both(&|| gear_detail(&rules, &license("Concealed carry")).unwrap());
         assert_eq!(shown, ["Concealed carry", "Verborgenes Tragen"]);
+        let by_id = in_both(&|| gear_detail(&rules, &license("concealed-carry")).unwrap());
+        assert_eq!(by_id, shown);
         // The player's own stays.
         let own = in_both(&|| gear_detail(&rules, &license("Falconry")).unwrap());
         assert_eq!(own, ["Falconry"; 2]);
