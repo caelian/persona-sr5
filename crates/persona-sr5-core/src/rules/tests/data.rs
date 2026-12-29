@@ -1,5 +1,5 @@
 use super::*;
-use crate::names::asked_detail;
+use crate::names::{asked_detail, display_name};
 
 #[test]
 fn adept_power_needs_one_cost() {
@@ -332,7 +332,7 @@ fn gear_problems() {
     );
 }
 
-/// Characters write knowledge skills as free text, so a name must mean one of them.
+/// Old files have knowledge skills by name, so a name must mean one of them.
 #[test]
 fn knowledge_names_are_unique() {
     let rules = Rules::from_files(data()).unwrap();
@@ -348,6 +348,11 @@ fn knowledge_names_are_unique() {
     assert_eq!(named("Magical Theory"), theory);
     assert_eq!(named(" magietheorie "), theory);
     assert_eq!(named("Tribal Dances"), None);
+    // Only there: a text of the player's own is never taken for a listed one.
+    assert_eq!(
+        display_name(&rules, "knowledge-skills", "Magietheorie"),
+        "Magietheorie"
+    );
 }
 
 /// What asks for a detail does so in every language.

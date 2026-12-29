@@ -283,18 +283,9 @@ impl Rules {
         all.filter_map(move |texts| texts.get(category))
     }
 
-    /// The text of the entry with this name in some language, for what a character has stored
-    /// by name.
-    pub fn text_named(&self, category: &str, name: &str) -> Option<&Text> {
-        let named = same_name(name);
-        let mut languages = self.in_languages(category);
-        let id = languages.find_map(|texts| texts.iter().find(|(_, text)| named(&text.name)));
-        self.text(category, id?.0)
-    }
-
     /// The id of the specialization or choice of the entry `of` that has this name in some
     /// language.
-    pub fn part_named(&self, category: &str, of: &str, name: &str) -> Option<&str> {
+    fn part_named(&self, category: &str, of: &str, name: &str) -> Option<&str> {
         let named = same_name(name);
         self.in_languages(category).find_map(|texts| {
             let mut parts = texts.get(of)?.parts(category).0.iter();
@@ -309,7 +300,7 @@ impl Rules {
     }
 
     /// Whether `name` is the entry's in any language.
-    pub fn is_named(&self, category: &str, id: &str, name: &str) -> bool {
+    fn is_named(&self, category: &str, id: &str, name: &str) -> bool {
         let named = same_name(name);
         self.texts
             .values()
@@ -346,7 +337,7 @@ impl Rules {
     }
 
     /// The listed knowledge skill or language of that name in any language.
-    pub fn knowledge_named(&self, name: &str) -> Option<&KnowledgeSkill> {
+    pub(super) fn knowledge_named(&self, name: &str) -> Option<&KnowledgeSkill> {
         let mut listed = self.knowledge_skills.iter();
         listed.find(|k| self.is_named("knowledge-skills", &k.id, name))
     }
@@ -369,7 +360,7 @@ impl Rules {
 
     /// The knowledge skill or language that is meant by a text which may be its id, its name in
     /// any language, or the player's own.
-    pub fn knowledge_meant(&self, text: &str) -> Picked {
+    pub(crate) fn knowledge_meant(&self, text: &str) -> Picked {
         let listed = self.knowledge_skill(text);
         let listed = listed.or_else(|| self.knowledge_named(text));
         listed.map_or_else(|| Picked::custom(text), |k| Picked::listed(&*k.id))
