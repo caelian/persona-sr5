@@ -54,15 +54,15 @@ fn columns(c, section, x, width) {
 }
 
 // The tab with the title, and the line below it. That ends in a cut, unless the heads of a table
-// follow right below it.
-pub fn title(c, sheet, section, opening, x, y, width, cut) {
+// follow right below it. The tab leaves some of the width to what stands `beside` it.
+pub fn title(c, sheet, section, opening, x, y, width, cut, beside) {
     let theme = sheet.themes.page;
     let foot = y + 14.6;
     let r = x + width;
     if opening.opens || opening.leads {
         let title = titled(c, section, opening).to_uppercase();
         // It leans as the bars of the chapters do, and slivers run out of it.
-        let style = display(c, title, 8.6, theme.ink, 0.3);
+        let style = fitted(c, title, display(c, title, 8.6, theme.ink, 0.3), width - beside - 39.0);
         let end = x + 9.0 + c.measure(title, style) + 11.0;
         let lean = 14.6 * 4.0 / 17.0;
         c.polygon([(x, y), (end, y), (end - lean, foot), (x, foot)], #{ fill: theme.tint });
@@ -82,11 +82,11 @@ fn titled(c, section, opening) {
 }
 
 fn plain_head(c, sheet, section, opening, x, y, width) {
-    title(c, sheet, section, opening, x, y, width, true);
+    title(c, sheet, section, opening, x, y, width, true, 0.0);
 }
 
 fn table_head(c, sheet, section, opening, x, y, width) {
-    title(c, sheet, section, opening, x, y, width, false);
+    title(c, sheet, section, opening, x, y, width, false, 0.0);
     let y = y + 17.0;
     rect(c, x, y, width, 12.5, #{ fill: FRAME });
     let small = tracked("condensed", 8.6, sheet.themes.dark.ink, 0.5);

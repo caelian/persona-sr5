@@ -36,15 +36,15 @@ fn head(c, sheet, section, opening, x, y, width) {
         category(c, sheet, section.kind.sign, group, x, y, width);
         return;
     }
-    title(c, sheet, section, opening, x, y, width, true);
-    if section.kind.key != "" && (opening.opens || opening.leads) && section.has_figures {
-        right(c, x + width, y + 9.6, section.kind.key, letters("regular", 7.4, sheet.themes.page.muted));
-    }
+    let key = if (opening.opens || opening.leads) && section.has_figures { section.kind.key } else { "" };
+    let small = letters("regular", 7.4, sheet.themes.page.muted);
+    title(c, sheet, section, opening, x, y, width, true, c.measure(key, small));
+    right(c, x + width, y + 9.6, key, small);
 }
 
 // Nothing but the title.
 pub fn titled(c, sheet, section, opening, x, y, width) {
-    title(c, sheet, section, opening, x, y, width, true);
+    title(c, sheet, section, opening, x, y, width, true, 0.0);
 }
 
 // The outline of a crystal that stands on its point.
