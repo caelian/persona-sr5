@@ -924,7 +924,7 @@ pub(super) fn bonus_text(rules: &Rules, bonus: &SourceBonus) -> (String, String)
             Stat::HiddenItems => tr!("Concealability of hidden items").into(),
             Stat::LifestyleCost => tr!("Lifestyle cost").into(),
             Stat::Stigma => tr!("Social stigma, every third is -1 Social limit").into(),
-            Stat::Upkeep => tr!("a month unless a lifestyle is High or better").into(),
+            Stat::Upkeep => tr!("Monthly upkeep below a High lifestyle").into(),
             Stat::Matrix(a) => matrix_attribute_name(*a).into(),
             Stat::ProgramSlots => tr!("Programs at the same time").into(),
             Stat::Armor => tr!("Armor").into(),

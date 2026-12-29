@@ -100,9 +100,10 @@ pub fn thing(c, value, keys) {
             about.push(state);
         }
     }
-    for key in ["usage", "skill", "control", "on", "taken"] {
+    for key in ["usage", "skill", "on", "taken"] {
         if let Some(own) = shown(value, key) {
-            about.push(own);
+            let control = if key == "skill" { shown(value, "control") } else { None };
+            about.push(control.map(|control| `${control}: ${own}`).unwrap_or(own));
         }
     }
     e.sub = joined(about, ", ");
