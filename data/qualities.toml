@@ -382,7 +382,10 @@ effects = [{ modify = { stat = "notoriety", by = 1 } }]
 id = "quality/gremlins"
 kind = "negative"
 ratings = [4, 8, 12, 16]
-effects = [{ modify = { stat = "notoriety", by = 1 } }]
+effects = [
+    { glitch = { by = [-1, -2, -3, -4], when = "condition/using-devices-with-gremlins" } },
+    { modify = { stat = "notoriety", by = 1 } },
+]
 
 [[quality]]
 id = "quality/incompetent"
@@ -430,13 +433,23 @@ kind = "negative"
 karma-parts.group = [{ id = "common", karma = 5 }, { id = "specific", karma = 3 }]
 karma-parts.degree = [{ id = "biased", karma = 0 }, { id = "outspoken", karma = 2 }, { id = "radical", karma = 5 }]
 detail = true
+# "All Social Tests" as for Addiction. What the other side gets in negotiations is a note.
+effects = [
+    { dice = { pool = { category = "social" }, by = { degree = { biased = -2, outspoken = -4, radical = -6 } }, when = "condition/dealing-with-the-disliked" } },
+    { dice = { pool = { test = "composure" }, by = { degree = { biased = -2, outspoken = -4, radical = -6 } }, when = "condition/dealing-with-the-disliked" } },
+    { dice = { pool = { test = "judge-intentions" }, by = { degree = { biased = -2, outspoken = -4, radical = -6 } }, when = "condition/dealing-with-the-disliked" } },
+]
 
 [[quality]]
 id = "quality/scorched"
 kind = "negative"
 karma = 10
+details = ["short-term-memory", "long-term-memory", "blackout", "migraines", "paranoia"]
 detail = true
-effects = [{ modify = { stat = "notoriety", by = 1 } }]
+effects = [
+    { dice = { pool = { test = "damage-resistance" }, by = -2, when = "condition/damage-from-scorching-ic" } },
+    { modify = { stat = "notoriety", by = 1 } },
+]
 # BTL requires a BTL addiction; Black or Psychotropic IC requires a decker or technomancer. IC: Composure (4) test or panic (GRW p.91 errata).
 unmodelled = true
 

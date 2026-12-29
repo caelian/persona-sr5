@@ -130,6 +130,14 @@ source = { book = "book/ck", page = 45 }
 name = "Wasser- oder Erdgeister, je nach Stand der Gezeiten (wechselt alle sechs Stunden)"
 source = { book = "book/sota-adl", page = 121 }
 
+["condition/damage-from-scorching-ic"]
+name = "Schadenswiderstand gegen das IC, das den Charakter gezeichnet hat"
+source = { book = "book/sr5-de", page = 91 }
+
+["condition/dealing-with-the-disliked"]
+name = "Umgang mit der Gruppe, gegen die der Charakter Vorurteile hat"
+source = { book = "book/sr5-de", page = 96 }
+
 ["condition/deceiving-others"]
 name = "Andere absichtlich täuschen"
 source = { book = "book/vk", page = 97 }
@@ -777,6 +785,10 @@ source = { book = "book/sr5-de", page = 93 }
 ["condition/using-authoritative-tone"]
 name = "Einsatz von Gebieterischer Ton"
 source = { book = "book/sg-de", page = 184 }
+
+["condition/using-devices-with-gremlins"]
+name = "Benutzen eines halbwegs komplizierten Geräts (nicht Bodytech)"
+source = { book = "book/sr5-de", page = 91 }
 
 ["condition/using-knowledge-or-language"]
 name = "Proben mit Wissens- oder Sprachfertigkeiten"

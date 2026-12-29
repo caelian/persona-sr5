@@ -1,10 +1,16 @@
 ["quality/low-light-vision"]
 name = "Restlichtverstärkung"
 source = { book = "book/sr5-de", page = 448 }
+notes = [
+    "Teilbeleuchtung und Schwache Beleuchtung gelten als Gute Beleuchtung",
+]
 
 ["quality/thermographic-vision"]
 name = "Infrarotsicht"
 source = { book = "book/sr5-de", page = 69 }
+notes = [
+    "Sichtverhältnisse und Beleuchtung gelten als 1 Kategorie besser",
+]
 
 ["quality/pathogen-toxin-resistance"]
 name = "Pathogen- und Toxinwiderstand"
@@ -25,6 +31,9 @@ source = { book = "book/sr5-de", page = 83 }
 ["quality/analytical-mind"]
 name = "Analytischer Geist"
 source = { book = "book/sr5-de", page = 83 }
+notes = [
+    "Löst solche Aufgaben in der halben Zeit (aufgerundet)",
+]
 
 ["quality/aptitude"]
 name = "Talentiert"
@@ -33,6 +42,10 @@ source = { book = "book/sr5-de", page = 86 }
 ["quality/astral-chameleon"]
 name = "Astrales Chamäleon"
 source = { book = "book/sr5-de", page = 83 }
+notes = [
+    "Astrale Signaturen des Charakters halten nur halb so lange (aufgerundet)",
+    "Andere erhalten -2 Würfel, um sie zu askennen",
+]
 
 ["quality/bilingual"]
 name = "Zweisprachig"
@@ -41,6 +54,11 @@ source = { book = "book/sr5-de", page = 87 }
 ["quality/blandness"]
 name = "Unauffälligkeit"
 source = { book = "book/sr5-de", page = 86 }
+notes = [
+    "Erinnerungsproben zu Merkmalen des Charakters haben einen um 1 höheren Schwellenwert",
+    "In belebter Umgebung erhalten andere -2 Würfel, um den Charakter zu verfolgen, zu finden oder sich nach seinem Aussehen durchzufragen; nicht mit Magie oder in der Matrix",
+    "Gilt nicht, solange der Charakter auffällt, etwa durch sichtbare Tätowierungen, Narben oder offensichtliche Cyberware",
+]
 
 ["quality/catlike"]
 name = "Katzenhaft"
@@ -53,6 +71,9 @@ source = { book = "book/sr5-de", page = 85 }
 ["quality/double-jointed"]
 name = "Gummigelenke"
 source = { book = "book/sr5-de", page = 84 }
+notes = [
+    "Kann sich womöglich durch enge Öffnungen und in kleine Räume zwängen, wo andere scheitern",
+]
 
 ["quality/exceptional-attribute"]
 name = "Außergewöhnliches Attribut"
@@ -69,6 +90,9 @@ source = { book = "book/sr5-de", page = 84 }
 ["quality/gearhead"]
 name = "Rennpilot"
 source = { book = "book/sr5-de", page = 85 }
+notes = [
+    "Hält 1W6 Minuten, auf Wunsch bis zu 1W6 weitere: für jede davon erleidet das Fahrzeug 1 Kästchen Schaden ohne Widerstandsprobe",
+]
 
 ["quality/guts"]
 name = "Mut"
@@ -92,9 +116,25 @@ on-the-lam = "Unauffindbar"
 street-politics = "Straßenpolitik"
 detail = "Ort"
 
+["quality/home-ground".choice-notes]
+astral-acclimation = [
+    "Ignoriert dort bis zu 2 Punkte Hintergrundstrahlung",
+]
+you-know-a-guy = [
+    "Leute von dort sind dem Charakter freundlich gesinnt, solange er es sich nicht verdirbt",
+    "Straßenruf +2 bei Verhandlungen mit ihnen",
+]
+digital-turf = [
+    "Geht verloren, wenn der Charakter mehr als sechs Monate nicht in dem Host war",
+]
+
 ["quality/human-looking"]
 name = "Menschliches Aussehen"
 source = { book = "book/sr5-de", page = 85 }
+notes = [
+    "Geht meist als Mensch durch; menschliche NSCs reagieren neutral, selbst mit Vorurteilen gegen Metamenschen",
+    "Metamenschliche NSCs mit Vorurteilen gegen Menschen können feindselig sein",
+]
 
 ["quality/indomitable"]
 name = "Durchsetzungskraft"
@@ -103,6 +143,9 @@ source = { book = "book/sr5-de", page = 84 }
 ["quality/juryrigger"]
 name = "Technisches Improvisationstalent"
 source = { book = "book/sr5-de", page = 86 }
+notes = [
+    "Was damit gelingt, hält nur vorübergehend",
+]
 
 ["quality/lucky"]
 name = "Glück"
@@ -111,6 +154,9 @@ source = { book = "book/sr5-de", page = 84 }
 ["quality/magic-resistance"]
 name = "Magieresistenz"
 source = { book = "book/sr5-de", page = 85 }
+notes = [
+    "Wirkt immer, auch gegen hilfreiche Zauber wie Heilen; Zauber, die ein Freiwilliges Ziel brauchen, schlagen fehl",
+]
 
 ["quality/mentor-spirit"]
 name = "Schutzgeist"
@@ -127,12 +173,24 @@ source = { book = "book/sr5-de", page = 85 }
 ["quality/natural-immunity"]
 name = "Natürliche Immunität"
 source = { book = "book/sr5-de", page = 85 }
+notes = [
+    "Eine Dosis oder Ansteckung alle 6 Stunden bleibt folgenlos; weitere in dieser Zeit wirken normal, aber die Genesung dauert nur halb so lange (aufgerundet)",
+    "Kann andere trotzdem mit der Krankheit anstecken",
+]
 
 ["quality/natural-immunity".choices]
 kind = "Art"
 natural = "Natürlich"
 synthetic = "Synthetisch"
 detail = "Toxin oder Krankheit"
+
+["quality/natural-immunity".choice-notes]
+natural = [
+    "Immun gegen eine natürliche Krankheit oder ein natürliches Toxin, nicht gegen magische",
+]
+synthetic = [
+    "Immun gegen eine synthetische Krankheit oder ein synthetisches Toxin, nicht gegen magische",
+]
 
 ["quality/photographic-memory"]
 name = "Fotografisches Gedächtnis"
@@ -155,6 +213,9 @@ both = "Beides"
 ["quality/spirit-affinity"]
 name = "Freundliche Geister"
 source = { book = "book/sr5-de", page = 84 }
+notes = [
+    "Diese Geister greifen den Charakter womöglich nur widerwillig an; gezwungen nutzen sie eher nichttödliche Mittel",
+]
 
 ["quality/toughness"]
 name = "Zähigkeit"
@@ -214,21 +275,47 @@ detail = "Allergen"
 pollutants = "Schadstoffe"
 sunlight = "Sonnenlicht"
 
+["quality/allergy".choice-notes]
+severe = [
+    "1 Kästchen Körperlicher Schaden pro Minute Kontakt, ohne Widerstandsprobe",
+]
+extreme = [
+    "1 Kästchen Körperlicher Schaden pro 30 Sekunden Kontakt, ohne Widerstandsprobe; Erste Hilfe, Medizin oder magische Heilung können ihn aufhalten",
+]
+
 ["quality/astral-beacon"]
 name = "Astrales Leuchtfeuer"
 source = { book = "book/sr5-de", page = 89 }
+notes = [
+    "Astrale Signaturen des Charakters halten doppelt so lange",
+    "Andere haben einen um 1 niedrigeren Schwellenwert, um sie zu askennen",
+]
 
 ["quality/bad-luck"]
 name = "Unglück"
 source = { book = "book/sr5-de", page = 95 }
+notes = [
+    "Beim Einsatz von Edge 1W6 würfeln: bei einer 1 ist der Punkt ausgegeben, bewirkt aber das genaue Gegenteil",
+    "Tritt nur einmal pro Spielsitzung ein; danach wird nicht mehr gewürfelt",
+]
 
 ["quality/bad-rep"]
 name = "Berüchtigt"
 source = { book = "book/sr5-de", page = 89 }
+notes = [
+    "Dieser Schlechte Ruf verschwindet erst, wenn seine Ursache beseitigt ist; erst dann lässt sich der Nachteil abkaufen",
+]
 
 ["quality/code-of-honor"]
 name = "Ehrenkodex"
 source = { book = "book/sr5-de", page = 89 }
+notes = [
+    "Schutz einer Gruppe: will jemand ein Mitglied töten, Probe auf Charisma + Willenskraft (4); misslingt sie, muss der Charakter sofort einschreiten",
+    "Gegen die Gruppe nur nichttödliche Mittel; der Spielleiter würfelt jedes Mal 1W6, bei einer 1 gibt es eine Komplikation",
+    "Jedes getötete Mitglied: 1 Karma weniger für den Run. Jedes überlebende, das sich an den Charakter erinnern kann: Prominenz +1",
+    "Stattdessen Credo des Assassinen: 1 Karma weniger und Prominenz +1 für jeden unbezahlten oder unabsichtlichen Mord",
+    "Stattdessen Kriegerkodex: 1 Karma weniger für jede unbewaffnete oder wehrlose Person, die der Charakter tötet oder töten lässt",
+]
 
 ["quality/code-of-honor".choices]
 detail = "Kodex"
@@ -240,10 +327,16 @@ source = { book = "book/sr5-de", page = 92 }
 ["quality/combat-paralysis"]
 name = "Kampflähmung"
 source = { book = "book/sr5-de", page = 92 }
+notes = [
+    "In der ersten Kampfrunde wird das Initiativeergebnis halbiert (abgerundet), auch im Astral- und Matrixkampf",
+]
 
 ["quality/dependents"]
 name = "Verpflichtungen"
 source = { book = "book/sr5-de", page = 95 }
+notes = [
+    "Auch Langzeitprojekte dauern 50 % länger",
+]
 
 ["quality/dependents".choices]
 commitment = "Verpflichtung"
@@ -267,22 +360,40 @@ glamour = "Feenglanz"
 ["quality/elf-poser"]
 name = "Elfenposer"
 source = { book = "book/sr5-de", page = 90 }
+notes = [
+    "Kann als Elf durchgehen und so Soziale Modifikatoren für Nicht-Elfen umgehen",
+    "Ein Elf, der es herausfindet, wird wahrscheinlich feindselig; Menschen mit Vorurteilen sehen womöglich einen Verräter",
+]
 
 ["quality/gremlins"]
 name = "Gremlins"
 source = { book = "book/sr5-de", page = 91 }
+notes = [
+    "Braucht womöglich selbst dann eine Probe, wenn ein Gerät sonst einfach funktioniert",
+    "Taugt nicht zur Sabotage: was der Charakter so zerstören will, funktioniert einwandfrei",
+]
 
 ["quality/incompetent"]
 name = "Inkompetenz"
 source = { book = "book/sr5-de", page = 92 }
+notes = [
+    "Ausrüstung gibt keinen Bonus auf diese Fertigkeiten, und selbst einfache Aufgaben können eine Probe erfordern",
+]
 
 ["quality/insomnia"]
 name = "Schlaflosigkeit"
 source = { book = "book/sr5-de", page = 92 }
+notes = [
+    "Vor einer Ruhephase zur Genesung von Geistigem Schaden: Probe auf Intuition + Willenskraft (4); misslingt sie, dauert die Genesung doppelt so lange, auf Stufe 2 heilt nichts",
+    "Nach einem Misslingen kehrt 24 Stunden lang kein Edge zurück, sonst 1 Punkt nach 8 Stunden Schlaf",
+]
 
 ["quality/loss-of-confidence"]
 name = "Verunsichert"
 source = { book = "book/sr5-de", page = 96 }
+notes = [
+    "Kein Edge und keine Spezialisierung bei Proben mit dieser Fertigkeit",
+]
 
 ["quality/low-pain-tolerance"]
 name = "Niedrige Schmerztoleranz"
@@ -291,6 +402,10 @@ source = { book = "book/sr5-de", page = 92 }
 ["quality/ork-poser"]
 name = "Orkposer"
 source = { book = "book/sr5-de", page = 92 }
+notes = [
+    "Kann als Ork durchgehen",
+    "Ein Ork, der es herausfindet, wird feindselig oder verlangt ein Aufnahmeritual; Menschen und Elfen mit Vorurteilen sehen womöglich einen Verräter",
+]
 
 ["quality/prejudiced"]
 name = "Vorurteile"
@@ -306,12 +421,53 @@ outspoken = "Offen"
 radical = "Radikal"
 detail = "Gegenüber"
 
+["quality/prejudiced".choice-notes]
+biased = [
+    "Bei Verhandlungen mit ihr erhält die Gegenseite +2 Würfel",
+]
+outspoken = [
+    "Bei Verhandlungen mit ihr erhält die Gegenseite +4 Würfel",
+]
+radical = [
+    "Bei Verhandlungen mit ihr erhält die Gegenseite +6 Würfel",
+]
+
 ["quality/scorched"]
 name = "Gezeichnet"
 source = { book = "book/sr5-de", page = 90 }
+notes = [
+    "Beim Eintauchen in die VR oder Einschieben eines BTL-Chips: Probe auf Konstitution + Willenskraft (4); misslingt sie, hält die Auswirkung 6 Stunden an, nach einem Patzer 24 Stunden",
+    "Wenn IC die Ursache war: Selbstbeherrschungsprobe (4), um solchem IC ohne Panik zu begegnen",
+    "Lässt sich erst nach medizinischer Behandlung abkaufen; ein weiteres schlimmes Erlebnis bringt es zurück",
+]
 
 ["quality/scorched".choices]
 detail = "Auswirkung"
+short-term-memory = "Schaden am Kurzzeitgedächtnis"
+long-term-memory = "Schaden am Langzeitgedächtnis"
+blackout = "Blackout"
+migraines = "Migräne"
+paranoia = "Paranoia/Angstneurose"
+
+["quality/scorched".choice-notes]
+short-term-memory = [
+    "Nach einem BTL-Chip: vergisst ihn und legt sofort eine weitere Entzugsprobe ab; misslingt sie, sind Verlangen und Entzug wieder da",
+    "Nach Begegnung mit IC: Erinnerungsprobe mit um 1 höherem Schwellenwert; misslingt sie, Gedächtnislücken",
+]
+long-term-memory = [
+    "Nach einem BTL-Chip: vergisst ihn und legt sofort eine weitere Entzugsprobe ab; misslingt sie, sind Verlangen und Entzug wieder da",
+    "Nach Begegnung mit IC: Erinnerungsprobe mit um 1 höherem Schwellenwert; misslingt sie, Gedächtnislücken",
+    "Solange die Auswirkung anhält, gilt der Charakter in einer Aktionsfertigkeit als Ahnungslos",
+]
+blackout = [
+    "Erinnert sich an nichts aus der Zeit der Auswirkung, und nichts bringt es zurück",
+]
+migraines = [
+    "Solange die Auswirkung anhält: -2 Würfel auf alle Körperlichen und Geistigen Proben, Lichtempfindlichkeit und Übelkeit",
+]
+paranoia = [
+    "Solange die Auswirkung anhält, erfordern selbst einfache Kontakte eine Soziale Probe (5), ohne passende Fertigkeit mit Charisma - 1; misslingt sie, reagiert der Charakter ängstlich oder paranoid",
+]
 
 ["quality/sensitive-system"]
 name = "Immunabstoßung"
@@ -356,6 +512,9 @@ corporate = [
 ["quality/social-stress"]
 name = "Sozialstress"
 source = { book = "book/sr5-de", page = 94 }
+notes = [
+    "Es können mehr Soziale Proben nötig sein, vor allem wenn der Auslöser auftritt",
+]
 
 ["quality/social-stress".choices]
 detail = "Auslöser"
@@ -363,18 +522,31 @@ detail = "Auslöser"
 ["quality/spirit-bane"]
 name = "Feindliche Geister"
 source = { book = "book/sr5-de", page = 90 }
+notes = [
+    "Diese Geister bedrängen den Charakter und gehorchen nur unwillig",
+    "Sollen sie angreifen, stürzen sie sich zuerst auf den Charakter, immer mit tödlicher Gewalt",
+]
 
 ["quality/uncouth"]
 name = "Ungehobelt"
 source = { book = "book/sr5-de", page = 95 }
+notes = [
+    "Braucht womöglich Proben in sozialen Situationen, die anderen keine Mühe machen",
+]
 
 ["quality/uneducated"]
 name = "Ungebildet"
 source = { book = "book/sr5-de", page = 94 }
+notes = [
+    "Braucht womöglich Proben für Alltägliches, das anderen selbstverständlich ist",
+]
 
 ["quality/unsteady-hands"]
 name = "Händezittern"
 source = { book = "book/sr5-de", page = 91 }
+notes = [
+    "Nach einer belastenden Erfahrung wie einem Kampf: Probe auf Geschicklichkeit + Konstitution (4); misslingt sie, hält das Zittern bis zum Ende des Runs an",
+]
 
 ["quality/weak-immune-system"]
 name = "Schwaches Immunsystem"
