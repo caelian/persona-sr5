@@ -909,6 +909,8 @@ pub enum CardSection {
     /// Beside the values of the spirits.
     Conjuring,
     SpiritServices,
+    /// The ways to be online, what is illegal, and how devices defend.
+    Matrix,
 }
 
 #[derive(Debug, Deserialize)]

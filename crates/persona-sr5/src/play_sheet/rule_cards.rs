@@ -6,6 +6,7 @@ use std::collections::BTreeMap;
 
 const FIRST_AID: &str = "skill/first-aid";
 const MEDICINE: &str = "skill/medicine";
+const HARDWARE: &str = "skill/hardware";
 const ASSENSING: &str = "skill/assensing";
 const ASTRAL_COMBAT: &str = "skill/astral-combat";
 /// What helps to heal, but only at times.
@@ -34,6 +35,7 @@ pub(super) struct RuleCards {
     astral_space: Vec<Card>,
     conjuring: Vec<Card>,
     spirit_services: Vec<Card>,
+    matrix: Vec<Card>,
 }
 
 #[derive(Debug, Serialize)]
@@ -82,6 +84,7 @@ impl RuleCards {
             astral_space: cards(CardSection::AstralSpace),
             conjuring: cards(CardSection::Conjuring),
             spirit_services: cards(CardSection::SpiritServices),
+            matrix: cards(CardSection::Matrix),
         }
     }
 }
@@ -250,6 +253,7 @@ fn values(rules: &Rules, character: &Character) -> BTreeMap<&'static str, String
         ("intuition", intuition.to_string()),
         ("charisma", charisma.to_string()),
         ("assensing", own(dice(ASSENSING, &astral))),
+        ("hardware", own(dice(HARDWARE, &mental))),
         ("astral-combat", own(dice(ASTRAL_COMBAT, &astral))),
         ("astral-defense", (intuition + logic).to_string()),
         (

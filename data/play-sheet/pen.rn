@@ -52,6 +52,11 @@ pub fn centered(c, x, y, words, style) {
     c.text(x - c.measure(words, style) / 2.0, y, words, style);
 }
 
+// Around a point, with corners at its left and right.
+pub fn hexagon(center, r) {
+    [(-1.0, 0.0), (-0.5, -0.866), (0.5, -0.866), (1.0, 0.0), (0.5, 0.866), (-0.5, 0.866)].iter().map(|p| (center.0 + p.0 * r, center.1 + p.1 * r)).collect::<Vec>()
+}
+
 // The point at this distance from the center, clockwise from the top.
 pub fn polar(center, radius, angle) {
     (center.0 + radius * angle.sin(), center.1 - radius * angle.cos())

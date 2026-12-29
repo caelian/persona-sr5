@@ -19,6 +19,17 @@ pub struct DeviceDefense<'a> {
     pub damage_resistance: DicePool<'a>,
 }
 
+impl DeviceDefense<'_> {
+    pub fn monitor(&self) -> i32 {
+        matrix_monitor(self.device_rating)
+    }
+}
+
+/// The boxes of a Matrix Condition Monitor (Core p.228, GRW p.225).
+pub(super) fn matrix_monitor(rating: i32) -> i32 {
+    8 + (rating + 1) / 2
+}
+
 impl Gear {
     /// How many slaves it can have as a master.
     pub fn slaves_max(&self) -> Option<u32> {
@@ -58,7 +69,7 @@ impl GearPick {
     }
 
     /// The commlink or deck that an implant is built around, else the item.
-    fn unit(&self, rules: &Rules) -> &GearPick {
+    pub fn unit(&self, rules: &Rules) -> &GearPick {
         let built_around = self.gear(rules).is_some_and(|g| g.around.is_some());
         let mut parts = self.with.iter().filter(|_| built_around);
         let inner = parts.find(|p| p.gear(rules).is_some_and(Gear::runs_persona));

@@ -769,6 +769,7 @@ fn the_persona_runs_on_a_device() {
     });
     assert_eq!(matrix()["virtual-reality"], vr);
     assert_eq!(matrix()["place"], json!([deck]));
+    assert_eq!(matrix()["matrix-monitor"], 9);
     assert!(edit(&server, arrange(link, 0), false).is_err());
     assert!(edit(&server, arrange(deck, 4), false).is_err());
 

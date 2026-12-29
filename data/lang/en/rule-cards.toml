@@ -613,3 +613,54 @@ source = { book = "book/sr5", page = 302 }
 aid = "Aid: Its Force in dice for a spell, preparation or ritual of its type, or for learning such a spell"
 sustain = "Sustain: A spell for you, for as many Combat Turns as its Force"
 bind = "Bind a spell: Sustains it without end, but loses 1 Force for good every day"
+
+["rule-card/ar"]
+name = "AR"
+source = { book = "book/sr5", page = 229 }
+notes = [
+    "No biofeedback, no dumpshock",
+]
+
+["rule-card/cold-sim"]
+name = "Cold-sim VR"
+source = { book = "book/sr5", page = 229 }
+notes = [
+    "Biofeedback is Stun damage",
+    "Dumpshock 6S",
+]
+
+["rule-card/hot-sim"]
+name = "Hot-sim VR"
+source = { book = "book/sr5", page = 230 }
+notes = [
+    "+2 dice on Matrix actions",
+    "Biofeedback is Physical damage",
+    "Dumpshock 6P",
+]
+
+["rule-card/illegal-actions"]
+name = "Attack and Sleaze are illegal"
+source = { book = "book/sr5", page = 231 }
+notes = [
+    "The target's hits raise your Overwatch Score",
+    "Failed Attack: 1 box per net hit, no resistance",
+    "Failed Sleaze: the target gets a mark on you",
+]
+
+["rule-card/devices"]
+name = "Devices"
+source = { book = "book/sr5", page = 228 }
+
+["rule-card/devices".choices]
+defense = "WIL, LOG, INT: Dice to defend a device, by the attribute the action names"
+resist = "Resist: Its dice against Matrix damage"
+monitor = "Monitor: No effect until it is full; then the device is bricked and stops working"
+repair = "Repair: Toolkit, 1 hour, Hardware + LOG [Mental]{hardware}; each hit removes a box or halves the time"
+
+["rule-card/slaves"]
+name = "Slaves"
+source = { book = "book/sr5", page = 233 }
+
+["rule-card/slaves".choices]
+defense = "Slave: Defends with the better ratings of itself and its master, but only with its own against a direct connection"
+marks = "Marks: One on a slave is one on its master as well"

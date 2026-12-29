@@ -525,6 +525,7 @@ fn bonus_value(rules: &Rules, bonus: &Bonus) -> Value {
 fn device_defense(rules: &Rules, defense: &DeviceDefense) -> Value {
     json!({
         "device-rating": defense.device_rating,
+        "matrix-monitor": defense.monitor(),
         "firewall": defense.firewall,
         "firewall-to-defend": defense.defense_firewall,
         // By the attribute the test names.
@@ -918,6 +919,7 @@ fn values(rules: &Rules, c: &Character) -> Value {
             "device": persona.device.as_ref().map(|(_, pick)| gear_label(rules, pick)),
             "place": persona.device.as_ref().map(|(place, _)| place),
             "device-rating": persona.device_rating,
+            "matrix-monitor": persona.monitor(),
             "attributes": BTreeMap::from(attributes),
             "actions": actions.collect::<Vec<_>>(),
         })

@@ -613,3 +613,54 @@ source = { book = "book/sr5-de", page = 301 }
 aid = "Hilfe: Seine Kraftstufe in Würfeln für einen Zauber, ein Präparat oder Ritual seiner Art oder das Lernen eines solchen Zaubers"
 sustain = "Aufrechterhalten: Einen Zauber für dich, so viele Kampfrunden wie seine Kraftstufe"
 bind = "Zauber binden: Erhält ihn ohne Ende aufrecht, verliert aber jeden Tag für immer 1 Kraftstufe"
+
+["rule-card/ar"]
+name = "AR"
+source = { book = "book/sr5-de", page = 226 }
+notes = [
+    "Kein Biofeedback, kein Auswurfschock",
+]
+
+["rule-card/cold-sim"]
+name = "VR, kaltes Sim"
+source = { book = "book/sr5-de", page = 227 }
+notes = [
+    "Biofeedback ist Geistiger Schaden",
+    "Auswurfschock 6G",
+]
+
+["rule-card/hot-sim"]
+name = "VR, heißes Sim"
+source = { book = "book/sr5-de", page = 227 }
+notes = [
+    "+2 Würfel auf Matrixhandlungen",
+    "Biofeedback ist Körperlicher Schaden",
+    "Auswurfschock 6K",
+]
+
+["rule-card/illegal-actions"]
+name = "Angriff und Schleicher sind illegal"
+source = { book = "book/sr5-de", page = 228 }
+notes = [
+    "Die Erfolge des Ziels erhöhen deinen Overwatch-Wert",
+    "Angriff misslungen: 1 Kästchen je Nettoerfolg, ohne Widerstand",
+    "Schleicher misslungen: Das Ziel erhält eine Marke auf dir",
+]
+
+["rule-card/devices"]
+name = "Geräte"
+source = { book = "book/sr5-de", page = 225 }
+
+["rule-card/devices".choices]
+defense = "WIL, LOG, INT: Würfel, mit denen sich ein Gerät verteidigt, je nach Attribut der Handlung"
+resist = "Widerstand: Seine Würfel gegen Matrixschaden"
+monitor = "Monitor: Ohne Wirkung, bis er voll ist; dann ist das Gerät lahmgelegt und funktioniert nicht mehr"
+repair = "Reparieren: Werkzeugkasten, 1 Stunde, Hardware + LOG [Geistig]{hardware}; jeder Erfolg entfernt ein Kästchen oder halbiert die Zeit"
+
+["rule-card/slaves"]
+name = "Slaves"
+source = { book = "book/sr5-de", page = 230 }
+
+["rule-card/slaves".choices]
+defense = "Slave: Verteidigt sich mit den besseren Werten von sich und seinem Master, gegen eine Direktverbindung aber nur mit seinen eigenen"
+marks = "Marken: Eine auf einem Slave ist auch eine auf seinem Master"

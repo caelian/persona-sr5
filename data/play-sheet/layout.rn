@@ -13,6 +13,7 @@ mod first;
 mod flow;
 mod look;
 mod magic;
+mod matrix;
 mod page;
 mod pen;
 mod profile;
@@ -51,7 +52,7 @@ fn chapters(c, sheet, extras, pages) {
     let others = [];
     for (key, chapter) in [
         ("magic", magic::chapter), ("magic", spirits::chapter), ("magic", spirits::service),
-        ("resonance", resonance::chapter), ("dracoform", dracoform::chapter), ("profile", profile::chapter),
+        ("resonance", resonance::chapter), ("dracoform", dracoform::chapter), ("matrix", |c, sheet| matrix::chapter(c, sheet, pages)), ("profile", profile::chapter),
     ] {
         let chapter = chapter(c, sheet);
         if key == sheet.trade.chapter { first.push(chapter); } else { others.push(chapter); }

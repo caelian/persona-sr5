@@ -14,6 +14,7 @@ use std::cell::Cell;
 use std::fmt::Display;
 
 mod archetype;
+mod matrix;
 mod rule_cards;
 mod sheet;
 mod spirits;
@@ -389,6 +390,16 @@ mod tests {
         let gear = ["weapon/ares-predator-v", "weapon/katana", "ammo/apds"];
         let gear = gear.map(|id| toml::from_str(&format!("id = \"{id}\"")).unwrap());
         character.gear = gear.into();
+        // Two masters, and devices that are neither slave nor master.
+        for device in [
+            "id = \"device/erika-mcd-1\"\npersona = true",
+            "id = \"device/scratch-built-junk\"\nslaved = true",
+            "id = \"device/trodes\"",
+            "id = \"drone/mct-fly-spy\"\nquantity = 3\nslaved = true",
+            "id = \"weapon/ares-predator-v\"\nslaved = true",
+        ] {
+            character.gear.push(toml::from_str(device).unwrap());
+        }
         character.rules = toml::from_str("books = [\"book/rg\"]").unwrap();
         for id in ["skill/pistols", "skill/summoning", "skill/binding"] {
             character.skills.push(SkillPick {
@@ -451,6 +462,9 @@ mod tests {
                     "Magic",
                     "Resonance",
                     "Dracoform",
+                    "Persona",
+                    "Matrix actions",
+                    "Devices",
                     "Profile",
                 ] {
                     assert!(titles.contains(&tr(chapter)), "{chapter}: {titles:?}");
