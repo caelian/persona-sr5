@@ -65,6 +65,13 @@ impl Character {
         })
     }
 
+    /// All foci, also those in weapons and those not bonded, with their places.
+    pub fn all_foci(&self, rules: &Rules) -> Vec<(Vec<usize>, &GearPick)> {
+        let mut foci = self.placed_gear();
+        foci.retain(|(_, p)| p.gear(rules).is_some_and(Gear::is_focus));
+        foci
+    }
+
     pub fn foci(&self, rules: &Rules) -> Foci {
         let magic = match self.magic_attribute(rules) {
             Some(Attribute::Magic) => self.natural(rules, Attribute::Magic).into(),

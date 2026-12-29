@@ -1200,6 +1200,9 @@ pub struct Text {
     /// Rules of the entry that no value shows, one per line.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub notes: Vec<String>,
+    /// What a focus does, with `{dice}`, `{force}` and `{of}` for what the pick has.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub does: Option<String>,
 }
 
 impl Text {

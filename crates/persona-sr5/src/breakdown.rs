@@ -198,25 +198,6 @@ pub(super) fn left_out(rules: &Rules, bonuses: &[Bonus], counted: &[BonusKind]) 
     texts.collect()
 }
 
-/// "+2 dice".
-pub(super) fn by_text(kind: BonusKind, by: i32) -> String {
-    let unit = match (kind, by) {
-        (BonusKind::InitiativeDice, _) => return tr!("{by}D6", by = format!("{by:+}")),
-        (BonusKind::Value, _) => return format!("{by:+}"),
-        (BonusKind::Boxes, 1 | -1) => tr!("box"),
-        (BonusKind::Boxes, _) => tr!("boxes"),
-        (BonusKind::Dice, 1 | -1) => tr!("die"),
-        (BonusKind::Dice, _) => tr!("dice"),
-        (BonusKind::Threshold, _) => tr!("threshold"),
-        (BonusKind::Glitch, _) => tr!("to the 1s for a glitch"),
-        (BonusKind::Limit, _) => tr!("limit"),
-        (BonusKind::Damage, _) => tr!("DV"),
-        (BonusKind::Opposed, 1 | -1) => tr!("die for the opponent"),
-        (BonusKind::Opposed, _) => tr!("dice for the opponent"),
-    };
-    format!("{by:+} {unit}")
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;

@@ -1292,66 +1292,82 @@ source = { book = "book/sr5", page = 460 }
 ["focus/alchemical"]
 name = "Alchemical focus"
 source = { book = "book/sr5", page = 461 }
+does = "{dice} on Alchemy tests"
 
 ["focus/disenchanting"]
 name = "Disenchanting focus"
 source = { book = "book/sr5", page = 461 }
+does = "{dice} to disenchant an artifact the focus touches"
 
 ["focus/centering"]
 name = "Centering focus"
 source = { book = "book/sr5", page = 461 }
+does = "{dice} to resist Drain when you use Centering"
 
 ["focus/flexible-signature"]
 name = "Flexible signature focus"
 source = { book = "book/sr5", page = 461 }
+does = "Your initiate grade counts as {force} higher when you change your astral signature with Flexible Signature"
 
 ["focus/masking"]
 name = "Masking focus"
 source = { book = "book/sr5", page = 461 }
+does = "{dice} against Assensing when you use Masking"
 
 ["focus/spell-shaping"]
 name = "Spell shaping focus"
 source = { book = "book/sr5", page = 461 }
+does = "Your Magic counts as {force} higher for how far you can shape a spell"
 
 ["focus/power"]
 name = "Power focus"
 source = { book = "book/sr5", page = 461 }
+does = "{dice} on every test with Magic"
 
 ["focus/qi"]
 name = "Qi focus"
 source = { book = "book/sr5", page = 461 }
+does = "Gives you {of} while it is active"
 
 ["focus/counterspelling"]
 name = "Counterspelling focus"
 source = { book = "book/sr5", page = 461 }
+does = "{dice} to counter {of} and to resist them"
 
 ["focus/ritual-spellcasting"]
 name = "Ritual spellcasting focus"
 source = { book = "book/sr5", page = 461 }
+does = "{dice} on rituals with {of} and on rituals without a spell"
 
 ["focus/spellcasting"]
 name = "Spellcasting focus"
 source = { book = "book/sr5", page = 461 }
+does = "{dice} to cast {of}"
 
 ["focus/sustaining"]
 name = "Sustaining focus"
 source = { book = "book/sr5", page = 461 }
+does = "Keeps up one of your {of} cast through it, up to Force {force}, without the penalty; no ritual spells"
 
 ["focus/banishing"]
 name = "Banishing focus"
 source = { book = "book/sr5", page = 461 }
+does = "{dice} to banish {of}"
 
 ["focus/binding"]
 name = "Binding focus"
 source = { book = "book/sr5", page = 461 }
+does = "{dice} to bind {of}"
 
 ["focus/summoning"]
 name = "Summoning focus"
 source = { book = "book/sr5", page = 461 }
+does = "{dice} to summon {of}"
 
 ["focus/weapon"]
 name = "Weapon focus"
 source = { book = "book/sr5", page = 461 }
+does = "{dice} on attacks with this weapon, in Astral Combat too"
 
 ["magic/enchanting-focus-formula"]
 name = "Enchanting focus formula"

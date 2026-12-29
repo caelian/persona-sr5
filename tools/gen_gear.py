@@ -146,16 +146,6 @@ OTHER = [
      ("Geistiger Schaden in Höhe der Stufe, Widerstand nur mit Konstitution", 455)),
     ("trauma-patch", ("A dying patient makes a stabilization test at once, with Body instead of First Aid or Medicine", 451),
      ("Sterbende legen sofort eine Stabilisierungsprobe ab, mit Konstitution statt Erste Hilfe oder Medizin", 455)),
-    ("no-sustaining-penalty", ("Keeps up one spell of its category cast through it, up to its Force, without the penalty; no rituals", 320),
-     ("Erhält einen durch ihn gewirkten Zauber seiner Kategorie bis zu seiner Kraftstufe ohne Malus aufrecht; keine Ritualzauber", 319)),
-    ("adds-to-flexible-signature", ("Adds its Force to the initiate grade for Flexible Signature", 319),
-     ("Addiert seine Kraftstufe zum Initiatengrad für Flexible Signatur", 318)),
-    ("adds-to-masking", ("Adds its Force to the dice for Masking against Assensing", 319),
-     ("Addiert seine Kraftstufe zum Würfelpool für Maskierung gegen Askennen", 318)),
-    ("adds-to-spell-shaping", ("Magic counts as higher by its Force for how far spells can be shaped", 319),
-     ("Magie zählt um seine Kraftstufe höher dafür, wie stark Zauber geformt werden können", 318)),
-    ("focus-melee-dice", ("Adds its Force to the dice of attacks with the weapon", 320),
-     ("Addiert seine Kraftstufe zum Würfelpool für Angriffe mit der Waffe", 319)),
     ("breathing-air", ("Immunity to inhalation toxins", 409), ("Immunität gegen Inhalations-Toxine", 410)),
     ("optical-rope", ("Fiber-optic cable with myomeric rope", 444),
      ("Glasfaserkabel mit myomerischem Seil", 448)),
@@ -1152,9 +1142,9 @@ for id, en, de, kind, extra in [
     ("disenchanting", "Disenchanting focus", "Entzauberungsfokus", "enchanting",
      [effects(dice('skill = "skill/disenchanting"', BY_RATING, "touching-the-artifact"))]),
     ("centering", "Centering focus", "Zentrierungsfokus", "metamagic", [effects(*(dice(f'test = "{t}"', BY_RATING, "centering") for t in ("drain", "adept-drain")))]),
-    ("flexible-signature", "Flexible signature focus", "Signaturschleier", "metamagic", [feature("adds-to-flexible-signature")]),
-    ("masking", "Masking focus", "Maskierungsfokus", "metamagic", [feature("adds-to-masking")]),
-    ("spell-shaping", "Spell shaping focus", "Formungsfokus", "metamagic", [feature("adds-to-spell-shaping")]),
+    ("flexible-signature", "Flexible signature focus", "Signaturschleier", "metamagic", []),
+    ("masking", "Masking focus", "Maskierungsfokus", "metamagic", []),
+    ("spell-shaping", "Spell shaping focus", "Formungsfokus", "metamagic", []),
     # EN raises Magic, DE adds dice to Sorcery, Conjuring, Enchanting and all tests with Magic; DE wins.
     ("power", "Power focus", "Kraftfokus", "power", [effects(dice('attribute = "magic"', BY_RATING))]),
     # The power in it sets its Force: 4 times the Power Points it costs, without a Way's discount
@@ -1165,18 +1155,44 @@ for id, en, de, kind, extra in [
     ("ritual-spellcasting", "Ritual spellcasting focus", "Ritualfokus", "spell",
      [SPELLS, effects(about_spells("ritual-spellcasting"), dice('skill = "skill/ritual-spellcasting"', BY_RATING, "rituals-without-a-spell"))]),
     ("spellcasting", "Spellcasting focus", "Zauberspruchfokus", "spell", [SPELLS, effects(about_spells("spellcasting"))]),
-    ("sustaining", "Sustaining focus", "Zauberspeicher", "spell", [SPELLS, feature("no-sustaining-penalty")]),
+    ("sustaining", "Sustaining focus", "Zauberspeicher", "spell", [SPELLS]),
     # EN raises the limit of banishing, DE adds dice; DE wins.
     ("banishing", "Banishing focus", "Verbannungsfokus", "spirit", spirits("banishing")),
     ("binding", "Binding focus", "Bindungsfokus", "spirit", spirits("binding")),
     ("summoning", "Summoning focus", "Herbeirufungsfokus", "spirit", spirits("summoning")),
     # On top of the price of the weapon (ruling, user 2026-12-24). The weapon's own dice are in the code.
     ("weapon", "Weapon focus", "Waffenfokus", "weapon",
-     [fits("weapon-focus"), feature("focus-melee-dice"),
+     [fits("weapon-focus"),
       effects(dice('skill = "skill/astral-combat"', BY_RATING, "with-the-weapon-focus"))]),
 ]:
     _, avail, cost, karma = FOCI[kind]
     g(id, (en, 461), (de, 467), "foci", per(cost), per(avail), R, extra=[FORCE, f"bonding = {karma}", *extra])
+# What each one does, by its Force and what it is made for (Core p.319-320 / GRW p.318-319):
+# (id, en, de). `{of}` is the name of the spells, spirits or power; German names one spirit, not several.
+FOCUS_DOES = {f"focus/{x[0]}": x for x in [
+    ("alchemical", "{dice} on Alchemy tests", "{dice} auf Alchemieproben"),
+    ("disenchanting", "{dice} to disenchant an artifact the focus touches",
+     "{dice}, um einen Gegenstand zu entzaubern, den der Fokus berührt"),
+    # EN and DE add to the initiate grade, which is the dice Centering gives.
+    ("centering", "{dice} to resist Drain when you use Centering", "{dice} beim Entzugswiderstand, wenn du Zentrierung einsetzt"),
+    ("flexible-signature", "Your initiate grade counts as {force} higher when you change your astral signature with Flexible Signature",
+     "Dein Initiatengrad zählt um {force} höher, wenn du deine astrale Signatur mit Flexible Signatur veränderst"),
+    ("masking", "{dice} against Assensing when you use Masking", "{dice} gegen Askennen, wenn du Maskierung einsetzt"),
+    ("spell-shaping", "Your Magic counts as {force} higher for how far you can shape a spell",
+     "Deine Magie zählt um {force} höher dafür, wie stark du einen Zauber formen kannst"),
+    ("power", "{dice} on every test with Magic", "{dice} auf alle Proben mit Magie"),
+    ("qi", "Gives you {of} while it is active", "Gibt dir {of}, solange er aktiv ist"),
+    ("counterspelling", "{dice} to counter {of} and to resist them", "{dice}, um {of} zu bannen und ihnen zu widerstehen"),
+    ("ritual-spellcasting", "{dice} on rituals with {of} and on rituals without a spell",
+     "{dice} auf Rituale mit {of}n und auf Rituale ohne Zauberanteil"),
+    ("spellcasting", "{dice} to cast {of}", "{dice}, um {of} zu wirken"),
+    ("sustaining", "Keeps up one of your {of} cast through it, up to Force {force}, without the penalty; no ritual spells",
+     "Erhält einen deiner {of}, den du durch ihn wirkst, bis Kraftstufe {force} ohne Malus aufrecht; keine Ritualzauber"),
+    ("banishing", "{dice} to banish {of}", "{dice}, um einen {of} zu verbannen"),
+    ("binding", "{dice} to bind {of}", "{dice}, um einen {of} zu binden"),
+    ("summoning", "{dice} to summon {of}", "{dice}, um einen {of} herbeizurufen"),
+    ("weapon", "{dice} on attacks with this weapon, in Astral Combat too", "{dice} auf Angriffe mit dieser Waffe, auch im Astralkampf"),
+]}
 for kind, ((en, de), avail, cost, _) in FOCI.items():
     g(f"{kind}-focus-formula", (f"{en} focus formula", 461), (f"Fokusformel, {de}", 467), "magical-goods",
       per(cost // 4), per(avail), R, extra=[FORCE])
@@ -1273,8 +1289,8 @@ HEAD = """# Gear (Core p.243-246, p.267, p.318-320, p.421-466 / GRW p.241-243, p
 # without `kind` where the books print none."""
 assert not UNUSED_CONCEALABILITY, UNUSED_CONCEALABILITY
 write("data/gear.toml", "\n\n".join([HEAD] + [x[3] for x in G]) + "\n")
-write("data/lang/en/gear.toml", texts(G, 1, "sr5", {"identity/fake-license": LICENSES}))
-write("data/lang/de/gear.toml", texts(G, 2, "sr5-de", {"identity/fake-license": LICENSES}))
+write("data/lang/en/gear.toml", texts(G, 1, "sr5", {"identity/fake-license": LICENSES}, does=FOCUS_DOES))
+write("data/lang/de/gear.toml", texts(G, 2, "sr5-de", {"identity/fake-license": LICENSES}, does=FOCUS_DOES))
 HEAD = """# What gear has built in; the wording is in the texts.
 # `same-as`: the item that is the same thing, so it doesn't go in again."""
 entries = [f"[[gear-feature]]\nid = {q(x[0])}" + (f"\nsame-as = {q(SAME_AS[x[0]])}" if x[0] in SAME_AS else "")

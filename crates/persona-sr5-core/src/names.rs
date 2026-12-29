@@ -1,11 +1,12 @@
 //! Display names, in the language in use, of the rules data and of what a character picked from it.
 
 use crate::character::{
-    Advance, Base, BasePart, Bonus, Character, ComplexFormPick, Contact, CreationMethod,
+    Advance, Base, BasePart, Bonus, BonusKind, Character, ComplexFormPick, Contact, CreationMethod,
     EntertainmentPick, Entry, Essence, Formula, GearPick, Initiative, KnowledgeKind, Level,
     LifestylePick, MentorSide, PowerPick, QualityPick, RitualPick, Scope, Side, Source,
     Specialized, Stricture, changed_part, ritual_spirit,
 };
+use crate::language::filled;
 use crate::rules::{
     AdeptPower, Attribute, Book, GearChoice, Limit, MatrixAttribute, QualityKind, RAW, Rules,
     SkillCategory, SpellCategory, Test,
@@ -743,12 +744,54 @@ fn base_part(part: BasePart, n: i32) -> String {
     }
 }
 
-/// "Vision enhancement 2 (Glasses)".
-pub fn source_label(rules: &Rules, source: Source) -> String {
-    let rated = |name: String, rating: Option<u8>| match rating {
+/// "+4 dice to cast Combat spells"; `None` for what is no focus, or while it is not chosen
+/// what the focus is for.
+pub fn focus_text(rules: &Rules, pick: &GearPick) -> Option<String> {
+    let does = rules.text("gear", &pick.id)?.does.as_deref()?;
+    let force = pick.rating?;
+    let of = match (pick.spells, &pick.spirit, &pick.power) {
+        (Some(spells), ..) => spells_name(spells).to_owned(),
+        (_, Some(spirit), _) => display_name(rules, "spirits", spirit),
+        (.., Some(power)) => rated(power_label(rules, power), power.level),
+        _ if does.contains("{of}") => return None,
+        _ => String::new(),
+    };
+    let dice = by_text(BonusKind::Dice, force.into());
+    Some(filled(
+        does,
+        &[("dice", &dice), ("force", &force), ("of", &of)],
+    ))
+}
+
+/// "+2 dice".
+pub fn by_text(kind: BonusKind, by: i32) -> String {
+    let unit = match (kind, by) {
+        (BonusKind::InitiativeDice, _) => return tr!("{by}D6", by = format!("{by:+}")),
+        (BonusKind::Value, _) => return format!("{by:+}"),
+        (BonusKind::Boxes, 1 | -1) => tr!("box"),
+        (BonusKind::Boxes, _) => tr!("boxes"),
+        (BonusKind::Dice, 1 | -1) => tr!("die"),
+        (BonusKind::Dice, _) => tr!("dice"),
+        (BonusKind::Threshold, _) => tr!("threshold"),
+        (BonusKind::Glitch, _) => tr!("to the 1s for a glitch"),
+        (BonusKind::Limit, _) => tr!("limit"),
+        (BonusKind::Damage, _) => tr!("DV"),
+        (BonusKind::Opposed, 1 | -1) => tr!("die for the opponent"),
+        (BonusKind::Opposed, _) => tr!("dice for the opponent"),
+    };
+    format!("{by:+} {unit}")
+}
+
+/// "Improved Reflexes 2".
+fn rated(name: String, rating: Option<u8>) -> String {
+    match rating {
         Some(n) => format!("{name} {n}"),
         None => name,
-    };
+    }
+}
+
+/// "Vision enhancement 2 (Glasses)".
+pub fn source_label(rules: &Rules, source: Source) -> String {
     match source {
         Source::Granted { category, id, .. } => display_name(rules, category, id),
         Source::Quality(pick) => {

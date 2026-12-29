@@ -3136,7 +3136,6 @@ id = "focus/flexible-signature"
 category = "foci"
 ratings = [1, 255]
 bonding = 3
-features = ["feature/adds-to-flexible-signature"]
 cost = { per-rating = 9000 }
 avail = { per-rating = 3 }
 legality = "restricted"
@@ -3146,7 +3145,6 @@ id = "focus/masking"
 category = "foci"
 ratings = [1, 255]
 bonding = 3
-features = ["feature/adds-to-masking"]
 cost = { per-rating = 9000 }
 avail = { per-rating = 3 }
 legality = "restricted"
@@ -3156,7 +3154,6 @@ id = "focus/spell-shaping"
 category = "foci"
 ratings = [1, 255]
 bonding = 3
-features = ["feature/adds-to-spell-shaping"]
 cost = { per-rating = 9000 }
 avail = { per-rating = 3 }
 legality = "restricted"
@@ -3220,7 +3217,6 @@ category = "foci"
 ratings = [1, 255]
 bonding = 2
 choice = "spell-category"
-features = ["feature/no-sustaining-penalty"]
 cost = { per-rating = 4000 }
 avail = { per-rating = 3 }
 legality = "restricted"
@@ -3264,7 +3260,6 @@ category = "foci"
 ratings = [1, 255]
 bonding = 3
 fits = { kind = "weapon-focus" }
-features = ["feature/focus-melee-dice"]
 effects = [{ dice = { pool = { skill = "skill/astral-combat" }, by = { per-level = 1 }, when = "condition/with-the-weapon-focus" } }]
 cost = { per-rating = 7000 }
 avail = { per-rating = 4 }

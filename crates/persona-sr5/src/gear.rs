@@ -1414,7 +1414,15 @@ pub(super) fn effects_text(rules: &Rules, pick: &GearPick) -> String {
         Effect::Grant { quality, .. } => Some(display_name(rules, "qualities", quality)),
         _ => None,
     });
-    let bonuses = bonus_texts(rules, &pick.bonuses(rules));
+    let focus = focus_text(rules, pick);
+    // The text tells those of a focus itself, not those of the power in it.
+    let told = gear.is_focus() && pick.power.is_none();
+    let bonuses = if told {
+        Vec::new()
+    } else {
+        pick.bonuses(rules)
+    };
+    let bonuses = bonus_texts(rules, &bonuses);
     let alone = gear.conflicts.contains(&gear.id);
     let alone = alone.then(|| tr!("Only one works at a time").to_owned());
     let conflicts = gear.conflicts.iter().filter(|id| **id != gear.id);
@@ -1422,7 +1430,9 @@ pub(super) fn effects_text(rules: &Rules, pick: &GearPick) -> String {
     let conflicts = conflicts.collect::<Vec<_>>().join(", ");
     let conflicts =
         (!conflicts.is_empty()).then(|| tr!("Doesn't work with {conflicts}", conflicts));
-    let mut texts: Vec<_> = granted
+    let mut texts: Vec<_> = focus
+        .into_iter()
+        .chain(granted)
         .chain(bonuses)
         .chain(alone)
         .chain(conflicts)
@@ -1460,13 +1470,12 @@ fn included_rows(rules: &Rules, pick: &GearPick, cx: &App) -> impl Iterator<Item
     let features = feature_names(rules, features)
         .collect::<Vec<_>>()
         .join(" · ");
-    // Those of weapons are mostly rules, not things in them, and those of foci always.
+    // Those of weapons are mostly rules, not things in them.
     let rules_only = gear.is_some_and(|g| {
         GearArea::of(g.category) == GearArea::Weapons
             || g.category == GearCategory::ImplantWeapons
             || g.is_substance()
             || g.addiction.is_some()
-            || g.is_focus()
             || g.is_program()
     });
     let title = if rules_only { "" } else { tr!("Built in: ") };
@@ -2337,19 +2346,30 @@ mod tests {
         assert_eq!(buy(&focus, ""), Err(not_chosen("Power")));
         set_power(&rules, &mut focus, lowest("adept-power/improved-ability"));
         assert_eq!(buy(&focus, ""), Err(not_chosen("Skill")));
-        assert_eq!(effects_text(&rules, &focus), "");
+        assert_eq!(
+            effects_text(&rules, &focus),
+            "Gives you Improved Ability (Skill) 1 while it is active"
+        );
         focus.power.as_mut().unwrap().skill = Some("skill/blades".into());
         set_power_level(&rules, &mut focus, 2);
         assert_eq!(focus.rating, Some(4));
         assert_eq!(buy(&focus, "").as_ref(), Ok(&focus));
-        assert_eq!(effects_text(&rules, &focus), "+2 dice Blades");
+        assert_eq!(
+            effects_text(&rules, &focus),
+            "Gives you Improved Ability (Blades) 2 while it is active · +2 dice Blades"
+        );
         set_power(&rules, &mut focus, lowest("adept-power/improved-sense"));
         assert_eq!(buy(&focus, ""), Err(not_typed("Name")));
         let power = buy(&focus, "Thermographic").unwrap().power.unwrap();
         assert_eq!(power.detail, Some("Thermographic".into()));
         // A name the power offers stands for its effects.
         let listed = buy(&focus, "Direction Sense").unwrap();
-        assert_eq!(effects_text(&rules, &listed), "+2 dice Navigation");
+        assert!(effects_text(&rules, &listed).ends_with(" · +2 dice Navigation"));
+        let power = pick(&rules, "focus/power");
+        assert_eq!(
+            effects_text(&rules, &power),
+            "+1 die on every test with Magic"
+        );
     }
 
     #[test]

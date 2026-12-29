@@ -1292,66 +1292,82 @@ source = { book = "book/sr5-de", page = 466 }
 ["focus/alchemical"]
 name = "Alchemiefokus"
 source = { book = "book/sr5-de", page = 467 }
+does = "{dice} auf Alchemieproben"
 
 ["focus/disenchanting"]
 name = "Entzauberungsfokus"
 source = { book = "book/sr5-de", page = 467 }
+does = "{dice}, um einen Gegenstand zu entzaubern, den der Fokus berührt"
 
 ["focus/centering"]
 name = "Zentrierungsfokus"
 source = { book = "book/sr5-de", page = 467 }
+does = "{dice} beim Entzugswiderstand, wenn du Zentrierung einsetzt"
 
 ["focus/flexible-signature"]
 name = "Signaturschleier"
 source = { book = "book/sr5-de", page = 467 }
+does = "Dein Initiatengrad zählt um {force} höher, wenn du deine astrale Signatur mit Flexible Signatur veränderst"
 
 ["focus/masking"]
 name = "Maskierungsfokus"
 source = { book = "book/sr5-de", page = 467 }
+does = "{dice} gegen Askennen, wenn du Maskierung einsetzt"
 
 ["focus/spell-shaping"]
 name = "Formungsfokus"
 source = { book = "book/sr5-de", page = 467 }
+does = "Deine Magie zählt um {force} höher dafür, wie stark du einen Zauber formen kannst"
 
 ["focus/power"]
 name = "Kraftfokus"
 source = { book = "book/sr5-de", page = 467 }
+does = "{dice} auf alle Proben mit Magie"
 
 ["focus/qi"]
 name = "Qi-Fokus"
 source = { book = "book/sr5-de", page = 467 }
+does = "Gibt dir {of}, solange er aktiv ist"
 
 ["focus/counterspelling"]
 name = "Antimagiefokus"
 source = { book = "book/sr5-de", page = 467 }
+does = "{dice}, um {of} zu bannen und ihnen zu widerstehen"
 
 ["focus/ritual-spellcasting"]
 name = "Ritualfokus"
 source = { book = "book/sr5-de", page = 467 }
+does = "{dice} auf Rituale mit {of}n und auf Rituale ohne Zauberanteil"
 
 ["focus/spellcasting"]
 name = "Zauberspruchfokus"
 source = { book = "book/sr5-de", page = 467 }
+does = "{dice}, um {of} zu wirken"
 
 ["focus/sustaining"]
 name = "Zauberspeicher"
 source = { book = "book/sr5-de", page = 467 }
+does = "Erhält einen deiner {of}, den du durch ihn wirkst, bis Kraftstufe {force} ohne Malus aufrecht; keine Ritualzauber"
 
 ["focus/banishing"]
 name = "Verbannungsfokus"
 source = { book = "book/sr5-de", page = 467 }
+does = "{dice}, um einen {of} zu verbannen"
 
 ["focus/binding"]
 name = "Bindungsfokus"
 source = { book = "book/sr5-de", page = 467 }
+does = "{dice}, um einen {of} zu binden"
 
 ["focus/summoning"]
 name = "Herbeirufungsfokus"
 source = { book = "book/sr5-de", page = 467 }
+does = "{dice}, um einen {of} herbeizurufen"
 
 ["focus/weapon"]
 name = "Waffenfokus"
 source = { book = "book/sr5-de", page = 467 }
+does = "{dice} auf Angriffe mit dieser Waffe, auch im Astralkampf"
 
 ["magic/enchanting-focus-formula"]
 name = "Fokusformel, Verzauberungsfokus"

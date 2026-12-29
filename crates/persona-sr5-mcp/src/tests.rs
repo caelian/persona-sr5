@@ -707,6 +707,19 @@ fn skills_and_gear() {
     let read = server.desk().read(None).unwrap();
     let arm = json!([{ "limb": "Full arm, obvious (right)", "strength": 3, "agility": 7 }]);
     assert_eq!(read["values"]["cyberlimbs"], arm);
+    let foci = &read["values"]["foci"];
+    // This one isn't Awakened, so none may be bonded.
+    let bonded = [&foci["bonded"], &foci["bonded-max"]];
+    assert_eq!(bonded, [&json!(1), &json!(0)]);
+    let [fire, qi] = [&foci["foci"][0], &foci["foci"][1]];
+    assert_eq!(
+        fire,
+        &json!({
+            "place": [3], "focus": "Summoning focus (Spirits of Fire)", "force": 1, "quantity": 1,
+            "bonded": true, "active": true, "does": "+1 die to summon Spirits of Fire",
+        })
+    );
+    assert_eq!([&qi["place"], &qi["active"]], [&json!([4]), &json!(false)]);
     let pistols = &read["values"]["skills"][0];
     assert_eq!(
         (&pistols["rating"], &pistols["dice"]["total"]),

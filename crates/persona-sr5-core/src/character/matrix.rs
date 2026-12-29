@@ -82,23 +82,9 @@ pub(super) fn best_device<'a>(
 impl Character {
     /// The devices the persona can run on, also those in implants, with their places.
     pub fn persona_devices(&self, rules: &Rules) -> Vec<(Vec<usize>, &GearPick)> {
-        fn add<'a>(
-            rules: &Rules,
-            gear: &'a [GearPick],
-            within: &[usize],
-            found: &mut Vec<(Vec<usize>, &'a GearPick)>,
-        ) {
-            for (i, pick) in gear.iter().enumerate() {
-                let place = [within, &[i]].concat();
-                add(rules, &pick.with, &place, found);
-                if pick.gear(rules).is_some_and(Gear::runs_persona) {
-                    found.push((place, pick));
-                }
-            }
-        }
-        let mut found = Vec::new();
-        add(rules, &self.gear, &[], &mut found);
-        found
+        let mut devices = self.placed_gear();
+        devices.retain(|(_, p)| p.gear(rules).is_some_and(Gear::runs_persona));
+        devices
     }
 
     /// Only one runs at a time (Core p.235, GRW p.231): on the chosen device, else a
