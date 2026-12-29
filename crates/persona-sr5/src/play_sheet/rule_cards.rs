@@ -36,6 +36,8 @@ pub(super) struct RuleCards {
     conjuring: Vec<Card>,
     spirit_services: Vec<Card>,
     matrix: Vec<Card>,
+    /// What holds for vehicles and drones, and for foci.
+    gear: Vec<Card>,
 }
 
 #[derive(Debug, Serialize)]
@@ -85,6 +87,7 @@ impl RuleCards {
             conjuring: cards(CardSection::Conjuring),
             spirit_services: cards(CardSection::SpiritServices),
             matrix: cards(CardSection::Matrix),
+            gear: cards(CardSection::Gear),
         }
     }
 }
@@ -244,6 +247,7 @@ fn values(rules: &Rules, character: &Character) -> BTreeMap<&'static str, String
             if both.is_empty() { both } else { yours(both) },
         ),
         ("magic", magic.to_string()),
+        ("safe-force", character.foci(rules).safe_force.to_string()),
         ("twice-magic", (magic * 2).to_string()),
         ("manifest", (magic * 5).to_string()),
         ("spirit-range", (magic * 100).to_string()),

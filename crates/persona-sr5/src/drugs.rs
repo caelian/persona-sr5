@@ -21,30 +21,26 @@ pub(super) fn phase_title(phase: Option<DrugPhase>) -> String {
     })
 }
 
-/// "Inhalation · Immediate · Lasts 10 x 1D6 minutes · Addiction 8, threshold 3, …", what it does
-/// in effect and afterwards, then how it gets along with what else is in use; only the addiction
-/// of a BTL.
-pub(super) fn drug_lines(rules: &Rules, character: &Character, pick: &GearPick) -> Vec<String> {
-    let Some(gear) = pick.gear(rules) else {
-        return Vec::new();
-    };
-    let addiction = habit_text(&character.habit(rules, &pick.id));
-    let Some(drug) = &gear.drug else {
-        return addiction.into_iter().collect();
-    };
+/// What a drug does, each part as single texts.
+pub(super) struct DrugTexts {
+    /// "Inhalation", "Immediate", "Lasts 10 x 1D6 minutes"
+    pub(super) taken: [String; 3],
+    pub(super) in_effect: Vec<String>,
+    pub(super) afterwards: Vec<String>,
+    /// How it gets along with what else is in use.
+    pub(super) beside: Vec<String>,
+}
+
+/// `None` for what is no drug, such as a BTL.
+pub(super) fn drug_texts(
+    rules: &Rules,
+    character: &Character,
+    pick: &GearPick,
+) -> Option<DrugTexts> {
+    let gear = pick.gear(rules)?;
+    let drug = gear.drug.as_ref()?;
     let body = character.attribute(rules, Attribute::Body);
-    let about = [
-        vectors_text(gear),
-        speed_text(drug.speed),
-        duration_text(drug.duration, body),
-    ];
-    let about = about.into_iter().chain(addiction).collect::<Vec<_>>();
-    let phase = |phase, crash: Option<String>| {
-        let bonuses = bonus_texts(rules, &pick.drug_bonuses(rules, phase));
-        let texts: Vec<_> = crash.into_iter().chain(bonuses).collect();
-        let title = phase_title(Some(phase));
-        (!texts.is_empty()).then(|| format!("{title}: {}", texts.join(" · ")))
-    };
+    let phase = |phase| bonus_texts(rules, &pick.drug_bonuses(rules, phase));
     let crash =
         (drug.crash > 0).then(|| tr!("{damage} Stun damage, unresisted", damage = drug.crash));
     let outdone = character.drug_outdone_by(rules, pick).map(|implant| {
@@ -73,12 +69,42 @@ pub(super) fn drug_lines(rules: &Rules, character: &Character, pick: &GearPick) 
             damage
         )
     });
+    Some(DrugTexts {
+        taken: [
+            vectors_text(gear),
+            speed_text(drug.speed),
+            duration_text(drug.duration, body),
+        ],
+        in_effect: phase(DrugPhase::InEffect),
+        afterwards: crash
+            .into_iter()
+            .chain(phase(DrugPhase::Afterwards))
+            .collect(),
+        beside: outdone.into_iter().chain(overdose).chain(second).collect(),
+    })
+}
+
+/// "Inhalation · Immediate · Lasts 10 x 1D6 minutes · Addiction 8, threshold 3, …", what it does
+/// in effect and afterwards, then how it gets along with what else is in use; only the addiction
+/// of a BTL.
+pub(super) fn drug_lines(rules: &Rules, character: &Character, pick: &GearPick) -> Vec<String> {
+    let addiction = habit_text(&character.habit(rules, &pick.id));
+    let Some(drug) = drug_texts(rules, character, pick) else {
+        return addiction.into_iter().collect();
+    };
+    let about: Vec<_> = drug.taken.into_iter().chain(addiction).collect();
+    let phases = [
+        (DrugPhase::InEffect, drug.in_effect),
+        (DrugPhase::Afterwards, drug.afterwards),
+    ];
+    let phases = phases.into_iter().filter(|(_, texts)| !texts.is_empty());
+    let phases = phases.map(|(phase, texts)| {
+        let title = phase_title(Some(phase));
+        format!("{title}: {}", texts.join(" · "))
+    });
     std::iter::once(about.join(" · "))
-        .chain(phase(DrugPhase::InEffect, None))
-        .chain(phase(DrugPhase::Afterwards, crash))
-        .chain(outdone)
-        .chain(overdose)
-        .chain(second)
+        .chain(phases)
+        .chain(drug.beside)
         .collect()
 }
 
@@ -129,10 +155,15 @@ fn duration_text(duration: Duration, body: u8) -> String {
 /// "Addiction 8, threshold 3, psychological, test after 3 weeks of use in a row", as far as the
 /// books say it.
 pub(super) fn habit_text(habit: &Habit) -> Option<String> {
+    habit_with(habit, |n| tr!("Addiction {n}", n))
+}
+
+/// The same with the Rating named by `rating`.
+pub(super) fn habit_with(habit: &Habit, rating: impl Fn(u32) -> String) -> Option<String> {
     let weeks = habit.weeks().and_then(|n| u16::try_from(n).ok());
     let threshold = habit.threshold?;
     let texts = [
-        habit.rating.map(|n| tr!("Addiction {n}", n)),
+        habit.rating.map(rating),
         Some(tr!("threshold {threshold}", threshold)),
         habit.kind.map(|kind| dependency_name(kind).to_owned()),
         weeks.map(|n| {

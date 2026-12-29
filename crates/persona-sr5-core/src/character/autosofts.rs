@@ -39,6 +39,15 @@ pub struct AutopilotTest {
 }
 
 impl Autopilot<'_> {
+    /// Whether it does anything without someone at the controls.
+    pub fn acts(&self) -> bool {
+        self.initiative.is_some() || self.runs_autosofts() || self.runs_programs()
+    }
+
+    pub fn runs_programs(&self) -> bool {
+        self.matrix.as_ref().is_some_and(|m| m.programs)
+    }
+
     pub fn runs_autosofts(&self) -> bool {
         self.tests.iter().any(|t| t.trained)
     }

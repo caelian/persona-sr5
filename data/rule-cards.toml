@@ -1,5 +1,5 @@
 # Rules in a few words, as cards of the play sheet (Core p.44-57, 158-196, 205-209, 228-233,
-# 281-282, 300-304, 312-316, RG p.111-126, GRW p.46-59, 163-196, 204-207, 225-230, 279-280, 299-302, 312-315, KF p.110-126).
+# 281-282, 300-304, 312-316, 318-319, RG p.111-126, GRW p.46-59, 163-196, 198, 204-207, 225-230, 279-280, 299-302, 312-315, 317-319, KF p.110-126).
 # Their texts are in lang.
 
 [[rule-card]]
@@ -607,4 +607,29 @@ section = "matrix"
 rows = [
     { id = "defense" },
     { id = "marks" },
+]
+
+[[rule-card]]
+id = "rule-card/vehicles-and-drones"
+section = "gear"
+rows = [
+    { id = "damage" },
+    { id = "evasive-driving" },
+]
+
+[[rule-card]]
+id = "rule-card/drones"
+section = "gear"
+rows = [
+    { id = "evasion" },
+]
+
+[[rule-card]]
+id = "rule-card/using-foci"
+section = "gear"
+rows = [
+    { id = "switch" },
+    { id = "one" },
+    { id = "end" },
+    { id = "addiction" },
 ]

@@ -14,6 +14,7 @@ use std::cell::Cell;
 use std::fmt::Display;
 
 mod archetype;
+mod gear;
 mod matrix;
 mod rule_cards;
 mod sheet;
@@ -397,6 +398,14 @@ mod tests {
             "id = \"device/trodes\"",
             "id = \"drone/mct-fly-spy\"\nquantity = 3\nslaved = true",
             "id = \"weapon/ares-predator-v\"\nslaved = true",
+            // Each kind of gear.
+            "id = \"vehicle/ford-americar\"\nstowed = true",
+            "id = \"armor/armor-jacket\"",
+            "id = \"cyber/datajack\"",
+            "id = \"focus/power\"\nrating = 2",
+            "id = \"drug/jazz\"",
+            "id = \"medical/stim-patch\"\nrating = 2",
+            "id = \"tool/crowbar\"",
         ] {
             character.gear.push(toml::from_str(device).unwrap());
         }
@@ -465,6 +474,14 @@ mod tests {
                     "Persona",
                     "Matrix actions",
                     "Devices",
+                    "Gear",
+                    "Vehicles and drones",
+                    "Armor and clothing",
+                    "Implants",
+                    "Foci",
+                    "Drugs",
+                    "Supplies",
+                    "Equipment",
                     "Profile",
                 ] {
                     assert!(titles.contains(&tr(chapter)), "{chapter}: {titles:?}");

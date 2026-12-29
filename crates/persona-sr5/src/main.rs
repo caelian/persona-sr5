@@ -980,6 +980,18 @@ fn rules_and_human() -> (Rules, Character) {
     (rules, c)
 }
 
+/// The same with this gear, as "gear = [...]".
+#[cfg(test)]
+fn with_gear(gear: &str) -> (Rules, Character) {
+    let (rules, mut character) = rules_and_human();
+    #[derive(serde::Deserialize)]
+    struct Bag {
+        gear: Vec<GearPick>,
+    }
+    character.gear = toml::from_str::<Bag>(gear).unwrap().gear;
+    (rules, character)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

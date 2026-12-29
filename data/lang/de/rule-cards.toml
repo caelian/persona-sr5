@@ -664,3 +664,28 @@ source = { book = "book/sr5-de", page = 230 }
 ["rule-card/slaves".choices]
 defense = "Slave: Verteidigt sich mit den besseren Werten von sich und seinem Master, gegen eine Direktverbindung aber nur mit seinen eigenen"
 marks = "Marken: Eine auf einem Slave ist auch eine auf seinem Master"
+
+["rule-card/vehicles-and-drones"]
+name = "Fahrzeuge und Drohnen"
+source = { book = "book/sr5-de", page = 198 }
+
+["rule-card/vehicles-and-drones".choices]
+damage = "Schaden: Geistiger Schaden betrifft sie nicht, Elektrizität gilt aber als Körperlich; kein Schaden, wenn der Schadenscode die Panzerung nicht übersteigt"
+evasive-driving = "Ausweichmanöver: Unterbrechungshandlung, Initiativeergebnis -10: +{intuition} Würfel auf deine Verteidigung, aber nicht gegen Rammen"
+
+["rule-card/drones"]
+name = "Drohnen"
+source = { book = "book/sr5-de", page = 204 }
+
+["rule-card/drones".choices]
+evasion = "Angegriffen: Von selbst verteidigt sie sich mit Ausweichen"
+
+["rule-card/using-foci"]
+name = "Foki verwenden"
+source = { book = "book/sr5-de", page = 317 }
+
+["rule-card/using-foci".choices]
+switch = "Aktiv: Einfache Handlung, um einen zu aktivieren, Freie Handlung, um ihn zu beenden"
+one = "Je einer: Nur ein Fokus gibt einer Probe seine Kraftstufe"
+end = "Ende: Alle enden, wenn du bewusstlos wirst; einer, den du verlierst, endet ebenfalls"
+addiction = "Abhängigkeit: Mehr aktive Kraftstufe als {safe-force} kann zu Fokusabhängigkeit führen"

@@ -2,7 +2,7 @@
 # Usage: python -I tools/gen_rule_cards.py .
 # Rules of the play sheet, worded for someone new to the game. A row is "title: text"; what stands
 # in braces is a value of the character, or "page:" with the section that a pointer leads to, see
-# play_sheet/rule_cards.rs. Core p.44-57, 158-196, 205-209, 228-233, 281-282, 300-304, 312-316 / GRW p.46-59, 163-196, 204-207, 225-230, 279-280, 299-302, 312-315;
+# play_sheet/rule_cards.rs. Core p.44-57, 158-196, 205-209, 228-233, 281-282, 300-304, 312-316, 318-319 / GRW p.46-59, 163-196, 198, 204-207, 225-230, 279-280, 299-302, 312-315, 317-319;
 # RG p.111-126 / KF p.110-126 with its errata. In a table " | " parts the columns; a row without
 # it is a note below the table.
 # EN/DE differences (DE wins): Dead Man's Trigger allows any action but no movement, only one use
@@ -676,7 +676,28 @@ card(MATRIX, "slaves", ("Slaves", 233), ("Slaves", 230), [
     ("marks", "Marks: One on a slave is one on its master as well", "Marken: Eine auf einem Slave ist auch eine auf seinem Master"),
 ])
 
-cards = ["# Rules in a few words, as cards of the play sheet (Core p.44-57, 158-196, 205-209, 228-233,\n# 281-282, 300-304, 312-316, RG p.111-126, GRW p.46-59, 163-196, 204-207, 225-230, 279-280, 299-302, 312-315, KF p.110-126).\n"
+# Core p.199, 205, 318-319, GRW p.198, 204, 317, 319. Evasive driving is an Interrupt Action (DE wins).
+GEAR = "gear"
+card(GEAR, "vehicles-and-drones", ("Vehicles and drones", 199), ("Fahrzeuge und Drohnen", 198), [
+    ("damage", "Damage: They ignore Stun damage, but electricity counts as Physical; no damage unless the DV exceeds the Armor",
+     "Schaden: Geistiger Schaden betrifft sie nicht, Elektrizität gilt aber als Körperlich; kein Schaden, wenn der Schadenscode die Panzerung nicht übersteigt"),
+    ("evasive-driving", "Evasive driving: Interrupt Action, -10 Initiative Score: +{intuition} dice on your Defense, but not against ramming",
+     "Ausweichmanöver: Unterbrechungshandlung, Initiativeergebnis -10: +{intuition} Würfel auf deine Verteidigung, aber nicht gegen Rammen"),
+])
+card(GEAR, "drones", ("Drones", 205), ("Drohnen", 204), [
+    ("evasion", "Attacked: By itself it defends with Evasion", "Angegriffen: Von selbst verteidigt sie sich mit Ausweichen"),
+])
+card(GEAR, "using-foci", ("Using foci", 318), ("Foki verwenden", 317), [
+    ("switch", "Active: Simple Action to activate one, Free Action to end it",
+     "Aktiv: Einfache Handlung, um einen zu aktivieren, Freie Handlung, um ihn zu beenden"),
+    ("one", "One each: Only one focus adds its Force to a test", "Je einer: Nur ein Fokus gibt einer Probe seine Kraftstufe"),
+    ("end", "End: All end if you pass out; one that you lose ends as well",
+     "Ende: Alle enden, wenn du bewusstlos wirst; einer, den du verlierst, endet ebenfalls"),
+    ("addiction", "Addiction: More active Force than {safe-force} risks focus addiction",
+     "Abhängigkeit: Mehr aktive Kraftstufe als {safe-force} kann zu Fokusabhängigkeit führen"),
+])
+
+cards = ["# Rules in a few words, as cards of the play sheet (Core p.44-57, 158-196, 205-209, 228-233,\n# 281-282, 300-304, 312-316, 318-319, RG p.111-126, GRW p.46-59, 163-196, 198, 204-207, 225-230, 279-280, 299-302, 312-315, 317-319, KF p.110-126).\n"
          "# Their texts are in lang."]
 for id, _, _, section in CARDS:
     rows = [f"    {{ id = {q(row[0])}{''.join(', ' + when for when in row[3:])} }},\n" for row in ROWS[id]]

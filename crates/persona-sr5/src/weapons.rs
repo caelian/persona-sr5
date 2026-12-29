@@ -79,8 +79,9 @@ pub(super) struct WeaponWay<'a> {
     pub(super) skill: String,
     /// Which way it is where there are several.
     pub(super) usage: Option<String>,
-    /// Another way to fire what a vehicle or a platform carries; the values left out are the same.
-    pub(super) control: Option<&'static str>,
+    /// Only for what a vehicle or a platform carries; all ways but the first leave out the values
+    /// that are the same.
+    pub(super) control: Option<Control>,
     /// With values of its own nonetheless.
     pub(super) differs: bool,
     pub(super) accuracy: Option<String>,
@@ -137,6 +138,15 @@ pub(super) fn itemless_ways<'a>(
     }))
 }
 
+/// `None` for the usual way.
+pub(super) fn control_title(control: Option<Control>) -> Option<&'static str> {
+    match control? {
+        Control::Remote => None,
+        Control::ByHand => Some(tr!("By hand")),
+        Control::Itself => Some(tr!("By itself")),
+    }
+}
+
 /// Without a `pick` for what is no item.
 fn weapon_way<'a>(
     rules: &Rules,
@@ -175,11 +185,7 @@ fn weapon_way<'a>(
     WeaponWay {
         skill,
         usage: usage.map(|id| display_name(rules, "gear-features", id)),
-        control: match control {
-            None | Some(Control::Remote) => None,
-            Some(Control::ByHand) => Some(tr!("By hand")),
-            Some(Control::Itself) => Some(tr!("By itself")),
-        },
+        control,
         // Modifications work in the owner's hands only.
         differs: control == Some(Control::Itself)
             && pick.is_some_and(|p| !p.modifications.is_empty()),
@@ -224,10 +230,11 @@ fn weapon_way<'a>(
 /// Which way it is where there are several, what it is rolled with, then the rest.
 fn weapon_lines(way: &WeaponWay) -> Vec<String> {
     let mut parts = vec![way.skill.clone()];
-    parts.extend(way.control.map(str::to_owned));
+    let control = control_title(way.control);
+    parts.extend(control.map(str::to_owned));
     parts.extend(way.accuracy.iter().map(|a| tr!("Accuracy {a}", a)));
     parts.extend(way.limits.iter().cloned());
-    if way.control.is_some() && !way.differs {
+    if control.is_some() && !way.differs {
         // The rest is above, as it is the same.
         parts.extend(way.recoil.iter().map(|r| tr!("RC {r}", r)));
         return vec![parts.join(" · ")];
