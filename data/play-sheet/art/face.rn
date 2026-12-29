@@ -1,0 +1,72 @@
+// Packs of cards, thrown across the page, all from the same side, so that they don't cross.
+
+use crate::art::{apart, bent, between, coin, distance, roomiest, whole, wisp};
+use crate::pen::TAU;
+use crate::stats::face::suit;
+
+pub fn draw(c, chance, w, h, color) {
+    let side = coin(chance);
+    let x = |t| w * (0.5 + side * (t - 0.5));
+    let all = [];
+    let (rise, start, fall) = (between(chance, 0.1, 0.24), between(chance, -0.2, -0.06), between(chance, 0.14, 0.3));
+    for n in 0..4 {
+        let y = (start + 0.33 * n as f64 + between(chance, -0.02, 0.02)) * h;
+        let way = bent((x(-0.1), y + rise * h), (x(0.25), y - 0.12 * h), (x(0.6), y + between(chance, 0.0, 0.08) * h), (x(1.12), y + (fall + between(chance, -0.02, 0.02)) * h), 200);
+        // The air that they stir.
+        for _ in 0..7 {
+            let (from, long) = (whole(chance, 0, 90), whole(chance, 50, 105));
+            let off = between(chance, -46.0, 46.0);
+            c.faded(32, || wisp(c, way, from, from + long, |t| off * (0.3 + 0.9 * t), 0.8, color));
+        }
+        let (gone, last, flip) = (30.0, way[0].0, chance.draw() * TAU);
+        for i in 0..=200 {
+            let (p, (u, v)) = way[i];
+            gone += distance(p, last);
+            last = p;
+            // They come nearer as they fly.
+            let size = 21.0 + 27.0 * i as f64 / 200.0;
+            if gone < size * 2.7 { continue; }
+            gone = 0.0;
+            flip += between(chance, 0.6, 1.0);
+            let off = between(chance, -0.45, 0.45) * size;
+            let at = (p.0 + u * off, p.1 + v * off);
+            // None lies on another.
+            if all.iter().any(|o| distance(o, at) < size * 1.1 + o.2 * 0.73) { continue; }
+            all.push((at.0, at.1, size * 1.5));
+            card(c, at, size, v.atan2(u) + between(chance, -0.5, 0.5), flip, suit(whole(chance, 0, 3)), color);
+        }
+    }
+    // Suits that came off them, where nothing flies.
+    for _ in 0..12 {
+        let (at, room) = roomiest(chance, 60, (0.06 * w, 0.08 * h), (0.94 * w, 0.92 * h), |at| apart(at, all));
+        if room < 30.0 { break; }
+        all.push((at.0, at.1, 40.0));
+        let (r, a) = (between(chance, 9.0, 17.0), between(chance, -0.6, 0.6));
+        let sign = suit(whole(chance, 0, 3)).iter().map(|p| (p.0 * r, p.1 * r)).collect::<Vec>();
+        c.faded(55, || c.moved(at.0, at.1, || c.turned(a, || c.polygon(sign, #{ stroke: color, width: 1.0 }))));
+    }
+}
+
+// Seen from the front or from behind, as far as it has turned over.
+fn card(c, at, r, lean, flip, suit, color) {
+    let turned = flip.cos();
+    let narrow = turned.abs().max(0.22);
+    // The far side is a little shorter.
+    let on = |x, y| {
+        let (p, q) = (x * 0.7 * r * narrow, y * r * (1.0 + 0.16 * x * flip.sin()));
+        (at.0 + p * lean.cos() - q * lean.sin(), at.1 + p * lean.sin() + q * lean.cos())
+    };
+    let edge = |s| [on(-s + 0.16, -s), on(s - 0.16, -s), on(s, -s + 0.12), on(s, s - 0.12), on(s - 0.16, s), on(-s + 0.16, s), on(-s, s - 0.12), on(-s, -s + 0.12)];
+    if turned > 0.0 {
+        c.faded(12, || c.polygon(edge(1.0), #{ fill: color }));
+        c.polygon(edge(1.0), #{ stroke: color, width: 1.4 });
+        for (x, y, s) in [(0.0, 0.0, 0.36), (-0.68, -0.76, 0.11), (0.68, 0.76, 0.11)] {
+            c.polygon(suit.iter().map(|p| on(x + p.0 * s / 0.7, y + p.1 * s)).collect::<Vec>(), #{ fill: color });
+        }
+    } else {
+        c.faded(55, || c.polygon(edge(1.0), #{ fill: color }));
+        c.polygon(edge(1.0), #{ stroke: color, width: 1.0 });
+        for (s, width) in [(0.8, 1.0), (0.55, 0.7), (0.3, 0.7)] { c.polygon([on(0.0, -s), on(s, 0.0), on(0.0, s), on(-s, 0.0)], #{ stroke: color, width }); }
+        c.polygon(edge(0.86), #{ stroke: color, width: 0.7 });
+    }
+}

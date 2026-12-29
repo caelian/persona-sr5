@@ -1,0 +1,42 @@
+// Sprites of pixels, the same on all sides, that lose their outer bits.
+
+use crate::art::{between, places};
+use crate::pen::{polar, rect, TAU};
+
+pub fn draw(c, chance, w, h, color) {
+    let sizes = [between(chance, 105.0, 120.0), 104.0, 94.0, 84.0, 74.0, 64.0, 54.0];
+    for _ in 0..16 { sizes.push(36.0); }
+    for (x, y, room) in places(chance, w, h, sizes) {
+        // Small ones have fewer bits, so that each can still be seen.
+        let (bit, reach, strong) = if room > 52.0 { (room / 8.6, 5, 100) } else { (4.6, 3, 60) };
+        sprite(c, chance, (x, y), bit, reach, strong, color);
+    }
+}
+
+// `reach` is how many bits it goes out from the middle.
+fn sprite(c, chance, at, bit, reach, strong, color) {
+    let side = bit * 0.86;
+    let (full, dim) = ([], []);
+    // The same bit on all eight sides, once where they meet.
+    let put = |all, i, j| for (u, v) in [(i, j), (-i, j), (i, -j), (-i, -j), (j, i), (-j, i), (j, -i), (-j, -i)] {
+        let p = (at.0 + u as f64 * bit - side / 2.0, at.1 + v as f64 * bit - side / 2.0, side);
+        if !all.iter().any(|q| q.0 == p.0 && q.1 == p.1) { all.push(p); }
+    };
+    for i in 1..=reach {
+        for j in 0..=i {
+            // An open core with arms, and what chance adds to it.
+            if (i < reach.min(4) && j == 0) || (i == 1 && j == 1) { put(full, i, j); continue; }
+            let luck = chance.draw() + (i + j) as f64 * 0.75 / reach as f64;
+            if luck < 1.02 { put(full, i, j); } else if luck < 1.36 { put(dim, i, j); }
+        }
+    }
+    // Loose bits that drift away to one side.
+    let away = chance.draw() * TAU;
+    for _ in 0..7 {
+        let (x, y) = polar(at, bit * (reach as f64 + between(chance, 1.0, 4.0)), away + between(chance, -0.5, 0.5));
+        dim.push((x, y, side * between(chance, 0.35, 0.8)));
+    }
+    for (bits, strong) in [(full, strong), (dim, strong * 2 / 5)] {
+        c.faded(strong, || for (x, y, side) in bits { rect(c, x, y, side, side, #{ fill: color }); });
+    }
+}

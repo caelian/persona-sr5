@@ -1,7 +1,7 @@
 // A helmet with a hint of older warriors, and below it the tags of someone who is still alive.
 
-use crate::pen::{centered, letters, mix, polar, tracked};
-use crate::stats::{cut, field, metal, mirrored, part, places, plaque, ring, slab, stacked, whole, DARK, EIGHTH, INK, WHITE};
+use crate::pen::{centered, letters, mix, polar, ring, tracked};
+use crate::stats::{cut, field, metal, mirrored, part, places, plaque, slab, stacked, whole, DARK, EIGHTH, INK, WHITE};
 
 pub fn draw(c, s) {
     // One size for all raised values, with room left to the rim.

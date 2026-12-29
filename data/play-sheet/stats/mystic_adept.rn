@@ -1,7 +1,7 @@
 // Two paths in one sign: each half inlaid with four fields; the special attributes hang beside it.
 
-use crate::pen::{letters, mix, polar, tracked};
-use crate::stats::{cut, diamond, field, places, ring, size, slab, stat, titled, DARK, EIGHTH, INK, WHITE};
+use crate::pen::{letters, mix, polar, ring, tracked};
+use crate::stats::{cut, diamond, field, places, size, slab, stat, titled, DARK, EIGHTH, INK, WHITE};
 
 const MIDDLE = (0.0, 113.0);
 const WIDE = 125.0;

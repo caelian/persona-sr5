@@ -1,0 +1,92 @@
+// Rings on a still pond, and strokes of a brush over them. Each part of the page has a drop and a stroke
+// of its own, so that a gap in the text shows some of them, wherever it is.
+
+use crate::art::{bent, between, coin, ribbon};
+use crate::pen::TAU;
+
+pub fn draw(c, chance, w, h, color) {
+    // Every other row by half a step, like bricks, or all of them level.
+    let bricks = chance.draw() < 0.5;
+    c.faded(80, || for row in 0..5 {
+        for column in 0..3 {
+            let shift = if bricks { 0.5 * (row % 2) as f64 } else { 0.25 };
+            let x = (column as f64 + 0.25 + shift + between(chance, -0.2, 0.2)) / 2.5 * w;
+            let y = (row as f64 + 0.5 + between(chance, -0.22, 0.22)) / 5.0 * h;
+            drop(c, chance, (x, y), between(chance, 70.0, 165.0), color);
+        }
+    });
+    // One of the three is broad; where the others end, the water is still.
+    let broad = (chance.draw() * 3.0) as i64;
+    for (i, (low, high)) in [(0.74, 0.90), (0.42, 0.58), (0.10, 0.26)].iter().enumerate() {
+        let wide = if i == broad { between(chance, 85.0, 125.0) } else { between(chance, 26.0, 62.0) };
+        stroke(c, chance, w, h, between(chance, low, high), wide, i == broad, color);
+    }
+}
+
+// Even rings that close and fade outwards, each a line that swells on the side of the light.
+fn drop(c, chance, at, far, color) {
+    let light = between(chance, 0.0, TAU);
+    let step = 9.0 + far * 0.055;
+    c.polygon(flat(at, 2.2 + far * 0.008, 0.0, 0.5).iter().map(|p| p.0).collect::<Vec>(), #{ fill: color });
+    let r = step * 0.55;
+    while r < far {
+        let near = 1.0 - r / far;
+        let way = flat(at, r, light, 0.46);
+        let half = |t| (0.3 + 2.3 * near) * (0.45 + 0.55 * (t * TAU).cos()).max(0.2);
+        c.faded(35 + (65.0 * near) as i64, || ribbon(c, way, 0, way.len() - 1, |t| 0.0, half, color));
+        r += step;
+    }
+}
+
+// A ring that lies on water, with the way across it.
+fn flat(at, r, from, tall) {
+    let steps = (r * TAU / 6.0).max(24.0).min(130.0) as i64;
+    let all = [];
+    for i in 0..=steps {
+        let a = from + TAU * i as f64 / steps as f64;
+        let (u, v) = (a.cos() * tall, a.sin());
+        let long = (u * u + v * v).sqrt();
+        all.push(((at.0 + a.cos() * r, at.1 + a.sin() * r * tall), (u / long, v / long)));
+    }
+    all
+}
+
+// From one side into the page: across all of it, or until the brush is dry.
+fn stroke(c, chance, w, h, y, wide, through, color) {
+    let far = if through { 1.12 } else { between(chance, 0.62, 1.12) };
+    let lean = coin(chance) * between(chance, 0.02, 0.17);
+    let bow = coin(chance) * between(chance, 0.03, 0.16);
+    // Bent one way, or first one way and then the other.
+    let back = if chance.draw() < 0.35 { -0.8 } else { 1.0 };
+    let flip = chance.draw() < 0.5;
+    let p = |part, v| {
+        let x = -0.12 + (far + 0.12) * part;
+        ((if flip { 1.0 - x } else { x }) * w, (y + v) * h)
+    };
+    let way = bent(p(0.0, -lean), p(0.34, -lean * 0.3 + bow), p(0.7, lean * 0.4 + bow * back), p(1.0, lean), 80);
+    brush(c, chance, way, wide, if through { 0.45 } else { 0.62 }, color);
+}
+
+// Many bristles, each with an end of its own, up to `dry` of the way before the last.
+fn brush(c, chance, way, wide, dry, color) {
+    let steps = way.len() - 1;
+    let count = (wide / 2.7) as i64;
+    let press = |t| (0.45 + 0.55 * (t * TAU / 2.0).sin().max(0.0).powf(0.7)) * (1.0 - 0.25 * t);
+    for j in 0..count {
+        let place = (j as f64 + 0.5) / count as f64 - 0.5;
+        let edge = (place.abs() * 2.0).powf(3.0);
+        let from = (steps as f64 * chance.draw() * (0.03 + 0.05 * edge)) as i64;
+        let to = steps - (steps as f64 * (dry * chance.draw() * (0.5 + 0.5 * edge))) as i64;
+        // Where it lifts off for a while.
+        let gap = from + ((to - from) as f64 * between(chance, 0.45, 0.95)) as i64;
+        let thick = between(chance, 0.9, 1.8);
+        let off = |t| place * wide * press(t);
+        let half = |t| thick * (1.0 - (2.0 * t - 1.0).abs().powf(14.0)) * (1.0 - 0.45 * t);
+        if chance.draw() < 0.35 && gap - from > 6 && to - gap > 12 {
+            ribbon(c, way, from, gap, off, half, color);
+            ribbon(c, way, gap + 4, to, off, half, color);
+        } else if to - from > 4 {
+            ribbon(c, way, from, to, off, half, color);
+        }
+    }
+}

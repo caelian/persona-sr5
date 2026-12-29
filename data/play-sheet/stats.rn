@@ -5,7 +5,7 @@
 // the special ones stand where they suit the picture; and nothing but the boxes of Edge is a white field.
 
 use crate::look::FRAME;
-use crate::pen::{centered, letters, mix, polar, tracked};
+use crate::pen::{centered, letters, mix, tracked};
 use crate::words;
 
 pub mod adept;
@@ -154,13 +154,6 @@ pub fn oblong(x, y, wide, tall) {
 pub fn cornered(x, y, wide, tall, cut) {
     let (l, r, t, f) = (x - wide, x + wide, y - tall, y + tall);
     [(l + cut, t), (r - cut, t), (r, t + cut), (r, f - cut), (r - cut, f), (l + cut, f), (l, f - cut), (l, t + cut)]
-}
-
-// With as many corners as told, the first one at an angle.
-pub fn ring(at, r, corners, turn) {
-    let all = [];
-    for k in 0..corners { all.push(polar(at, r, turn + 6.283185307179586 * k as f64 / corners as f64)); }
-    all
 }
 
 // Both halves of an outline, of which the right one is given from the top down.

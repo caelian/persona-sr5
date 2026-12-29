@@ -532,6 +532,7 @@ mod tests {
             "rigger",
             "shaman",
             "adept",
+            "mystic-adept",
         ];
         let one = one.map(|trade| (trade, &character, 792.0, 1));
         // A low page is full sooner.

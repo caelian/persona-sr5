@@ -1,0 +1,58 @@
+// Code that falls down the page, near and far, brightest where each strand ends.
+
+use crate::art::{between, whole};
+
+// The signs, each as strokes on a field of 4 by 6.
+const SIGNS = [
+    [[(0, 1), (4, 1), (3, 4), (1, 6)], [(2, 0), (2, 3)]],
+    [[(0, 0), (4, 0)], [(0, 2), (4, 2), (3, 5), (1, 6)]],
+    [[(0, 2), (4, 2)], [(2, 0), (2, 4), (0, 6)]],
+    [[(0, 0), (4, 0), (2, 3), (0, 6)], [(2, 3), (4, 6)]],
+    [[(0, 1), (4, 1), (4, 6), (3, 6)], [(2, 0), (2, 3), (0, 6)]],
+    [[(0, 2), (4, 1)], [(0, 4), (4, 3)], [(1, 0), (3, 6)]],
+    [[(0, 0), (4, 0), (4, 6), (0, 6)], [(0, 3), (4, 3)]],
+    [[(1, 0), (1, 6)], [(1, 2), (4, 4)]],
+    [[(0, 5), (4, 5)], [(1, 1), (3, 1)]],
+    [[(0, 0), (1, 2)], [(4, 0), (3, 4), (1, 6)]],
+    [[(0, 0), (4, 0), (4, 6), (0, 6), (0, 0)]],
+    [[(1, 1), (2, 0), (2, 6)], [(0, 6), (4, 6)]],
+    [[(0, 0), (0, 3), (4, 3)], [(4, 0), (4, 6)]],
+    [[(0, 0), (4, 0), (1, 6)], [(1, 3), (4, 3)]],
+    [[(1, 0), (0, 3)], [(1, 1), (4, 1), (3, 4), (1, 6)]],
+    [[(0, 3), (4, 3)]],
+    [[(1, 0), (1, 4), (0, 6)], [(3, 0), (3, 6), (4, 5)]],
+    [[(0, 2), (4, 2)], [(1, 0), (1, 4)], [(3, 0), (3, 4), (2, 6)]],
+];
+
+pub fn draw(c, chance, w, h, color) {
+    let x = between(chance, -6.0, 6.0);
+    let last = -1;
+    while x < w {
+        // Never two alike beside each other.
+        let kind = whole(chance, 0, 3).min(2);
+        if kind == last { kind = (kind + 1) % 3; }
+        last = kind;
+        let (size, strong, low, high) = [(19.0, 100.0, 9, 17), (12.0, 78.0, 14, 28), (8.0, 55.0, 18, 40)][kind];
+        let step = size * 1.32;
+        let y = -between(chance, 0.0, 0.45) * h;
+        while y < h {
+            let count = whole(chance, low, high);
+            for i in 0..count {
+                let at = y + i as f64 * step;
+                if at < -size || at > h { continue; }
+                let t = (i + 1) as f64 / count as f64;
+                let seen = if i == count - 1 { strong } else { strong * (0.08 + 0.62 * t.powf(1.4)) };
+                c.faded(seen as i64, || sign(c, chance, x, at, size, color));
+            }
+            y += count as f64 * step + between(chance, 40.0, 190.0);
+        }
+        x += size * 0.67 + between(chance, 9.0, 17.0);
+    }
+}
+
+fn sign(c, chance, x, y, size, color) {
+    let u = size / 6.0;
+    for stroke in SIGNS[whole(chance, 0, SIGNS.len() - 1)] {
+        c.path(stroke.iter().map(|p| (x + p.0 as f64 * u, y + p.1 as f64 * u)).collect::<Vec>(), #{ stroke: color, width: size * 0.125 });
+    }
+}

@@ -1,0 +1,105 @@
+// Tracks of tires and chains that cross each other, and the dirt they threw.
+
+use crate::art::{bent, between, coin, disc, distance, whole};
+
+// The points of a track are this far apart.
+const STEP = 1.5;
+// Which profile, half its width, and how far the wheels are from the middle.
+const WHEELS = [(0, 13.0, 34.0), (1, 9.0, 24.0), (0, 7.0, 0.0), (2, 9.0, 21.0)];
+// Where they go, in parts of the page: two ends, and two handles between them.
+const LAYOUTS = [
+    [
+        [(-0.12, 0.88), (0.35, 0.93), (0.45, 0.5), (1.12, 0.5)],
+        [(-0.12, 0.2), (0.3, 0.12), (0.6, 0.48), (1.12, 0.16)],
+        [(0.93, 1.1), (0.75, 0.8), (1.0, 0.6), (0.58, -0.1)],
+        [(-0.12, 0.52), (0.25, 0.45), (0.2, 0.8), (0.5, 1.1)],
+    ],
+    [
+        [(0.12, -0.1), (0.1, 0.35), (0.75, 0.5), (0.8, 1.1)],
+        [(-0.12, 0.82), (0.3, 0.6), (0.6, 0.98), (1.12, 0.74)],
+        [(-0.12, 0.36), (0.3, 0.52), (0.6, 0.12), (1.12, 0.3)],
+        [(0.62, -0.1), (0.62, 0.15), (0.85, 0.35), (1.12, 0.52)],
+    ],
+    [
+        [(-0.12, 0.42), (0.35, 0.2), (0.6, 0.62), (1.12, 0.36)],
+        [(0.26, 1.1), (0.15, 0.7), (0.45, 0.4), (0.3, -0.1)],
+        [(-0.12, 0.7), (0.4, 0.62), (0.6, 0.9), (1.12, 0.84)],
+        [(0.78, -0.1), (0.95, 0.3), (0.6, 0.6), (0.82, 1.1)],
+    ],
+];
+
+pub fn draw(c, chance, w, h, color) {
+    let (side, up) = (coin(chance), coin(chance));
+    // Mirrored either way, and each point a little elsewhere on every page.
+    let near = |p| {
+        let (x, y) = (p.0 + between(chance, -0.07, 0.07), p.1 + between(chance, -0.07, 0.07));
+        (w * (0.5 + side * (x - 0.5)), h * (0.5 + up * (y - 0.5)))
+    };
+    let ways = LAYOUTS[whole(chance, 0, 2)];
+    let first = whole(chance, 0, 3);
+    for (n, [a, b, d, e]) in ways.iter().enumerate() {
+        let (kind, half, gauge) = WHEELS[(first + n) % 4];
+        let way = even(bent(near(a), near(b), near(d), near(e), 90));
+        // A single wheel leaves a single track.
+        for s in if gauge > 0.0 { [-1.0, 1.0] } else { [0.0] } { tire(c, chance, way, s * gauge, half, kind, color); }
+        for _ in 0..34 {
+            let i = whole(chance, 0, way.len() - 1);
+            let at = beside(way, i, coin(chance) * (gauge + half + 4.0 + 60.0 * chance.draw() * chance.draw()));
+            c.faded(whole(chance, 35, 80), || disc(c, at, 0.6 + 2.4 * chance.draw() * chance.draw(), color));
+        }
+    }
+}
+
+// The same line with all its points one step apart.
+fn even(way) {
+    let all = [];
+    let left = 0.0;
+    for i in 1..way.len() {
+        let (a, across) = way[i - 1];
+        let b = way[i].0;
+        let long = distance(a, b).max(0.001);
+        while left <= long {
+            let t = left / long;
+            all.push(((a.0 + (b.0 - a.0) * t, a.1 + (b.1 - a.1) * t), across));
+            left += STEP;
+        }
+        left -= long;
+    }
+    all
+}
+
+fn beside(way, i, off) {
+    let ((x, y), (u, v)) = way[i.max(0).min(way.len() - 1)];
+    (x + u * off, y + v * off)
+}
+
+// What it leaves on the ground, `kind` tells which profile it has.
+fn tire(c, chance, way, off, half, kind, color) {
+    // Its points are (steps along the track, parts of half its width).
+    let block = |i, points, strong| {
+        // Here and there the ground did not take it.
+        if chance.draw() < 0.07 { return; }
+        let points = points.iter().map(|p| beside(way, i + p.0, off + p.1 * half)).collect::<Vec>();
+        c.faded(strong - whole(chance, 0, 24), || c.polygon(points, #{ fill: color }));
+    };
+    for i in 0..way.len() / 8 {
+        let i = i * 8;
+        match kind {
+            // Lugs of a truck, that point where it went.
+            0 => for s in [-1.0, 1.0] {
+                block(if s < 0.0 { i } else { i + 4 }, [(0, s), (4, s), (8, 0.12 * s), (4, 0.12 * s)], 92);
+            },
+            // A road tire: two ribs in the middle, short blocks at its shoulders.
+            1 => for s in [-1.0, 1.0] {
+                block(i, [(0, 0.08 * s), (7, 0.08 * s), (6, 0.32 * s), (-1, 0.32 * s)], 84);
+                for i in [i, i + 4] { block(i, [(-1, 0.42 * s), (2, 0.42 * s), (0, 0.98 * s), (-3, 0.98 * s)], 84); }
+            },
+            // The chain of a crawler: plates with a gap between them.
+            _ => {
+                block(i, [(0, -1.0), (2, -1.0), (2, 1.0), (0, 1.0)], 90);
+                block(i, [(3, -0.9), (6, -0.9), (6, -0.35), (3, -0.35)], 66);
+                block(i, [(3, 0.35), (6, 0.35), (6, 0.9), (3, 0.9)], 66);
+            }
+        }
+    }
+}

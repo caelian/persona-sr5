@@ -1,0 +1,40 @@
+// Armored glass that was hit, and held.
+
+use crate::art::{between, coin, places, whole};
+use crate::pen::{line, polar, TAU};
+
+// How far from the hole the rings of pieces are, in parts of the hit.
+const STEPS = [0.07, 0.13, 0.22, 0.42, 0.7];
+
+pub fn draw(c, chance, w, h, color) {
+    let sizes = [between(chance, 125.0, 150.0), 118.0, 105.0, 92.0, 80.0, 70.0, 60.0, 46.0, 38.0, 30.0];
+    for (x, y, room) in places(chance, w, h, sizes) { hit(c, chance, (x, y), room, color); }
+}
+
+// A hole, cracks away from it, and the pieces between them.
+fn hit(c, chance, at, r, color) {
+    let count = 11 + whole(chance, 0, 4);
+    let start = chance.draw() * TAU;
+    let cracks = [];
+    for k in 0..count {
+        let a = start + TAU * (k as f64 + between(chance, -0.3, 0.3)) / count as f64;
+        let crack = [];
+        for s in STEPS { crack.push(polar(at, r * s * between(chance, 0.88, 1.12), a + between(chance, -0.05, 0.05))); }
+        // Some run on, far into the glass.
+        let far = if k % 3 == 0 { between(chance, 1.3, 1.9) } else { between(chance, 0.75, 1.15) };
+        crack.push(polar(at, r * far, a + between(chance, -0.08, 0.08)));
+        cracks.push(crack);
+    }
+    for k in 0..count {
+        let (one, other) = (cracks[k], cracks[(k + 1) % count]);
+        for i in 0..4 {
+            let piece = [one[i], other[i], other[i + 1], one[i + 1]];
+            if chance.draw() < [0.8, 0.65, 0.4, 0.14][i] { c.faded([85, 62, 42, 26][i], || c.polygon(piece, #{ fill: color })); }
+            if chance.draw() < [1.0, 0.8, 0.35, 0.1][i] { line(c, one[i + 1], other[i + 1], color, [1.3, 1.0, 0.8, 0.6][i]); }
+        }
+        // Thick at the hole and thin at its end.
+        for i in 0..5 { line(c, one[i], one[i + 1], color, [2.4, 1.8, 1.3, 0.9, 0.6][i]); }
+        if chance.draw() < 0.5 { line(c, one[4], polar(one[4], r * between(chance, 0.15, 0.35), start + TAU * (k as f64 + coin(chance) * 0.9) / count as f64), color, 0.6); }
+    }
+    c.polygon(cracks.iter().map(|crack| crack[0]).collect::<Vec>(), #{ stroke: color, width: 2.2 });
+}

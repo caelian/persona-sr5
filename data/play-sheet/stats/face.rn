@@ -1,7 +1,7 @@
 // Two hands of cards, fanned and overlapping, with the mask of the player and a pile of chips.
 
-use crate::pen::{mix, polar};
-use crate::stats::{cornered, cut, diamond, field, grown, lit, mirrored, oblong, part, places, plaque, ring, size, slab, stat, whole, DARK, EIGHTH, INK, WHITE};
+use crate::pen::{mix, polar, ring};
+use crate::stats::{cornered, cut, diamond, field, grown, lit, mirrored, oblong, part, places, plaque, size, slab, stat, whole, DARK, EIGHTH, INK, WHITE};
 
 const FAR = 262.0;
 
@@ -35,14 +35,17 @@ fn card(c, s, a, tone, suit, size) {
 }
 
 // Four suits of our own: money, hearts, blades, power.
-fn sign(c, suit, x, y, r, color) {
-    let points = match suit {
+pub fn suit(kind) {
+    match kind {
         0 => [(0.0, -1.0), (0.8, 0.0), (0.0, 1.0), (-0.8, 0.0)],
         1 => [(-0.5, -0.9), (0.0, -0.4), (0.5, -0.9), (1.0, -0.3), (0.0, 1.0), (-1.0, -0.3)],
         2 => [(0.0, -1.0), (1.0, 0.3), (0.3, 0.5), (0.4, 1.0), (-0.4, 1.0), (-0.3, 0.5), (-1.0, 0.3)],
         _ => [(0.3, -1.0), (-0.7, 0.2), (-0.1, 0.2), (-0.3, 1.0), (0.7, -0.2), (0.1, -0.2)],
-    };
-    c.polygon(points.iter().map(|p| (x + p.0 * r, y + p.1 * r)).collect::<Vec>(), #{ fill: color });
+    }
+}
+
+fn sign(c, kind, x, y, r, color) {
+    c.polygon(suit(kind).iter().map(|p| (x + p.0 * r, y + p.1 * r)).collect::<Vec>(), #{ fill: color });
 }
 
 fn mask(c, s) {
