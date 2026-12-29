@@ -36,7 +36,7 @@ pub fn draw(c, sheet) {
     let below = block.bottom.max(foot + 10.0) + 16.0;
     let y = monitors(c, sheet, form, below) + 7.0;
     let rows = tests(c, sheet, form);
-    let rest = panel(c, sheet, rows, y, false);
+    let (rest, end_of_panel) = panel(c, sheet, rows, y, false);
 
     // The artwork gives way to text without an edge, down to a trace. What is on a plate lies on
     // top of it, and so do the boxes of the monitors.
@@ -48,12 +48,20 @@ pub fn draw(c, sheet) {
     let (open, trace) = sheet.themes.art;
     let veil = #{ shapes, rest: trace / open };
     c.beneath(ground, || c.art(|| c.veiled(block.center(), (130.0, 350.0), veil, || c.faded(open, || art::emblem(c, sheet, block)))));
-    page::close(c, sheet);
+    below_panel(c, sheet, ground, end_of_panel);
     while !rest.is_empty() {
-        page::open(c, sheet);
-        rest = panel(c, sheet, rest, place.top, true);
-        page::close(c, sheet);
+        let ground = page::open(c, sheet);
+        let (more, end_of_panel) = panel(c, sheet, rest, place.top, true);
+        rest = more;
+        below_panel(c, sheet, ground, end_of_panel);
     }
+}
+
+// Below the tests the artwork of the other pages shows, up to the foot.
+fn below_panel(c, sheet, ground, foot) {
+    let filled = [(sheet.place.top, foot)];
+    art::rising(c, sheet, ground, [filled, filled]);
+    page::close(c, sheet);
 }
 
 // A panel of the rule books that comes in from the side of the page: a colored field in a dark
@@ -200,7 +208,8 @@ fn halves(rows, count) {
     best
 }
 
-// Every note has a line of its own. Returns the tests that the page has no room for.
+// Every note has a line of its own. Returns the tests that the page has no room for, and where the
+// panel ends.
 fn panel(c, sheet, rows, top, continued) {
     let theme = sheet.themes.panel;
     let place = sheet.place;
@@ -228,8 +237,9 @@ fn panel(c, sheet, rows, top, continued) {
             y += rows[i].tall + 1.5;
         }
     }
-    c.beneath(ground, || panel_ground(c, sheet, place.left, top, place.wide, top + tall + 29.5));
-    rows.iter().skip(count).collect::<Vec>()
+    let foot = top + tall + 29.5;
+    c.beneath(ground, || panel_ground(c, sheet, place.left, top, place.wide, foot));
+    (rows.iter().skip(count).collect::<Vec>(), foot)
 }
 
 fn caption(c, theme, x, y, width, title) {
