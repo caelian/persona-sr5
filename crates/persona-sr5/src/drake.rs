@@ -128,7 +128,7 @@ fn drake_type_entry<'a>(rules: &'a Rules, _: &Character, id: &str) -> Option<Ent
 /// "Natural Weapon (Claws): STR + 1P, AP -1", or "Vestigial Wings (Jumping)" and "+2 dice".
 fn power_line(rules: &Rules, power: &DrakePower, name: String) -> (String, String) {
     if let Some(DrakeAttack::Natural { damage, ap, reach }) = power.attack {
-        let attack = attack_text(&tr!("STR + {damage}", damage), ap.into(), reach);
+        let attack = attack_text(&tr!("STR + {damage}", damage), ap.into(), reach.into());
         return (format!("{name}: {attack}"), String::new());
     }
     let source = Source::entry("drake-powers", &power.id);
@@ -145,17 +145,6 @@ fn power_line(rules: &Rules, power: &DrakePower, name: String) -> (String, Strin
         BonusTo::Stat(_) => (name, by),
         _ => (format!("{name}: {label}"), by),
     }
-}
-
-/// "5P, AP -1, Reach +1".
-fn attack_text(damage: &str, ap: i16, reach: u8) -> String {
-    let reach = (reach > 0).then(|| tr!(", Reach +{reach}", reach));
-    tr!(
-        "{damage}P, AP {ap}{reach}",
-        damage,
-        ap,
-        reach = reach.unwrap_or_default()
-    )
 }
 
 /// The Drake quality's choices, its powers and the values in dracoform.
@@ -365,7 +354,7 @@ pub(super) fn drake_moves(rules: &Rules, form: &Character, element: &str) -> Vec
     for attack in form.drake_attacks(rules) {
         let power = rules.drake_powers.iter().find(|p| p.id == attack.power);
         let elemental = power.is_some_and(|p| matches!(p.attack, Some(DrakeAttack::Elemental)));
-        let mut value = attack_text(&attack.damage.to_string(), attack.ap, attack.reach);
+        let mut value = attack_text(&attack.damage.to_string(), attack.ap, attack.reach.into());
         if elemental {
             value += &format!(", {element}");
         }

@@ -763,7 +763,7 @@ name = "Respektlos behandelt werden; sonst Satisfaktion fordern"
 source = { book = "book/vk", page = 96 }
 
 ["condition/unresisted-spells"]
-name = "Gegen einen Zauber ohne Widerstandsprobe, erwünscht oder nicht; jeder Erfolg senkt die des Zaubernden um einen"
+name = "Gegen einen Zauber ohne Widerstandsprobe, erwünscht oder nicht (jeder Erfolg senkt die des Zaubernden um einen)"
 source = { book = "book/sl-de", page = 89 }
 
 ["condition/unsteady-hands-episode"]

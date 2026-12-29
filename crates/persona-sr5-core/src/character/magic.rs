@@ -539,7 +539,7 @@ pub(super) const ASPECTED_MAGICIAN: &str = "magic-type/aspected-magician";
 
 pub const MYSTIC_ADEPT: &str = "magic-type/mystic-adept";
 
-pub(super) const IMPROVED_ABILITY: &str = "adept-power/improved-ability";
+pub(crate) const IMPROVED_ABILITY: &str = "adept-power/improved-ability";
 
 /// A drake power's attack; the damage is Physical.
 #[derive(Debug, PartialEq, Eq)]
