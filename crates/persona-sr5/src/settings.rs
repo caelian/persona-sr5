@@ -14,6 +14,7 @@ pub(super) struct Settings {
     pub(super) language: Option<Language>,
     /// What play sheets are printed on.
     pub(super) paper: Paper,
+    pub(super) look: Look,
     #[serde(skip_serializing_if = "is_default")]
     pub(super) agents: AgentAccess,
     #[serde(flatten)]
@@ -143,6 +144,7 @@ impl Persona {
                 settings
                     .child(language_setting(cx))
                     .child(paper_setting(cx))
+                    .child(look_setting(cx))
             });
             dialog.w(px(480.0)).title(tr!("Settings")).child(settings)
         });
@@ -171,6 +173,15 @@ fn paper_setting(cx: &mut Context<Persona>) -> Div {
     });
     let sizes = radio_row("paper", Paper::choices(), current, choose);
     field(tr!("Play sheet paper"), sizes, cx)
+}
+
+fn look_setting(cx: &mut Context<Persona>) -> Div {
+    let current = cx.global::<Settings>().look;
+    let choose = cx.listener(|this, chosen: &Look, window, cx| {
+        this.change_settings(window, cx, |s| s.look = *chosen);
+    });
+    let looks = radio_row("look", Look::choices(), current, choose);
+    field(tr!("Play sheet look"), looks, cx)
 }
 
 /// The choices by name with the current one marked.
@@ -241,10 +252,14 @@ mod tests {
         let settings = Settings {
             theme: ThemeChoice::System,
             paper: Paper::Letter,
+            look: Look::Ink,
             ..Settings::default()
         };
         let text = toml::to_string(&settings).unwrap();
-        assert_eq!(text, "theme = \"system\"\npaper = \"letter\"\n");
+        assert_eq!(
+            text,
+            "theme = \"system\"\npaper = \"letter\"\nlook = \"ink\"\n"
+        );
         assert_eq!(toml::from_str::<Settings>(&text).unwrap(), settings);
         let settings = Settings {
             language: Some(Language::German),

@@ -1,8 +1,10 @@
 //! The rules of the data as cards of the play sheet, with the values of the character in them.
 
 use super::*;
+use persona_sr5_core::language::filled;
 use persona_sr5_core::rules::{CardFact, CardSection, RuleCard, SkillLimit, Weapon};
 use std::collections::BTreeMap;
+use std::fmt::Display;
 
 const FIRST_AID: &str = "skill/first-aid";
 const MEDICINE: &str = "skill/medicine";

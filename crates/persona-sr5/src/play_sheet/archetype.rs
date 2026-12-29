@@ -32,6 +32,21 @@ const MATRIX: [&str; 6] = [
 /// Nobody buys a cyberdeck or a rigger console for another trade: worth two high skills.
 const TOOL: usize = 12;
 
+/// All of them, as the layouts know them and as they are shown.
+pub(super) fn names() -> [(&'static str, &'static str); 9] {
+    [
+        ("samurai", tr!("Street Samurai")),
+        ("infiltrator", tr!("Infiltrator")),
+        ("face", tr!("Face")),
+        ("decker", tr!("Decker")),
+        ("rigger", tr!("Rigger")),
+        ("mage", tr!("Mage")),
+        ("shaman", tr!("Shaman")),
+        ("adept", tr!("Adept")),
+        ("technomancer", tr!("Technomancer")),
+    ]
+}
+
 /// A guess: being awakened or emerged decides, and else what most ratings are in.
 pub(super) fn archetype(rules: &Rules, character: &Character) -> &'static str {
     let magic = character.magic.as_ref();
@@ -124,6 +139,7 @@ mod tests {
             (magic("technomancer\""), "technomancer"),
         ] {
             assert_eq!(of(&more), archetype, "{more}");
+            assert!(names().iter().any(|(id, _)| *id == archetype));
         }
     }
 }
