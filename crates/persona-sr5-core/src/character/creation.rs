@@ -1,6 +1,6 @@
 use super::*;
 use crate::language::decimal;
-use crate::names::{contact_label, picked_name};
+use crate::names::{choice_name, contact_label, picked_name};
 
 /// The pool for knowledge and language skills, there with every creation method.
 pub const KNOWLEDGE_POINTS: &str = "free knowledge points";
@@ -289,6 +289,14 @@ impl Character {
             let Some(quality) = rules.qualities.iter().find(|q| q.id == pick.id) else {
                 continue;
             };
+            if pick.lacks_detail(quality) {
+                let id = &pick.id;
+                let what = choice_name(rules, "qualities", id, "detail");
+                errors.add(
+                    Area::Quality(id.clone()),
+                    tr!("quality `{id}`: {what} missing", id, what),
+                );
+            }
             let per_hand = quality.repeatable == Repeatable::PerHand;
             if let Some(problem) = self.hand_problem(rules, i).filter(|_| per_hand) {
                 errors.add(
