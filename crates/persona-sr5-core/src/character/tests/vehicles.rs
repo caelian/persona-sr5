@@ -340,6 +340,59 @@ fn jumping_in_takes_a_rigger_interface() {
 }
 
 #[test]
+fn the_driver_defends_the_vehicle() {
+    let rules = rules();
+    let mut c = gunner("vehicle/ford-americar", &[]);
+    c.attributes.insert(Attribute::Intuition, 3);
+    let of = |c: &Character| {
+        let pool = c.driver_defense(&rules, &c.gear[0]);
+        let more = pool.bonuses.iter().filter(|b| !b.in_total());
+        let more: Vec<_> = more
+            .map(|b| (b.kind, b.when.map(str::to_owned), b.by))
+            .collect();
+        (pool.total(), more)
+    };
+    assert_eq!(of(&c), (7, Vec::new()));
+    assert_eq!(c.evasive_driving(&rules), 3);
+    // Combat Sense helps, parrying arrows does not.
+    c.magic = Some(
+        toml::from_str(
+            "type = \"magic-type/adept\"\n[[power]]\nid = \"adept-power/combat-sense\"\nlevel = 2\n\
+             [[power]]\nid = \"adept-power/missile-parry\"\nlevel = 1",
+        )
+        .unwrap(),
+    );
+    c.attributes.insert(Attribute::Magic, 4);
+    assert_eq!(c.test_pool(&rules, Test::Defense).bonuses.len(), 2);
+    assert_eq!(of(&c), (9, Vec::new()));
+    // A control rig raises the limit where one can jump in.
+    let rig = "[[gear]]\nid = \"cyber/control-rig\"\nrating = 2\n";
+    c.gear.extend(driver(rig).gear);
+    assert_eq!(of(&c), (9, Vec::new()));
+    let interface = new_pick(gear(&rules, "vehicle-mod/rigger-interface"));
+    c.gear[0].with.push(interface);
+    let jumped_in = (BonusKind::Limit, Some("condition/jumped-in".to_owned()), 2);
+    assert_eq!(of(&c), (9, vec![jumped_in]));
+}
+
+#[test]
+fn alike_drones_have_their_own_weapons() {
+    let rules = rules();
+    let mut c = gunner(
+        "drone/steel-lynx",
+        &[(&[0, 0][..], "weapon/ingram-valiant")],
+    );
+    buy(
+        &rules,
+        &mut c,
+        &vec![],
+        new_pick(gear(&rules, "drone/steel-lynx")),
+    );
+    let armed = |i: usize| c.mounted_weapons(&rules, &c.gear[i]).count();
+    assert_eq!([armed(0), armed(1)], [1, 0]);
+}
+
+#[test]
 fn a_smartgun_on_a_vehicle_helps_who_fires_it() {
     let rules = rules();
     let mut c = gunner(

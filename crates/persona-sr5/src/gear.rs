@@ -1310,7 +1310,8 @@ fn value_texts<'a>(
 ) -> impl Iterator<Item = AttackText<'a>> {
     let weapons = weapon_texts(rules, character, pick, host);
     let vehicle = vehicle_text(rules, character, pick);
-    vehicle.into_iter().chain(weapons)
+    let defense = driver_defense_text(rules, character, pick);
+    vehicle.into_iter().chain(defense).chain(weapons)
 }
 
 /// The values of a weapon or vehicle for the narrow details pane.

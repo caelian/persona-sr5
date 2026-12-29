@@ -582,6 +582,18 @@ fn vehicles_come_with_their_values() {
         json!(values),
         json!(["MCT-Nissan Roto-Drone", "skill/gunnery", 6, 4])
     );
+    assert_eq!(weapon["vehicle-item"], 0);
+    let lynx = &read["values"]["vehicles"][1];
+    assert_eq!(lynx["item"], 1);
+    let tests = &read["values"]["tests"];
+    let defense = tests
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|t| t["test"] == "Defense")
+        .unwrap();
+    assert_eq!(lynx["driver-defense"]["total"], defense["dice"]["total"]);
+    assert_eq!(lynx["evasive-driving"], 1);
     let sold = json!([{ "edit": "remove-gear", "place": [1, 0] }]);
     let refused = edit(&server, sold, false).unwrap_err();
     assert!(refused.contains("sold with"), "{refused}");

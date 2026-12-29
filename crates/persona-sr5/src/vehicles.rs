@@ -4,6 +4,43 @@ use super::*;
 use persona_sr5_core::character::{AutopilotTest, DeviceDefense, VehicleMatrix};
 use persona_sr5_core::rules::Autosoft;
 
+/// "Handling 4/5 (limit 3/4)": the printed values stay, as a drone by itself goes by them.
+fn limit_text(rules: &Rules, character: &Character, name: &str, printed: [u8; 2]) -> String {
+    let own = printed.map(|n| character.gear_limit(rules, n));
+    let printed_text = road_text(printed);
+    match own == printed {
+        true => format!("{name} {printed_text}"),
+        false => tr!(
+            "{name} {printed} (limit {own})",
+            name,
+            printed = printed_text,
+            own = road_text(own)
+        ),
+    }
+}
+
+/// "Defense · Handling 4/5" and what evasive driving adds, with the dice of `character` when it is
+/// attacked.
+pub(super) fn driver_defense_text<'a>(
+    rules: &'a Rules,
+    character: &'a Character,
+    pick: &GearPick,
+) -> Option<AttackText<'a>> {
+    let vehicle = pick.vehicle(rules)?;
+    let title = tr!("Defense").to_owned();
+    let limit = limit_text(rules, character, tr!("Handling"), vehicle.handling);
+    let evasive = tr!(
+        "Evasive driving +{dice} · Interrupt Action · Initiative -10 · Not against ramming",
+        dice = character.evasive_driving(rules)
+    );
+    Some(AttackText {
+        lines: vec![format!("{title} · {limit}"), evasive],
+        title,
+        pool: Some(character.driver_defense(rules, pick)),
+        counted: &[],
+    })
+}
+
 /// The lines "Pilot Aircraft · Handling 4 · Speed 3 · Acceleration 2" and "Body 1 · Armor 0 · …"
 /// with the dice of `character` to drive it.
 pub(super) fn vehicle_text<'a>(
@@ -23,20 +60,7 @@ pub(super) fn vehicle_text<'a>(
         tr!("Sensor {sensor}", sensor),
     ];
     rest.extend(vehicle.seats.map(|n| tr!("Seats {n}", n)));
-    // The printed values stay, as a drone by itself goes by them.
-    let limit = |name: &str, printed: [u8; 2]| {
-        let own = printed.map(|n| character.gear_limit(rules, n));
-        let printed_text = road_text(printed);
-        match own == printed {
-            true => format!("{name} {printed_text}"),
-            false => tr!(
-                "{name} {printed} (limit {own})",
-                name,
-                printed = printed_text,
-                own = road_text(own)
-            ),
-        }
-    };
+    let limit = |name, printed| limit_text(rules, character, name, printed);
     let driving = [
         title.clone(),
         limit(tr!("Handling"), vehicle.handling),
@@ -245,6 +269,19 @@ mod tests {
             matrix.contains("Firewall 3 (5 to defend, from the rigger console)"),
             "{matrix}"
         );
+    }
+
+    #[test]
+    fn the_driver_defends_with_the_limit_of_the_vehicle() {
+        let (rules, mut c) = rules_and_human();
+        c.attributes.insert(Attribute::Reaction, 4);
+        c.attributes.insert(Attribute::Intuition, 3);
+        let growler = toml::from_str("id = \"vehicle/yamaha-growler\"").unwrap();
+        let text = driver_defense_text(&rules, &c, &growler).unwrap();
+        let evasive =
+            "Evasive driving +3 · Interrupt Action · Initiative -10 · Not against ramming";
+        assert_eq!(text.lines, ["Defense · Handling 4/5", evasive]);
+        assert_eq!(text.pool.unwrap().total(), 7);
     }
 
     #[test]
