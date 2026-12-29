@@ -54,10 +54,9 @@ fn spells(c, own, key) {
         let entries = group.entries.iter().map(|spell| {
             let e = formula(c, spell);
             e.notes = e.notes.iter().filter(|rule| !has(common, rule)).collect::<Vec>();
-            let told = spell.words;
-            e.cells = words::cells(told, [("damage", c.tr("Damage"))]);
-            e.about = words::joined([told.type, told.range, told.duration], "  ·  ");
-            e.cost = Some((c.tr("Drain"), told.drain));
+            e.cells = words::cells(spell, [("damage", c.tr("Damage"))]);
+            e.about = words::joined([spell.type, spell.range, spell.duration], "  ·  ");
+            e.cost = Some((c.tr("Drain"), spell.drain));
             e
         }).collect::<Vec>();
         entries[0].common = common;

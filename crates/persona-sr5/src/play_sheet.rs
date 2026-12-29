@@ -577,12 +577,9 @@ mod tests {
             names(&sheet["casting_terms"]["remarks"]),
             ["Mana", "Touch", "Area"]
         );
+        assert_eq!(ball["range"].as_str(), Some("Line of sight (Area)"));
         assert_eq!(
-            ball["words"]["range"].as_str(),
-            Some("Line of sight (Area)")
-        );
-        assert_eq!(
-            ball["words"]["damage"].as_str(),
+            ball["damage"].as_str(),
             Some("Force + net hits P, AP -Force")
         );
         assert_eq!(names(&sheet["rituals"][0]["rules"]), ["Anchored"]);
@@ -734,7 +731,7 @@ mod tests {
             found.next().unwrap()
         };
         let words = |name, keys: &[&str]| {
-            let words = &spell(name)["words"];
+            let words = spell(name);
             let words = keys.iter().map(|k| words.get(k).and_then(|w| w.as_str()));
             words.collect::<Vec<_>>()
         };
@@ -797,6 +794,34 @@ mod tests {
     }
 
     #[test]
+    fn what_is_looked_up_is_sorted_by_name() {
+        let (rules, mut character) = rules_and_human();
+        let magic = r#"
+            type = "magic-type/magician"
+            spell = [{ id = "spell/manaball" }, { id = "spell/fireball" }]
+        "#;
+        character.magic = Some(toml::from_str(magic).unwrap());
+        character.contacts = ["Zoë", "Änne", "bob"].map(contact).into();
+        character.gear = ["weapon/katana", "weapon/ares-predator-v"]
+            .map(|id| toml::from_str(&format!("id = \"{id}\"")).unwrap())
+            .into();
+        let sheet = told(&rules, &character);
+        let names = |list: &toml::Value| -> Vec<String> {
+            let list = list.as_array().unwrap().iter();
+            list.map(|e| e["name"].as_str().unwrap().into()).collect()
+        };
+        assert_eq!(names(&sheet["contacts"]), ["Änne", "bob", "Zoë"]);
+        assert_eq!(
+            names(&sheet["spells"][0]["entries"]),
+            ["Fireball", "Manaball"]
+        );
+        assert_eq!(
+            names(&sheet["weapons"]),
+            ["Ares Predator V", "Katana", "Unarmed"]
+        );
+    }
+
+    #[test]
     fn metamagics_change_drain_and_spirits() {
         let (rules, mut character) = rules_and_human();
         let magic = r#"
@@ -811,7 +836,7 @@ mod tests {
         let drain = |sheet: &toml::Value| {
             ["spells", "preparations"].map(|list| {
                 let spell = &sheet[list][0]["entries"][0];
-                spell["words"]["drain"].as_str().unwrap().to_owned()
+                spell["drain"].as_str().unwrap().to_owned()
             })
         };
         let sheet = told(&rules, &character);
@@ -846,7 +871,7 @@ mod tests {
         "#;
         character.magic = Some(toml::from_str(magic).unwrap());
         let sheet = Language::German.during(|| told(&rules, &character));
-        let words = &sheet["spells"][0]["entries"][0]["words"];
+        let words = &sheet["spells"][0]["entries"][0];
         let damage = "Kraftstufe - 2 + Nettoerfolge K, DK\u{a0}-Kraftstufe - 4";
         assert_eq!(words["damage"].as_str(), Some(damage));
         assert_eq!(words["duration"].as_str(), Some("Sofort"));

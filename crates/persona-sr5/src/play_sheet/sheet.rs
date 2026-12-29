@@ -12,8 +12,8 @@ use persona_sr5_core::character::{
     BasePart, Defending, DefenseWay, Formula as CharacterFormula, Unarmed,
 };
 use persona_sr5_core::rules::{
-    ComplexForm as MatrixForm, SkillLimit, SpellAttack, SpellDuration, SpellType,
-    Sprite as CharacterSprite, Test as CharacterTest,
+    ComplexForm as MatrixForm, SkillLimit, SpellAttack, SpellDuration, Sprite as CharacterSprite,
+    Test as CharacterTest,
 };
 use std::collections::BTreeSet;
 
@@ -31,22 +31,16 @@ pub(super) struct Sheet {
     skills: Vec<Group<Skill>>,
     /// The others the character can roll, by defaulting, also without any dice left.
     untrained: Vec<Group<Skill>>,
-    /// Knowledge and languages.
+    /// Languages, then other knowledge.
     knowledge: Vec<Group<Knowledge>>,
     tradition: Option<Tradition>,
     spirits: Option<Spirits>,
     mentors: Vec<Listed>,
     spells: Vec<Group<SpellFormula>>,
     preparations: Vec<Group<SpellFormula>>,
-    /// What the codes of the spells and preparations mean, by column.
-    spell_codes: Vec<Line>,
-    /// What to consider for the spells and preparations: by category, for all of them first.
-    spell_rules: Vec<Group<Listed>>,
-    /// Of these the ones for spells of all categories: what their types and ranges mean.
+    /// What to consider for spells of all categories: what their types and ranges mean.
     casting_terms: Option<Listed>,
     rituals: Vec<Formula>,
-    /// What their keywords mean.
-    ritual_rules: Vec<Listed>,
     enchantments: Vec<Listed>,
     /// What each initiate grade gave.
     initiations: Vec<Listed>,
@@ -66,17 +60,12 @@ pub(super) struct Sheet {
     armor: Vec<Armor>,
     implants: Vec<Implant>,
     vehicles: Vec<Vehicle>,
-    /// What has no place of its own, by category.
-    gear: Vec<Group<Item>>,
-    /// The same again, by what it takes at the table: foci, also those in weapons, drugs, what is
-    /// used up, and the rest below broad headings. Identities are not in it.
+    /// What has no place of its own, by what it takes at the table: foci, also those in weapons,
+    /// drugs, what is used up, and the rest below broad headings. Identities are not in it.
     foci: Vec<Focus>,
     drugs: Vec<Drug>,
     supplies: Vec<Owned>,
     equipment: Vec<Group<Owned>>,
-    lifestyles: Vec<Lifestyle>,
-    /// What else has to be paid.
-    upkeep: Vec<Line>,
     nuyen_left: String,
     karma_left: i64,
     /// All that was earned, once in play.
@@ -85,7 +74,7 @@ pub(super) struct Sheet {
     reputation: Reputation,
     /// The real SINs, then the fake ones with their licenses.
     identities: Vec<Identity>,
-    /// The lifestyles again with what they are like, and what else costs nuyen a month.
+    /// The lifestyles with what they are like, and what else costs nuyen a month.
     homes: Vec<Home>,
     expenses: Vec<Line>,
     rules: RuleCards,
@@ -163,8 +152,6 @@ struct Form {
     limits: Vec<Line>,
     /// In meters.
     walk: String,
-    /// Meters per hit.
-    sprint: u8,
     run: String,
     movement: Vec<Movement>,
     /// In kg.
@@ -216,8 +203,6 @@ struct Weapon {
     /// Another way to fire what a vehicle or a platform carries; all but dice, accuracy and
     /// recoil compensation is as in the way before.
     control: Option<&'static str>,
-    /// With values of its own nonetheless.
-    differs: bool,
     dice: Option<Dice>,
     accuracy: Option<String>,
     damage: Option<String>,
@@ -276,8 +261,7 @@ struct Tradition {
 #[derive(Debug, Serialize)]
 struct Formula {
     name: String,
-    keywords: Option<String>,
-    /// Those that none of its rules is about.
+    /// The keywords that none of its rules is about.
     other_keywords: Option<String>,
     /// What its keywords, type and range mean, but for `Sheet::casting_terms`.
     rules: Vec<String>,
@@ -285,33 +269,20 @@ struct Formula {
     source: Option<String>,
 }
 
-/// The codes of a spell in words.
-#[derive(Debug, Serialize)]
-struct SpellWords {
-    r#type: &'static str,
-    /// "Line of sight (Area)"
-    range: String,
-    damage: Option<String>,
-    duration: String,
-    /// "Force - 3"
-    drain: String,
-}
-
 /// A spell or preparation.
 #[derive(Debug, Serialize)]
 struct SpellFormula {
     #[serde(flatten)]
     formula: Formula,
-    /// The codes the books print, as are the range and the duration.
-    r#type: &'static str,
-    range: String,
-    /// "F + net hits P, AP -F"
-    damage: Option<String>,
     remarks: Vec<String>,
-    duration: &'static str,
-    /// "F - 3"
+    r#type: &'static str,
+    /// "Line of sight (Area)"
+    range: &'static str,
+    /// "Force + net hits P, AP -Force"
+    damage: Option<String>,
+    duration: String,
+    /// "Force - 3"
     drain: String,
-    words: SpellWords,
 }
 
 #[derive(Debug, Serialize)]
@@ -417,8 +388,6 @@ struct Vehicle {
     #[serde(flatten)]
     item: Item,
     quantity: u8,
-    skill: String,
-    dice: Option<Dice>,
     handling: String,
     speed: String,
     acceleration: u8,
@@ -430,20 +399,12 @@ struct Vehicle {
     seats: Option<u8>,
     /// Boxes of the monitor of each.
     monitor: u8,
-    by_itself: Vec<String>,
     drone: bool,
     /// What the character rolls with it, and what it rolls itself.
     driver: Vec<Roll>,
     itself: Vec<Roll>,
     /// What changes these, and what is missing.
     remarks: Vec<String>,
-}
-
-#[derive(Debug, Serialize)]
-struct Lifestyle {
-    name: String,
-    paid: String,
-    options: Vec<String>,
 }
 
 #[derive(Debug, Serialize)]
@@ -466,6 +427,14 @@ pub(super) fn group<T>(title: impl Into<String>, entries: Vec<T>) -> Option<Grou
     (!entries.is_empty()).then_some(Group { title, entries })
 }
 
+/// For what is looked up by its name. Those of the same name, as the ways to use a weapon, keep
+/// their order.
+fn by_name<T>(entries: impl IntoIterator<Item = T>, name: impl Fn(&T) -> &str) -> Vec<T> {
+    let mut entries: Vec<_> = entries.into_iter().collect();
+    entries.sort_by_cached_key(|entry| sort_key(name(entry)));
+    entries
+}
+
 /// "SR5 p. 283"
 fn source(rules: &Rules, category: &str, id: &str) -> Option<String> {
     page_reference(rules, category, id, |book| &book.code)
@@ -479,27 +448,6 @@ fn code(code: Code) -> &'static str {
     code.split_once(" = ").map_or(code, |(short, _)| short)
 }
 
-fn type_code(spell: &Spell) -> Code {
-    match spell.kind {
-        SpellType::Physical => tr!("P = Physical spell"),
-        SpellType::Mana => tr!("M = Mana spell"),
-    }
-}
-
-fn range_codes(spell: &Spell) -> Vec<Code> {
-    let area = tr!("(A) = Area");
-    let sight = tr!("LOS = Line of sight");
-    let caster = tr!("S = Self");
-    match spell.range {
-        SpellRange::Touch => vec![tr!("T = Touch")],
-        SpellRange::LineOfSight => vec![sight],
-        SpellRange::LineOfSightArea => vec![sight, area],
-        SpellRange::Caster => vec![caster],
-        SpellRange::CasterArea => vec![caster, area],
-        SpellRange::Special => vec![tr!("Special")],
-    }
-}
-
 fn duration_code(duration: SpellDuration) -> Code {
     match duration {
         SpellDuration::Instant => tr!("I = Instant"),
@@ -509,37 +457,29 @@ fn duration_code(duration: SpellDuration) -> Code {
     }
 }
 
-fn force_code() -> Code {
-    tr!("F = Force")
-}
-
 fn level_code() -> Code {
     tr!("L = Level")
 }
 
-/// "F + net hits P, AP -F"; `force` is how the Force is written.
-fn damage_code(spell: &Spell, force: &str) -> Option<String> {
-    let damage = spell_damage(spell, force)?;
-    Some(match spell_ap(spell, force) {
+fn range(range: SpellRange) -> &'static str {
+    match range {
+        SpellRange::Touch => tr!("Touch"),
+        SpellRange::LineOfSight => tr!("Line of sight"),
+        SpellRange::LineOfSightArea => tr!("Line of sight (Area)"),
+        SpellRange::Caster => tr!("Self"),
+        SpellRange::CasterArea => tr!("Self (Area)"),
+        SpellRange::Special => tr!("Special"),
+    }
+}
+
+/// "Force + net hits P, AP -Force"
+fn damage(spell: &Spell) -> Option<String> {
+    let damage = spell_damage(spell)?;
+    Some(match spell_ap(spell) {
         Some(_) if spell.ignores_armor => tr!("{damage}, no armor", damage),
         Some(ap) => tr!("{damage}, AP {ap}", damage, ap),
         None => damage,
     })
-}
-
-fn spell_words(spell: &Spell, drain: i8) -> SpellWords {
-    let long = |code: Code| code.split_once(" = ").map_or(code, |(_, long)| long);
-    let range: Vec<_> = range_codes(spell).into_iter().map(long).collect();
-    SpellWords {
-        r#type: long(type_code(spell)),
-        range: match range[..] {
-            [from, area] => format!("{from} ({area})"),
-            _ => range.concat(),
-        },
-        damage: damage_code(spell, tr!("Force")),
-        duration: duration_text(spell.duration),
-        drain: level_text(tr!("Force"), drain),
-    }
 }
 
 /// What the codes of a column mean, each once.
@@ -557,46 +497,6 @@ fn form_codes(forms: &[&MatrixForm]) -> Vec<Line> {
         legend(tr!("Fading"), level),
     ];
     lines.into_iter().flatten().collect()
-}
-
-/// Only the codes the spells use.
-fn spell_codes(spells: &[&Spell]) -> Vec<Line> {
-    let spells = || spells.iter().copied();
-    let damage = spells().filter_map(|s| match s.damage? {
-        SpellDamage::Physical => Some(tr!("P = Physical")),
-        SpellDamage::Stun => Some(tr!("S = Stun")),
-        SpellDamage::Special => None,
-    });
-    let force = spells().map(|_| force_code());
-    [
-        legend(tr!("Type"), spells().map(type_code)),
-        legend(tr!("Range"), spells().flat_map(range_codes)),
-        legend(tr!("Damage"), damage),
-        legend(tr!("Duration"), spells().map(|s| duration_code(s.duration))),
-        legend(tr!("Drain"), force),
-    ]
-    .into_iter()
-    .flatten()
-    .collect()
-}
-
-fn spell_rules(rules: &Rules, spells: &[&Spell]) -> Vec<Group<Listed>> {
-    let categories = std::iter::once(None).chain(SpellCategory::ALL.map(Some));
-    let groups = categories.filter_map(|category| {
-        let title = category.map_or(tr!("All spells"), category_title);
-        let entries = rules_that(rules, |rule| {
-            rule.category == category && spells.iter().any(|spell| rule.applies_to(spell))
-        });
-        group(title, entries)
-    });
-    groups.collect()
-}
-
-fn rules_that(rules: &Rules, applies: impl Fn(&SpellRule) -> bool) -> Vec<Listed> {
-    let applying = rules.spell_rules.iter().filter(|rule| applies(rule));
-    applying
-        .map(|rule| listed(rules, "spell-rules", &rule.id))
-        .collect()
 }
 
 /// "Direct: Against Body if Physical ..." of the rules that apply.
@@ -694,9 +594,6 @@ impl Sheet {
                     Some(SpellFormula {
                         formula: Formula {
                             name: formula_label(rules, f),
-                            keywords: keyword_text(rules, &spell.keywords, |rule| {
-                                rule.applies_to(spell)
-                            }),
                             other_keywords: other_keywords(rules, &spell.keywords, |rule| {
                                 rule.applies_to(spell)
                             }),
@@ -706,20 +603,18 @@ impl Sheet {
                             dice: pool.as_ref().map(|pool| dice(rules, pool)),
                             source: source(rules, "spells", &f.id),
                         },
-                        r#type: code(type_code(spell)),
-                        range: range_codes(spell)
-                            .into_iter()
-                            .map(code)
-                            .collect::<Vec<_>>()
-                            .join(" "),
-                        damage: damage_code(spell, code(force_code())),
                         remarks: notes(rules, "spells", &f.id).to_vec(),
-                        duration: code(duration_code(spell.duration)),
-                        drain: level_text(code(force_code()), drain),
-                        words: spell_words(spell, drain),
+                        r#type: spell_type(spell.kind),
+                        range: range(spell.range),
+                        damage: damage(spell),
+                        duration: duration_text(spell.duration),
+                        drain: level_text(tr!("Force"), drain),
                     })
                 });
-                group(category_title(category), entries.collect())
+                group(
+                    category_title(category),
+                    by_name(entries, |spell| &spell.formula.name),
+                )
             });
             groups.collect()
         };
@@ -729,18 +624,11 @@ impl Sheet {
         let cast = cast.filter_map(|f| rules.spells.iter().find(|s| s.id == f.id));
         let cast: Vec<_> = cast.collect();
         let known = character.rituals(rules);
-        let performed = known
-            .iter()
-            .filter_map(|p| rules.rituals.iter().find(|r| r.id == p.id));
-        let performed: Vec<_> = performed.collect();
         let rituals = known.iter().map(|pick| {
             let pool = character.dice_pool(rules, "skill/ritual-spellcasting", None);
             let ritual = rules.rituals.iter().find(|r| r.id == pick.id);
             Formula {
                 name: ritual_label(rules, pick),
-                keywords: ritual.and_then(|r| {
-                    keyword_text(rules, &r.keywords, |rule| rule.applies_to_ritual(r))
-                }),
                 other_keywords: ritual.and_then(|r| {
                     other_keywords(rules, &r.keywords, |rule| rule.applies_to_ritual(r))
                 }),
@@ -753,7 +641,7 @@ impl Sheet {
         });
         let techniques = |category: &str, ids: Option<&Vec<String>>| {
             let ids = ids.into_iter().flatten();
-            ids.map(|id| listed(rules, category, id)).collect()
+            by_name(ids.map(|id| listed(rules, category, id)), |one| &one.name)
         };
         let initiations = (1..)
             .zip(character.initiations())
@@ -820,7 +708,6 @@ impl Sheet {
         let mentors = character.qualities.iter();
         let mentors = mentors.filter_map(|pick| character.mentor(rules, pick));
         let (spent, budget) = character.karma_budget(rules);
-        let upkeep = upkeep(rules, character).into_iter();
         let contacts = character.contacts.iter().map(|contact| Contact {
             name: contact.name.clone(),
             connection: contact.connection,
@@ -852,27 +739,20 @@ impl Sheet {
                 }
             }),
             spirits: Spirits::of(rules, character),
-            mentors: mentors.map(|m| mentor(rules, m)).collect(),
+            mentors: by_name(mentors.map(|m| mentor(rules, m)), |one| &one.name),
             spells: formulae("skill/spellcasting", magic.map(|m| &m.spells)),
             preparations: formulae("skill/alchemy", magic.map(|m| &m.preparations)),
-            spell_codes: spell_codes(&cast),
-            spell_rules: spell_rules(rules, &cast),
             casting_terms: casting_terms(rules, &cast),
-            rituals: rituals.collect(),
-            ritual_rules: rules_that(rules, |rule| {
-                performed
-                    .iter()
-                    .any(|ritual| rule.applies_to_ritual(ritual))
-            }),
+            rituals: by_name(rituals, |ritual| &ritual.name),
             enchantments: techniques("enchantments", magic.map(|m| &m.enchantments)),
             initiations: initiations.collect(),
             powers: powers(rules, character),
             enhancements: techniques("enhancements", magic.map(|m| &m.enhancements)),
             groups: groups.collect(),
-            complex_forms: forms.collect(),
+            complex_forms: by_name(forms, |form| &form.listed.name),
             form_codes: form_codes(&threaded),
-            sprites: sprites.collect(),
-            resonance_actions: actions.collect(),
+            sprites: by_name(sprites, |sprite| &sprite.name),
+            resonance_actions: by_name(actions, |action| &action.listed.name),
             matrix: Matrix::of(rules, character),
             devices: Devices::of(rules, character),
             positive_qualities: qualities(rules, character, QualityKind::Positive),
@@ -880,19 +760,14 @@ impl Sheet {
             armor: armor(rules, character),
             implants: implants(rules, character),
             vehicles: vehicles(rules, character),
-            gear: other_gear(rules, character),
             foci: gear::foci(rules, character),
             drugs: gear::drugs(rules, character),
             supplies: gear::supplies(rules, character),
             equipment: gear::equipment(rules, character),
-            lifestyles: lifestyles(rules, character),
-            upkeep: upkeep
-                .map(|(label, cost)| line(label, nuyen(cost)))
-                .collect(),
             nuyen_left: signed_nuyen(nuyen_left(rules, character)),
             karma_left: budget - spent,
             career_karma: character.career.as_ref().map(|c| c.karma_earned()),
-            contacts: contacts.collect(),
+            contacts: by_name(contacts, |contact| &contact.name),
             reputation: Reputation::of(rules, character),
             identities: profile::identities(rules, character),
             homes: profile::homes(rules, character),
@@ -963,7 +838,6 @@ impl Form {
             combat_values: extras.collect(),
             limits: limits.into_iter().chain(other).collect(),
             walk: d.walk.to_string(),
-            sprint: d.sprint_per_hit,
             run: d.run.to_string(),
             movement: vec![
                 Movement {
@@ -1111,7 +985,6 @@ impl Weapon {
             skill: Some(way.skill),
             usage: way.usage,
             control: control_title(way.control),
-            differs: way.differs,
             dice: way.pool.map(|pool| dice_beside(rules, &pool, way.counted)),
             accuracy: way.accuracy,
             damage: way.damage,
@@ -1163,7 +1036,6 @@ fn weapons(rules: &Rules, character: &Character) -> Vec<Weapon> {
         skill: None,
         usage: attack.limb.as_deref().map(capitalized),
         control: None,
-        differs: false,
         dice: attack
             .pool
             .as_ref()
@@ -1184,7 +1056,7 @@ fn weapons(rules: &Rules, character: &Character) -> Vec<Weapon> {
         on: None,
         parts: None,
     });
-    ways.chain(itemless).chain(unarmed).collect()
+    by_name(ways.chain(itemless).chain(unarmed), |weapon| &weapon.name)
 }
 
 pub(super) fn times_text(name: String, times: u32) -> String {
@@ -1266,23 +1138,20 @@ fn skills(rules: &Rules, character: &Character, trained: bool) -> Vec<Group<Skil
         .collect();
     let groups = skill_categories().into_iter().filter_map(|category| {
         let of = pools.iter().filter(|s| s.skill.category == category);
-        let mut entries: Vec<_> = of
-            .map(|s| {
-                let soft = s.pool.skillsoft();
-                let rating = character.skill_rating(rules, &s.skill.id, s.detail.as_ref());
-                Skill {
-                    id: s.skill.id.trim_start_matches("skill/").into(),
-                    name: s.name.clone(),
-                    attribute: abbreviation(s.skill.attribute),
-                    rating: soft.unwrap_or(rating.into()),
-                    limit: skill_limit(rules, character, s.skill.limit),
-                    skillsoft: soft.is_some(),
-                    dice: dice(rules, &s.pool),
-                }
-            })
-            .collect();
-        entries.sort_by_cached_key(|s| sort_key(&s.name));
-        group(skill_category_name(category), entries)
+        let entries = of.map(|s| {
+            let soft = s.pool.skillsoft();
+            let rating = character.skill_rating(rules, &s.skill.id, s.detail.as_ref());
+            Skill {
+                id: s.skill.id.trim_start_matches("skill/").into(),
+                name: s.name.clone(),
+                attribute: abbreviation(s.skill.attribute),
+                rating: soft.unwrap_or(rating.into()),
+                limit: skill_limit(rules, character, s.skill.limit),
+                skillsoft: soft.is_some(),
+                dice: dice(rules, &s.pool),
+            }
+        });
+        group(skill_category_name(category), by_name(entries, |s| &s.name))
     });
     groups.collect()
 }
@@ -1303,7 +1172,10 @@ pub(super) fn skill_limit(rules: &Rules, character: &Character, limit: SkillLimi
 fn knowledge(rules: &Rules, character: &Character) -> Vec<Group<Knowledge>> {
     let mental = character.limit(rules, Limit::Mental).total();
     let dice = |pool: Option<DicePool>| pool.map(|pool| dice(rules, &pool));
-    let kinds = KINDS.into_iter().filter_map(|kind| {
+    // Languages first.
+    let mut kinds = KINDS;
+    kinds.sort_by_key(|kind| *kind != KnowledgeKind::Language);
+    let kinds = kinds.into_iter().filter_map(|kind| {
         let shown = character.knowledge.iter().filter(|k| k.kind == kind);
         let mut shown: Vec<_> = shown.collect();
         shown.sort_by_cached_key(|k| sort_key(&skill_name(rules, k)));
@@ -1330,7 +1202,7 @@ fn knowledge(rules: &Rules, character: &Character) -> Vec<Group<Knowledge>> {
         }
     });
     kinds
-        .chain(group(tr!("Skillsofts"), softs.collect()))
+        .chain(group(tr!("Skillsofts"), by_name(softs, |soft| &soft.name)))
         .collect()
 }
 
@@ -1358,7 +1230,7 @@ fn powers(rules: &Rules, character: &Character) -> Vec<Power> {
             bonuses: bonuses.collect(),
         }
     });
-    powers.collect()
+    by_name(powers, |power| &power.listed.name)
 }
 
 /// The choices made for each come before its rules.
@@ -1412,7 +1284,7 @@ fn qualities(rules: &Rules, character: &Character, kind: QualityKind) -> Vec<Qua
             metatype,
         }
     });
-    all.collect()
+    by_name(all, |quality| &quality.listed.name)
 }
 
 pub(super) fn item(rules: &Rules, character: &Character, pick: &GearPick) -> Item {
@@ -1495,15 +1367,12 @@ fn implants(rules: &Rules, character: &Character) -> Vec<Implant> {
 
 fn vehicles(rules: &Rules, character: &Character) -> Vec<Vehicle> {
     let vehicles = character.vehicles(rules).map(|(pick, vehicle)| {
-        let pool = character.vehicle_pool(rules, pick);
         let (driver, mut remarks) = driver_rolls(rules, character, pick);
         let (itself, more) = own_rolls(rules, character, pick);
         remarks.extend(more);
         Vehicle {
             item: item(rules, character, pick),
             quantity: pick.quantity,
-            skill: display_name(rules, "skills", &vehicle.skill),
-            dice: pool.map(|pool| dice(rules, &pool)),
             handling: road_text(vehicle.handling),
             speed: road_text(vehicle.speed),
             acceleration: vehicle.acceleration,
@@ -1514,7 +1383,6 @@ fn vehicles(rules: &Rules, character: &Character) -> Vec<Vehicle> {
             sensor: pick.sensor(rules),
             seats: vehicle.seats,
             monitor: vehicle.monitor(),
-            by_itself: autopilot_texts(rules, character, pick),
             drone: vehicle.is_drone(),
             driver,
             itself,
@@ -1524,32 +1392,4 @@ fn vehicles(rules: &Rules, character: &Character) -> Vec<Vehicle> {
     let mut vehicles: Vec<_> = vehicles.collect();
     vehicles.sort_by_cached_key(|v| (v.drone, sort_key(&v.item.name)));
     vehicles
-}
-
-fn other_gear(rules: &Rules, character: &Character) -> Vec<Group<Item>> {
-    let elsewhere =
-        |g: &Gear| is_armor(g) || g.is_implant() || g.vehicle.is_some() || !g.weapons.is_empty();
-    let others = known_gear(rules, character).filter(|(_, g)| !elsewhere(g));
-    let mut others: Vec<_> = others.collect();
-    others.sort_by_key(|(_, g)| g.category as usize);
-    let groups = others.chunk_by(|(_, a), (_, b)| a.category == b.category);
-    let groups = groups.filter_map(|items| {
-        let entries = items.iter().map(|(pick, _)| item(rules, character, pick));
-        group(items[0].1.category.title(), entries.collect())
-    });
-    groups.collect()
-}
-
-fn lifestyles(rules: &Rules, character: &Character) -> Vec<Lifestyle> {
-    let costs = character.lifestyle_costs(rules);
-    let homes = character
-        .lifestyles
-        .iter()
-        .zip(&costs)
-        .map(|(pick, cost)| Lifestyle {
-            name: lifestyle_label(rules, pick),
-            paid: paid_text(pick, cost),
-            options: profile::home_options(rules, pick),
-        });
-    homes.collect()
 }

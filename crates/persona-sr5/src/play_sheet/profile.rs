@@ -135,7 +135,7 @@ pub(super) fn homes(rules: &Rules, character: &Character) -> Vec<Home> {
 }
 
 /// The options and entertainments of a home.
-pub(super) fn home_options(rules: &Rules, pick: &LifestylePick) -> Vec<String> {
+fn home_options(rules: &Rules, pick: &LifestylePick) -> Vec<String> {
     let options = pick.options.iter();
     let options = options.map(|id| display_name(rules, "lifestyle-options", id));
     let fun = pick.entertainments.iter();
