@@ -99,8 +99,8 @@ name = "Druidic (Updated)"
 source = { book = "book/fa", page = 65 }
 notes = [
     "No Alchemy",
-    "May build a Sacred Circle: a lodge that can't be moved, for Force x 1,500 nuyen and twice the time, Force meters across",
-    "Within Magic x 10 km of it, lowers its Force by 1 once per Combat Turn for +2 dice on a skill test with Magic",
+    "May build a Sacred Circle: a lodge that can't be moved, for Force × 1,500 nuyen and twice the time, Force meters across",
+    "Within Magic × 10 km of it, lowers its Force by 1 once per Combat Turn for +2 dice on a skill test with Magic",
     "The circle regains 1 Force a day, or all of it in a day for 500 nuyen per point",
 ]
 

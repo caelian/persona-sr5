@@ -13,7 +13,7 @@ source = { book = "book/sg-de", page = 247 }
 notes = [
     "Ein Gefäß für einen eigens dafür erschaffenen Watcher, dessen Kraftstufe höchstens die des Gefäßes ist",
     "Einfache Handlung: den Watcher hervorholen; er kehrt nach jedem Einsatz zurück, sodass sich seine Zeit aufteilen lässt",
-    "Die Wirksamkeit sinkt um 1 pro Woche; [Wirksamkeit x 25] Dram Reagenzien halten das ein halbes Jahr auf",
+    "Die Wirksamkeit sinkt um 1 pro Woche; [Wirksamkeit × 25] Dram Reagenzien halten das ein halbes Jahr auf",
     "Wird das Gefäß vernichtet oder auf einen anderen Zauberer eingestimmt, ist der Watcher verloren",
 ]
 
@@ -68,7 +68,7 @@ notes = [
 name = "Shofar"
 source = { book = "book/sg-de", page = 250 }
 notes = [
-    "Kraftstufe x 2 gegen Kraftstufe + Willenskraft jedes Geistes: materialisierte oder manifestierte, die unterliegen, verschwinden auf die Astralebene, und der gerade ausgeführte Dienst ist verloren",
+    "Kraftstufe × 2 gegen Kraftstufe + Willenskraft jedes Geistes: materialisierte oder manifestierte, die unterliegen, verschwinden auf die Astralebene, und der gerade ausgeführte Dienst ist verloren",
     "Freie Geister fliehen stattdessen wie vor der Kraft Grauen, für [Wirksamkeit] Kampfrunden",
     "Geister in einem Gefäß erhalten nur -2 Würfel auf alle Handlungen dieser Kampfrunde",
     "Löst sich dabei auf; die Wirksamkeit sinkt um 1 pro Woche",

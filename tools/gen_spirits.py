@@ -149,7 +149,7 @@ for id, details in DETAILS.items():
 
 spirits = ["# Spirit types (SR5 p.303-304, GRW p.302-303; SG p.193, SG-DE p.223-224; necro spirits FA p.52-53,\n"
            "# VK p.53; shedim SG p.93, SG-DE p.97). In `stats`, which some lack yet, the `attributes` are\n"
-           "# added to the Force, `initiative` to Force x 2. The skills have the Force as their rating.\n"
+           "# added to the Force, `initiative` to Force × 2. The skills have the Force as their rating.\n"
            "# Enhanced Senses covers all or one of the `senses`, the power Skill gives one of the categories\n"
            "# `skill-of`. `details` are the powers of which the texts say more."]
 for id, *_ in S:

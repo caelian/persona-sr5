@@ -1,6 +1,6 @@
 # Spirit types (SR5 p.303-304, GRW p.302-303; SG p.193, SG-DE p.223-224; necro spirits FA p.52-53,
 # VK p.53; shedim SG p.93, SG-DE p.97). In `stats`, which some lack yet, the `attributes` are
-# added to the Force, `initiative` to Force x 2. The skills have the Force as their rating.
+# added to the Force, `initiative` to Force × 2. The skills have the Force as their rating.
 # Enhanced Senses covers all or one of the `senses`, the power Skill gives one of the categories
 # `skill-of`. `details` are the powers of which the texts say more.
 

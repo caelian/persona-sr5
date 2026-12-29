@@ -619,7 +619,7 @@ fn drug(rules: &Rules, c: &Character, pick: &GearPick) -> Option<Value> {
                 let body = c.attribute(rules, Attribute::Body);
                 format!("{} h", Duration::hours_left(most, body))
             }
-            Duration::TensOfMinutes => "10 x 1D6 min".to_owned(),
+            Duration::TensOfMinutes => "10 × 1D6 min".to_owned(),
             Duration::Days(days) => format!("{days} days"),
         },
         "stun-damage-afterwards": drug.crash,

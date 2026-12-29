@@ -295,7 +295,7 @@ name = "Fasst eine Dosis einer Chemikalie oder eines Toxins"
 source = { book = "book/sr5-de", page = 455 }
 
 ["feature/stim-patch"]
-name = "Entfernt Stufe Kästchen Geistigen Schaden für Stufe x 10 Minuten, danach Stufe + 1 Geistiger Schaden ohne Widerstand"
+name = "Entfernt Stufe Kästchen Geistigen Schaden für Stufe × 10 Minuten, danach Stufe + 1 Geistiger Schaden ohne Widerstand"
 source = { book = "book/sr5-de", page = 455 }
 
 ["feature/tranq-patch"]
@@ -431,7 +431,7 @@ name = "DK -10 gegen Fahrzeuge und Barrieren"
 source = { book = "book/sr5-de", page = 438 }
 
 ["feature/explosive-damage"]
-name = "Schaden Stufe x Wurzel der Kilogramm, DK -2, -2 pro Meter"
+name = "Schaden Stufe × Wurzel der Kilogramm, DK -2, -2 pro Meter"
 source = { book = "book/sr5-de", page = 438 }
 
 ["feature/less-scatter"]
@@ -571,7 +571,7 @@ name = "Erwachte müssen astral wahrnehmen, auch ohne die Fähigkeit"
 source = { book = "book/sr5-de", page = 413 }
 
 ["feature/btl"]
-name = "Wirkt sofort, meist 10 x 1W6 Minuten, und nur einmal"
+name = "Wirkt sofort, meist 10 × 1W6 Minuten, und nur einmal"
 source = { book = "book/sr5-de", page = 414 }
 
 ["feature/btl-player"]
@@ -643,7 +643,7 @@ name = "Die Haftschicht lässt sich zum An- und Ausziehen abschalten"
 source = { book = "book/sr5-de", page = 453 }
 
 ["wifi/medkit"]
-name = "Kann selbst behandeln, mit Stufe x 2 Würfeln und der Stufe als Limit"
+name = "Kann selbst behandeln, mit Stufe × 2 Würfeln und der Stufe als Limit"
 source = { book = "book/sr5-de", page = 454 }
 
 ["wifi/trauma-patch"]
@@ -683,7 +683,7 @@ name = "Rauschunterdrückung 1"
 source = { book = "book/sr5-de", page = 456 }
 
 ["wifi/skilljack"]
-name = "Talentsofts bis insgesamt Stufe x 3 statt Stufe x 2"
+name = "Talentsofts bis insgesamt Stufe × 3 statt Stufe × 2"
 source = { book = "book/sr5-de", page = 457 }
 
 ["wifi/skillwires"]

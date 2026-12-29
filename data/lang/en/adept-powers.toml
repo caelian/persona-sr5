@@ -175,7 +175,7 @@ source = { book = "book/sg", page = 169 }
 name = "Berserk"
 source = { book = "book/sg", page = 169 }
 notes = [
-    "Simple Action: +1 to all Physical and -1 to all Mental attributes (at least 1) for Magic x 2 Combat Turns",
+    "Simple Action: +1 to all Physical and -1 to all Mental attributes (at least 1) for Magic × 2 Combat Turns",
     "Willpower + Charisma (Magic / 2) test to end it early",
     "Drain: Magic / 2, rounded up",
 ]
@@ -184,7 +184,7 @@ notes = [
 name = "Berserker's Rage"
 source = { book = "book/sg", page = 169 }
 notes = [
-    "Complex Action: Berserk with +2 and -2 for Magic x 4 Combat Turns",
+    "Complex Action: Berserk with +2 and -2 for Magic × 4 Combat Turns",
     "Willpower + Charisma (9 - Magic, at least 3) test to end it early",
     "Drain: Magic / 2, rounded up",
 ]
@@ -212,7 +212,7 @@ notes = [
 name = "Elemental Body"
 source = { book = "book/sg", page = 170 }
 notes = [
-    "Complex Action: an elemental field around the body, Damage Value (Magic x 2)P, AP -(Magic / 2)",
+    "Complex Action: an elemental field around the body, Damage Value (Magic × 2)P, AP -(Magic / 2)",
     "Also hurts whoever hits the adept in melee",
     "Lasts up to Magic Initiative Passes",
     "Drain: Magic / 2 + the passes it was active",
@@ -293,7 +293,7 @@ notes = [
 name = "Magic Sense"
 source = { book = "book/sg", page = 172 }
 notes = [
-    "Senses magic within Magic x 10 meters, like the spell Detect Magic",
+    "Senses magic within Magic × 10 meters, like the spell Detect Magic",
     "Perception + Magic [Mental] test, on the astral plane with Assensing",
 ]
 
@@ -390,7 +390,7 @@ notes = [
 name = "Smashing Blow"
 source = { book = "book/sg", page = 174 }
 notes = [
-    "Base Damage Value of unarmed attacks x 2 against barriers",
+    "Base Damage Value of unarmed attacks × 2 against barriers",
 ]
 
 ["adept-power/spirit-claw"]
@@ -433,7 +433,7 @@ source = { book = "book/sg", page = 175 }
 name = "Three-Dimensional Memory"
 source = { book = "book/sg", page = 175 }
 notes = [
-    "Complex Action: remembers a place of up to Magic x Magic cubic meters, Magic places in all",
+    "Complex Action: remembers a place of up to Magic × Magic cubic meters, Magic places in all",
     "Perception + Magic [Mental] (1-5 by age) test to recall a detail",
 ]
 
@@ -543,7 +543,7 @@ source = { book = "book/ssp", page = 24 }
 name = "Power Swimming"
 source = { book = "book/ssp", page = 24 }
 notes = [
-    "Swimming rate x 2, and 2 meters more per hit on Swimming tests; 4 for elves and trolls",
+    "Swimming rate × 2, and 2 meters more per hit on Swimming tests; 4 for elves and trolls",
 ]
 
 ["adept-power/rooting"]
@@ -577,7 +577,7 @@ notes = [
 name = "Focused Archery"
 source = { book = "book/ht", page = 190 }
 notes = [
-    "Drain: level x 2 after more than one shot in a Combat Turn with a bow too strong without this power",
+    "Drain: level × 2 after more than one shot in a Combat Turn with a bow too strong without this power",
 ]
 
 ["adept-power/kiai"]
@@ -605,7 +605,7 @@ name = "Mystic Aptitude"
 source = { book = "book/btb", page = 159 }
 notes = [
     "Simple Action: Magic + level takes the place of a Physical attribute for Magic Combat Turns, also for limits, Initiative and damage based on it",
-    "Drain: level x 2",
+    "Drain: level × 2",
     "Once per 30, 15 or 1 minutes at level 1, 2 or 3",
     "Not together with Attribute Boost",
 ]

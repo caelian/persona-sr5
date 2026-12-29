@@ -175,7 +175,7 @@ source = { book = "book/sg-de", page = 199 }
 name = "Berserker"
 source = { book = "book/sg-de", page = 195 }
 notes = [
-    "Einfache Handlung: +1 auf alle Körperlichen und -1 auf alle Geistigen Attribute (mindestens 1) für Magie x 2 Kampfrunden",
+    "Einfache Handlung: +1 auf alle Körperlichen und -1 auf alle Geistigen Attribute (mindestens 1) für Magie × 2 Kampfrunden",
     "Probe auf Willenskraft + Charisma (Magie / 2), um es vorzeitig zu beenden",
     "Entzug: Magie / 2, aufgerundet",
 ]
@@ -184,7 +184,7 @@ notes = [
 name = "Berserkerwut"
 source = { book = "book/sg-de", page = 195 }
 notes = [
-    "Komplexe Handlung: Berserker mit +2 und -2 für Magie x 4 Kampfrunden",
+    "Komplexe Handlung: Berserker mit +2 und -2 für Magie × 4 Kampfrunden",
     "Probe auf Willenskraft + Charisma (9 - Magie, mindestens 3), um es vorzeitig zu beenden",
     "Entzug: Magie / 2, aufgerundet",
 ]
@@ -212,7 +212,7 @@ notes = [
 name = "Elementarer Körper"
 source = { book = "book/sg-de", page = 197 }
 notes = [
-    "Komplexe Handlung: ein Elementarfeld um den Körper, Schaden (Magie x 2)K, DK -(Magie / 2)",
+    "Komplexe Handlung: ein Elementarfeld um den Körper, Schaden (Magie × 2)K, DK -(Magie / 2)",
     "Verletzt auch jeden, der den Adepten im Nahkampf trifft",
     "Hält bis zu Magie Initiativedurchgänge",
     "Entzug: Magie / 2 + die Durchgänge, die es aktiv war",
@@ -293,7 +293,7 @@ notes = [
 name = "Magiegespür"
 source = { book = "book/sg-de", page = 203 }
 notes = [
-    "Spürt Magie im Umkreis von Magie x 10 Metern, wie der Zauber Magie entdecken",
+    "Spürt Magie im Umkreis von Magie × 10 Metern, wie der Zauber Magie entdecken",
     "Probe auf Wahrnehmung + Magie [Geistig], auf der Astralebene mit Askennen",
 ]
 
@@ -390,7 +390,7 @@ notes = [
 name = "Trümmerschlag"
 source = { book = "book/sg-de", page = 206 }
 notes = [
-    "Grundschaden waffenloser Angriffe x 2 gegen Barrieren",
+    "Grundschaden waffenloser Angriffe × 2 gegen Barrieren",
 ]
 
 ["adept-power/spirit-claw"]
@@ -433,7 +433,7 @@ source = { book = "book/sg-de", page = 205 }
 name = "Dreidimensionales Gedächtnis"
 source = { book = "book/sg-de", page = 196 }
 notes = [
-    "Komplexe Handlung: prägt sich ein Gebiet von bis zu Magie x Magie Kubikmetern ein, höchstens Magie Gebiete",
+    "Komplexe Handlung: prägt sich ein Gebiet von bis zu Magie × Magie Kubikmetern ein, höchstens Magie Gebiete",
     "Probe auf Wahrnehmung + Magie [Geistig] (1-5 nach Alter), um sich an ein Detail zu erinnern",
 ]
 
@@ -543,7 +543,7 @@ source = { book = "book/sz", page = 24 }
 name = "Meisterschwimmer"
 source = { book = "book/sz", page = 23 }
 notes = [
-    "Schwimmrate x 2 und 2 Meter mehr pro Erfolg bei Schwimmen-Proben; 4 bei Elfen und Trollen",
+    "Schwimmrate × 2 und 2 Meter mehr pro Erfolg bei Schwimmen-Proben; 4 bei Elfen und Trollen",
 ]
 
 ["adept-power/rooting"]
@@ -577,7 +577,7 @@ notes = [
 name = "Fokussiertes Bogenschießen"
 source = { book = "book/hz", page = 183 }
 notes = [
-    "Entzug: Stufe x 2 nach mehr als einem Schuss in einer Kampfrunde mit einem Bogen, der ohne diese Kraft zu stark wäre",
+    "Entzug: Stufe × 2 nach mehr als einem Schuss in einer Kampfrunde mit einem Bogen, der ohne diese Kraft zu stark wäre",
 ]
 
 ["adept-power/kiai"]
@@ -605,7 +605,7 @@ name = "Mystische Fähigkeit"
 source = { book = "book/sh", page = 166 }
 notes = [
     "Einfache Handlung: Magie + Stufe ersetzt für Magie Kampfrunden ein Körperliches Attribut, auch für Limits, Initiative und davon abhängigen Schaden",
-    "Entzug: Stufe x 2",
+    "Entzug: Stufe × 2",
     "Einmal in 30, 15 oder 1 Minuten auf Stufe 1, 2 oder 3",
     "Nicht zusammen mit Attributsschub",
 ]

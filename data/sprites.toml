@@ -1,5 +1,5 @@
 # Sprites (Core p.258-259, GRW p.255-256). `attributes` are added to the Level, `initiative`
-# to Level x 2. The skills have the Level as their rating (example Core p.254).
+# to Level × 2. The skills have the Level as their rating (example Core p.254).
 
 [[sprite]]
 id = "sprite/courier"

@@ -204,7 +204,7 @@ UNMODELLED = {"domain-of-the-spiritual", "domain-of-the-warrior", "tarot-summoni
 SPIRITS = {id: id.rsplit("-", 1)[1] for id, *_ in M if id.startswith("spirit-expansion-")}
 
 # The rules no value shows, by id: (en, de). Where the editions differ, DE wins: Absorption (EN 10
-# Initiative), Reckless Necro Conjuring (EN 2 x hits), Penetrating Spell (SG-DE p.178 with errata:
+# Initiative), Reckless Necro Conjuring (EN 2 × hits), Penetrating Spell (SG-DE p.178 with errata:
 # indirect combat spells only, the damage stays).
 MASKED = (
     "An observer needs net hits on Assensing against your Magic + grade to see it and what is behind it",
@@ -447,9 +447,9 @@ NOTES = {
         ["Nach einem erfolgreichen Gegenangriff den Nahkampfangriff auf einen anderen Gegner umlenken, der sich gegen die Erfolge des Gegenangriffs wehrt; Schadenscode des ursprünglichen Angriffs"]),
     "pied-piper": (
         ["Performance + Charisma [Magic] against Willpower + Charisma of targets in sight, +1 die per further target (at most +5)",
-         "They follow you while you perform, for Charisma x 10 minutes; a strong distraction breaks it"],
+         "They follow you while you perform, for Charisma × 10 minutes; a strong distraction breaks it"],
         ["Vorführung + Charisma [Magie] gegen Willenskraft + Charisma der Ziele in Sicht, +1 Würfel pro zusätzlichem Ziel (höchstens +5)",
-         "Sie folgen einem während der Vorführung, [Charisma x 10] Minuten lang; eine starke Ablenkung bricht das"]),
+         "Sie folgen einem während der Vorführung, [Charisma × 10] Minuten lang; eine starke Ablenkung bricht das"]),
     "skin-artist": (["Shows tattoos anywhere on your skin or colors all of it, in black, red and blue too"],
                     ["Lässt überall auf der Haut Tätowierungen erscheinen oder färbt sie ganz, auch in Schwarz, Rot und Blau"]),
     "shadow-touch": (
@@ -469,11 +469,11 @@ NOTES = {
     "govi": (
         ["A vessel that holds one watcher made for it, whose Force is at most the vessel's",
          "Simple Action: let the watcher out; it returns after each task, so its time can be used in parts",
-         "Potency falls by 1 a week; Potency x 25 drams of reagents stop that for half a year",
+         "Potency falls by 1 a week; Potency × 25 drams of reagents stop that for half a year",
          "If the vessel is destroyed or attuned to another magician, the watcher is gone"],
         ["Ein Gefäß für einen eigens dafür erschaffenen Watcher, dessen Kraftstufe höchstens die des Gefäßes ist",
          "Einfache Handlung: den Watcher hervorholen; er kehrt nach jedem Einsatz zurück, sodass sich seine Zeit aufteilen lässt",
-         "Die Wirksamkeit sinkt um 1 pro Woche; [Wirksamkeit x 25] Dram Reagenzien halten das ein halbes Jahr auf",
+         "Die Wirksamkeit sinkt um 1 pro Woche; [Wirksamkeit × 25] Dram Reagenzien halten das ein halbes Jahr auf",
          "Wird das Gefäß vernichtet oder auf einen anderen Zauberer eingestimmt, ist der Watcher verloren"]),
     "hand-of-glory": (
         ["A dead person's hand gives you one physical Active skill they had, for Potency minutes; the limit is its Force instead of any other",
@@ -484,7 +484,7 @@ NOTES = {
          "Die Fertigkeit schwindet 24 Stunden nach der Verwendung, außer man erleidet Körperlichen Schaden in Höhe der Kraftstufe, den Magie nicht heilen kann"]),
     "inanimate-vessel-preparation": (
         ["Prepares an object for a spirit to possess or inhabit; its Force must be at least the spirit's",
-         "Costs 5 x the spirit's Force in radical reagents",
+         "Costs 5 × the spirit's Force in radical reagents",
          "Alchemy against the higher of Object Resistance and Force; takes 10 days less the net hits, at least 1",
          "On a failure as many reagents are lost as the opposing side had hits"],
         ["Bereitet einen Gegenstand darauf vor, dass ein Geist ihn besitzt oder bewohnt; die Kraftstufe muss mindestens die des Geistes sein",
@@ -515,11 +515,11 @@ NOTES = {
          "Er wirkt [Kraftstufe] Tage lang magisch und ist so lange eine sympathetische Verbindung zu einem selbst",
          "Minimale Kraftstufe: Reagenzien 2, Fetisch oder geläuterte Reagenzien 4, Quecksilberkamera oder Radikale 5, Alchemisches Erzeugnis 6, Fokus 8; braucht außerdem Aqua Ficta"]),
     "shofar": (
-        ["Force x 2 against each spirit's Force + Willpower: materialized or manifested ones that lose go back to astral space, and the service they were doing is lost",
+        ["Force × 2 against each spirit's Force + Willpower: materialized or manifested ones that lose go back to astral space, and the service they were doing is lost",
          "Free spirits flee instead, as from the power Fear, for Potency Combat Turns",
          "Spirits in a vessel only get -2 dice on everything for that Combat Turn",
          "Used up by it; Potency falls by 1 a week"],
-        ["Kraftstufe x 2 gegen Kraftstufe + Willenskraft jedes Geistes: materialisierte oder manifestierte, die unterliegen, verschwinden auf die Astralebene, und der gerade ausgeführte Dienst ist verloren",
+        ["Kraftstufe × 2 gegen Kraftstufe + Willenskraft jedes Geistes: materialisierte oder manifestierte, die unterliegen, verschwinden auf die Astralebene, und der gerade ausgeführte Dienst ist verloren",
          "Freie Geister fliehen stattdessen wie vor der Kraft Grauen, für [Wirksamkeit] Kampfrunden",
          "Geister in einem Gefäß erhalten nur -2 Würfel auf alle Handlungen dieser Kampfrunde",
          "Löst sich dabei auf; die Wirksamkeit sinkt um 1 pro Woche"]),

@@ -355,10 +355,10 @@ sg("spirit-champion", P, "karma = 14", ("Spirit Champion", 199), ("Held der Geis
   extra='''effects = [
     { dice = { pool = { skill = "skill/summoning" }, by = 1, when = "condition/summoning-with-extra-reagents" } },
     { dice = { pool = { skill = "skill/binding" }, by = 1 } },
-]''', note="Binding takes only Force x 20 drams of reagents.")
+]''', note="Binding takes only Force × 20 drams of reagents.")
 sg("spirit-pariah", N, "karma = 14", ("Spirit Pariah", 199), ("Ausgestoßener der Geisterwelt", 230), requires=MAGIC,
   extra='effects = [{ dice = { pool = { skill = "skill/binding" }, by = -1 } }]',
-  note="Summoning takes Force x 5 drams of reagents, Binding Force x 30.")
+  note="Summoning takes Force × 5 drams of reagents, Binding Force × 30.")
 
 # Mastery qualities (Forbidden Arcana p.30-42 / Verbotene Künste p.32-44), in EN order; DE
 # wins. All need Magic. Effects are mostly for the play sheet, hence the notes.
@@ -484,7 +484,7 @@ mastery("dedicated-spellslinger", 10, ("Dedicated Spellslinger", 36), ("Leidensc
 mastery("dual-natured-defender", 5, ("Dual-Natured Defender", 36), ("Dualer Verteidiger", 35), rated("astral-combat", 3), NOT_YET,
         note="Needs the Dual Natured quality (not in the catalogue). Can stop perceiving astrally for Magic minutes a day.")
 mastery("durable-preparations", 5, ("Durable Preparations", 36), ("Haltbare Erzeugnisse", 37), rated("alchemy", 6),
-        note="Preparations keep their potency for potency x 3 hours.")
+        note="Preparations keep their potency for potency × 3 hours.")
 # "Related to" an element is not defined further: our lists (ruling, user 2026-12-22). The versions of the first four name their
 # element in free text, so they count for every element.
 ANY_ELEMENT = ["element-aura", "element-wall", "clean-element", "shape-material"]
@@ -514,7 +514,7 @@ mastery("missile-deflector", 10, ("Missile Deflector", 38), ("Geschossumlenkung"
         note="Counterstrike throws a caught missile back at once.")
 mastery("mystic-foreman", 10, ("Mystic Foreman", 38), ("Mystischer Bauleiter", 39), rated("spellcasting", 4, specs=MANIPULATION),
         rated("industrial-mechanic", 4), rated("chemistry", 4),
-        note="Shape [Material]: Force as a penalty to Object Resistance, Force x 2 Structure per turn.")
+        note="Shape [Material]: Force as a penalty to Object Resistance, Force × 2 Structure per turn.")
 mastery("mystic-pitcher", 10, ("Mystic Pitcher", 38), ("Mystischer Werfer", 39), spells(1, "fling"),
         rated("spellcasting", 4, specs=MANIPULATION), note="Fling: range one category better, called shots +1 die.")
 mastery("pacifist-adept", 5, ("Pacifist Adept", 39), ("Pazifistenadept", 39), power("cool-resolve"), NOT_YET,
@@ -851,7 +851,7 @@ NOTES = {
     "poor-self-control-vindictive": ["Pays back every slight at once unless a Composure (2) test succeeds; even then the offender goes on the hit list"],
     "prehensile-tail": ["The tail picks up and holds things with half the natural Strength (rounded down) and can carry the character's whole weight; it gives no extra attack", "Clothing has to leave room for it"],
     "striking-skin-pigmentation": ["Others get +2 dice to search for, identify or find the character, in the Matrix too"],
-    "symbiosis": ["Attunement test every month in the main home; once it succeeds the character is attuned to everything within Essence x 100 meters", "The bond ends only when the test succeeds in a new home, after a full month there"],
+    "symbiosis": ["Attunement test every month in the main home; once it succeeds the character is attuned to everything within Essence × 100 meters", "The bond ends only when the test succeeds in a new home, after a full month there"],
     "underwater-vision": ["Sees under water as well as with diving goggles or a mask"],
     "unusual-hair": ["Others get +1 die to search for, identify or find the character, in the Matrix too"],
     "weak-immune-system": ["Diseases have +2 Power on every Resistance test"],
@@ -871,7 +871,7 @@ NOTES_DE = {
     "poor-self-control-vindictive": ["Vergilt jede Kränkung sofort, wenn keine Selbstbeherrschungsprobe (2) gelingt; selbst dann kommt der Übeltäter auf die Abschussliste"],
     "prehensile-tail": ["Der Schwanz hebt und hält Gegenstände mit der halben natürlichen Stärke (abgerundet) und trägt das ganze Gewicht des Charakters; er gewährt keinen zusätzlichen Angriff", "Die Kleidung muss ihm Platz lassen"],
     "striking-skin-pigmentation": ["Andere erhalten +2 Würfel, um den Charakter zu suchen, zu identifizieren oder zu finden, auch in der Matrix"],
-    "symbiosis": ["Jeden Monat eine Einstimmungsprobe am hauptsächlichen Wohnort; gelingt sie, ist der Charakter auf alles im Umkreis von Essenz x 100 Metern eingestimmt", "Die Bindung endet erst, wenn die Probe an einem neuen Wohnort gelingt, nach einem ganzen Monat dort"],
+    "symbiosis": ["Jeden Monat eine Einstimmungsprobe am hauptsächlichen Wohnort; gelingt sie, ist der Charakter auf alles im Umkreis von Essenz × 100 Metern eingestimmt", "Die Bindung endet erst, wenn die Probe an einem neuen Wohnort gelingt, nach einem ganzen Monat dort"],
     "underwater-vision": ["Sieht unter Wasser so gut wie mit Taucherbrille oder Tauchermaske"],
     "unusual-hair": ["Andere erhalten +1 Würfel, um den Charakter zu suchen, zu identifizieren oder zu finden, auch in der Matrix"],
     "weak-immune-system": ["Krankheiten haben bei jeder Widerstandsprobe Kraft +2"],

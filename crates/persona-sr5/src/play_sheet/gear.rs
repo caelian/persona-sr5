@@ -33,7 +33,7 @@ pub(super) struct Focus {
 pub(super) struct Drug {
     #[serde(flatten)]
     owned: Owned,
-    /// "Inhalation", "Immediate", "Lasts 10 x 1D6 minutes"
+    /// "Inhalation", "Immediate", "Lasts 10 × 1D6 minutes"
     about: Vec<String>,
     in_effect: Vec<String>,
     afterwards: Vec<String>,

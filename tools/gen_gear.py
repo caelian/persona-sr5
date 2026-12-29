@@ -5,10 +5,10 @@
 # EN/DE differences (DE wins): hacking programs EN 4R in the table on p.246, 6R on p.442;
 # chameleon suit EN 10R, 1,700, +2 to the Sneaking limit and with WiFi +2 dice; chemical seal EN 6,000; chemical protection EN table on
 # p.409 against contact only, but its text and GRW p.410 against inhalation too.
-# skilljack EN Essence Rating x 0.1, Rating x 20,000.
+# skilljack EN Essence Rating × 0.1, Rating × 20,000.
 # Weapons: gen_weapons.py. Vehicles and drones: gen_vehicles.py. Toxins, drugs and BTLs: gen_toxins.py.
 # muscle toner / augmentation: EN with nothing else that raises the attribute, DE not with muscle
-# replacement only. skillwires: DE erratum availability Rating x 3, both our books print x 4.
+# replacement only. skillwires: DE erratum availability Rating × 3, both our books print × 4.
 # skillsofts: EN availability 8 / 4 / 2, as DE before its erratum.
 import sys, pathlib, tomllib
 
@@ -140,8 +140,8 @@ OTHER = [
     ("docwagon-super-platinum", ("A year: 5 free resuscitations; High Threat Response and death compensation free", 450),
      ("Pro Jahr 5 kostenlose Reanimationen; HTR-Einsatz und Kompensationszahlungen kostenlos", 455)),
     ("holds-a-dose", ("Holds one dose of a chemical or toxin", 451), ("Fasst eine Dosis einer Chemikalie oder eines Toxins", 455)),
-    ("stim-patch", ("Removes its Rating in Stun boxes for Rating x 10 minutes, then Rating + 1 unresisted Stun damage", 451),
-     ("Entfernt Stufe Kästchen Geistigen Schaden für Stufe x 10 Minuten, danach Stufe + 1 Geistiger Schaden ohne Widerstand", 455)),
+    ("stim-patch", ("Removes its Rating in Stun boxes for Rating × 10 minutes, then Rating + 1 unresisted Stun damage", 451),
+     ("Entfernt Stufe Kästchen Geistigen Schaden für Stufe × 10 Minuten, danach Stufe + 1 Geistiger Schaden ohne Widerstand", 455)),
     ("tranq-patch", ("Its Rating in Stun damage, resisted with Body only", 451),
      ("Geistiger Schaden in Höhe der Stufe, Widerstand nur mit Konstitution", 455)),
     ("trauma-patch", ("A dying patient makes a stabilization test at once, with Body instead of First Aid or Medicine", 451),
@@ -189,8 +189,8 @@ WIFI = [
     ("remote-activation", ("Can be activated remotely", 448), ("Kann ferngesteuert aktiviert werden", 452)),
     ("glove-release", ("The adhesive can be switched off to put the gloves on or take them off", 449),
      ("Die Haftschicht lässt sich zum An- und Ausziehen abschalten", 453)),
-    ("medkit", ("Can treat by itself with Rating x 2 dice and its Rating as the limit", 450),
-     ("Kann selbst behandeln, mit Stufe x 2 Würfeln und der Stufe als Limit", 454)),
+    ("medkit", ("Can treat by itself with Rating × 2 dice and its Rating as the limit", 450),
+     ("Kann selbst behandeln, mit Stufe × 2 Würfeln und der Stufe als Limit", 454)),
     ("trauma-patch", ("Stabilizes at once, without a test", 451), ("Stabilisiert sofort, ohne Probe", 455)),
     ("air-analysis", ("Analyzes the air around", 449), ("Analysiert die Umgebungsluft", 453)),
     ("surroundings-analysis", ("Analyzes the surroundings", 449), ("Analysiert die Umgebung", 453)),
@@ -206,8 +206,8 @@ WIFI = [
     ("implanted-smartlink", ("+2 dice on attacks with a smartgun", 433),
      ("+2 Würfel auf Angriffe mit einer Smartgun", 436)),
     ("noise-reduction", ("Noise reduction 1", 452), ("Rauschunterdrückung 1", 456)),
-    ("skilljack", ("Runs skillsofts up to Rating x 3 in all instead of Rating x 2", 452),
-     ("Talentsofts bis insgesamt Stufe x 3 statt Stufe x 2", 457)),
+    ("skilljack", ("Runs skillsofts up to Rating × 3 in all instead of Rating × 2", 452),
+     ("Talentsofts bis insgesamt Stufe × 3 statt Stufe × 2", 457)),
     ("skillwires", ("+1 limit on tests with the activesofts", 455),
      ("+1 Limit auf Proben mit den Aktionssofts", 461)),
     ("quick-access", ("Putting something in or taking it out is a Simple Action", 455),
@@ -447,7 +447,7 @@ g("micro-transceiver", ("Micro-transceiver", 441), ("Mikro-Transceiver", 445), "
 g("tag-eraser", ("Tag eraser", 441), ("RFID-Löscher", 445), "communications", 450, 6, R,
   extra=[needs_wifi("recharging")])
 
-# Core p.245-246 / GRW p.242-243. Agents: Rating x 1,000 up to 3, x 2,000 from 4. Rigger consoles
+# Core p.245-246 / GRW p.242-243. Agents: Rating × 1,000 up to 3, × 2,000 from 4. Rigger consoles
 # and vehicles run only those listed on Core p.269 / GRW p.267.
 def program(en, page, de, de_page, *extra, console=False, price=(80,)):
     kind = "rigger-program" if console else "program"
@@ -1304,7 +1304,7 @@ HEAD = """# Gear (Core p.243-246, p.267, p.318-320, p.421-466 / GRW p.241-243, p
 # Power as damage; `vectors`: how it gets into a body; `doses`: holds one of a substance with any of these
 # vectors, `dose-avail`: whose availability adds to its own. `weapon-mount`: the kind of mount a modification is; `size`: how large a weapon for one is.
 # `neural-interface`: connects the brain to devices, for VR. `used-up`: gone once used.
-# `drug`: `duration`: `hours` less Body, `tens-of-minutes` = 10 x 1D6 minutes; `effects` last that long, `afterwards`
+# `drug`: `duration`: `hours` less Body, `tens-of-minutes` = 10 × 1D6 minutes; `effects` last that long, `afterwards`
 # as long again; `crash`: unresisted Stun damage in between. `addiction`: how hard it is to give up,
 # without `kind` where the books print none."""
 assert not UNUSED_CONCEALABILITY, UNUSED_CONCEALABILITY

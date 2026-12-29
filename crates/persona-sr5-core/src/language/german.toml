@@ -1367,7 +1367,7 @@
 
 "Not taken" = "Nicht genommen"
 "Lasts {time}" = "Dauer {time}"
-"Lasts 10 x 1D6 minutes" = "Dauer 10 x 1W6 Minuten"
+"Lasts 10 × 1D6 minutes" = "Dauer 10 × 1W6 Minuten"
 "Addiction {n}" = "Abhängigkeit {n}"
 "threshold {threshold}" = "Schwellenwert {threshold}"
 "test after {time} of use in a row" = "Probe nach {time} Konsum in Folge"

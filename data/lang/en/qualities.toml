@@ -848,7 +848,7 @@ notes = [
 name = "Symbiosis"
 source = { book = "book/rf", page = 122 }
 notes = [
-    "Attunement test every month in the main home; once it succeeds the character is attuned to everything within Essence x 100 meters",
+    "Attunement test every month in the main home; once it succeeds the character is attuned to everything within Essence × 100 meters",
     "The bond ends only when the test succeeds in a new home, after a full month there",
 ]
 

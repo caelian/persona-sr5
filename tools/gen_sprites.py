@@ -34,8 +34,8 @@ p("gremlins", ("Gremlins", 257), ("Gremlins", 254), ("hardware", "attack"), [
     ("Against Device Rating + Firewall", "Gegen Gerätestufe + Firewall"),
     ("The device glitches, critically with 4 net hits", "Das Gerät hat einen Patzer, mit 4 Nettoerfolgen einen kritischen")])
 p("hash", ("Hash", 257), ("Hash", 254), None, [
-    ("Only the sprite can open the file it carries, for Level x 10 Combat Turns per use; the file is lost if the sprite is destroyed",
-     "Nur das Sprite kann die Datei öffnen, die es trägt, für Stufe x 10 Kampfrunden pro Einsatz; wird es zerstört, ist die Datei verloren")])
+    ("Only the sprite can open the file it carries, for Level × 10 Combat Turns per use; the file is lost if the sprite is destroyed",
+     "Nur das Sprite kann die Datei öffnen, die es trägt, für Stufe × 10 Kampfrunden pro Einsatz; wird es zerstört, ist die Datei verloren")])
 p("stability", ("Stability", 257), ("Stabilität", 254), None, [
     ("On a persona or device it has a mark on: no glitches, critical ones are normal ones",
      "Auf eine Persona oder ein Gerät mit einer Marke des Sprites: keine Patzer, kritische sind normale")])
@@ -66,7 +66,7 @@ assert {x for sprite in S for x in sprite[6]} == {x[0] for x in P}
 
 MATRIX = ["attack", "sleaze", "data-processing", "firewall"]
 sprites = ["# Sprites (Core p.258-259, GRW p.255-256). `attributes` are added to the Level, `initiative`\n"
-           "# to Level x 2. The skills have the Level as their rating (example Core p.254)."]
+           "# to Level × 2. The skills have the Level as their rating (example Core p.254)."]
 for id, _, _, attributes, initiative, skills, powers in S:
     values = ", ".join(f"{a} = {n}" for a, n in zip(MATRIX, attributes))
     sprites.append("\n".join([

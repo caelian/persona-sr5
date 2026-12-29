@@ -23,20 +23,20 @@ a("check-overwatch-score", ("Check Overwatch Score", 238), ("Overwatch-Wert best
 a("control-device", ("Control Device", 238), ("Gerät steuern", 237), "variable", "1 free / 2 simple / 3 complex",
   ("electronic-warfare", "intuition", "sleaze"), "Intuition + Firewall; device branch: as action")
 a("crack-file", ("Crack File", 238), ("Datei cracken", 235), "complex", "1",
-  ("hacking", "logic", "attack"), "Protection Rating x 2")
+  ("hacking", "logic", "attack"), "Protection Rating × 2")
 a("crash-program", ("Crash Program", 238), ("Programm abstürzen lassen", 239), "complex", "1",
   ("cybercombat", "logic", "attack"), "Intuition + Firewall")
 a("data-spike", ("Data Spike", 239), ("Datenspike", 236), "complex", "none",
   ("cybercombat", "logic", "attack"), "Intuition + Firewall")
 a("disarm-data-bomb", ("Disarm Data Bomb", 239), ("Datenbombe entschärfen", 235), "complex", "none",
-  ("software", "intuition", "firewall"), "Data Bomb Rating x 2")
+  ("software", "intuition", "firewall"), "Data Bomb Rating × 2")
 a("edit-file", ("Edit File", 239), ("Datei editieren", 235), "complex", "1",
   ("computer", "logic", "data-processing"), "Intuition + Firewall")
 a("enter-exit-host", ("Enter/Exit Host", 239), ("Host betreten/verlassen", 237), "complex", "1", None, None)
 a("erase-mark", ("Erase Mark", 239), ("Marke löschen", 238), "complex", "3 on the icon (DE: or its owner)",
   ("computer", "logic", "attack"), "Willpower + Firewall")
 a("erase-matrix-signature", ("Erase Matrix Signature", 239), ("Matrixsignatur löschen", 238), "complex", "none",
-  ("computer", "resonance", "attack"), "Signature Rating x 2")
+  ("computer", "resonance", "attack"), "Signature Rating × 2")
 a("format-device", ("Format Device", 239), ("Gerät formatieren", 236), "complex", "3",
   ("computer", "logic", "sleaze"), "Willpower + Firewall")
 a("full-matrix-defense", ("Full Matrix Defense", 240), ("Volle Matrixabwehr", 241), "interrupt", "owner", None, None)
@@ -60,7 +60,7 @@ a("reboot-device", ("Reboot Device", 242), ("Gerät neu starten", 236), "complex
   ("computer", "logic", "data-processing"), "Willpower + Firewall")
 a("send-message", ("Send Message", 242), ("Nachricht übermitteln", 239), "simple", "1 (EN: n/a or 1)", None, None)
 a("set-data-bomb", ("Set Data Bomb", 242), ("Datenbombe legen", 236), "complex", "1",
-  ("software", "logic", "sleaze"), "Device Rating x 2")
+  ("software", "logic", "sleaze"), "Device Rating × 2")
 a("snoop", ("Snoop", 242), ("Übertragung abfangen", 241), "complex", "1",
   ("electronic-warfare", "intuition", "sleaze"), "Logic + Firewall")
 a("spoof-command", ("Spoof Command", 242), ("Befehl vortäuschen", 234), "complex", "1 on the imitated icon",
@@ -109,7 +109,7 @@ R = [
     ("kill-complex-form", ("Kill Complex Form", 251), ("Komplexe Form abschießen", 248), "complex",
      ("software", "mental"), "Level + threader's Resonance"),
     ("register-sprite", ("Register Sprite", 250), ("Sprite registrieren", 249), "complex",
-     ("registering", "level"), "Level x 2"),
+     ("registering", "level"), "Level × 2"),
     ("thread-complex-form", ("Thread Complex Form", 250), ("Komplexe Form weben", 248), "complex",
      ("software", "level"), "special"),
 ]

@@ -51,14 +51,14 @@ notes = [
 name = "Sinn"
 source = { book = "book/sr5-de", page = 291 }
 notes = [
-    "Reicht Kraftstufe x Magie Meter um das Ziel; mehr Nettoerfolge verraten mehr",
+    "Reicht Kraftstufe × Magie Meter um das Ziel; mehr Nettoerfolge verraten mehr",
 ]
 
 ["spell-rule/active"]
 name = "Aktiv"
 source = { book = "book/sr5-de", page = 291 }
 notes = [
-    "Gegen Willenskraft + Logik (+ Antimagie), Kraftstufe x 2 magischer Objekte, Objektwiderstand anderer",
+    "Gegen Willenskraft + Logik (+ Antimagie), Kraftstufe × 2 magischer Objekte, Objektwiderstand anderer",
 ]
 
 ["spell-rule/passive"]

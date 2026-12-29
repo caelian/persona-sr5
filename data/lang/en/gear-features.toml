@@ -295,7 +295,7 @@ name = "Holds one dose of a chemical or toxin"
 source = { book = "book/sr5", page = 451 }
 
 ["feature/stim-patch"]
-name = "Removes its Rating in Stun boxes for Rating x 10 minutes, then Rating + 1 unresisted Stun damage"
+name = "Removes its Rating in Stun boxes for Rating × 10 minutes, then Rating + 1 unresisted Stun damage"
 source = { book = "book/sr5", page = 451 }
 
 ["feature/tranq-patch"]
@@ -431,7 +431,7 @@ name = "AP -10 against vehicles and barriers"
 source = { book = "book/sr5", page = 435 }
 
 ["feature/explosive-damage"]
-name = "DV Rating x square root of the kilograms, AP -2, -2 per meter"
+name = "DV Rating × square root of the kilograms, AP -2, -2 per meter"
 source = { book = "book/sr5", page = 436 }
 
 ["feature/less-scatter"]
@@ -571,7 +571,7 @@ name = "Awakened characters have to perceive astrally, even without the ability"
 source = { book = "book/sr5", page = 411 }
 
 ["feature/btl"]
-name = "Works at once, usually for 10 x 1D6 minutes, and only once"
+name = "Works at once, usually for 10 × 1D6 minutes, and only once"
 source = { book = "book/sr5", page = 413 }
 
 ["feature/btl-player"]
@@ -643,7 +643,7 @@ name = "The adhesive can be switched off to put the gloves on or take them off"
 source = { book = "book/sr5", page = 449 }
 
 ["wifi/medkit"]
-name = "Can treat by itself with Rating x 2 dice and its Rating as the limit"
+name = "Can treat by itself with Rating × 2 dice and its Rating as the limit"
 source = { book = "book/sr5", page = 450 }
 
 ["wifi/trauma-patch"]
@@ -683,7 +683,7 @@ name = "Noise reduction 1"
 source = { book = "book/sr5", page = 452 }
 
 ["wifi/skilljack"]
-name = "Runs skillsofts up to Rating x 3 in all instead of Rating x 2"
+name = "Runs skillsofts up to Rating × 3 in all instead of Rating × 2"
 source = { book = "book/sr5", page = 452 }
 
 ["wifi/skillwires"]

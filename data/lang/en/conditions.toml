@@ -715,7 +715,7 @@ name = "Someone strongly disagrees with you; on a failure attack them in any for
 source = { book = "book/sg", page = 200 }
 
 ["condition/summoning-with-extra-reagents"]
-name = "Summoning when spending Force x 5 drams of reagents besides those for the limit"
+name = "Summoning when spending Force × 5 drams of reagents besides those for the limit"
 source = { book = "book/sg", page = 199 }
 
 ["condition/sustaining-on-psyche"]
