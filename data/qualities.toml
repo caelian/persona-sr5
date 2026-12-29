@@ -714,7 +714,7 @@ effects = [
     { dice = { pool = { skill = "skill/summoning" }, by = 1, when = "condition/summoning-with-extra-reagents" } },
     { dice = { pool = { skill = "skill/binding" }, by = 1 } },
 ]
-# Binding takes only Force x 20 drams of reagents.
+# Binding takes only Force × 20 drams of reagents.
 unmodelled = true
 
 [[quality]]
@@ -723,7 +723,7 @@ kind = "negative"
 karma = 14
 requires = "magic"
 effects = [{ dice = { pool = { skill = "skill/binding" }, by = -1 } }]
-# Summoning takes Force x 5 drams of reagents, Binding Force x 30.
+# Summoning takes Force × 5 drams of reagents, Binding Force × 30.
 unmodelled = true
 
 [[quality]]
@@ -1037,7 +1037,7 @@ requires = { all = [
     { skill-rating = { id = "skill/alchemy", min = [6] } },
 ] }
 mastery = {}
-# Preparations keep their potency for potency x 3 hours.
+# Preparations keep their potency for potency × 3 hours.
 unmodelled = true
 
 [[quality]]
@@ -1145,7 +1145,7 @@ requires = { all = [
     { skill-rating = { id = "skill/chemistry", min = [4] } },
 ] }
 mastery = {}
-# Shape [Material]: Force as a penalty to Object Resistance, Force x 2 Structure per turn.
+# Shape [Material]: Force as a penalty to Object Resistance, Force × 2 Structure per turn.
 unmodelled = true
 
 [[quality]]

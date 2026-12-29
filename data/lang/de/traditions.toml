@@ -95,8 +95,8 @@ name = "Druidisch (Update)"
 source = { book = "book/vk", page = 64 }
 notes = [
     "Keine Alchemie",
-    "Kann einen Heiligen Kreis bauen: ein magisches Refugium, das sich nicht bewegen lässt, für Kraftstufe x 1.500 Nuyen und die doppelte Zeit, mit Kraftstufe Metern Durchmesser",
-    "Senkt im Umkreis von Magie x 10 km einmal pro Kampfrunde dessen Kraftstufe um 1 für +2 Würfel auf eine Fertigkeitsprobe mit Magie",
+    "Kann einen Heiligen Kreis bauen: ein magisches Refugium, das sich nicht bewegen lässt, für Kraftstufe × 1.500 Nuyen und die doppelte Zeit, mit Kraftstufe Metern Durchmesser",
+    "Senkt im Umkreis von Magie × 10 km einmal pro Kampfrunde dessen Kraftstufe um 1 für +2 Würfel auf eine Fertigkeitsprobe mit Magie",
     "Der Kreis gewinnt 1 Kraftstufe pro Tag zurück, oder alle an einem Tag für 500 Nuyen pro Punkt",
 ]
 

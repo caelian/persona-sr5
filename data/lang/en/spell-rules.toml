@@ -51,14 +51,14 @@ notes = [
 name = "Sense"
 source = { book = "book/sr5", page = 285 }
 notes = [
-    "Reaches Force x Magic meters around the subject; more net hits tell more",
+    "Reaches Force × Magic meters around the subject; more net hits tell more",
 ]
 
 ["spell-rule/active"]
 name = "Active"
 source = { book = "book/sr5", page = 285 }
 notes = [
-    "Against Willpower + Logic (+ Counterspelling), Force x 2 of magical objects, Object Resistance of others",
+    "Against Willpower + Logic (+ Counterspelling), Force × 2 of magical objects, Object Resistance of others",
 ]
 
 ["spell-rule/passive"]

@@ -848,7 +848,7 @@ notes = [
 name = "Symbiose"
 source = { book = "book/sl-de", page = 99 }
 notes = [
-    "Jeden Monat eine Einstimmungsprobe am hauptsächlichen Wohnort; gelingt sie, ist der Charakter auf alles im Umkreis von Essenz x 100 Metern eingestimmt",
+    "Jeden Monat eine Einstimmungsprobe am hauptsächlichen Wohnort; gelingt sie, ist der Charakter auf alles im Umkreis von Essenz × 100 Metern eingestimmt",
     "Die Bindung endet erst, wenn die Probe an einem neuen Wohnort gelingt, nach einem ganzen Monat dort",
 ]
 

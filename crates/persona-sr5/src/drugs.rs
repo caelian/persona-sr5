@@ -23,7 +23,7 @@ pub(super) fn phase_title(phase: Option<DrugPhase>) -> String {
 
 /// What a drug does, each part as single texts.
 pub(super) struct DrugTexts {
-    /// "Inhalation", "Immediate", "Lasts 10 x 1D6 minutes"
+    /// "Inhalation", "Immediate", "Lasts 10 × 1D6 minutes"
     pub(super) taken: [String; 3],
     pub(super) in_effect: Vec<String>,
     pub(super) afterwards: Vec<String>,
@@ -84,7 +84,7 @@ pub(super) fn drug_texts(
     })
 }
 
-/// "Inhalation · Immediate · Lasts 10 x 1D6 minutes · Addiction 8, threshold 3, …", what it does
+/// "Inhalation · Immediate · Lasts 10 × 1D6 minutes · Addiction 8, threshold 3, …", what it does
 /// in effect and afterwards, then how it gets along with what else is in use; only the addiction
 /// of a BTL.
 pub(super) fn drug_lines(rules: &Rules, character: &Character, pick: &GearPick) -> Vec<String> {
@@ -144,7 +144,7 @@ fn duration_text(duration: Duration, body: u8) -> String {
                 time = counted(hours.into(), tr!("hour"), tr!("hours"))
             )
         }
-        Duration::TensOfMinutes => tr!("Lasts 10 x 1D6 minutes").to_owned(),
+        Duration::TensOfMinutes => tr!("Lasts 10 × 1D6 minutes").to_owned(),
         Duration::Days(days) => tr!(
             "Lasts {time}",
             time = counted(days.into(), tr!("day"), tr!("days"))

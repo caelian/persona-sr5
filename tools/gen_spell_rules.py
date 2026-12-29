@@ -50,11 +50,11 @@ keyword("combat", "elemental", ("Elemental", 283), ("Elementar", 286), (
     "Der Schaden hat auch die Wirkungen seines Elements"))
 
 r("detection", ("Sense", 285), ("Sinn", 291), ['category = "detection"'], (
-    "Reaches Force x Magic meters around the subject; more net hits tell more",
-    "Reicht Kraftstufe x Magie Meter um das Ziel; mehr Nettoerfolge verraten mehr"))
+    "Reaches Force × Magic meters around the subject; more net hits tell more",
+    "Reicht Kraftstufe × Magie Meter um das Ziel; mehr Nettoerfolge verraten mehr"))
 keyword("detection", "active", ("Active", 285), ("Aktiv", 291), (
-    "Against Willpower + Logic (+ Counterspelling), Force x 2 of magical objects, Object Resistance of others",
-    "Gegen Willenskraft + Logik (+ Antimagie), Kraftstufe x 2 magischer Objekte, Objektwiderstand anderer"))
+    "Against Willpower + Logic (+ Counterspelling), Force × 2 of magical objects, Object Resistance of others",
+    "Gegen Willenskraft + Logik (+ Antimagie), Kraftstufe × 2 magischer Objekte, Objektwiderstand anderer"))
 keyword("detection", "passive", ("Passive", 285), ("Passiv", 291), (
     "The hits replace the Mental limit of Perception Tests with this sense; Counterspelling doesn't help against it",
     "Die Erfolge ersetzen das Geistige Limit bei Wahrnehmungsproben mit diesem Sinn; Antimagie hilft nicht dagegen"))

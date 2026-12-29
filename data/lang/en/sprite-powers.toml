@@ -40,7 +40,7 @@ notes = [
 name = "Hash"
 source = { book = "book/sr5", page = 257 }
 notes = [
-    "Only the sprite can open the file it carries, for Level x 10 Combat Turns per use; the file is lost if the sprite is destroyed",
+    "Only the sprite can open the file it carries, for Level × 10 Combat Turns per use; the file is lost if the sprite is destroyed",
 ]
 
 ["sprite-power/stability"]

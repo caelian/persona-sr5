@@ -715,7 +715,7 @@ name = "Jemand vertritt eine stark abweichende Meinung; sonst Angriff in beliebi
 source = { book = "book/sg-de", page = 231 }
 
 ["condition/summoning-with-extra-reagents"]
-name = "Herbeirufen, wenn man Kraftstufe x 5 Dram Reagenzien zusätzlich zu denen für das Limit ausgibt"
+name = "Herbeirufen, wenn man Kraftstufe × 5 Dram Reagenzien zusätzlich zu denen für das Limit ausgibt"
 source = { book = "book/sg-de", page = 231 }
 
 ["condition/sustaining-on-psyche"]

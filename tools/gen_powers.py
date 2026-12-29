@@ -22,7 +22,7 @@ p("critical-strike", ("Critical Strike (Skill)", 309), ("Kritischer Schlag (Fert
 p("danger-sense", ("Danger Sense", 309), ("Gefahrensinn", 309), ("per-level", 0.25), None, False, None, "+1 die per level on Surprise tests")
 p("enhanced-perception", ("Enhanced Perception", 309), ("Verbesserte Wahrnehmung", 311), ("per-level", 0.5), None, False, None, "+1 die per level on Perception and Assensing")
 p("enhanced-accuracy", ("Enhanced Accuracy (Skill)", 309), ("Erhöhte Präzision (Fertigkeit)", 308), ("cost", 0.25), "skill", False, None, "weapon Accuracy +1; Combat skill except Unarmed")
-p("improved-ability", ("Improved Ability (Skill)", 309), ("Verbesserte Fertigkeit (Fertigkeit)", 311), ("per-level", 0.5), "skill", False, None, "+level skill rating; Combat/Physical/Social/Technical/Vehicle skill, no groups; cap ceil(1.5 x natural)")
+p("improved-ability", ("Improved Ability (Skill)", 309), ("Verbesserte Fertigkeit (Fertigkeit)", 311), ("per-level", 0.5), "skill", False, None, "+level skill rating; Combat/Physical/Social/Technical/Vehicle skill, no groups; cap ceil(1.5 × natural)")
 p("improved-physical-attribute", ("Improved Physical Attribute", 309), ("Gesteigertes Körperliches Attribut", 309), ("per-level", 1), "attribute", False, None, "+level augmented; Body/Agility/Reaction/Strength")
 p("improved-potential", ("Improved Potential (Limit)", 309), ("Erhöhtes Potenzial (Limit)", 309), ("per-level", 0.5), "limit", False, None, "+1 limit per level (DE)")
 p("improved-reflexes", ("Improved Reflexes", 310), ("Gesteigerte Reflexe", 309), ("levels", [1.5, 2.5, 3.5]), None, False, None, "+level Reaction, +level D6 Initiative (max 5D6); no stacking")
@@ -44,13 +44,13 @@ p("voice-control", ("Voice Control", 311), ("Stimmkontrolle", 310), ("per-level"
 p("analytics", ("Analytics", 169, "sg"), ("Analytik", 195, "sg-de"), ("per-level", 0.5), None, False, None, "+1 die per level on pattern, evidence, observation and puzzle tests")
 p("animal-empathy", ("Animal Empathy", 169, "sg"), ("Tierempathie", 205, "sg-de"), ("per-level", 0.25), None, False, None, "+1 die per level on Animal Handling, also to scare animals")
 p("authoritative-tone", ("Authoritative Tone", 169, "sg"), ("Gebieterischer Ton", 199, "sg-de"), ("per-level", 0.25), None, False, None, "+1 die per level on Opposed Social tests the adept initiates", max_level=3)
-p("berserk", ("Berserk", 169, "sg"), ("Berserker", 195, "sg-de"), ("cost", 1), None, True, "simple", "+1 Physical, -1 Mental attributes (min 1) for Magic x 2 Combat Turns; Willpower + Charisma (Magic / 2) to end early; Drain Magic / 2 round up")
-p("berserkers-rage", ("Berserker's Rage", 169, "sg"), ("Berserkerwut", 195, "sg-de"), ("cost", 1), None, True, "complex", "Berserk at +2 / -2 for Magic x 4 Combat Turns; Willpower + Charisma (9 - Magic, min 3) to end early; Drain Magic / 2 round up", requires="berserk")
+p("berserk", ("Berserk", 169, "sg"), ("Berserker", 195, "sg-de"), ("cost", 1), None, True, "simple", "+1 Physical, -1 Mental attributes (min 1) for Magic × 2 Combat Turns; Willpower + Charisma (Magic / 2) to end early; Drain Magic / 2 round up")
+p("berserkers-rage", ("Berserker's Rage", 169, "sg"), ("Berserkerwut", 195, "sg-de"), ("cost", 1), None, True, "complex", "Berserk at +2 / -2 for Magic × 4 Combat Turns; Willpower + Charisma (9 - Magic, min 3) to end early; Drain Magic / 2 round up", requires="berserk")
 p("blind-fighting", ("Blind Fighting", 169, "sg"), ("Blindkampf", 196, "sg-de"), ("cost", 0.5), None, False, None, "penalty for poor visibility 1 lower")
 p("cloak", ("Cloak", 169, "sg"), ("Mystischer Mantel", 203, "sg-de"), ("per-level", 0.25), None, False, None, "+1 die per level resisting Detection spells")
 p("cool-resolve", ("Cool Resolve", 170, "sg"), ("Kalte Entschlossenheit", 201, "sg-de"), ("per-level", 1), None, False, None, "+1 die per level on Opposed Social tests, active and resisting")
 p("counterstrike", ("Counterstrike", 170, "sg"), ("Gegenangriff", 199, "sg-de"), ("per-level", 1), None, False, "interrupt -5", "after a successful Block, +level + net hits dice on the next melee attack")
-p("elemental-body", ("Elemental Body", 170, "sg"), ("Elementarer Körper", 197, "sg-de"), ("cost", 1), "element", True, "complex", "elemental field, DV (Magic x 2)P, AP -(Magic / 2), also against melee attackers; lasts Magic Initiative Passes; Drain Magic / 2 + passes active", requires="elemental-strike")
+p("elemental-body", ("Elemental Body", 170, "sg"), ("Elementarer Körper", 197, "sg-de"), ("cost", 1), "element", True, "complex", "elemental field, DV (Magic × 2)P, AP -(Magic / 2), also against melee attackers; lasts Magic Initiative Passes; Drain Magic / 2 + passes active", requires="elemental-strike")
 p("elemental-strike", ("Elemental Strike", 170, "sg"), ("Elementarer Schlag", 197, "sg-de"), ("cost", 0.5), "element", True, "simple", "elemental effect on Killing Hands attacks for Magic Combat Turns", requires="killing-hands")
 p("elemental-weapon", ("Elemental Weapon", 170, "sg"), ("Elementare Waffe", 197, "sg-de"), ("cost", 0.5), "element", True, "simple", "elemental effect through a weapon focus for Magic Combat Turns", requires='gear = "focus/weapon"')
 p("empathic-healing", ("Empathic Healing", 171, "sg"), ("Empathische Heilung", 198, "sg-de"), ("cost", 0.5), None, True, "see text", "Magic + Willpower, each hit moves one box of Physical damage to the adept; - lost Essence of the target; 2 Combat Turns per box")
@@ -61,7 +61,7 @@ p("hang-time", ("Hang Time", 171, "sg"), ("Fester Halt", 198, "sg-de"), ("per-le
 p("inertia-strike", ("Inertia Strike", 171, "sg"), ("Trägheitsschlag", 206, "sg-de"), ("cost", 0.5), None, True, "free", "+Magic / 2 Strength to determine a knockdown; counts as a Called Shot")
 p("kinesics-mastery", ("Kinesics Mastery", 172, "sg"), ("Perfekte Körpersprache", 204, "sg-de"), ("cost", 0.5), None, False, None, "narrative: detailed wordless communication between two adepts with the power", requires="kinesics")
 p("linguistics", ("Linguistics", 172, "sg"), ("Sprachtalent", 205, "sg-de"), ("cost", 0.25), None, True, None, "after 12 - Magic hours (min 1) of exposure, Logic + Intuition (1-3) for a new language at rating 1")
-p("magic-sense", ("Magic Sense", 172, "sg"), ("Magiegespür", 203, "sg-de"), ("cost", 0.5), None, True, None, "Detect Magic within Magic x 10 m; Perception + Magic [Mental], Assensing instead while astrally perceiving (SG-DE errata)")
+p("magic-sense", ("Magic Sense", 172, "sg"), ("Magiegespür", 203, "sg-de"), ("cost", 0.5), None, True, None, "Detect Magic within Magic × 10 m; Perception + Magic [Mental], Assensing instead while astrally perceiving (SG-DE errata)")
 p("melanin-control", ("Melanin Control", 172, "sg"), ("Melaninkontrolle", 203, "sg-de"), ("cost", 0.5), None, False, "complex", "narrative: skin and hair colour for Magic hours")
 p("metabolic-control", ("Metabolic Control", 172, "sg"), ("Stoffwechselkontrolle", 205, "sg-de"), ("cost", 0.5), None, True, None, "trance: sleep deprivation interval +3 h per hour; overflow damage every Body hours")
 p("missile-mastery", ("Missile Mastery", 172, "sg"), ("Geschossmeisterschaft", 200, "sg-de"), ("cost", 1), None, False, None, "thrown everyday items (STR)P or S, Accuracy 3; non-explosive throwing weapons +1 die, +1 DV")
@@ -74,13 +74,13 @@ p("plague-cloud", ("Plague Cloud", 173, "sg"), ("Seuchenwolke", 204, "sg-de"), (
 p("rapid-draw", ("Rapid Draw", 173, "sg"), ("Schnellziehen", 204, "sg-de"), ("cost", 0.5), None, False, None, "quick draw threshold -1, any holstered or slung weapon, Free Action")
 p("riposte", ("Riposte", 174, "sg"), ("Riposte", 204, "sg-de"), ("per-level", 0.5), None, False, "interrupt -5", "after a successful Parry, +level + net hits dice on the next melee attack")
 p("skate", ("Skate", 174, "sg"), ("Gleiten", 201, "sg-de"), ("cost", 1), None, False, None, "cross water or thin ice for Magic meters; -3 dice on acrobatics and defensive interrupts meanwhile")
-p("smashing-blow", ("Smashing Blow", 174, "sg"), ("Trümmerschlag", 206, "sg-de"), ("cost", 1), None, True, None, "unarmed base DV x 2 against barriers")
+p("smashing-blow", ("Smashing Blow", 174, "sg"), ("Trümmerschlag", 206, "sg-de"), ("cost", 1), None, True, None, "unarmed base DV × 2 against barriers")
 p("spirit-claw", ("Spirit Claw", 174, "sg"), ("Geisterkralle", 199, "sg-de"), ("cost", 0.25), None, True, "free", "+Magic / 2 unarmed DV against spirits for Magic / 2 Combat Turns or one strike")
 p("spirit-ram", ("Spirit Ram", 174, "sg"), ("Geisterramme", 199, "sg-de"), ("cost", 0.5), None, True, "simple", "charge attack against spirits: Reach Magic / 2, DV (Magic)P, AP -(Magic / 2)")
 p("stillness", ("Stillness", 174, "sg"), ("Bewegungslosigkeit", 196, "sg-de"), ("per-level", 0.25), None, True, None, "motionless one hour per level; hearing and thermographic Perception against the adept -level", max_level=3)
 p("sustenance", ("Sustenance", 174, "sg"), ("Genügsamkeit", 199, "sg-de"), ("cost", 0.25), None, True, None, "one meal per day; hunger interval 7 days, thirst 3 days")
 p("temperature-tolerance", ("Temperature Tolerance", 175, "sg"), ("Temperaturresistenz", 205, "sg-de"), ("per-level", 0.25), None, False, None, "+1 die per level resisting extreme temperatures, elemental fire and cold")
-p("three-dimensional-memory", ("Three-Dimensional Memory", 175, "sg"), ("Dreidimensionales Gedächtnis", 196, "sg-de"), ("cost", 0.5), None, True, "complex", "record Magic areas of Magic x Magic cubic meters; Perception + Magic [Mental] (1-5 by age) to recall")
+p("three-dimensional-memory", ("Three-Dimensional Memory", 175, "sg"), ("Dreidimensionales Gedächtnis", 196, "sg-de"), ("cost", 0.5), None, True, "complex", "record Magic areas of Magic × Magic cubic meters; Perception + Magic [Mental] (1-5 by age) to recall")
 p("toxic-strike", ("Toxic Strike", 176, "sg"), ("Toxischer Schlag", 206, "sg-de"), ("cost", 0.5), "element", True, "simple", "Elemental Strike with pollutants or radiation", requires="killing-hands")
 # Shadow Spells has the English text (also in the Street Grimoire errata).
 p("keratin-control", ("Keratin Control", 24, "ssp"), ("Keratinkontrolle", 201, "sg-de"), ("cost", 0.5), None, False, None, "narrative: hair, nail and horn growth in hours; one unresisted Stun box per hour saved")
@@ -103,18 +103,18 @@ p("iron-will", ("Iron Will", 23, "ssp"), ("Eiserner Wille", 23, "sz"), ("per-lev
 p("maintain-warmth", ("Maintain Warmth", 24, "ssp"), ("Wärme speichern", 24, "sz"), ("cost", 0.25), None, True, None, "no weather modifiers on Survival tests")
 p("memory-displacement", ("Memory Displacement", 24, "ssp"), ("Verdrängung", 24, "sz"), ("cost", 0.25), None, False, "complex", "narrative: removes chosen memories for a set time")
 p("piercing-senses", ("Piercing Senses", 24, "ssp"), ("Wahre Sicht", 24, "sz"), ("per-level", 0.25), None, False, None, "+1 die per level resisting illusions")
-p("power-swimming", ("Power Swimming", 24, "ssp"), ("Meisterschwimmer", 23, "sz"), ("cost", 1), None, True, None, "swimming rate x 2, +2 m per hit (elves and trolls +4 m)")
+p("power-swimming", ("Power Swimming", 24, "ssp"), ("Meisterschwimmer", 23, "sz"), ("cost", 1), None, True, None, "swimming rate × 2, +2 m per hit (elves and trolls +4 m)")
 p("rooting", ("Rooting", 24, "ssp"), ("Verwurzeln", 24, "sz"), ("per-level", 0.25), None, False, "simple", "immobile; +1 Physical limit against knockdown and +1 die against being moved per level, -3 dice on Dodge, Block and Parry")
 p("supernatural-toughness", ("Supernatural Toughness", 24, "ssp"), ("Übernatürliche Zähigkeit", 23, "sz"), ("per-level", 1), None, False, None, "+1 box on both condition monitors per level")
 # Hard Targets p.190-191 / Harte Ziele p.183.
 p("adept-spell", ("Adept Spell", 190, "ht"), ("Adeptenzauber", 183, "hz"), ("cost", 1), None, False, None, "one free spell, Force up to Magic, Drain always Physical with Body + Willpower; opens Spellcasting, needs a rank in it")
 p("adept-accident", ("Adept Accident", 190, "ht"), ("Adeptenunfall", 183, "hz"), ("cost", 0.5), None, True, "simple", "within Magic minutes of touching the target: Magic + Willpower vs Reaction + Intuition, glitch, critical at 4 net hits; Drain = hits")
-p("focused-archery", ("Focused Archery", 190, "ht"), ("Fokussiertes Bogenschießen", 183, "hz"), ("per-level", 0.25), None, False, None, "Strength +level for the bow rating only; Drain level x 2 after more than one shot in a Combat Turn", max_level=3)
+p("focused-archery", ("Focused Archery", 190, "ht"), ("Fokussiertes Bogenschießen", 183, "hz"), ("per-level", 0.25), None, False, None, "Strength +level for the bow rating only; Drain level × 2 after more than one shot in a Combat Turn", max_level=3)
 p("kiai", ("Kiai", 190, "ht"), ("Kiai", 183, "hz"), ("per-level", 0.25), None, True, None, "all within Magic meters: Magic + level vs Logic + Willpower, -2 dice for net hits Combat Turns, flight above Willpower; Drain = level", max_level=6)
 p("master-archer", ("Master Archer", 191, "ht"), ("Meisterbogenschütze", 183, "hz"), ("cost", 1), None, False, None, "+1 die with bows, 2 dice of own movement penalty ignored")
 p("precision-throwing", ("Precision Throwing", 191, "ht"), ("Weitwurf", 183, "hz"), ("per-level", 0.25), None, False, None, "Strength +2 per level for the range of thrown weapons", max_level=3)
 # Better Than Bad p.159-160 / Schattenhelden p.165-166.
-p("mystic-aptitude", ("Mystic Aptitude", 159, "btb"), ("Mystische Fähigkeit", 166, "sh"), ("per-level", 0.75), None, True, "simple", "Magic + level replaces a Physical attribute for Magic Combat Turns; Drain level x 2; once per 30 / 15 / 1 minutes; not with Attribute Boost", max_level=3)
+p("mystic-aptitude", ("Mystic Aptitude", 159, "btb"), ("Mystische Fähigkeit", 166, "sh"), ("per-level", 0.75), None, True, "simple", "Magic + level replaces a Physical attribute for Magic Combat Turns; Drain level × 2; once per 30 / 15 / 1 minutes; not with Attribute Boost", max_level=3)
 p("state-of-purity", ("State of Purity", 160, "btb"), ("Innere Reinheit", 165, "sh"), ("cost", 1.5), None, True, "complex", "unarmed DV Magic + Strength, P or S, AP -(Magic / 2 round up) for Magic Combat Turns; Drain Magic / 2 round up + turns active", requires="essence = 6")
 
 assert len(P) == 92 and len({x[0] for x in P}) == len(P)
@@ -142,7 +142,7 @@ assert set(SKILLS) == {x[0] for x in P if x[4] == "skill"}
 
 RULINGS = {
     "improved-ability": "# Ruling (user, 2026-12-20; book silent): may be bought again for another skill.\n"
-                        "# Rating + level <= ceil(1.5 x rating) (GRW p.311); the rating is the natural one,\n"
+                        "# Rating + level <= ceil(1.5 × rating) (GRW p.311); the rating is the natural one,\n"
                         "# bought with points or Karma incl. group and free base, not gear or magic (ruling Q3).",
     "improved-physical-attribute": "# Ruling (user, 2026-12-20; book silent): once per attribute.",
 }
@@ -262,7 +262,7 @@ COMMENTS = {
     "improved-sense": "# Any sense of an implant without Perception dice or WiFi counts (Core p.310, GRW p.309),\n"
                       "# so other names can be typed. EN Direction Sense only when traveling; DE wins.",
     "authoritative-tone": "# EN 0.5 per level (SG p.169), DE 0.25 (SG-DE p.199); DE wins.",
-    "berserkers-rage": "# EN lasts Magic x 4 minutes and takes (Magic / 2) + 2 to end early, DE Magic x 4 Combat\n"
+    "berserkers-rage": "# EN lasts Magic × 4 minutes and takes (Magic / 2) + 2 to end early, DE Magic × 4 Combat\n"
                        "# Turns and 9 - Magic (min 3 in both, SG-DE p.196); DE wins.",
     "elemental-body": "# One element per purchase. EN lasts Combat Turns, DE Initiative Passes (SG-DE p.197);\n"
                       "# DE wins.",
@@ -292,12 +292,12 @@ NOTES = {
     "astral-perception": ["Simple Action: perceive the astral plane", "Needed to use Assensing"],
     "attribute-boost": ["Simple Action: roll Magic + level, each hit adds 1 to the attribute's dice pools", "Lasts 2 Combat Turns per hit; no change to limits, Initiative or condition monitor; +4 at most from all sources", "Drain: the level"],
     "combat-sense": ["A Perception test before a possible surprise"],
-    "elemental-body": ["Complex Action: an elemental field around the body, Damage Value (Magic x 2)P, AP -(Magic / 2)", "Also hurts whoever hits the adept in melee", "Lasts up to Magic Initiative Passes", "Drain: Magic / 2 + the passes it was active"],
+    "elemental-body": ["Complex Action: an elemental field around the body, Damage Value (Magic × 2)P, AP -(Magic / 2)", "Also hurts whoever hits the adept in melee", "Lasts up to Magic Initiative Passes", "Drain: Magic / 2 + the passes it was active"],
     "elemental-strike": ["Simple Action: unarmed attacks with Killing Hands get the element's effect for Magic Combat Turns", "Not together with Penetrating Strike"],
     "elemental-weapon": ["Simple Action: attacks with it get the element's effect for Magic Combat Turns"],
     "empathic-healing": ["Magic + Willpower test, less the Essence the patient has lost: each hit moves one box of Physical damage from the patient to the adept", "Takes 2 Combat Turns per box"],
-    "berserk": ["Simple Action: +1 to all Physical and -1 to all Mental attributes (at least 1) for Magic x 2 Combat Turns", "Willpower + Charisma (Magic / 2) test to end it early", "Drain: Magic / 2, rounded up"],
-    "berserkers-rage": ["Complex Action: Berserk with +2 and -2 for Magic x 4 Combat Turns", "Willpower + Charisma (9 - Magic, at least 3) test to end it early", "Drain: Magic / 2, rounded up"],
+    "berserk": ["Simple Action: +1 to all Physical and -1 to all Mental attributes (at least 1) for Magic × 2 Combat Turns", "Willpower + Charisma (Magic / 2) test to end it early", "Drain: Magic / 2, rounded up"],
+    "berserkers-rage": ["Complex Action: Berserk with +2 and -2 for Magic × 4 Combat Turns", "Willpower + Charisma (9 - Magic, at least 3) test to end it early", "Drain: Magic / 2, rounded up"],
     "counterstrike": ["Interrupt Action, -5 Initiative: after a successful Block the net hits are added to the next melee attack too"],
     "riposte": ["Interrupt Action, -5 Initiative: after a successful Parry the net hits are added to the next melee attack too"],
     "enhanced-accuracy": ["The limit is the Accuracy of the weapon used with the skill"],
@@ -311,7 +311,7 @@ NOTES = {
     "kinesics-mastery": ["Two adepts with the power talk in detail without a word"],
     "light-body": ["Jumping distance goes by Agility + level", "Falls count as one meter less per level"],
     "linguistics": ["After 12 - Magic hours (at least 1) of hearing a language, a Logic + Intuition (1-3) test teaches it at rating 1"],
-    "magic-sense": ["Senses magic within Magic x 10 meters, like the spell Detect Magic", "Perception + Magic [Mental] test, on the astral plane with Assensing"],
+    "magic-sense": ["Senses magic within Magic × 10 meters, like the spell Detect Magic", "Perception + Magic [Mental] test, on the astral plane with Assensing"],
     "melanin-control": ["Complex Action: changes the color of skin and hair for Magic hours"],
     "metabolic-control": ["In a trance each hour puts off the effects of missing sleep by 3 hours", "Starts by itself in Damage Overflow, which then takes only one more box every Body hours", "Ending it while severely injured brings on all wounds and toxins not treated or healed"],
     "missile-mastery": ["Everyday items like bottles, tools and credsticks are throwing weapons"],
@@ -325,12 +325,12 @@ NOTES = {
     "rapid-draw": ["Free Action, with any weapon that is holstered or slung"],
     "rooting": ["Simple Action: stays in place, +1 per level to the Physical limit against being knocked down"],
     "skate": ["Crosses up to Magic meters of water or thin ice"],
-    "smashing-blow": ["Base Damage Value of unarmed attacks x 2 against barriers"],
+    "smashing-blow": ["Base Damage Value of unarmed attacks × 2 against barriers"],
     "spirit-claw": ["Free Action: +Magic / 2 to the Damage Value of unarmed attacks against spirits", "For one strike or Magic / 2 Combat Turns"],
     "spirit-ram": ["Simple Action: charge attack on a spirit with Reach Magic / 2, Damage Value (Magic)P, AP -(Magic / 2)", "Lasts for one attack, at most Magic / 2 Combat Turns"],
     "stillness": ["Stays motionless for one hour per level", "Meanwhile others get -1 die per level to notice the adept by hearing or thermographic vision"],
     "sustenance": ["One meal a day is enough", "Hunger is checked every 7 days, thirst every 3"],
-    "three-dimensional-memory": ["Complex Action: remembers a place of up to Magic x Magic cubic meters, Magic places in all", "Perception + Magic [Mental] (1-5 by age) test to recall a detail"],
+    "three-dimensional-memory": ["Complex Action: remembers a place of up to Magic × Magic cubic meters, Magic places in all", "Perception + Magic [Mental] (1-5 by age) test to recall a detail"],
     "toxic-strike": ["Toxic adepts only", "Simple Action: unarmed attacks with Killing Hands get the element's effect for Magic Combat Turns"],
     "traceless-walk": ["Leaves no visible tracks and sets off no pressure sensors in the ground", "Others get -4 dice to hear the adept move and -2 dice to track them other than by sight"],
     "voice-control": ["+1 per level to the Social limit while imitating a voice"],
@@ -346,13 +346,13 @@ NOTES = {
     "iron-lungs": ["Holds the breath 20 seconds longer per level, and 6 more seconds per level for each hit on Diving + Willpower"],
     "maintain-warmth": ["No weather modifiers on Survival tests"],
     "memory-displacement": ["Complex Action: puts away chosen memories for a set time"],
-    "power-swimming": ["Swimming rate x 2, and 2 meters more per hit on Swimming tests; 4 for elves and trolls"],
+    "power-swimming": ["Swimming rate × 2, and 2 meters more per hit on Swimming tests; 4 for elves and trolls"],
     "adept-spell": ["Force up to Magic, needs Spellcasting", "Drain is always Physical, resisted with Body + Willpower"],
     "adept-accident": ["Simple Action within Magic minutes of touching the target: Magic + Willpower against Reaction + Intuition makes it glitch, 4 net hits critically", "Drain: the hits"],
-    "focused-archery": ["Drain: level x 2 after more than one shot in a Combat Turn with a bow too strong without this power"],
+    "focused-archery": ["Drain: level × 2 after more than one shot in a Combat Turn with a bow too strong without this power"],
     "kiai": ["Magic + level against Logic + Willpower of all within Magic meters: -2 dice for as many Combat Turns as net hits", "Whoever loses by more than their Willpower flees", "Drain: the level"],
     "master-archer": ["Ignores 2 dice of the penalty for the archer's own movement"],
-    "mystic-aptitude": ["Simple Action: Magic + level takes the place of a Physical attribute for Magic Combat Turns, also for limits, Initiative and damage based on it", "Drain: level x 2", "Once per 30, 15 or 1 minutes at level 1, 2 or 3", "Not together with Attribute Boost"],
+    "mystic-aptitude": ["Simple Action: Magic + level takes the place of a Physical attribute for Magic Combat Turns, also for limits, Initiative and damage based on it", "Drain: level × 2", "Once per 30, 15 or 1 minutes at level 1, 2 or 3", "Not together with Attribute Boost"],
     "state-of-purity": ["Complex Action: unarmed attacks do Magic + Strength, Physical or Stun, AP -(Magic / 2, rounded up) for Magic Combat Turns", "Drain: Magic / 2, rounded up, + the turns it was active"],
 }
 assert {x[0] for x in P if x[5]} <= set(NOTES) <= {x[0] for x in P}
@@ -363,12 +363,12 @@ NOTES_DE = {
     "astral-perception": ["Einfache Handlung: Wahrnehmung der Astralebene", "Nötig, um Askennen einzusetzen"],
     "attribute-boost": ["Einfache Handlung: Probe auf Magie + Stufe, jeder Erfolg gibt +1 auf die Würfelpools des Attributs", "Hält 2 Kampfrunden pro Erfolg; ohne Wirkung auf Limits, Initiative und Zustandsmonitor; höchstens +4 aus allen Quellen", "Entzug: die Stufe"],
     "combat-sense": ["Eine Wahrnehmungsprobe vor einer möglichen Überraschung"],
-    "elemental-body": ["Komplexe Handlung: ein Elementarfeld um den Körper, Schaden (Magie x 2)K, DK -(Magie / 2)", "Verletzt auch jeden, der den Adepten im Nahkampf trifft", "Hält bis zu Magie Initiativedurchgänge", "Entzug: Magie / 2 + die Durchgänge, die es aktiv war"],
+    "elemental-body": ["Komplexe Handlung: ein Elementarfeld um den Körper, Schaden (Magie × 2)K, DK -(Magie / 2)", "Verletzt auch jeden, der den Adepten im Nahkampf trifft", "Hält bis zu Magie Initiativedurchgänge", "Entzug: Magie / 2 + die Durchgänge, die es aktiv war"],
     "elemental-strike": ["Einfache Handlung: waffenlose Angriffe mit Todeskralle erhalten für Magie Kampfrunden die Wirkung des Elements", "Nicht zusammen mit Durchdringender Schlag"],
     "elemental-weapon": ["Einfache Handlung: Angriffe damit erhalten für Magie Kampfrunden die Wirkung des Elements"],
     "empathic-healing": ["Probe auf Magie + Willenskraft, abzüglich der verlorenen Essenz des Patienten: jeder Erfolg überträgt ein Kästchen Körperlichen Schaden vom Patienten auf den Adepten", "Dauert 2 Kampfrunden pro Kästchen"],
-    "berserk": ["Einfache Handlung: +1 auf alle Körperlichen und -1 auf alle Geistigen Attribute (mindestens 1) für Magie x 2 Kampfrunden", "Probe auf Willenskraft + Charisma (Magie / 2), um es vorzeitig zu beenden", "Entzug: Magie / 2, aufgerundet"],
-    "berserkers-rage": ["Komplexe Handlung: Berserker mit +2 und -2 für Magie x 4 Kampfrunden", "Probe auf Willenskraft + Charisma (9 - Magie, mindestens 3), um es vorzeitig zu beenden", "Entzug: Magie / 2, aufgerundet"],
+    "berserk": ["Einfache Handlung: +1 auf alle Körperlichen und -1 auf alle Geistigen Attribute (mindestens 1) für Magie × 2 Kampfrunden", "Probe auf Willenskraft + Charisma (Magie / 2), um es vorzeitig zu beenden", "Entzug: Magie / 2, aufgerundet"],
+    "berserkers-rage": ["Komplexe Handlung: Berserker mit +2 und -2 für Magie × 4 Kampfrunden", "Probe auf Willenskraft + Charisma (9 - Magie, mindestens 3), um es vorzeitig zu beenden", "Entzug: Magie / 2, aufgerundet"],
     "counterstrike": ["Unterbrechungshandlung, -5 Initiative: nach erfolgreichem Blocken zählen auch die Nettoerfolge zum nächsten Nahkampfangriff"],
     "riposte": ["Unterbrechungshandlung, -5 Initiative: nach erfolgreichem Parieren zählen auch die Nettoerfolge zum nächsten Nahkampfangriff"],
     "enhanced-accuracy": ["Das Limit ist die Präzision der Waffe, die mit der Fertigkeit benutzt wird"],
@@ -382,7 +382,7 @@ NOTES_DE = {
     "kinesics-mastery": ["Zwei Adepten mit der Kraft verständigen sich ohne ein Wort in allen Einzelheiten"],
     "light-body": ["Die Sprungweite richtet sich nach Geschicklichkeit + Stufe", "Stürze zählen pro Stufe als einen Meter weniger tief"],
     "linguistics": ["Nach 12 - Magie Stunden (mindestens 1), in denen der Adept eine Sprache hört, lernt er sie mit einer Probe auf Logik + Intuition (1-3) auf Stufe 1"],
-    "magic-sense": ["Spürt Magie im Umkreis von Magie x 10 Metern, wie der Zauber Magie entdecken", "Probe auf Wahrnehmung + Magie [Geistig], auf der Astralebene mit Askennen"],
+    "magic-sense": ["Spürt Magie im Umkreis von Magie × 10 Metern, wie der Zauber Magie entdecken", "Probe auf Wahrnehmung + Magie [Geistig], auf der Astralebene mit Askennen"],
     "melanin-control": ["Komplexe Handlung: ändert die Farbe von Haut und Haaren für Magie Stunden"],
     "metabolic-control": ["Jede Stunde in Trance schiebt die Folgen von Schlafentzug um 3 Stunden auf", "Setzt bei überzähligem Schaden von selbst ein, dann kommt nur alle Konstitution Stunden ein weiteres Kästchen hinzu", "Wer sie schwer verletzt beendet, erleidet sofort alle Verletzungen und Toxine, die nicht behandelt oder geheilt sind"],
     "missile-mastery": ["Alltagsgegenstände wie Flaschen, Werkzeuge und Credsticks sind Wurfwaffen"],
@@ -396,12 +396,12 @@ NOTES_DE = {
     "rapid-draw": ["Freie Handlung, mit jeder Waffe im Holster oder am Riemen"],
     "rooting": ["Einfache Handlung: bleibt an Ort und Stelle, +1 pro Stufe auf das Körperliche Limit gegen Niederschlag"],
     "skate": ["Überquert bis zu Magie Meter Wasser oder dünnes Eis"],
-    "smashing-blow": ["Grundschaden waffenloser Angriffe x 2 gegen Barrieren"],
+    "smashing-blow": ["Grundschaden waffenloser Angriffe × 2 gegen Barrieren"],
     "spirit-claw": ["Freie Handlung: +Magie / 2 auf den Schaden waffenloser Angriffe gegen Geister", "Für einen Schlag oder Magie / 2 Kampfrunden"],
     "spirit-ram": ["Einfache Handlung: Sturmangriff auf einen Geist mit Reichweite Magie / 2, Schaden (Magie)K, DK -(Magie / 2)", "Hält für einen Angriff, höchstens Magie / 2 Kampfrunden"],
     "stillness": ["Bleibt eine Stunde pro Stufe regungslos", "So lange erhalten andere -1 Würfel pro Stufe, um den Adepten durch Gehör oder Infrarotsicht zu bemerken"],
     "sustenance": ["Eine Mahlzeit am Tag genügt", "Intervall für Hunger 7 Tage, für Durst 3 Tage"],
-    "three-dimensional-memory": ["Komplexe Handlung: prägt sich ein Gebiet von bis zu Magie x Magie Kubikmetern ein, höchstens Magie Gebiete", "Probe auf Wahrnehmung + Magie [Geistig] (1-5 nach Alter), um sich an ein Detail zu erinnern"],
+    "three-dimensional-memory": ["Komplexe Handlung: prägt sich ein Gebiet von bis zu Magie × Magie Kubikmetern ein, höchstens Magie Gebiete", "Probe auf Wahrnehmung + Magie [Geistig] (1-5 nach Alter), um sich an ein Detail zu erinnern"],
     "toxic-strike": ["Nur für Toxische Adepten", "Einfache Handlung: waffenlose Angriffe mit Todeskralle erhalten für Magie Kampfrunden die Wirkung des Elements"],
     "traceless-walk": ["Hinterlässt keine sichtbaren Spuren und löst keine Drucksensoren im Boden aus", "Andere erhalten -4 Würfel, um den Adepten zu hören, und -2 Würfel, um ihn anders als mit den Augen zu verfolgen"],
     "voice-control": ["+1 pro Stufe auf das Soziale Limit, solange eine Stimme nachgeahmt wird"],
@@ -417,13 +417,13 @@ NOTES_DE = {
     "iron-lungs": ["Hält den Atem 20 Sekunden pro Stufe länger an, und weitere 6 Sekunden pro Stufe für jeden Erfolg bei Tauchen + Willenskraft"],
     "maintain-warmth": ["Keine Wettermodifikatoren auf Survivalproben"],
     "memory-displacement": ["Komplexe Handlung: verdrängt gewählte Erinnerungen für eine festgelegte Zeit"],
-    "power-swimming": ["Schwimmrate x 2 und 2 Meter mehr pro Erfolg bei Schwimmen-Proben; 4 bei Elfen und Trollen"],
+    "power-swimming": ["Schwimmrate × 2 und 2 Meter mehr pro Erfolg bei Schwimmen-Proben; 4 bei Elfen und Trollen"],
     "adept-spell": ["Kraftstufe höchstens Magie, braucht Spruchzauberei", "Der Entzug ist immer Körperlich, Widerstand mit Konstitution + Willenskraft"],
     "adept-accident": ["Einfache Handlung innerhalb von Magie Minuten nach Berühren des Ziels: Magie + Willenskraft gegen Reaktion + Intuition bewirkt einen Patzer, 4 Nettoerfolge einen Kritischen Patzer", "Entzug: die Erfolge"],
-    "focused-archery": ["Entzug: Stufe x 2 nach mehr als einem Schuss in einer Kampfrunde mit einem Bogen, der ohne diese Kraft zu stark wäre"],
+    "focused-archery": ["Entzug: Stufe × 2 nach mehr als einem Schuss in einer Kampfrunde mit einem Bogen, der ohne diese Kraft zu stark wäre"],
     "kiai": ["Magie + Stufe gegen Logik + Willenskraft aller im Umkreis von Magie Metern: -2 Würfel für so viele Kampfrunden wie Nettoerfolge", "Wer um mehr als seine Willenskraft verliert, flieht", "Entzug: die Stufe"],
     "master-archer": ["Ignoriert 2 Würfel des Abzugs für eigene Bewegung"],
-    "mystic-aptitude": ["Einfache Handlung: Magie + Stufe ersetzt für Magie Kampfrunden ein Körperliches Attribut, auch für Limits, Initiative und davon abhängigen Schaden", "Entzug: Stufe x 2", "Einmal in 30, 15 oder 1 Minuten auf Stufe 1, 2 oder 3", "Nicht zusammen mit Attributsschub"],
+    "mystic-aptitude": ["Einfache Handlung: Magie + Stufe ersetzt für Magie Kampfrunden ein Körperliches Attribut, auch für Limits, Initiative und davon abhängigen Schaden", "Entzug: Stufe × 2", "Einmal in 30, 15 oder 1 Minuten auf Stufe 1, 2 oder 3", "Nicht zusammen mit Attributsschub"],
     "state-of-purity": ["Komplexe Handlung: waffenlose Angriffe richten für Magie Kampfrunden Magie + Stärke Schaden an, Körperlich oder Geistig, DK -(Magie / 2, aufgerundet)", "Entzug: Magie / 2, aufgerundet, + die Runden, die es aktiv war"],
 }
 assert {id: len(n) for id, n in NOTES.items()} == {id: len(n) for id, n in NOTES_DE.items()}

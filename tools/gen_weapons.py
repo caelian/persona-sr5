@@ -3,7 +3,7 @@
 # EN/DE differences (DE wins): Steyr TMP Accuracy with its laser sight EN 4; Krime Cannon RC EN (1);
 # Ruger 101 "100" in the EN table; Ingram Smartgun X RC EN 2 (DE erratum adds the stock); DMSO gel
 # packs only in DE; shuriken and throwing knives one entry in EN; the internal smartgun
-# system EN "(Weapon Cost) x 2" in all, DE the weapon's price once more.
+# system EN "(Weapon Cost) × 2" in all, DE the weapon's price once more.
 # DE errata: the periscope takes no vision enhancements.
 # Built-in accessories use no mount (Core p.417 / GRW p.419).
 # Not here yet: ranges, the chemicals in gas grenades, darts and gel packs, the autosofts of the
@@ -43,8 +43,8 @@ FEATURES = [
      ("Behindert Infrarotsicht für etwa 4 Kampfrunden", 437)),
     ("gas-cloud", ("Spreads a chemical for about 4 Combat Turns", 434), ("Verteilt eine Chemikalie für etwa 4 Kampfrunden", 437)),
     ("armor-piercing-vehicles", ("AP -10 against vehicles and barriers", 435), ("DK -10 gegen Fahrzeuge und Barrieren", 438)),
-    ("explosive-damage", ("DV Rating x square root of the kilograms, AP -2, -2 per meter", 436),
-     ("Schaden Stufe x Wurzel der Kilogramm, DK -2, -2 pro Meter", 438)),
+    ("explosive-damage", ("DV Rating × square root of the kilograms, AP -2, -2 per meter", 436),
+     ("Schaden Stufe × Wurzel der Kilogramm, DK -2, -2 pro Meter", 438)),
     ("less-scatter", ("Scatter -2 m per hit instead of -1 m with the wireless link", 431),
      ("Abweichung -2 m statt -1 m pro Erfolg mit dem WiFi-Zünder", 434)),
     ("around-corners", ("Shooting around corners at -2 dice instead of -3", 432),

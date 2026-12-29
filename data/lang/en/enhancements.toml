@@ -31,7 +31,7 @@ name = "Pied Piper"
 source = { book = "book/sg", page = 156 }
 notes = [
     "Performance + Charisma [Magic] against Willpower + Charisma of targets in sight, +1 die per further target (at most +5)",
-    "They follow you while you perform, for Charisma x 10 minutes; a strong distraction breaks it",
+    "They follow you while you perform, for Charisma × 10 minutes; a strong distraction breaks it",
 ]
 
 ["enhancement/skin-artist"]

@@ -31,7 +31,7 @@ name = "Rattenfänger"
 source = { book = "book/sg-de", page = 183 }
 notes = [
     "Vorführung + Charisma [Magie] gegen Willenskraft + Charisma der Ziele in Sicht, +1 Würfel pro zusätzlichem Ziel (höchstens +5)",
-    "Sie folgen einem während der Vorführung, [Charisma x 10] Minuten lang; eine starke Ablenkung bricht das",
+    "Sie folgen einem während der Vorführung, [Charisma × 10] Minuten lang; eine starke Ablenkung bricht das",
 ]
 
 ["enhancement/skin-artist"]

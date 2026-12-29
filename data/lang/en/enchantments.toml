@@ -13,7 +13,7 @@ source = { book = "book/sg", page = 212 }
 notes = [
     "A vessel that holds one watcher made for it, whose Force is at most the vessel's",
     "Simple Action: let the watcher out; it returns after each task, so its time can be used in parts",
-    "Potency falls by 1 a week; Potency x 25 drams of reagents stop that for half a year",
+    "Potency falls by 1 a week; Potency × 25 drams of reagents stop that for half a year",
     "If the vessel is destroyed or attuned to another magician, the watcher is gone",
 ]
 
@@ -31,7 +31,7 @@ name = "Inanimate Vessel Preparation"
 source = { book = "book/sg", page = 214 }
 notes = [
     "Prepares an object for a spirit to possess or inhabit; its Force must be at least the spirit's",
-    "Costs 5 x the spirit's Force in radical reagents",
+    "Costs 5 × the spirit's Force in radical reagents",
     "Alchemy against the higher of Object Resistance and Force; takes 10 days less the net hits, at least 1",
     "On a failure as many reagents are lost as the opposing side had hits",
 ]
@@ -68,7 +68,7 @@ notes = [
 name = "Shofar"
 source = { book = "book/sg", page = 216 }
 notes = [
-    "Force x 2 against each spirit's Force + Willpower: materialized or manifested ones that lose go back to astral space, and the service they were doing is lost",
+    "Force × 2 against each spirit's Force + Willpower: materialized or manifested ones that lose go back to astral space, and the service they were doing is lost",
     "Free spirits flee instead, as from the power Fear, for Potency Combat Turns",
     "Spirits in a vessel only get -2 dice on everything for that Combat Turn",
     "Used up by it; Potency falls by 1 a week",
