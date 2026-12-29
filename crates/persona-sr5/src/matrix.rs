@@ -1,6 +1,6 @@
 use super::gear::{capacity_gauge, effects_text};
 use super::*;
-use persona_sr5_core::character::MatrixPersona;
+use persona_sr5_core::character::{MatrixPersona, SimMode};
 use persona_sr5_core::edit::gear::{arrange, run_persona, slaving_stopped_by, stopped_by, switch};
 
 /// The width of the left column.
@@ -15,6 +15,7 @@ pub(super) fn matrix(rules: &Rules, character: &Character, cx: &mut Context<Pers
     };
     let left = device(rules, character, &persona, cx)
         .gap_6()
+        .children(initiative(rules, character, cx))
         .child(defenses(rules, character, cx))
         .children(programs(rules, character, &persona, cx))
         .children(network(rules, character, cx));
@@ -71,6 +72,52 @@ fn device(
         .children(lines)
         .child(muted(about, cx).pt_2().text_xs());
     div().v_flex().child(persona)
+}
+
+/// The Initiative in each way to be online, and what is missing for virtual reality.
+fn initiative(rules: &Rules, character: &Character, cx: &App) -> Option<Div> {
+    let vr = character.virtual_reality(rules)?;
+    let row = |label: &str, of: &Initiative, value: &Value| {
+        let of = Breakdown::value(rules, label.into(), initiative_text(of), value);
+        let button = of.button(format!("matrix-initiative-{label}"), cx);
+        line(label.into(), button, false, cx)
+    };
+    let modes = vr.modes.iter().map(|mode| {
+        let label = match mode {
+            SimMode::ColdSim => tr!("VR, cold-sim"),
+            SimMode::HotSim => tr!("VR, hot-sim"),
+        };
+        row(label, &vr.initiative_in(*mode), &vr.initiative)
+    });
+    let hot = vr.modes.contains(&SimMode::HotSim).then(|| {
+        tr!(
+            "Hot-sim: +{dice} dice on all Matrix actions, not counted in the list.",
+            dice = SimMode::HotSim.action_dice()
+        )
+    });
+    let interface = vr.lacks_neural_interface.then(|| {
+        tr!("VR needs a direct neural interface: trodes, a datajack or an implant.").into()
+    });
+    let module = vr.lacks_sim_module.then(|| {
+        tr!("VR needs a sim module: in the device the persona runs on, or a control rig.").into()
+    });
+    let hints = [hot, interface, module].into_iter().flatten();
+    let block = div()
+        .v_flex()
+        .child(list_head(
+            tr!("Matrix Initiative"),
+            String::new(),
+            Vec::new(),
+            cx,
+        ))
+        .child(row(
+            tr!("Augmented reality"),
+            &character.derived(rules).initiative,
+            &character.initiative(rules),
+        ))
+        .children(modes)
+        .children(hints.map(|text: String| muted(text, cx).pt_2().text_xs()));
+    Some(block)
 }
 
 /// The tests against what others do to the persona.
