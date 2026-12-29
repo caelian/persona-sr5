@@ -1,5 +1,7 @@
 // Words and small shapes that all parts of the sheet are made of. A theme is one of look.rn.
 
+pub const TAU = 6.283185307179586;
+
 // Of two colors, each as a number or as its parts.
 pub fn mix(a, b, part) {
     let a = parts(a);
@@ -65,6 +67,13 @@ pub fn hexagon(center, r) {
 // The point at this distance from the center, clockwise from the top.
 pub fn polar(center, radius, angle) {
     (center.0 + radius * angle.sin(), center.1 - radius * angle.cos())
+}
+
+// With as many corners as told, the first one at an angle.
+pub fn ring(at, r, corners, turn) {
+    let all = [];
+    for k in 0..corners { all.push(polar(at, r, turn + TAU * k as f64 / corners as f64)); }
+    all
 }
 
 pub fn line(c, from, to, color, width) {

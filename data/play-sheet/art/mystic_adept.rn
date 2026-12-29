@@ -1,0 +1,123 @@
+// A pond of carp, in pairs that circle each other, a light and a dark one, and leaves of water lilies on
+// the still water between them.
+
+use crate::art::{apart, between, closed, coin, roomiest, wisp};
+use crate::pen::{polar, ring, TAU};
+
+const PAIRS = 3;
+const PADS = 7;
+
+pub fn draw(c, chance, w, h, color) {
+    let r = between(chance, 80.0, 96.0);
+    let first = (between(chance, 0.2, 0.8) * w, between(chance, 0.15, 0.85) * h);
+    // Where, and how far around it nothing else lies.
+    let all = [(first.0, first.1, 1.75 * r)];
+    pair(c, chance, first, r, color);
+    for i in 1..PAIRS + PADS {
+        let (at, room) = roomiest(chance, 70, (0.04 * w, 0.07 * h), (0.96 * w, 0.93 * h), |at| apart(at, all));
+        if room < 30.0 { break; }
+        if i < PAIRS {
+            let r = (room / 1.6).min(between(chance, 46.0, 64.0));
+            all.push((at.0, at.1, 1.75 * r));
+            pair(c, chance, at, r, color);
+        } else {
+            let r = between(chance, 15.0, 27.0);
+            all.push((at.0, at.1, r + 48.0));
+            // It rocks on the water.
+            for k in 1..=3 {
+                let wave = ring(at, r + 15.0 * k as f64 + 1.5 * (k * k) as f64, 72, 0.0);
+                c.faded(52 - 12 * k, || c.polygon(wave, #{ stroke: color, width: 1.0 }));
+            }
+            c.faded(75, || pad(c, at, r, chance.draw() * TAU, chance.draw() < 0.5, color));
+        }
+    }
+}
+
+fn pair(c, chance, at, r, color) {
+    let (start, turn) = (chance.draw() * TAU, coin(chance));
+    carp(c, at, r, start, turn, true, color);
+    carp(c, at, r, start + TAU / 2.0, turn, false, color);
+    // The water that they stir.
+    for k in 0..2 {
+        let from = chance.draw() * TAU;
+        let long = between(chance, 1.2, 2.6);
+        let far = r * (1.5 + 0.2 * k as f64);
+        let way = (0..=50).iter().map(|n| {
+            let a = from + turn * long * n as f64 / 50.0;
+            (polar(at, far, a), polar((0.0, 0.0), 1.0, a))
+        }).collect::<Vec>();
+        c.faded(45, || wisp(c, way, 0, 50, |t| 0.0, 1.1, color));
+    }
+}
+
+// Round, with a notch.
+fn pad(c, at, r, start, light, color) {
+    let outline = [polar(at, r * 0.12, start + TAU / 2.0)];
+    for k in 0..=48 { outline.push(polar(at, r * (1.0 + 0.025 * (k as f64 * 1.3).sin()), start + 0.22 + (TAU - 0.44) * k as f64 / 48.0)); }
+    if light { c.faded(55, || c.polygon(outline, #{ fill: color })); }
+    c.polygon(outline, #{ stroke: color, width: 0.9 });
+    for k in 1..12 {
+        let a = start + TAU * k as f64 / 12.0;
+        c.path([polar(at, r * 0.14, a), polar(at, r * 0.86, a)], #{ stroke: color, width: 0.45 });
+    }
+}
+
+// A light one is filled, a dark one drawn in lines. It swims around `at`.
+fn carp(c, at, r, start, turn, light, color) {
+    // `t` runs from the mouth to the root of the tail, `s` away from the center.
+    let on = |t, s| polar(at, r + s * r, start - turn * t * 2.25 + turn * 1.1);
+    let body = |t| 0.3 * if t < 0.3 { (1.0 - (1.0 - t / 0.3).powf(2.2)).powf(0.55) } else { 0.13 + 0.87 * (1.0 - ((t - 0.3) / 0.7)).powf(1.25) };
+    let shape = |outline| c.polygon(outline, if light { #{ fill: color } } else { #{ stroke: color, width: 1.1 } });
+    let thin = |points, width| c.path(points, #{ stroke: color, width });
+    let part = |from, to| {
+        let (one, other) = ([], []);
+        for k in 0..=36 {
+            let t = from + (to - from) * k as f64 / 36.0;
+            one.push(on(t, body(t)));
+            other.push(on(t, -body(t)));
+        }
+        (one, other)
+    };
+    if light {
+        // The gills part the head from the body.
+        let gill = |t, q| on(t + 0.05 * (1.0 - q * q), body(t) * q);
+        let (one, other) = part(0.0, 0.2);
+        for n in 1..12 { one.push(gill(0.2, 1.0 - n as f64 / 6.0)); }
+        shape(closed(one, other));
+        let (one, other) = part(0.225, 1.0);
+        let back = closed(one, other);
+        for n in 1..12 { back.push(gill(0.225, n as f64 / 6.0 - 1.0)); }
+        shape(back);
+    } else {
+        let (one, other) = part(0.0, 1.0);
+        shape(closed(one, other));
+    }
+    // The two lobes of the tail, and the fins.
+    let fin = |t, s, long, out, wide| {
+        // `m` goes from one of its edges to the other.
+        let ray = |q, m| on(t + long * q, s + out * q + m * wide * (q.powf(1.3) * TAU / 2.0).sin().max(0.0));
+        let edge = |m| (0..=14).iter().map(|k| ray(k as f64 / 14.0, m)).collect::<Vec>();
+        shape(closed(edge(1.0), edge(-1.0)));
+        if !light {
+            for m in [-0.4, 0.0, 0.4] { thin((1..=12).iter().map(|k| ray(k as f64 / 14.0, m)).collect::<Vec>(), 0.4); }
+        }
+    };
+    fin(0.99, 0.02, 0.36, 0.2, 0.075);
+    fin(0.99, -0.02, 0.36, -0.2, 0.075);
+    for side in [1.0, -1.0] {
+        fin(0.3, side * 0.29, 0.2, side * 0.24, 0.065);
+        fin(0.64, side * 0.17, 0.12, side * 0.13, 0.04);
+    }
+    if light { return; }
+    // Scales, the gills and the eyes.
+    for row in 0..8 {
+        let t = 0.32 + 0.075 * row as f64;
+        for k in -2..=2 {
+            let s = (k as f64 + 0.5 * (row % 2) as f64) * 0.115;
+            if s.abs() + 0.05 > body(t) { continue; }
+            thin((0..=6).iter().map(|n| { let q = n as f64 / 3.0 - 1.0; on(t + 0.05 * (1.0 - q * q), s + 0.057 * q) }).collect::<Vec>(), 0.5);
+        }
+    }
+    thin((0..=8).iter().map(|n| { let q = n as f64 / 4.0 - 1.0; on(0.2 + 0.05 * (1.0 - q * q), 0.24 * q) }).collect::<Vec>(), 0.8);
+    for side in [1.0, -1.0] { c.polygon(ring(on(0.1, side * 0.13), r * 0.03, 10, 0.0), #{ fill: color }); }
+}

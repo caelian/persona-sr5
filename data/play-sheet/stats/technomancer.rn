@@ -1,7 +1,7 @@
 // A sigil of code: two brackets, code between them, Edge at the core.
 
-use crate::pen::{letters, mix, polar, tracked};
-use crate::stats::{cornered, field, mirrored, places, ring, size, slab, special, stat, titled, DARK, EIGHTH, INK, WHITE};
+use crate::pen::{letters, mix, polar, ring, tracked};
+use crate::stats::{cornered, field, mirrored, places, size, slab, special, stat, titled, DARK, EIGHTH, INK, WHITE};
 
 const CORE = (0.0, 104.0);
 const DEGREE = 0.017453292519943295;

@@ -1,10 +1,9 @@
 // The attributes: a picture of the trade, in which each of them has its place.
 
-use crate::{art, stats};
+use crate::stats;
 
-// Returns the block that the artwork grows out of.
+// Returns where it ends.
 pub fn draw(c, sheet, form, top) {
-    let middle = sheet.place.width / 2.0;
-    c.moved(middle, top, || (sheet.trade.stats)(c, stats::of(sheet, form)));
-    art::block(middle - 132.0, top - 2.0, middle + 132.0, top + stats::FOOT, 22.0)
+    c.moved(sheet.place.width / 2.0, top, || (sheet.trade.stats)(c, stats::of(sheet, form)));
+    top + stats::FOOT
 }

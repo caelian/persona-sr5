@@ -294,7 +294,7 @@ pub fn draw(c, sheet, chapters) {
 
 fn close(c, sheet, ground, filled) {
     if let Some(ground) = ground {
-        art::rising(c, sheet, ground, filled);
+        art::behind(c, sheet, ground, filled);
         page::close(c, sheet);
     }
 }

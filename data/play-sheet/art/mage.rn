@@ -1,0 +1,89 @@
+// A chart of the heavens: the scales of an astrolabe with a script on them, and signs among the stars.
+
+use crate::art::{apart, between, circle, coin, disc, distance, roomiest, whole};
+use crate::pen::{line, polar, TAU};
+
+pub fn draw(c, chance, w, h, color) {
+    // Great circles, whose centers lie off to the sides.
+    let bands = [];
+    let side = coin(chance);
+    for y in [between(chance, 0.05, 0.3), between(chance, 0.7, 0.95)] {
+        let at = (w / 2.0 + side * between(chance, 0.42, 0.6) * w, y * h);
+        let r = between(chance, 0.5, 0.62) * w;
+        side = -side;
+        bands.push((at, 0.62 * r, r));
+        scale(c, chance, at, r, color);
+    }
+    // The signs keep clear of these bands, and of each other.
+    let signs = [];
+    for _ in 0..7 {
+        let free = |at| {
+            let free = apart(at, signs).min(95.0);
+            for (middle, near, far) in bands {
+                let d = distance(middle, at);
+                free = free.min((near - d).max(d - far));
+            }
+            free
+        };
+        let (at, room) = roomiest(chance, 90, (0.06 * w, 0.08 * h), (0.94 * w, 0.92 * h), free);
+        if room < 36.0 { break; }
+        signs.push((at.0, at.1, room + 12.0));
+        sign(c, chance, at, room * 0.88, color);
+    }
+    for _ in 0..70 { disc(c, (chance.draw() * w, chance.draw() * h), between(chance, 0.4, 1.2), color); }
+}
+
+fn scale(c, chance, at, r, color) {
+    let inner = 0.62 * r;
+    for (far, width) in [(r, 1.6), (r - 5.0, 0.5), (r - 17.0, 0.8), (inner, 0.8), (inner - 4.0, 0.4)] { c.faded(90, || circle(c, at, far, color, width)); }
+    for k in 0..180 {
+        let a = TAU * k as f64 / 180.0;
+        let long = if k % 15 == 0 { 12.0 } else if k % 5 == 0 { 8.0 } else { 4.5 };
+        c.faded(90, || line(c, polar(at, r - 5.0, a), polar(at, r - 5.0 - long, a), color, 0.7));
+    }
+    // A smaller circle that lies askew on it, as the path of the sun does.
+    let off = polar(at, 0.2 * r, chance.draw() * TAU);
+    c.faded(55, || circle(c, off, 0.8 * r, color, 1.0));
+    let turn = chance.draw() * TAU;
+    for k in 0..12 {
+        let a = turn + TAU * k as f64 / 12.0;
+        c.faded(30, || line(c, polar(at, inner, a), polar(at, r - 17.0, a), color, 0.6));
+        c.faded(85, || rune(c, chance, |x, y| polar(at, r * 0.79 - 11.0 * y, a + TAU / 24.0 + 10.0 * x / r), color));
+    }
+}
+
+// A letter of no known script: a stave and a few cuts. `on` places a point of it, from -1 to 1 each way.
+fn rune(c, chance, on, color) {
+    let stave = [-0.5, 0.0, 0.5][whole(chance, 0, 2)];
+    line(c, on(stave, -1.0), on(stave, 1.0), color, 1.2);
+    for _ in 0..whole(chance, 1, 3) {
+        let (y, side) = ([-1.0, -0.4, 0.2, 0.6][whole(chance, 0, 3)], coin(chance));
+        line(c, on(stave, y), on(stave + side * 0.8, y + [-0.5, 0.0, 0.5][whole(chance, 0, 2)]), color, 1.2);
+    }
+}
+
+// Stars joined to a sign: a bent line, and a limb or two.
+fn sign(c, chance, at, r, color) {
+    let count = whole(chance, 4, 6);
+    let lean = chance.draw() * TAU;
+    let stars = (0..count).iter().map(|k| {
+        let (x, y) = ((k as f64 / (count - 1) as f64 * 2.0 - 1.0) * r, between(chance, -0.42, 0.42) * r);
+        (at.0 + x * lean.cos() - y * lean.sin(), at.1 + x * lean.sin() + y * lean.cos())
+    }).collect::<Vec>();
+    let joined = (1..count).iter().map(|k| (stars[k - 1], stars[k])).collect::<Vec>();
+    for n in 0..whole(chance, 1, 2) {
+        let root = stars[1 + n];
+        let tip = polar(root, r * between(chance, 0.4, 0.65), lean + if n == 0 { TAU / 2.0 } else { 0.0 });
+        stars.push(tip);
+        joined.push((root, tip));
+    }
+    for (a, b) in joined {
+        let long = distance(a, b);
+        let on = |s| (a.0 + (b.0 - a.0) * s / long, a.1 + (b.1 - a.1) * s / long);
+        if long > 24.0 { line(c, on(9.0), on(long - 9.0), color, 1.1); }
+    }
+    for p in stars {
+        let r = between(chance, 6.0, 12.0);
+        c.polygon((0..8).iter().map(|k| polar(p, if k % 2 == 0 { r } else { 0.22 * r }, TAU * k as f64 / 8.0)).collect::<Vec>(), #{ fill: color });
+    }
+}

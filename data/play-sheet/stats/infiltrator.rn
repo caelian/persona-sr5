@@ -1,7 +1,7 @@
 // Cloak and dagger, smoke and mirrors: nobody was here.
 
-use crate::pen::{letters, mix, tracked};
-use crate::stats::{cornered, cut, diamond, field, grown, metal, mirrored, named, oblong, part, places, ring, size, slab, stat, titled, whole, DARK, EIGHTH, INK, WHITE};
+use crate::pen::{letters, mix, ring, tracked};
+use crate::stats::{cornered, cut, diamond, field, grown, metal, mirrored, named, oblong, part, places, size, slab, stat, titled, whole, DARK, EIGHTH, INK, WHITE};
 
 pub fn draw(c, s) {
     let accent = s.accent;

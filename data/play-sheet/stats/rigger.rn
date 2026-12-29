@@ -1,7 +1,7 @@
 // A drone with eight rotors, seen from above.
 
-use crate::pen::{mix, polar};
-use crate::stats::{cord, cut, field, lit, mirrored, oblong, part, places, ring, size, slab, special, stacked, stat, whole, DARK, EIGHTH, INK};
+use crate::pen::{mix, polar, ring};
+use crate::stats::{cord, cut, field, lit, mirrored, oblong, part, places, size, slab, special, stacked, stat, whole, DARK, EIGHTH, INK};
 
 const ROTORS = [(62.0, 23.0), (109.5, 72.0), (62.0, 121.0), (109.5, 170.0)];
 
