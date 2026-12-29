@@ -216,23 +216,23 @@ fn check_points_need_priority() {
 #[test]
 fn check_skill_picks() {
     let rules = rules();
-    let extra = "[[skill]]\nid = \"skill/exotic-ranged-weapon\"\ndetail = \"Grapple gun\"\nrating = 2\n\n[[knowledge]]";
+    let extra = "[[skill]]\nid = \"skill/exotic-ranged-weapon\"\ndetail = \"weapon/grapple-gun\"\nrating = 2\n\n[[knowledge]]";
     assert_check(
         &rules,
         "[[knowledge]]",
         extra,
-        "(Grapple gun): listed twice",
+        "(weapon/grapple-gun): listed twice",
     );
     assert_check(
         &rules,
-        "detail = \"Grapple gun\"\n",
+        "detail = \"weapon/grapple-gun\"\n",
         "",
         "exotic-ranged-weapon`: needs a detail",
     );
     assert_check(
         &rules,
         "id = \"skill/pistols\"",
-        "id = \"skill/pistols\"\ndetail = \"Ares Predator\"",
+        "id = \"skill/pistols\"\ndetail = { custom = \"Ares Predator\" }",
         "(Ares Predator): takes no detail",
     );
     assert_check(
@@ -384,8 +384,8 @@ fn check_quality_picks() {
     assert_check(&rules, "\"agility\"\n", "\"edge\"\n", "cannot choose Edge");
     assert_check(
         &rules,
-        "detail = \"Pollen\"",
-        "attribute = \"body\"",
+        "id = \"quality/allergy\"",
+        "id = \"quality/allergy\"\nattribute = \"body\"",
         "allergy`: takes no attribute",
     );
     let twice = |id: &str, a: &str, b: &str| {
@@ -408,7 +408,10 @@ fn check_quality_picks() {
     let home = twice(
         "quality/home-ground",
         &category("digital-turf"),
-        &format!("{}\ndetail = \"Another host\"", category("digital-turf")),
+        &format!(
+            "{}\ndetail = {{ custom = \"Another host\" }}",
+            category("digital-turf")
+        ),
     );
     assert_check(
         &rules,
@@ -427,8 +430,8 @@ fn check_quality_picks() {
     let practice = |a: &str, b: &str| {
         let twice = twice(
             "quality/practice-practice-practice",
-            &format!("detail = \"{a}\""),
-            &format!("detail = \"{b}\""),
+            &format!("detail = {{ custom = \"{a}\" }}"),
+            &format!("detail = {{ custom = \"{b}\" }}"),
         );
         let text = PRIORITY.replacen(allergy, &twice, 1) + "\n[rules]\nbooks = [\"book/ht\"]\n";
         Character::from_toml(&text).unwrap().check(&rules).texts()
@@ -550,13 +553,13 @@ fn check_power_picks() {
         r#"{ id = "adept-power/astral-perception" }"#,
         r#"{ id = "adept-power/improved-reflexes", level = 3 }"#,
         r#"{ id = "adept-power/critical-strike", skill = "skill/blades" }"#,
-        r#"{ id = "adept-power/critical-strike", skill = "skill/exotic-melee-weapon", detail = "Whip" }"#,
+        r#"{ id = "adept-power/critical-strike", skill = "skill/exotic-melee-weapon", detail = "weapon/monofilament-whip" }"#,
         r#"{ id = "adept-power/enhanced-accuracy", skill = "skill/throwing-weapons" }"#,
         r#"{ id = "adept-power/improved-ability", skill = "skill/pistols", level = 1 }"#,
         r#"{ id = "adept-power/improved-physical-attribute", attribute = "body", level = 1 }"#,
         r#"{ id = "adept-power/improved-physical-attribute", attribute = "agility", level = 1 }"#,
         r#"{ id = "adept-power/improved-potential", limit = "physical", level = 1 }"#,
-        r#"{ id = "adept-power/improved-sense", detail = "Direction Sense" }"#,
+        r#"{ id = "adept-power/improved-sense", detail = "direction-sense" }"#,
         r#"{ id = "adept-power/elemental-strike", element = "element/fire" }"#,
         r#"{ id = "adept-power/elemental-strike", element = "element/cold" }"#,
         r#"{ id = "adept-power/toxic-strike", element = "element/radiation" }"#,
@@ -606,7 +609,7 @@ fn check_power_picks() {
             "needs a detail",
         ),
         (
-            r#"{ id = "adept-power/critical-strike", skill = "skill/blades", detail = "x" }"#,
+            r#"{ id = "adept-power/critical-strike", skill = "skill/blades", detail = { custom = "x" } }"#,
             "takes no detail",
         ),
         (
@@ -626,7 +629,7 @@ fn check_power_picks() {
             "needs a `limit`",
         ),
         (
-            r#"{ id = "adept-power/improved-sense", detail = " " }"#,
+            r#"{ id = "adept-power/improved-sense", detail = { custom = " " } }"#,
             "needs a `detail`",
         ),
     ];

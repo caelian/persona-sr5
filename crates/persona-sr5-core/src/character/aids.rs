@@ -36,8 +36,9 @@ impl Character {
         let own = self.gear.iter();
         let own = own.filter(|p| !p.stowed && p.vehicle(rules).is_none());
         self.quality_ids(rules).contains(quality)
-            || powers
-                .any(|p| p.pick.id == IMPROVED_SENSE && p.pick.detail.as_deref() == Some(sense))
+            || powers.any(|p| {
+                p.pick.id == IMPROVED_SENSE && p.pick.detail == Some(Picked::listed(sense))
+            })
             || own.flat_map(GearPick::all).any(|p| gear.contains(&&*p.id))
     }
 }

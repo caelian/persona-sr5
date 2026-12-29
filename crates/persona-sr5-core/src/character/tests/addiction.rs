@@ -11,7 +11,10 @@ fn addict(severity: &str, to: &str, more: &str) -> Character {
 }
 
 fn to(of: &str) -> String {
-    format!("detail = \"{of}\"")
+    match of.contains('/') {
+        true => format!("detail = \"{of}\""),
+        false => format!("detail = {{ custom = \"{of}\" }}"),
+    }
 }
 
 fn withdrawal(n: i32) -> Vec<(String, i32)> {

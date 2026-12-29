@@ -297,7 +297,10 @@ impl GearPick {
             _ => {}
         }
         let detail = self.names_detail(rules);
-        let named = self.detail.as_ref().map(|d| !d.trim().is_empty());
+        let named = self.detail.as_ref().map(|d| !d.stored().trim().is_empty());
+        if let Some(id) = unknown_detail(&self.listed_details(rules), self.detail.as_ref()) {
+            problems.push(tr!("unknown detail `{id}`", id));
+        }
         match named {
             Some(_) if !detail && gear.exotic_skill(rules).is_none() => {
                 problems.push(tr!("takes no detail").to_owned())

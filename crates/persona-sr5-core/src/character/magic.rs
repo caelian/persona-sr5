@@ -333,7 +333,7 @@ impl Character {
         let (IMPROVED_ABILITY, Some(id)) = (pick.id.as_str(), &pick.skill) else {
             return None;
         };
-        let rating = self.skill_rating(rules, id, pick.detail.as_deref());
+        let rating = self.skill_rating(rules, id, pick.detail.as_ref());
         Some((id, rating, rating.div_ceil(2)))
     }
 
@@ -672,7 +672,7 @@ pub(super) fn power_skill_problem(
     rules: &Rules,
     power: &AdeptPower,
     id: &str,
-    detail: Option<&str>,
+    detail: Option<&Picked>,
 ) -> Option<String> {
     let Some(skill) = rules.skills.iter().find(|s| s.id == id) else {
         return Some(tr!("unknown skill `{id}`", id));

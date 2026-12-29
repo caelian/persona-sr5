@@ -337,7 +337,7 @@ mod tests {
     fn things_are_where_they_are_needed() {
         let (rules, character) = with_gear(
             r#"gear = [
-                { id = "identity/fake-sin", rating = 4, detail = "Jane Doe" },
+                { id = "identity/fake-sin", rating = 4, detail = { custom = "Jane Doe" } },
                 { id = "drug/jazz", quantity = 3 },
                 { id = "ammo/apds", quantity = 2, class = "assault-rifles" },
                 { id = "tool/crowbar" },

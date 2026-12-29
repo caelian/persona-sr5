@@ -140,9 +140,9 @@ fn a_dead_sin_comes_with_the_quality() {
     let problems = c.check(&rules).texts();
     assert_eq!(problems.len(), 5);
     assert!(problems.iter().all(|p| p.ends_with("needs a detail")));
-    c.gear[0].detail = Some("Jane Doe".into());
+    c.gear[0].detail = Some(Picked::custom("Jane Doe"));
     for part in &mut c.gear[0].with {
-        part.detail = Some("Firearms".into());
+        part.detail = Some(Picked::listed("firearms"));
     }
     assert_eq!(c.check(&rules).texts(), Vec::<String>::new());
 

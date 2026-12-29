@@ -92,13 +92,13 @@ pub fn skill_range(
     rules: &Rules,
     c: &Character,
     skill: &Skill,
-    detail: Option<&str>,
+    detail: Option<&Picked>,
 ) -> RangeInclusive<u8> {
     let mut min = skill_floor(rules, c, skill);
     if let Some(career) = &c.career {
         let bought = |rating| Advance::Skill {
             id: skill.id.clone(),
-            detail: detail.map(str::to_owned),
+            detail: detail.cloned(),
             rating,
         };
         let rating = c.skill_rating(rules, &skill.id, detail);
@@ -115,7 +115,7 @@ pub fn edit_skill(
     rules: &Rules,
     c: &mut Character,
     id: &str,
-    detail: Option<&str>,
+    detail: Option<&Picked>,
     floor: u8,
     change: impl FnOnce(&mut SkillPick),
 ) {
@@ -134,20 +134,20 @@ fn edit_listed(
     rules: &Rules,
     character: &mut Character,
     id: &str,
-    detail: Option<&str>,
+    detail: Option<&Picked>,
     floor: u8,
     change: impl FnOnce(&mut SkillPick),
 ) {
     let skills = &mut character.skills;
     let i = match skills
         .iter()
-        .position(|p| p.id == id && p.detail.as_deref() == detail)
+        .position(|p| p.id == id && p.detail.as_ref() == detail)
     {
         Some(i) => i,
         None => {
             skills.push(SkillPick {
                 id: id.to_string(),
-                detail: detail.map(str::to_string),
+                detail: detail.cloned(),
                 rating: floor,
                 ..SkillPick::default()
             });

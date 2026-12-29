@@ -196,7 +196,7 @@ fn a_reflex_recorder_is_for_one_physical_skill() {
     let rules = rules();
     let recorder = |skill: &str, detail: Option<&str>| GearPick {
         skill: Some(skill.into()),
-        detail: detail.map(Into::into),
+        detail: detail.map(Picked::listed),
         ..implant("bio/reflex-recorder", 0)
     };
     let mut c = with(&[]);
@@ -218,7 +218,10 @@ fn a_reflex_recorder_is_for_one_physical_skill() {
             "gear `bio/reflex-recorder`: only one goes in"
         ]
     );
-    c.gear = vec![recorder("skill/exotic-melee-weapon", Some("Whip"))];
+    c.gear = vec![recorder(
+        "skill/exotic-melee-weapon",
+        Some("weapon/monofilament-whip"),
+    )];
     assert_eq!(c.check(&rules).texts(), Vec::<String>::new());
 }
 

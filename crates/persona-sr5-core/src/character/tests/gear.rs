@@ -37,8 +37,8 @@ fn gear_costs_and_availability() {
     // The sim module is included (ruling).
     let forbidden = Some(Legality::Forbidden);
     assert_eq!(link("device/hot-sim-module"), (1250, 10, forbidden));
-    let license = "[[gear]]\nid = \"identity/fake-sin\"\nrating = 2\ndetail = \"A\"\nquantity = 2\n\
-        [[gear.with]]\nid = \"identity/fake-license\"\nrating = 4\ndetail = \"Pistol\"";
+    let license = "[[gear]]\nid = \"identity/fake-sin\"\nrating = 2\ndetail = { custom = \"A\" }\nquantity = 2\n\
+        [[gear.with]]\nid = \"identity/fake-license\"\nrating = 4\ndetail = { custom = \"Pistol\" }";
     assert_eq!(of(license), (11_600, 6, forbidden));
 }
 
@@ -77,7 +77,7 @@ fn gear_pick_problems() {
             "gear `software/datasoft`: needs a detail",
         ),
         (
-            "id = \"device/trodes\"\ndetail = \"x\"",
+            "id = \"device/trodes\"\ndetail = { custom = \"x\" }",
             "gear `device/trodes`: takes no detail",
         ),
         (

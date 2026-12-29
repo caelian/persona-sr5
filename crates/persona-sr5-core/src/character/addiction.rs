@@ -29,7 +29,8 @@ impl Habit<'_> {
 impl QualityPick {
     /// The kind of the addiction.
     pub fn depends(&self, rules: &Rules) -> Option<Dependency> {
-        let known = self.detail.as_deref().and_then(|of| addiction(rules, of));
+        let known = self.detail.as_ref().and_then(Picked::id);
+        let known = known.and_then(|of| addiction(rules, of));
         known.and_then(|a| a.kind).or(self.dependency)
     }
 }
@@ -55,10 +56,12 @@ impl Character {
     /// The addiction, if the quality is one.
     pub fn addiction<'a>(&self, rules: &Rules, pick: &'a QualityPick) -> Option<Habit<'a>> {
         let quality = rules.qualities.iter().find(|q| q.id == pick.id)?;
+        let listed = pick.detail.as_ref().and_then(Picked::id);
         chooses_dependency(&quality.effects).then(|| Habit {
             pick: Some(pick),
             kind: pick.depends(rules),
-            ..self.habit(rules, pick.detail.as_deref().unwrap_or_default())
+            of: pick.detail.as_ref().map_or("", Picked::stored),
+            ..self.habit(rules, listed.unwrap_or_default())
         })
     }
 

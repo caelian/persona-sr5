@@ -7,7 +7,7 @@ use serde::de::DeserializeOwned;
 use super::*;
 use crate::character::{GearPick, Level, Picked, Priority};
 use crate::language::Language;
-use crate::names::listed_specialization;
+use crate::names::{DETAIL_LISTS, listed_specialization};
 
 /// A defect in the data; `file` is relative to the data directory.
 #[derive(Debug)]
@@ -317,8 +317,28 @@ impl Rules {
             .any(|text| named(&text.name))
     }
 
+    /// What a file meant by the text of a detail of the entry `of`: one of the `listed` ids, by
+    /// id or name in any language, or the player's own.
+    pub(crate) fn detail_meant(&self, of: (&str, &str), listed: &[&str], text: &str) -> Picked {
+        let named = |id: &&&str| {
+            let mut lists = DETAIL_LISTS.into_iter();
+            lists.any(|list| self.is_named(list, id, text))
+                // The books name the skill for Goring Horns "Horns".
+                || self.quality_name_ends_in(id, text)
+        };
+        let id = listed.iter().find(|id| **id == text).copied();
+        let id = id.or_else(|| {
+            let part = self.part_named(of.0, of.1, text);
+            part.filter(|id| listed.contains(id))
+        });
+        match id.or_else(|| listed.iter().find(named).copied()) {
+            Some(id) => Picked::listed(id),
+            None => Picked::custom(text),
+        }
+    }
+
     /// Whether the quality's name ends in `words` in any language.
-    pub(crate) fn quality_name_ends_in(&self, id: &str, words: &str) -> bool {
+    fn quality_name_ends_in(&self, id: &str, words: &str) -> bool {
         let words = words.trim().to_lowercase();
         let texts = self.texts.values();
         let mut names = texts.filter_map(|texts| texts.get("qualities")?.get(id));

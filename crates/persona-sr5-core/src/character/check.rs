@@ -318,6 +318,9 @@ impl Character {
                     },
                 );
             }
+            if let Some(id) = unknown_detail(&rules.exotic_uses(&pick.id), pick.detail.as_ref()) {
+                errors.add(Area::Skills, tr!("{name}: unknown detail `{id}`", name, id));
+            }
             for s in &pick.specializations {
                 if !skill.specializations.contains(s) {
                     errors.add(
@@ -580,6 +583,9 @@ impl Character {
                         );
                     }
                 }
+            }
+            if let Some(id) = pick.unknown_detail(rules) {
+                errors.add(area(), tr!("{name}: unknown detail `{id}`", name, id));
             }
             match (chooses_group(&quality.effects), &pick.group) {
                 (true, None) => errors.add(area(), tr!("{name}: needs a skill group", name)),
@@ -990,13 +996,23 @@ pub(super) fn power_problems(rules: &Rules, power: &AdeptPower, pick: &PowerPick
     };
     let physical = AttributeKind::Physical.attributes();
     let bad_attribute = pick.attribute.is_some_and(|a| !physical.contains(&a));
-    let blank = pick.skill.is_none() && pick.detail.as_deref().is_some_and(|d| d.trim().is_empty());
+    let blank = pick.skill.is_none()
+        && pick
+            .detail
+            .as_ref()
+            .is_some_and(|d| d.stored().trim().is_empty());
     let problem = if !only_wanted || bad_attribute || blank {
         Some(message.to_owned())
     } else {
         let skill = pick.skill.as_deref();
         skill
-            .and_then(|id| power_skill_problem(rules, power, id, pick.detail.as_deref()))
+            .and_then(|id| power_skill_problem(rules, power, id, pick.detail.as_ref()))
+            .or_else(|| {
+                Some(tr!(
+                    "unknown detail `{id}`",
+                    id = pick.unknown_detail(rules)?
+                ))
+            })
             .or_else(|| {
                 let id = pick.element.as_ref()?;
                 match rules.elements.iter().find(|e| e.id == *id) {

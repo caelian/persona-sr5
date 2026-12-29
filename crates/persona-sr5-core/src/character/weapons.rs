@@ -54,7 +54,7 @@ pub struct AttackValues<'a> {
     /// `None` without the skill where it can't be defaulted, and for what a launcher fires.
     pub pool: Option<DicePool<'a>>,
     /// What the character has the exotic skill of the weapon for; `None` also without it.
-    pub detail: Option<String>,
+    pub detail: Option<Picked>,
     /// Added to the weapon's own, `aim` aside.
     pub accuracy: i32,
     /// More with the smartgun system or laser sight in use.
@@ -362,14 +362,12 @@ impl Character {
     }
 
     /// The detail of the exotic skill that the weapon `pick` is used with: the one the pick
-    /// names, or else the one called like the weapon.
-    pub fn exotic_detail(&self, rules: &Rules, pick: &GearPick) -> Option<String> {
+    /// names, or else the one for the weapon.
+    pub fn exotic_detail(&self, rules: &Rules, pick: &GearPick) -> Option<Picked> {
         let known = self.skill_details(rules, pick.gear(rules)?.exotic_skill(rules)?);
-        let same = |d: &String| match &pick.detail {
-            Some(named) => d.trim().to_lowercase() == named.trim().to_lowercase(),
-            None => rules.is_named("gear", &pick.id, d),
-        };
-        known.into_iter().flatten().find(same)
+        let named = pick.detail.clone();
+        let named = named.unwrap_or_else(|| Picked::listed(&*pick.id));
+        known.into_iter().flatten().find(|d| *d == named)
     }
 
     /// The dice, Accuracy and damage with `weapon` of `pick`, which is part of `host`; by remote
@@ -390,7 +388,7 @@ impl Character {
         let mut attack = self.attack_with(
             rules,
             &weapon.skill,
-            detail.as_deref(),
+            detail.as_ref(),
             Some(weapon),
             striking,
         );
@@ -701,7 +699,7 @@ impl Character {
         &'a self,
         rules: &'a Rules,
         skill: &str,
-        detail: Option<&str>,
+        detail: Option<&Picked>,
         weapon: Option<&Weapon>,
         striking: Option<Striking>,
     ) -> AttackValues<'a> {
@@ -751,10 +749,9 @@ impl Character {
             let exotic = weapon.exotic_skill(rules);
             let known = exotic.map_or(Vec::new(), |s| self.skill_details(rules, s));
             let mut known = known.into_iter().flatten();
-            // The books name the skill for Goring Horns "Horns".
-            let detail = known.find(|d| rules.quality_name_ends_in(&quality.id, d));
+            let detail = known.find(|d| d.id() == Some(&quality.id));
             let skill = &weapon.skill;
-            let mut attack = self.attack_with(rules, skill, detail.as_deref(), Some(weapon), None);
+            let mut attack = self.attack_with(rules, skill, detail.as_ref(), Some(weapon), None);
             attack.detail = detail;
             self.load(rules, None, weapon, &mut attack);
             Some((quality, weapon, attack))

@@ -275,8 +275,10 @@ impl Wording<'_> {
         let mut details = Vec::new();
         for (field, value) in table {
             // Most labels have the choice in them.
-            let told = (value.is_str() || own_text(value).is_some())
-                && label.contains(&self.value(&inner, field, value));
+            let told = match own_text(value) {
+                Some(own) => label.contains(own),
+                None => value.is_str() && label.contains(&self.value(&inner, field, value)),
+            };
             if !told && !["id", "name"].contains(&&**field) {
                 self.details(&inner, field, value, &mut details);
             }
@@ -356,11 +358,19 @@ impl Wording<'_> {
                 return specialization_name(self.rules, id(entry), text);
             }
             ("entertainment", "detail", _) => return text.clone(),
-            (_, "detail", Some(("gear" | "with", entry))) => {
-                return choice_name(self.rules, "gear", id(entry), text);
-            }
-            (_, "detail", Some(("power", entry))) => {
-                return choice_name(self.rules, "adept-powers", id(entry), text);
+            (
+                _,
+                "detail",
+                Some((list @ ("gear" | "with" | "power" | "quality" | "skill"), entry)),
+            ) => {
+                let category = match list {
+                    "power" => "adept-powers",
+                    "quality" => "qualities",
+                    "skill" => "skills",
+                    _ => "gear",
+                };
+                let detail = Picked::listed(text.as_str());
+                return detail_name(self.rules, (category, id(entry)), &detail);
             }
             ("knowledge", "name", _) | (_, "knowledge", _) => "knowledge-skills",
             (_, "name" | "detail" | "custom-specializations", _) => {
@@ -402,7 +412,9 @@ impl Wording<'_> {
             return self.value(at, key, entry);
         };
         let label = match key {
-            "skill" => typed(entry).map(|p: SkillPick| skill_label(rules, &p.id, &p.detail)),
+            "skill" => {
+                typed(entry).map(|p: SkillPick| skill_label(rules, &p.id, p.detail.as_ref()))
+            }
             "knowledge" => table.get("name").map(|name| self.value(at, key, name)),
             "gear" | "with" => typed(entry).map(|p| gear_label(rules, &p)),
             "power" => typed(entry).map(|p| power_label(rules, &p)),

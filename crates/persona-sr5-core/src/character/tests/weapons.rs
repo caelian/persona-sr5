@@ -1,5 +1,4 @@
 use super::*;
-use crate::language::Language;
 
 /// Agility 4 and Strength 5, without qualities, with only this gear and a few skills at 3.
 fn with(gear: &str) -> Character {
@@ -499,33 +498,27 @@ fn an_exotic_weapon_goes_by_the_skill_it_names() {
         let attack = c.attack(&rules, pick, host, &gear.weapons[0]);
         (attack.detail, attack.pool.map(|pool| pool.total()))
     };
-    let learn = |c: &mut Character, detail: &str, rating: u8| {
+    let learn = |c: &mut Character, detail: &Picked, rating: u8| {
         c.skills.push(SkillPick {
             id: "skill/exotic-melee-weapon".into(),
             rating,
-            detail: Some(detail.into()),
+            detail: Some(detail.clone()),
             ..SkillPick::default()
         });
     };
     assert_eq!(used(&c), (None, None));
-    // One with another name counts only once it is chosen.
-    learn(&mut c, "Whips", 2);
+    // One for something else counts only once it is chosen.
+    let whips = Picked::custom("Monofilament whip");
+    learn(&mut c, &whips, 2);
     assert_eq!(used(&c), (None, None));
-    c.gear[0].detail = Some("Whips".into());
-    assert_eq!(used(&c), (Some("Whips".into()), Some(6)));
-    learn(&mut c, "monofilament whip", 3);
-    assert_eq!(used(&c), (Some("Whips".into()), Some(6)));
+    c.gear[0].detail = Some(whips.clone());
+    assert_eq!(used(&c), (Some(whips.clone()), Some(6)));
+    let own = Picked::listed("weapon/monofilament-whip");
+    learn(&mut c, &own, 3);
+    assert_eq!(used(&c), (Some(whips), Some(6)));
     c.gear[0].detail = None;
-    assert_eq!(used(&c), (Some("monofilament whip".into()), Some(7)));
+    assert_eq!(used(&c), (Some(own), Some(7)));
     // The chosen one is gone.
-    c.gear[0].detail = Some("Lasso".into());
+    c.gear[0].detail = Some(Picked::custom("Lasso"));
     assert_eq!(used(&c), (None, None));
-    // In whatever language the skill was learned or the app is.
-    c.gear[0].detail = None;
-    c.skills.pop();
-    assert_eq!(used(&c), (None, None));
-    learn(&mut c, "Monofilamentpeitsche", 3);
-    let german = (Some("Monofilamentpeitsche".into()), Some(7));
-    assert_eq!(used(&c), german);
-    assert_eq!(Language::German.during(|| used(&c)), german);
 }

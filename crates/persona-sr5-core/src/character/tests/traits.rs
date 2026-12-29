@@ -56,14 +56,14 @@ fn natural_weapons_attack() {
         )
     };
     assert_eq!(attacks(&born("minotaur", "")), [horns(None)]);
-    let trained = |detail| {
+    let trained = |detail: &str| {
         let skill = "[[skill]]\nid = \"skill/exotic-melee-weapon\"\nrating = 2\n";
-        born("minotaur", &format!("{skill}detail = \"{detail}\""))
+        born("minotaur", &format!("{skill}detail = {detail}"))
     };
-    for detail in ["Horns", "hörner"] {
-        assert_eq!(attacks(&trained(detail)), [horns(Some(6))], "{detail}");
-    }
-    assert_eq!(attacks(&trained("Whip")), [horns(None)]);
+    let named = trained("\"quality/goring-horns\"");
+    assert_eq!(attacks(&named), [horns(Some(6))]);
+    let own = trained("{ custom = \"Horns\" }");
+    assert_eq!(attacks(&own), [horns(None)]);
 }
 
 #[test]

@@ -1,3 +1,4 @@
+use super::details::*;
 use super::*;
 use persona_sr5_core::character::{Initiation, MagicalGroup, Stricture};
 use persona_sr5_core::rules::{SpellDuration, SpellType, Technique};
@@ -939,9 +940,7 @@ pub(super) fn bonus_text(rules: &Rules, bonus: &SourceBonus) -> (String, String)
             Stat::KickDamage => tr!("Kick damage").into(),
             stat => format!("{stat:?}"),
         },
-        (None, BonusTo::Skill(SkillKey::Active(id, detail))) => {
-            skill_label(rules, id, &detail.map(str::to_owned))
-        }
+        (None, BonusTo::Skill(SkillKey::Active(id, detail))) => skill_label(rules, id, *detail),
         (None, BonusTo::Skill(SkillKey::Knowledge(name))) => {
             picked_name(rules, "knowledge-skills", name)
         }
@@ -1276,7 +1275,7 @@ pub(super) fn all_power_choices(
             skill_options(rules, character, |s| power_allows_skill(power, s))
                 .into_iter()
                 .map(|(skill, detail)| {
-                    let label = skill_label(rules, &skill, &detail);
+                    let label = skill_label(rules, &skill, detail.as_ref());
                     let pick = PowerPick {
                         skill: Some(skill),
                         detail,
@@ -1325,16 +1324,19 @@ fn power_details(
     match power.choice {
         None => {}
         Some(PowerChoice::Detail) => {
-            body = body.child(text_line(tr!("Name").into(), text, cx));
-            body = body.children(power_names(rules, power, text, cx));
-            let typed = text.read(cx).value().trim().to_string();
-            if typed.is_empty() {
-                missing = Some(not_typed(tr!("Name")));
-            } else {
-                pick.detail = Some(power_detail(rules, power, &typed));
-                if !power_open(rules, character, power, &pick) {
-                    missing = Some(tr!("Already listed").into());
+            let options = power_options(rules, character, &pick);
+            let chosen = pick.detail.as_ref();
+            let lines = draft_detail(tr!("Name").into(), chosen, options, text, cx, |this, d| {
+                if let Some(draft) = &mut this.power_draft {
+                    draft.detail = d;
                 }
+            });
+            body = body.children(lines);
+            pick.detail = typed_detail(&pick.detail, &text.read(cx).value());
+            if pick.detail.is_none() {
+                missing = Some(not_typed(tr!("Name")));
+            } else if !power_open(rules, character, power, &pick) {
+                missing = Some(tr!("Already listed").into());
             }
         }
         Some(choice) => {
@@ -1423,37 +1425,14 @@ fn power_details(
     })
 }
 
-/// The names a power with a detail offers; choosing one types it.
-pub(super) fn power_names(
+/// The listed details of a power, by name.
+pub(super) fn power_options(
     rules: &Rules,
-    power: &AdeptPower,
-    text: &Entity<InputState>,
-    cx: &mut Context<Persona>,
-) -> Option<Div> {
-    let details = power.details.iter();
-    let names: Vec<_> = details
-        .map(|d| choice_name(rules, "adept-powers", &power.id, d))
-        .collect();
-    (!names.is_empty()).then(|| {
-        let names = names_menu(names, text, cx);
-        line(tr!("Usual names").into(), names, false, cx)
-    })
-}
-
-/// A menu whose names go into the text field.
-pub(super) fn names_menu(
-    names: Vec<String>,
-    text: &Entity<InputState>,
-    cx: &mut Context<Persona>,
-) -> impl IntoElement + use<> {
-    let items = names.into_iter().map(|name| {
-        let (text, typed) = (text.clone(), name.clone());
-        let set: MenuAction = Rc::new(move |_, window, cx| {
-            text.update(cx, |text, cx| text.set_value(typed.clone(), window, cx))
-        });
-        (name, set)
-    });
-    menu("draft-usual", tr!("Choose…").into(), items.collect(), cx)
+    character: &Character,
+    pick: &PowerPick,
+) -> Vec<(String, String)> {
+    let listed = pick.listed_details(rules);
+    detail_options(rules, character, ("adept-powers", &pick.id), &listed)
 }
 
 /// What the choice of a power is called.

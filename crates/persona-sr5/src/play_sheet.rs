@@ -407,7 +407,7 @@ mod tests {
             "id = \"drug/jazz\"",
             "id = \"medical/stim-patch\"\nrating = 2",
             "id = \"tool/crowbar\"",
-            "id = \"identity/fake-sin\"\nrating = 4\ndetail = \"Jane\"\nwith = [{ id = \"identity/fake-license\", rating = 3, detail = \"firearms\" }]",
+            "id = \"identity/fake-sin\"\nrating = 4\ndetail = { custom = \"Jane\" }\nwith = [{ id = \"identity/fake-license\", rating = 3, detail = \"firearms\" }]",
         ] {
             character.gear.push(toml::from_str(device).unwrap());
         }

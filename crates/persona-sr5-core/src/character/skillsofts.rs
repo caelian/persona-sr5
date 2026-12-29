@@ -89,10 +89,10 @@ impl Character {
         &self,
         rules: &Rules,
         skill: &str,
-        detail: Option<&str>,
+        detail: Option<&Picked>,
     ) -> Option<(&GearPick, &GearPick)> {
         let softs = self.activesofts(rules).into_iter();
-        let of = |p: &&GearPick| p.skill.as_deref() == Some(skill) && p.detail.as_deref() == detail;
+        let of = |p: &&GearPick| p.skill.as_deref() == Some(skill) && p.detail.as_ref() == detail;
         let soft = softs.filter(of).max_by_key(|p| p.rating)?;
         Some((soft, self.wires_for(rules, soft)?))
     }

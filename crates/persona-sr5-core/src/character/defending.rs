@@ -23,7 +23,7 @@ pub enum DefenseWay<'a> {
     Parry {
         weapon: &'a GearPick,
         skill: &'a str,
-        detail: Option<String>,
+        detail: Option<Picked>,
     },
     Full,
 }
@@ -38,11 +38,11 @@ impl DefenseWay<'_> {
     }
 
     /// The skill that is added, with its detail.
-    pub fn skill(&self) -> Option<(&str, Option<&str>)> {
+    pub fn skill(&self) -> Option<(&str, Option<&Picked>)> {
         match self {
             DefenseWay::Dodge => Some((DODGING, None)),
             DefenseWay::Block => Some((BLOCKING, None)),
-            DefenseWay::Parry { skill, detail, .. } => Some((skill, detail.as_deref())),
+            DefenseWay::Parry { skill, detail, .. } => Some((skill, detail.as_ref())),
             DefenseWay::Full => None,
         }
     }

@@ -1019,7 +1019,7 @@ fn defenses(rules: &Rules, character: &Character) -> Vec<Test> {
     let mut all: Vec<(Test, u8, Vec<String>)> = Vec::new();
     for Defending { way, pool, limit } in character.ways_to_defend(rules) {
         let skill = way.skill();
-        let skill = skill.map(|(id, detail)| skill_label(rules, id, &detail.map(str::to_owned)));
+        let skill = skill.map(|(id, detail)| skill_label(rules, id, detail));
         let test = Test {
             label: match way {
                 DefenseWay::Dodge => tr!("Dodge").into(),
@@ -1270,7 +1270,7 @@ fn skills(rules: &Rules, character: &Character, trained: bool) -> Vec<Group<Skil
         let mut entries: Vec<_> = of
             .map(|s| {
                 let soft = s.pool.skillsoft();
-                let rating = character.skill_rating(rules, &s.skill.id, s.detail.as_deref());
+                let rating = character.skill_rating(rules, &s.skill.id, s.detail.as_ref());
                 Skill {
                     id: s.skill.id.trim_start_matches("skill/").into(),
                     name: s.name.clone(),
@@ -1319,7 +1319,7 @@ fn knowledge(rules: &Rules, character: &Character) -> Vec<Group<Knowledge>> {
     let softs = character.skillsoft_knowledge(rules).into_iter();
     let softs = softs.map(|soft| {
         let skill = soft.skill.as_ref();
-        let name = skill.map(|id| skill_label(rules, id, &soft.detail));
+        let name = skill.map(|id| skill_label(rules, id, soft.detail.as_ref()));
         Knowledge {
             name: name.or(gear_detail(rules, soft)).unwrap_or_default(),
             rating: soft.rating,
@@ -1373,7 +1373,8 @@ fn qualities(rules: &Rules, character: &Character, kind: QualityKind) -> Vec<Qua
         let detail = pick.detail.iter().filter(|_| habit.is_none());
         let skill = pick.skill.iter().map(|s| display_name(rules, "skills", s));
         let choices = (!parts.is_empty()).then_some(parts).into_iter();
-        let choices = choices.chain(detail.cloned()).chain(skill);
+        let detail = detail.map(|d| detail_name(rules, ("qualities", &pick.id), d));
+        let choices = choices.chain(detail).chain(skill);
         let choices = choices.chain(
             pick.knowledge
                 .iter()

@@ -670,11 +670,11 @@ fn values(rules: &Rules, c: &Character) -> Value {
         c.skill_details(rules, skill)
             .into_iter()
             .filter_map(|detail| {
-                let key = SkillKey::Active(&skill.id, detail.as_deref());
+                let key = SkillKey::Active(&skill.id, detail.as_ref());
                 let rating = c.rating_of(rules, key);
-                let pool = c.dice_pool(rules, &skill.id, detail.as_deref())?;
+                let pool = c.dice_pool(rules, &skill.id, detail.as_ref())?;
                 (rating > 0 || pool.skillsoft().is_some()).then(|| {
-                    let name = skill_label(rules, &skill.id, &detail);
+                    let name = skill_label(rules, &skill.id, detail.as_ref());
                     json!({
                         "skill": name,
                         "rating": rating,
@@ -987,7 +987,7 @@ fn values(rules: &Rules, c: &Character) -> Value {
     let softs = c.skillsoft_knowledge(rules).into_iter().map(|p| {
         json!({
             "soft": gear_label(rules, p),
-            "detail": p.detail,
+            "detail": gear_detail(rules, p),
             "rating": p.rating,
             "dice": c.knowledge_soft_pool(rules, p).map(|pool| pool_value(rules, &pool)),
         })

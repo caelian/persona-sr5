@@ -1,7 +1,8 @@
 use super::*;
 
+use super::details::*;
 use super::drugs::{drug_lines, habit_text, phase_title, phases};
-use super::magic::{all_power_choices, lowest_power, names_menu, power_names};
+use super::magic::{all_power_choices, lowest_power, power_options};
 use persona_sr5_core::character::WeaponModification;
 use persona_sr5_core::edit::gear::*;
 use persona_sr5_core::names::counted as count_of;
@@ -768,20 +769,12 @@ fn row(
     if pick.names_detail(rules) {
         let detail = gear_detail(rules, pick).unwrap_or(tr!("Choose…").into());
         let place = at();
-        let set = move |c: &mut Character, text| edit_at(c, &place, |p| p.detail = Some(text));
-        let button = format!("{id}-detail");
-        choices = choices.child(match suggestions(rules, character, &pick.id, set.clone()) {
-            Some(items) => menu(button, detail, items, cx),
-            None => {
-                let rename = ask_detail(rules, &pick.id, set);
-                Button::new(SharedString::from(button))
-                    .label(detail)
-                    .small()
-                    .compact()
-                    .on_click(cx.listener(move |this, _, window, cx| rename(this, window, cx)))
-                    .into_any_element()
-            }
-        });
+        let set = move |_: &Rules, c: &mut Character, detail: Picked| {
+            edit_at(c, &place, |p| p.detail = Some(detail))
+        };
+        let title = tr!("{item}: name", item = display_name(rules, "gear", &pick.id));
+        let items = detail_items(title, gear_details(rules, character, pick), set);
+        choices = choices.child(detail_button(format!("{id}-detail"), detail, items, cx));
     }
     if let Some(gear) = gear {
         if let Some(limb) = gear.limb.filter(|l| l.place.is_sided()) {
@@ -1632,10 +1625,11 @@ fn finished(
         return with_typed_power(rules, pick, text);
     }
     if pick.names_detail(rules) {
-        return match text {
-            "" => Err(not_typed(tr!("Name"))),
-            _ => Ok(with_detail(pick, text.into())),
-        };
+        let detail = typed_detail(&pick.detail, text);
+        return Ok(GearPick {
+            detail: Some(detail.ok_or_else(|| not_typed(tr!("Name")))?),
+            ..pick.clone()
+        });
     }
     let mut pick = pick.clone();
     if let Some(max) = gear.max_cost.filter(|_| !text.is_empty()) {
@@ -1662,11 +1656,10 @@ fn with_typed_power(rules: &Rules, pick: &GearPick, text: &str) -> Result<GearPi
     let mut pick = pick.clone();
     match held.choice {
         None => {}
-        Some(PowerChoice::Detail) if text.is_empty() => return Err(not_typed(tr!("Name"))),
         Some(PowerChoice::Detail) => {
-            let detail = Some(power_detail(rules, held, text));
+            let detail = typed_detail(&power.detail, text);
             pick.power = Some(PowerPick {
-                detail,
+                detail: Some(detail.ok_or_else(|| not_typed(tr!("Name")))?),
                 ..power.clone()
             });
         }
@@ -1938,7 +1931,11 @@ fn draft_choices(
         let mut skills: Vec<_> = skills
             .map(|s| {
                 let id = s.id.clone();
-                let set = draft_action(move |p| p.skill = Some(id.clone()));
+                let set = draft_action(move |p| {
+                    p.skill = Some(id.clone());
+                    // It was for the other skill.
+                    p.detail = None;
+                });
                 (display_name(rules, "skills", &s.id), set)
             })
             .collect();
@@ -1953,29 +1950,29 @@ fn draft_choices(
     let held = pick.power.as_ref();
     let held = held.and_then(|p| p.power(rules));
     let names_power = held.is_some_and(|p| p.choice == Some(PowerChoice::Detail));
-    let typed = if names_power || pick.names_detail(rules) {
-        Some(tr!("Name").to_string())
-    } else {
-        let range = |max| {
-            [gear.cost_at(pick.rating), max]
-                .map(nuyen)
-                .join(tr!(" to "))
-        };
-        gear.max_cost
-            .map(|max| tr!("Price for one, {range}", range = range(max)))
-    };
-    if let Some(label) = typed {
+    if let Some(power) = pick.power.as_ref().filter(|_| names_power) {
+        let options = power_options(rules, character, power);
+        let chosen = power.detail.as_ref();
+        let detail = draft_detail(tr!("Name").into(), chosen, options, text, cx, |this, d| {
+            let draft = this.gear_draft.as_mut();
+            if let Some(power) = draft.and_then(|p| p.power.as_mut()) {
+                power.detail = d;
+            }
+        });
+        lines.extend(detail);
+    } else if pick.names_detail(rules) {
+        let options = gear_details(rules, character, pick);
+        let chosen = pick.detail.as_ref();
+        let detail = draft_detail(tr!("Name").into(), chosen, options, text, cx, |this, d| {
+            if let Some(draft) = &mut this.gear_draft {
+                draft.detail = d;
+            }
+        });
+        lines.extend(detail);
+    } else if let Some(max) = gear.max_cost {
+        let range = [gear.cost_at(pick.rating), max].map(nuyen);
+        let label = tr!("Price for one, {range}", range = range.join(tr!(" to ")));
         lines.push(text_line(label, text, cx));
-    }
-    lines.extend(held.and_then(|p| power_names(rules, p, text, cx)));
-    let usual = usual_names(rules, character, gear);
-    if !usual.is_empty() {
-        let usual = names_menu(usual, text, cx);
-        let title = match gear.choice {
-            Some(GearChoice::Spell(_)) => tr!("Spells"),
-            _ => tr!("Usual names"),
-        };
-        lines.push(line(title.into(), usual, false, cx));
     }
     if takes_quantity(rules, pick, host) && !bought_singly(gear) {
         let range = near(pick.quantity, [1, u8::MAX]);
@@ -2076,13 +2073,13 @@ fn edit_draft(this: &mut Persona, cx: &mut Context<Persona>, change: impl FnOnce
 }
 
 /// What the character has the exotic skill of the weapon for.
-fn exotic_skills(rules: &Rules, character: &Character, gear: &Gear) -> Vec<(String, String)> {
+fn exotic_skills(rules: &Rules, character: &Character, gear: &Gear) -> Vec<(String, Picked)> {
     let skill = gear.exotic_skill(rules);
     let known = skill.map_or(Vec::new(), |s| character.skill_details(rules, s));
     let known = known.into_iter().flatten();
-    // Mostly the weapon's own name.
+    let of = ("skills", skill.map_or("", |s| &s.id));
     known
-        .map(|detail| (display_name(rules, "gear", &detail), detail))
+        .map(|detail| (detail_name(rules, of, &detail), detail))
         .collect()
 }
 
@@ -2090,82 +2087,14 @@ fn exotic_skills(rules: &Rules, character: &Character, gear: &Gear) -> Vec<(Stri
 fn exotic_title(rules: &Rules, character: &Character, pick: &GearPick) -> String {
     let used = character.exotic_detail(rules, pick);
     used.map_or(tr!("Untrained").into(), |detail| {
-        display_name(rules, "gear", &detail)
+        detail_name(rules, ("gear", &pick.id), &detail)
     })
 }
 
-fn with_detail(pick: &GearPick, text: String) -> GearPick {
-    GearPick {
-        detail: Some(text),
-        ..pick.clone()
-    }
-}
-
-/// Asks for the detail of the item `id` and hands it to `set`.
-fn ask_detail(
-    rules: &Rules,
-    id: &str,
-    set: impl Fn(&mut Character, String) + 'static,
-) -> MenuAction {
-    let title = tr!("{item}: name", item = display_name(rules, "gear", id));
-    ask_action(title, move |_, c, text| set(c, text))
-}
-
-fn usual_names(rules: &Rules, character: &Character, gear: &Gear) -> Vec<String> {
-    let skills = |languages: bool| {
-        let listed = rules.knowledge_skills.iter();
-        let listed = listed.filter(|k| (k.kind == KnowledgeKind::Language) == languages);
-        let names = listed.map(|k| display_name(rules, "knowledge-skills", &k.id));
-        names.collect()
-    };
-    let mut names: Vec<_> = match gear.choice {
-        Some(GearChoice::Knowledge) => skills(false),
-        Some(GearChoice::Language) => skills(true),
-        Some(GearChoice::Spell(category)) => {
-            let spells = rules.spells.iter().filter(|s| s.category == category);
-            let spells = spells.filter(|s| allowed(rules, character, "spells", &s.id));
-            spells
-                .map(|s| display_name(rules, "spells", &s.id))
-                .collect()
-        }
-        _ => {
-            let text = rules.text("gear", &gear.id);
-            let names = gear.suggestions.iter();
-            let names = names.filter_map(|s| text?.choices.get(s).cloned());
-            return names.collect();
-        }
-    };
-    names.sort_by_cached_key(|name| sort_key(name));
-    names
-}
-
-/// The usual details to choose from and a prompt for any other; `None` without any.
-fn suggestions(
-    rules: &Rules,
-    character: &Character,
-    id: &str,
-    set: impl Fn(&mut Character, String) + Clone + 'static,
-) -> Option<Vec<(String, MenuAction)>> {
-    let gear = rules.gear.iter().find(|g| g.id == id)?;
-    let mut items: Vec<_> = usual_names(rules, character, gear)
-        .iter()
-        .map(|name| {
-            let (set, text) = (set.clone(), name.clone());
-            let action = rules_action(move |_, c| set(c, text.clone()));
-            (name.clone(), action)
-        })
-        .collect();
-    if items.is_empty() {
-        return None;
-    }
-    // At the end of a long list nobody would see it.
-    let end = if items.len() < SEARCH_FROM {
-        items.len()
-    } else {
-        0
-    };
-    items.insert(end, (tr!("Custom…").into(), ask_detail(rules, id, set)));
-    Some(items)
+/// The listed details an item can have, by name.
+fn gear_details(rules: &Rules, character: &Character, pick: &GearPick) -> Vec<(String, String)> {
+    let listed = pick.listed_details(rules);
+    detail_options(rules, character, ("gear", &pick.id), &listed)
 }
 
 /// Only what names something, or has functions of its own; in a cyberlimb Capacity is the
@@ -2309,7 +2238,7 @@ mod tests {
         sin.rating = Some(4);
         assert_eq!(buy(&sin, " "), Err(not_typed("Name")));
         let bought = buy(&sin, " Jane Doe ").unwrap();
-        assert_eq!(bought, with_detail(&sin, "Jane Doe".into()));
+        assert_eq!(bought.detail, Some(Picked::custom("Jane Doe")));
         assert_eq!(bought.cost(&rules), 10_000);
 
         let mut kit = pick(&rules, "tool/kit");
@@ -2353,9 +2282,13 @@ mod tests {
         set_power(&rules, &mut focus, lowest("adept-power/improved-sense"));
         assert_eq!(buy(&focus, ""), Err(not_typed("Name")));
         let power = buy(&focus, "Thermographic").unwrap().power.unwrap();
-        assert_eq!(power.detail, Some("Thermographic".into()));
-        // A name the power offers stands for its effects.
-        let listed = buy(&focus, "Direction Sense").unwrap();
+        assert_eq!(power.detail, Some(Picked::custom("Thermographic")));
+        // Only a listed one has effects, also when own text sounds the same.
+        let own = buy(&focus, "Direction Sense").unwrap();
+        assert!(!effects_text(&rules, &own).contains("Navigation"));
+        let power = focus.power.as_mut().unwrap();
+        power.detail = Some(Picked::listed("direction-sense"));
+        let listed = buy(&focus, "typed before").unwrap();
         assert!(effects_text(&rules, &listed).ends_with(" · +2 dice Navigation"));
         let power = pick(&rules, "focus/power");
         assert_eq!(
@@ -2418,7 +2351,10 @@ mod tests {
         assert_eq!(open, "Doesn't work with Skillwires");
         recorder.skill = Some("skill/exotic-melee-weapon".into());
         assert_eq!(buy(&recorder, ""), Err(not_typed("Name")));
-        assert_eq!(buy(&recorder, "Whip").unwrap().detail, Some("Whip".into()));
+        let own = buy(&recorder, "Lasso").unwrap().detail;
+        assert_eq!(own, Some(Picked::custom("Lasso")));
+        let uses = gear_details(&rules, &c, &recorder);
+        assert!(uses.iter().any(|(_, id)| id == "weapon/monofilament-whip"));
 
         let reason = |c: &Character, id| barred(&rules, c, &pick(&rules, id));
         c.gear = vec![pick(&rules, "bio/cats-eyes"), pick(&rules, "bio/orthoskin")];
@@ -2456,20 +2392,16 @@ mod tests {
     fn usual_details_are_listed_with_custom() {
         let (rules, human) = rules_and_human();
         let labels = |id| {
-            let items = suggestions(&rules, &human, id, |_, _| {})?;
-            Some(
-                items
-                    .into_iter()
-                    .map(|(label, _)| label)
-                    .collect::<Vec<_>>(),
-            )
+            let options = gear_details(&rules, &human, &pick(&rules, id));
+            let items = detail_items("".into(), options, |_, _, _| {}).into_iter();
+            items.map(|(label, _)| label).collect::<Vec<_>>()
         };
-        let licences = labels("identity/fake-license").unwrap();
+        let licences = labels("identity/fake-license");
         assert_eq!(licences[..2], ["Custom…", "Possession of firearms"]);
         assert_eq!(licences.len(), 18);
-        assert!(labels("identity/fake-sin").is_none());
+        assert_eq!(labels("identity/fake-sin"), ["Custom…"]);
         // Softs offer the knowledge skills, or the languages.
-        let has = |id, name: &str| labels(id).unwrap().iter().any(|l| l == name);
+        let has = |id, name: &str| labels(id).iter().any(|l| l == name);
         assert!(
             has("software/knowsoft", "Magical Theory") && !has("software/knowsoft", "Sperethiel")
         );

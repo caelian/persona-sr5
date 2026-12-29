@@ -64,7 +64,7 @@ fn qualities_and_bioware_raise_the_cost() {
     let quality = |id: &str, more: &str| format!("{LOW}[[quality]]\nid = \"{id}\"\n{more}");
     let dependents = quality(
         "quality/dependents",
-        "detail = \"A\"\nparts.commitment = \"regular-inconvenience\"\n",
+        "detail = { custom = \"A\" }\nparts.commitment = \"regular-inconvenience\"\n",
     );
     assert_eq!(month(&rules, "metatype/human", &dependents), 2_400);
     assert_eq!(
@@ -339,7 +339,7 @@ fn levels_fatigue_and_response() {
     let allergy = |prevalence: &str, severity: &str| {
         let parts =
             format!("parts = {{ prevalence = \"{prevalence}\", severity = \"{severity}\" }}");
-        format!("[[quality]]\nid = \"quality/allergy\"\ndetail = \"A\"\n{parts}\n")
+        format!("[[quality]]\nid = \"quality/allergy\"\ndetail = {{ custom = \"A\" }}\n{parts}\n")
     };
     let sam = [
         home("lifestyle/street", "", &[]),
@@ -589,7 +589,7 @@ fn the_homes_hard_targets_prints() {
     ) + "detail = \"A\"\n"
         + &bought("entertainment/private-room")
         + &bought("entertainment/soy-processing-unit")
-        + "[[quality]]\nid = \"quality/sinner-layered\"\ndetail = \"A\"\nparts.sin = \"corporate\"\n";
+        + "[[quality]]\nid = \"quality/sinner-layered\"\ndetail = { custom = \"A\" }\nparts.sin = \"corporate\"\n";
     // Hard Targets p.140: a point for the second one.
     let team = home(
         "lifestyle/middle",
@@ -710,8 +710,7 @@ fn hard_targets_options() {
     );
     assert_eq!(problems(&gremlins), [""; 0]);
     assert_eq!(month_of(&rules, &gremlins), 1_400);
-    let sin =
-        "[[quality]]\nid = \"quality/sinner-layered\"\ndetail = \"A\"\nparts.sin = \"corporate\"\n";
+    let sin = "[[quality]]\nid = \"quality/sinner-layered\"\ndetail = { custom = \"A\" }\nparts.sin = \"corporate\"\n";
     for (picks, problem) in [
         (
             masters + sin,
