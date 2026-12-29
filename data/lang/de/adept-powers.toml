@@ -92,7 +92,7 @@ human-scale = "Menschliche Waage"
 name = "Todeskralle"
 source = { book = "book/sr5-de", page = 310 }
 notes = [
-    "Waffenlose Angriffe sind magisch: sie umgehen Immunität gegen Normale Waffen und wirken mit Astraler Wahrnehmung im Astralkampf",
+    "Freie Handlung: waffenlose Angriffe sind magisch: sie umgehen Immunität gegen Normale Waffen und wirken mit Astraler Wahrnehmung im Astralkampf",
 ]
 
 ["adept-power/kinesics"]
@@ -110,6 +110,9 @@ notes = [
 ["adept-power/missile-parry"]
 name = "Geschossparade"
 source = { book = "book/sr5-de", page = 309 }
+notes = [
+    "Unterbrechungshandlung, -5 Initiative",
+]
 
 ["adept-power/mystic-armor"]
 name = "Mystischer Panzer"

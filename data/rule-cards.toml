@@ -1,5 +1,5 @@
-# Rules in a few words, as cards of the play sheet (Core p.44-57, 158-196, 205-209, RG p.111-126,
-# GRW p.46-59, 163-196, 204-207, KF p.110-126).
+# Rules in a few words, as cards of the play sheet (Core p.44-57, 158-196, 205-209, 281-282,
+# 312-316, RG p.111-126, GRW p.46-59, 163-196, 204-207, 279-280, 312-315, KF p.110-126).
 # Their texts are in lang.
 
 [[rule-card]]
@@ -442,4 +442,70 @@ rows = [
     { id = "antenna" },
     { id = "door-lock" },
     { id = "window-motor" },
+]
+
+[[rule-card]]
+id = "rule-card/casting"
+section = "casting"
+rows = [
+    { id = "force", if = ["magic"] },
+    { id = "drain", if = ["magic"] },
+    { id = "sustain", if = ["magic"] },
+]
+
+[[rule-card]]
+id = "rule-card/astral-perception"
+section = "astral-space"
+rows = [
+    { id = "start", if = ["magic", { any = [{ magic-type = "magic-type/magician" }, { magic-type = "magic-type/aspected-magician" }, { adept-power = "adept-power/astral-perception" }] }] },
+    { id = "you-see", if = ["magic", { any = [{ magic-type = "magic-type/magician" }, { magic-type = "magic-type/aspected-magician" }, { adept-power = "adept-power/astral-perception" }] }] },
+    { id = "physical-tasks", if = ["magic", { any = [{ magic-type = "magic-type/magician" }, { magic-type = "magic-type/aspected-magician" }, { adept-power = "adept-power/astral-perception" }] }] },
+    { id = "beware", if = ["magic", { any = [{ magic-type = "magic-type/magician" }, { magic-type = "magic-type/aspected-magician" }, { adept-power = "adept-power/astral-perception" }] }] },
+]
+
+[[rule-card]]
+id = "rule-card/reading-auras"
+section = "astral-space"
+rows = [
+    { id = "test", if = ["magic", { any = [{ magic-type = "magic-type/magician" }, { magic-type = "magic-type/aspected-magician" }, { adept-power = "adept-power/astral-perception" }] }, { trained = "skill/assensing" }] },
+    { id = "one", if = ["magic", { any = [{ magic-type = "magic-type/magician" }, { magic-type = "magic-type/aspected-magician" }, { adept-power = "adept-power/astral-perception" }] }, { trained = "skill/assensing" }] },
+    { id = "two", if = ["magic", { any = [{ magic-type = "magic-type/magician" }, { magic-type = "magic-type/aspected-magician" }, { adept-power = "adept-power/astral-perception" }] }, { trained = "skill/assensing" }] },
+    { id = "three", if = ["magic", { any = [{ magic-type = "magic-type/magician" }, { magic-type = "magic-type/aspected-magician" }, { adept-power = "adept-power/astral-perception" }] }, { trained = "skill/assensing" }] },
+    { id = "four", if = ["magic", { any = [{ magic-type = "magic-type/magician" }, { magic-type = "magic-type/aspected-magician" }, { adept-power = "adept-power/astral-perception" }] }, { trained = "skill/assensing" }] },
+    { id = "five", if = ["magic", { any = [{ magic-type = "magic-type/magician" }, { magic-type = "magic-type/aspected-magician" }, { adept-power = "adept-power/astral-perception" }] }, { trained = "skill/assensing" }] },
+    { id = "untrained", if = ["magic", { any = [{ magic-type = "magic-type/magician" }, { magic-type = "magic-type/aspected-magician" }, { adept-power = "adept-power/astral-perception" }] }], unless = { trained = "skill/assensing" } },
+]
+
+[[rule-card]]
+id = "rule-card/mana-barriers"
+section = "astral-space"
+rows = [
+    { id = "press-through", if = ["magic", { any = [{ magic-type = "magic-type/magician" }, { magic-type = "magic-type/aspected-magician" }, { adept-power = "adept-power/astral-perception" }] }] },
+    { id = "break", if = ["magic", { any = [{ magic-type = "magic-type/magician" }, { magic-type = "magic-type/aspected-magician" }, { adept-power = "adept-power/astral-perception" }] }] },
+]
+
+[[rule-card]]
+id = "rule-card/astral-projection"
+section = "astral-space"
+rows = [
+    { id = "start", if = ["magic", { magic-type = "magic-type/magician" }] },
+    { id = "time", if = ["magic", { magic-type = "magic-type/magician" }] },
+    { id = "initiative", if = ["magic", { magic-type = "magic-type/magician" }] },
+    { id = "attributes", if = ["magic", { magic-type = "magic-type/magician" }] },
+    { id = "movement", if = ["magic", { magic-type = "magic-type/magician" }] },
+    { id = "spells", if = ["magic", { magic-type = "magic-type/magician" }] },
+    { id = "manifest", if = ["magic", { magic-type = "magic-type/magician" }] },
+]
+
+[[rule-card]]
+id = "rule-card/astral-combat"
+section = "astral-space"
+rows = [
+    { id = "attack", if = ["magic", { any = [{ magic-type = "magic-type/magician" }, { magic-type = "magic-type/aspected-magician" }, { adept-power = "adept-power/astral-perception" }] }, { trained = "skill/astral-combat" }] },
+    { id = "untrained", if = ["magic", { any = [{ magic-type = "magic-type/magician" }, { magic-type = "magic-type/aspected-magician" }, { adept-power = "adept-power/astral-perception" }] }], unless = { trained = "skill/astral-combat" } },
+    { id = "spells", if = ["magic", { any = [{ magic-type = "magic-type/magician" }, { magic-type = "magic-type/aspected-magician" }, { adept-power = "adept-power/astral-perception" }] }, "spells"], unless = { trained = "skill/astral-combat" } },
+    { id = "damage", if = ["magic", { any = [{ magic-type = "magic-type/magician" }, { magic-type = "magic-type/aspected-magician" }, { adept-power = "adept-power/astral-perception" }] }, { trained = "skill/astral-combat" }] },
+    { id = "weapon-focus", if = ["magic", { any = [{ magic-type = "magic-type/magician" }, { magic-type = "magic-type/aspected-magician" }, { adept-power = "adept-power/astral-perception" }] }, { trained = "skill/astral-combat" }, { gear = "focus/weapon" }] },
+    { id = "defense", if = ["magic", { any = [{ magic-type = "magic-type/magician" }, { magic-type = "magic-type/aspected-magician" }, { adept-power = "adept-power/astral-perception" }] }] },
+    { id = "with-a-body", if = ["magic", { any = [{ magic-type = "magic-type/magician" }, { magic-type = "magic-type/aspected-magician" }, { adept-power = "adept-power/astral-perception" }] }] },
 ]

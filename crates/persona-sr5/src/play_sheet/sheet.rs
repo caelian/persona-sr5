@@ -41,6 +41,8 @@ pub(super) struct Sheet {
     spell_codes: Vec<Line>,
     /// What to consider for the spells and preparations: by category, for all of them first.
     spell_rules: Vec<Group<Listed>>,
+    /// Of these the ones for spells of all categories: what their types and ranges mean.
+    casting_terms: Option<Listed>,
     rituals: Vec<Formula>,
     /// What their keywords mean.
     ritual_rules: Vec<Listed>,
@@ -259,8 +261,24 @@ struct Tradition {
 struct Formula {
     name: String,
     keywords: Option<String>,
+    /// Those that none of its rules is about.
+    other_keywords: Option<String>,
+    /// What its keywords, type and range mean, but for `Sheet::casting_terms`.
+    rules: Vec<String>,
     dice: Option<Dice>,
     source: Option<String>,
+}
+
+/// The codes of a spell in words.
+#[derive(Debug, Serialize)]
+struct SpellWords {
+    r#type: &'static str,
+    /// "Line of sight (Area)"
+    range: String,
+    damage: Option<String>,
+    duration: String,
+    /// "Force - 3"
+    drain: String,
 }
 
 /// A spell or preparation.
@@ -277,6 +295,7 @@ struct SpellFormula {
     duration: &'static str,
     /// "F - 3"
     drain: String,
+    words: SpellWords,
 }
 
 #[derive(Debug, Serialize)]
@@ -328,6 +347,8 @@ struct Power {
     listed: Listed,
     /// Power Points, or how it is paid for instead.
     cost: Option<String>,
+    /// Has to be used, others always work.
+    activated: bool,
     bonuses: Vec<String>,
 }
 
@@ -470,15 +491,29 @@ fn level_code() -> Code {
     tr!("L = Level")
 }
 
-/// "F + net hits P, AP -F"
-fn damage_code(spell: &Spell) -> Option<String> {
-    let force = code(force_code());
+/// "F + net hits P, AP -F"; `force` is how the Force is written.
+fn damage_code(spell: &Spell, force: &str) -> Option<String> {
     let damage = spell_damage(spell, force)?;
     Some(match spell_ap(spell, force) {
         Some(_) if spell.ignores_armor => tr!("{damage}, no armor", damage),
         Some(ap) => tr!("{damage}, AP {ap}", damage, ap),
         None => damage,
     })
+}
+
+fn spell_words(spell: &Spell, drain: i8) -> SpellWords {
+    let long = |code: Code| code.split_once(" = ").map_or(code, |(_, long)| long);
+    let range: Vec<_> = range_codes(spell).into_iter().map(long).collect();
+    SpellWords {
+        r#type: long(type_code(spell)),
+        range: match range[..] {
+            [from, area] => format!("{from} ({area})"),
+            _ => range.concat(),
+        },
+        damage: damage_code(spell, tr!("Force")),
+        duration: duration_text(spell.duration),
+        drain: level_text(tr!("Force"), drain),
+    }
 }
 
 /// What the codes of a column mean, each once.
@@ -538,6 +573,47 @@ fn rules_that(rules: &Rules, applies: impl Fn(&SpellRule) -> bool) -> Vec<Listed
         .collect()
 }
 
+/// "Direct: Against Body if Physical ..." of the rules that apply.
+fn told_rules(rules: &Rules, applies: impl Fn(&SpellRule) -> bool) -> Vec<String> {
+    let applying = rules.spell_rules.iter().filter(|rule| applies(rule));
+    let told = applying.map(|rule| {
+        let name = rule_name(rules, rule);
+        let text = notes(rules, "spell-rules", &rule.id).join("; ");
+        // One of a keyword with only some ranges, beside that of the keyword alone.
+        match rule.keyword.is_some() && !rule.ranges.is_empty() {
+            true => format!("{name}, {}: {text}", tr!("area")),
+            false => format!("{name}: {text}"),
+        }
+    });
+    told.collect()
+}
+
+fn casting_terms(rules: &Rules, spells: &[&Spell]) -> Option<Listed> {
+    let applies = |rule: &SpellRule| {
+        rule.category.is_none() && spells.iter().any(|spell| rule.applies_to(spell))
+    };
+    let first = rules.spell_rules.iter().find(|rule| applies(rule))?;
+    Some(Listed {
+        name: tr!("Terms").into(),
+        source: source(rules, "spell-rules", &first.id),
+        remarks: told_rules(rules, applies),
+    })
+}
+
+/// The keywords that no rule is about.
+fn other_keywords(
+    rules: &Rules,
+    keywords: &[String],
+    applies: impl Fn(&SpellRule) -> bool,
+) -> Option<String> {
+    let explained = |keyword: &String| {
+        let mut rules = rules.spell_rules.iter();
+        rules.any(|rule| applies(rule) && rule.explains(keyword))
+    };
+    let others: Vec<_> = keywords.iter().filter(|k| !explained(k)).cloned().collect();
+    keyword_text(rules, &others, applies)
+}
+
 fn listed(rules: &Rules, category: &str, id: &str) -> Listed {
     Listed {
         name: display_name(rules, category, id),
@@ -591,6 +667,12 @@ impl Sheet {
                             keywords: keyword_text(rules, &spell.keywords, |rule| {
                                 rule.applies_to(spell)
                             }),
+                            other_keywords: other_keywords(rules, &spell.keywords, |rule| {
+                                rule.applies_to(spell)
+                            }),
+                            rules: told_rules(rules, |rule| {
+                                rule.category.is_some() && rule.applies_to(spell)
+                            }),
                             dice: pool.as_ref().map(|pool| dice(rules, pool)),
                             source: source(rules, "spells", &f.id),
                         },
@@ -600,10 +682,11 @@ impl Sheet {
                             .map(code)
                             .collect::<Vec<_>>()
                             .join(" "),
-                        damage: damage_code(spell),
+                        damage: damage_code(spell, code(force_code())),
                         remarks: notes(rules, "spells", &f.id).to_vec(),
                         duration: code(duration_code(spell.duration)),
                         drain: level_text(code(force_code()), drain),
+                        words: spell_words(spell, drain),
                     })
                 });
                 group(category_title(category), entries.collect())
@@ -627,6 +710,12 @@ impl Sheet {
                 name: ritual_label(rules, pick),
                 keywords: ritual.and_then(|r| {
                     keyword_text(rules, &r.keywords, |rule| rule.applies_to_ritual(r))
+                }),
+                other_keywords: ritual.and_then(|r| {
+                    other_keywords(rules, &r.keywords, |rule| rule.applies_to_ritual(r))
+                }),
+                rules: ritual.map_or(Vec::new(), |r| {
+                    told_rules(rules, |rule| rule.applies_to_ritual(r))
                 }),
                 dice: pool.as_ref().map(|pool| dice(rules, pool)),
                 source: source(rules, "rituals", &pick.id),
@@ -738,6 +827,7 @@ impl Sheet {
             preparations: formulae("skill/alchemy", magic.map(|m| &m.preparations)),
             spell_codes: spell_codes(&cast),
             spell_rules: spell_rules(rules, &cast),
+            casting_terms: casting_terms(rules, &cast),
             rituals: rituals.collect(),
             ritual_rules: rules_that(rules, |rule| {
                 performed
@@ -1196,6 +1286,7 @@ fn powers(rules: &Rules, character: &Character) -> Vec<Power> {
                 (None, true) => Some(tr!("Free").into()),
                 _ => power_cost(rules, pick).map(decimal),
             },
+            activated: pick.power(rules).is_some_and(|p| p.activated),
             bonuses: bonuses.collect(),
         }
     });

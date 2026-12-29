@@ -92,7 +92,7 @@ human-scale = "Human Scale"
 name = "Killing Hands"
 source = { book = "book/sr5", page = 310 }
 notes = [
-    "Unarmed attacks are magical: they get past Immunity to Normal Weapons, and with Astral Perception work in astral combat",
+    "Free Action: unarmed attacks are magical: they get past Immunity to Normal Weapons, and with Astral Perception work in astral combat",
 ]
 
 ["adept-power/kinesics"]
@@ -110,6 +110,9 @@ notes = [
 ["adept-power/missile-parry"]
 name = "Missile Parry"
 source = { book = "book/sr5", page = 310 }
+notes = [
+    "Interrupt Action, -5 Initiative",
+]
 
 ["adept-power/mystic-armor"]
 name = "Mystic Armor"

@@ -1740,6 +1740,12 @@ pub(super) fn target_text(target: FormTarget) -> &'static str {
     }
 }
 
+/// Without the code in "Touch (T)".
+pub(super) fn rule_name(rules: &Rules, rule: &SpellRule) -> String {
+    let name = display_name(rules, "spell-rules", &rule.id);
+    name.split(" (").next().unwrap_or(&name).to_owned()
+}
+
 /// The keywords by the names of the rules that explain them and apply, as one may be called
 /// something else in another category; `None` without keywords.
 pub(super) fn keyword_text(
@@ -1750,10 +1756,7 @@ pub(super) fn keyword_text(
     let names = keywords.iter().map(|keyword| {
         let mut applying = rules.spell_rules.iter().filter(|rule| applies(rule));
         let rule = applying.find(|rule| rule.explains(keyword));
-        let name = rule.map(|rule| display_name(rules, "spell-rules", &rule.id));
-        // Without the code in "Touch (T)".
-        let name = name.and_then(|n| Some(n.split(" (").next()?.to_owned()));
-        name.unwrap_or_else(|| capitalized(keyword))
+        rule.map_or_else(|| capitalized(keyword), |rule| rule_name(rules, rule))
     });
     let names: Vec<_> = names.collect();
     (!names.is_empty()).then(|| names.join(", "))

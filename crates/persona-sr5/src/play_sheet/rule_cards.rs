@@ -1,11 +1,13 @@
 //! The rules of the data as cards of the play sheet, with the values of the character in them.
 
 use super::*;
-use persona_sr5_core::rules::{CardFact, CardSection, RuleCard, Weapon};
+use persona_sr5_core::rules::{CardFact, CardSection, RuleCard, SkillLimit, Weapon};
 use std::collections::BTreeMap;
 
 const FIRST_AID: &str = "skill/first-aid";
 const MEDICINE: &str = "skill/medicine";
+const ASSENSING: &str = "skill/assensing";
+const ASTRAL_COMBAT: &str = "skill/astral-combat";
 /// What helps to heal, but only at times.
 const HEALING: [&str; 3] = [
     "condition/healing",
@@ -28,6 +30,8 @@ pub(super) struct RuleCards {
     /// Called shots at parts of a body, and what they do.
     body_parts: Vec<Card>,
     body_effects: Vec<Card>,
+    casting: Vec<Card>,
+    astral_space: Vec<Card>,
 }
 
 #[derive(Debug, Serialize)]
@@ -72,6 +76,8 @@ impl RuleCards {
             attack_modifiers: cards(CardSection::AttackModifiers),
             body_parts: cards(CardSection::BodyParts),
             body_effects: cards(CardSection::BodyEffects),
+            casting: cards(CardSection::Casting),
+            astral_space: cards(CardSection::AstralSpace),
         }
     }
 }
@@ -107,10 +113,14 @@ impl Card {
             return None;
         }
         let id = card.id.trim_start_matches("rule-card/");
+        let of_skill = |skill| {
+            let pool = character.dice_pool(rules, skill, None);
+            pool.map_or(Vec::new(), |pool| left_out(rules, &pool.bonuses, &[]))
+        };
         let own = match id {
-            "first-aid" => character
-                .dice_pool(rules, FIRST_AID, None)
-                .map_or(Vec::new(), |pool| left_out(rules, &pool.bonuses, &[])),
+            "first-aid" => of_skill(FIRST_AID),
+            "reading-auras" => of_skill(ASSENSING),
+            "astral-combat" => of_skill(ASTRAL_COMBAT),
             "rest" => recovery(rules, character),
             _ => Vec::new(),
         };
@@ -168,13 +178,22 @@ fn values(rules: &Rules, character: &Character) -> BTreeMap<&'static str, String
     let value = |attribute| i32::from(character.attribute(rules, attribute));
     let test = |test| character.test_pool(rules, test).total().to_string();
     let mental = character.limit(rules, Limit::Mental).total();
-    let dice = |skill: &str| {
+    let astral = sheet::skill_limit(rules, character, SkillLimit::Astral);
+    let dice = |skill: &str, limit: &dyn Display| {
         let pool = character.dice_pool(rules, skill, None)?;
         let dice = pool.total();
-        Some(tr!("{dice} dice [{limit}]", dice, limit = mental))
+        Some(tr!("{dice} dice [{limit}]", dice, limit))
     };
-    let first_aid = dice(FIRST_AID);
-    let medicine = dice(MEDICINE).filter(|_| is_trained(rules, character, MEDICINE, None));
+    let own = |dice: Option<String>| dice.map_or(String::new(), |dice| format!(": {dice}"));
+    let [magic, charisma, intuition, logic] = [
+        Attribute::Magic,
+        Attribute::Charisma,
+        Attribute::Intuition,
+        Attribute::Logic,
+    ]
+    .map(value);
+    let first_aid = dice(FIRST_AID, &mental);
+    let medicine = dice(MEDICINE, &mental).filter(|_| is_trained(rules, character, MEDICINE, None));
     let rating = character.dice_pool(rules, FIRST_AID, None);
     let rating = rating.and_then(|pool| pool.skillsoft());
     let rating = rating.unwrap_or_else(|| character.skill_rating(rules, FIRST_AID, None).into());
@@ -188,6 +207,7 @@ fn values(rules: &Rules, character: &Character) -> BTreeMap<&'static str, String
         ))
     });
     let both = named.collect::<Vec<_>>().join(", ");
+    let derived = character.derived(rules);
     let body = value(Attribute::Body);
     let will = value(Attribute::Willpower);
     // Only the layout knows where a section is.
@@ -208,17 +228,31 @@ fn values(rules: &Rules, character: &Character) -> BTreeMap<&'static str, String
         ),
         ("stun-recovery", test(Test::StunRecovery)),
         ("physical-recovery", test(Test::PhysicalRecovery)),
-        ("overflow", character.derived(rules).overflow.to_string()),
-        (
-            "first-aid",
-            first_aid.map_or(String::new(), |dice| format!(": {dice}")),
-        ),
+        ("overflow", derived.overflow.to_string()),
+        ("first-aid", own(first_aid)),
         ("first-aid-rating", rating.to_string()),
         ("medicine", medicine.map_or(String::new(), yours)),
         (
             "stabilize",
             if both.is_empty() { both } else { yours(both) },
         ),
+        ("magic", magic.to_string()),
+        ("twice-magic", (magic * 2).to_string()),
+        ("manifest", (magic * 5).to_string()),
+        ("logic", logic.to_string()),
+        ("intuition", intuition.to_string()),
+        ("charisma", charisma.to_string()),
+        ("assensing", own(dice(ASSENSING, &astral))),
+        ("astral-combat", own(dice(ASTRAL_COMBAT, &astral))),
+        ("astral-defense", (intuition + logic).to_string()),
+        (
+            "astral-initiative",
+            derived
+                .astral_initiative
+                .map_or(String::new(), |i| initiative_text(&i)),
+        ),
+        ("press-through", (magic + charisma).to_string()),
+        ("astral-limit", astral),
         page("page:edge-and-healing"),
         page("page:adept-powers"),
         page("page:initiation"),
@@ -379,6 +413,37 @@ mod tests {
         assert_eq!(modes(&german).0, "SR5 S. 181, KF S. 120");
         // Mounted on a vehicle it is not at hand.
         assert_eq!(told(&more.actions, "complex", "Mounted Weapon"), None);
+    }
+
+    /// Core p.69: every magician perceives, only full ones project, adepts need the power.
+    #[test]
+    fn the_astral_plane_is_for_those_who_see_it() {
+        let (rules, mut character) = rules_and_human();
+        let mut shown = |kind: &str, magic: u8| {
+            character.magic = Some(toml::from_str(kind).unwrap());
+            character.attributes.insert(Attribute::Magic, magic);
+            RuleCards::of(&rules, &character).astral_space
+        };
+        assert!(shown("type = \"magic-type/adept\"", 4).is_empty());
+        let adept =
+            "type = \"magic-type/adept\"\npower = [{ id = \"adept-power/astral-perception\" }]";
+        assert_eq!(shown(adept, 4).len(), 4);
+        assert_eq!(shown("type = \"magic-type/aspected-magician\"", 4).len(), 4);
+        let mage = shown("type = \"magic-type/magician\"", 4);
+        assert_eq!(mage.len(), 5);
+        let time = told(&mage, "astral-projection", "Time").unwrap();
+        assert!(time.starts_with("At most 8 hours"), "{time}");
+        assert_eq!(told(&mage, "reading-auras", "Test"), None);
+
+        character.skills.push(SkillPick {
+            id: ASSENSING.into(),
+            rating: 3,
+            ..Default::default()
+        });
+        let cards = RuleCards::of(&rules, &character).astral_space;
+        let test = told(&cards, "reading-auras", "Test").unwrap();
+        assert!(test.starts_with("Assensing + INT [Astral]: "), "{test}");
+        assert_eq!(told(&cards, "reading-auras", "Without Assensing"), None);
     }
 
     /// `filled` leaves out what it does not know.
