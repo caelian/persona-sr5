@@ -16,6 +16,7 @@ embed-resource = "3.0.12"
 getrandom = "0.4"
 hyper = { version = "1", features = ["http1", "server"] }
 hyper-util = { version = "0.1", features = ["tokio"] }
+hayro = { version = "0.10.0", default-features = false }
 image = { version = "0.25", default-features = false, features = ["jpeg", "png"] }
 lopdf = { version = "=0.48.0", default-features = false }
 # The newest commit that passed all of its own checks; 0.15 is to replace it before a release.
@@ -35,4 +36,23 @@ tokio = "1"
 opt-level = 2
 
 [profile.dev.package.rustybuzz]
+opt-level = 2
+
+[profile.dev.package.lopdf]
+opt-level = 2
+
+# Only tests draw with these, and they would take minutes.
+[profile.dev.package.hayro]
+opt-level = 2
+
+[profile.dev.package.hayro-interpret]
+opt-level = 2
+
+[profile.dev.package.vello_common]
+opt-level = 2
+
+[profile.dev.package.vello_cpu]
+opt-level = 2
+
+[profile.dev.package.fearless_simd]
 opt-level = 2
