@@ -228,8 +228,7 @@ fn circle(c, theme, at, force) {
     let small = tracked("condensed", 7.4, theme.accent, 0.3);
     centered(c, at.0, at.1 - 9.3, c.tr("up to").to_uppercase(), small);
     centered(c, at.0, at.1 + 6.2, force, fitted(c, force, letters("condensed", 19.0, theme.ink), 24.0));
-    let title = c.tr("Force").to_uppercase();
-    centered(c, at.0, at.1 + 14.6, title, fitted(c, title, small, 31.0));
+    centered(c, at.0, at.1 + 14.6, shorter(c, c.tr("Force"), c.tr("F"), small, 24.0).to_uppercase(), small);
 }
 
 // What a service buys.
