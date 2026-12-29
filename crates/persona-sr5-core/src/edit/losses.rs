@@ -58,7 +58,7 @@ pub(crate) fn found_losses(rules: &Rules, before: &Character, after: &Character)
     let name = |category: &str, id: &str| display_name(rules, category, id);
     let mut lost = Vec::new();
 
-    let knows = |skill: &String| after.knowledge.iter().any(|k| k.name == *skill);
+    let knows = |skill: &Picked| after.knowledge.iter().any(|k| k.name == *skill);
     for old in &before.qualities {
         let quality = name("qualities", &old.id);
         let Some(new) = after.qualities.iter().find(|q| q.id == old.id) else {
@@ -333,7 +333,7 @@ mod tests {
             losses(&rules, c, &after)
         };
         c.knowledge.push(KnowledgePick {
-            name: "Law".into(),
+            name: Picked::listed("knowledge-skill/law"),
             kind: KnowledgeKind::Academic,
             rating: Some(4),
             ..Default::default()
@@ -341,7 +341,7 @@ mod tests {
         assert!(lost(&c, &|c| remove_knowledge(c, 0)).is_empty());
         c.qualities.push(QualityPick {
             id: "quality/aptitude".into(),
-            knowledge: Some("Law".into()),
+            knowledge: Some(Picked::listed("knowledge-skill/law")),
             ..Default::default()
         });
         assert_eq!(lost(&c, &|c| remove_knowledge(c, 0)), ["Aptitude"]);

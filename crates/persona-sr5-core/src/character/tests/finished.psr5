@@ -49,21 +49,21 @@ id = "skill/gunnery"
 rating = 4
 
 [[knowledge]]
-name = "English"
+name = "knowledge-skill/english"
 kind = "language"
 native = true
 [[knowledge]]
-name = "Bars"
+name = { custom = "Bars" }
 kind = "street"
 rating = 6
 points = 6
 [[knowledge]]
-name = "Law"
+name = "knowledge-skill/law"
 kind = "academic"
 rating = 6
 points = 6
 [[knowledge]]
-name = "Chess"
+name = { custom = "Chess" }
 kind = "interest"
 rating = 4
 points = 4

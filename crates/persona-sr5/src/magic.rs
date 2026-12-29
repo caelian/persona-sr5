@@ -942,7 +942,9 @@ pub(super) fn bonus_text(rules: &Rules, bonus: &SourceBonus) -> (String, String)
         (None, BonusTo::Skill(SkillKey::Active(id, detail))) => {
             skill_label(rules, id, &detail.map(str::to_owned))
         }
-        (None, BonusTo::Skill(SkillKey::Knowledge(name))) => (*name).to_owned(),
+        (None, BonusTo::Skill(SkillKey::Knowledge(name))) => {
+            picked_name(rules, "knowledge-skills", name)
+        }
         (None, BonusTo::Pool(pool)) => pool_name(rules, pool),
         (None, BonusTo::Situation) => tr!("Situational").into(),
     };

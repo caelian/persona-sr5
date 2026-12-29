@@ -98,14 +98,14 @@ fn creation_skill_limits() {
     assert!(!artisan("custom-specializations = [\"Pottery\"]").contains(&needs));
     assert_creation(
         &rules,
-        "name = \"Japanese\"\nkind = \"language\"\nrating = 6",
-        "name = \"Japanese\"\nkind = \"language\"\nrating = 7",
+        "name = \"knowledge-skill/japanese\"\nkind = \"language\"\nrating = 6",
+        "name = \"knowledge-skill/japanese\"\nkind = \"language\"\nrating = 7",
         "knowledge `Japanese`: above 6",
     );
     assert_creation(
         &rules,
-        "name = \"Japanese\"",
-        "name = \"Japanese\"\nspecializations = [\"Read/Write\", \"Speak\"]",
+        "name = \"knowledge-skill/japanese\"",
+        "name = \"knowledge-skill/japanese\"\nspecializations = [\"read-write\", \"speak\"]",
         "knowledge `Japanese`: only one specialization at creation",
     );
 }
@@ -451,10 +451,11 @@ fn uncouth_and_uneducated() {
     let karma = uneducated(computer);
     assert_eq!(karma.active_skills - brick, 12);
     assert_eq!(karma.specializations, 14 + 14);
-    let academic = "\n[[knowledge]]\nname = \"Chemistry\"\nkind = \"academic\"\nrating = 2\n";
+    let academic =
+        "\n[[knowledge]]\nname = \"knowledge-skill/chemistry\"\nkind = \"academic\"\nrating = 2\n";
     assert_eq!(uneducated(academic).knowledge, 6 + 6);
     // 7 Karma or a point for a knowledge specialization, here doubled.
-    let anatomy = format!("{academic}specializations = [\"Anatomy\"]\n");
+    let anatomy = format!("{academic}custom-specializations = [\"Anatomy\"]\n");
     let plain = with(BRICK, &anatomy, "quality/lucky")
         .karma(&rules)
         .specializations;
@@ -1676,17 +1677,22 @@ fn mastery_requirements() {
     assert!(!met(&needs, 1, &format!("{}{other}", arcana(4, ""))));
 
     let knows = |name: &str, rating: u8| {
-        format!("[[knowledge]]\nname = \"{name}\"\nkind = \"academic\"\nrating = {rating}\n")
+        format!("[[knowledge]]\nname = {name}\nkind = \"academic\"\nrating = {rating}\n")
     };
     let zoology = "{ knowledge-rating = { id = \"knowledge-skill/zoology\", min = [2] } }";
-    assert!(met(zoology, 1, &knows("Zoology", 2)));
-    assert!(met(zoology, 1, &knows("zoologie", 2)));
-    assert!(!met(zoology, 1, &knows("Zoology", 1)));
-    assert!(!met(zoology, 1, &knows("Botany", 6)));
+    assert!(met(zoology, 1, &knows("\"knowledge-skill/zoology\"", 2)));
+    // Own text is never looked up.
+    assert!(!met(zoology, 1, &knows("{ custom = \"Zoology\" }", 2)));
+    assert!(!met(zoology, 1, &knows("\"knowledge-skill/zoology\"", 1)));
+    assert!(!met(zoology, 1, &knows("{ custom = \"Botany\" }", 6)));
     assert!(met(zoology, 1, sioux));
     let academic = "{ academic-skills = { count = 2, min = 4 } }";
-    assert!(!met(academic, 1, &knows("Botany", 6)));
-    let two = format!("{}{}", knows("Botany", 6), knows("Zoology", 4));
+    assert!(!met(academic, 1, &knows("{ custom = \"Botany\" }", 6)));
+    let two = format!(
+        "{}{}",
+        knows("{ custom = \"Botany\" }", 6),
+        knows("\"knowledge-skill/zoology\"", 4)
+    );
     assert!(met(academic, 1, &two));
 
     let spells = "magic = { type = \"magic-type/magician\", spell = [{ id = \"spell/fireball\" }, { id = \"spell/heal\" }, { id = \"spell/punch\" }] }";

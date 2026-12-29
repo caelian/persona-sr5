@@ -43,6 +43,7 @@ mod matrix;
 mod model;
 mod modifications;
 mod network;
+mod picked;
 mod pools;
 mod problem;
 mod programs;
@@ -74,6 +75,7 @@ pub use matrix::MatrixPersona;
 pub use model::*;
 pub use modifications::WeaponModification;
 pub use network::DeviceDefense;
+pub use picked::Picked;
 pub use pools::*;
 pub use problem::{Area, Problem};
 pub use programs::Agent;
@@ -335,10 +337,10 @@ impl Character {
             Requirement::KnowledgeRating { id, min } => {
                 let min = terms.min(min);
                 min == 0
-                    || self.knowledge.iter().any(|k| {
-                        k.rating.is_some_and(|r| r >= min)
-                            && rules.is_named("knowledge-skills", id, &k.name)
-                    })
+                    || self
+                        .knowledge
+                        .iter()
+                        .any(|k| k.rating.is_some_and(|r| r >= min) && k.name.id() == Some(id))
             }
             Requirement::AcademicSkills { count, min } => {
                 let min = terms.min(&[*min]);

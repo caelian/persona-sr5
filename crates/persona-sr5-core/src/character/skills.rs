@@ -161,8 +161,7 @@ impl Character {
             self.skills.retain(|p| {
                 p.rating != rating
                     || p.detail.is_some()
-                    || !p.specializations.is_empty()
-                    || !p.custom_specializations.is_empty()
+                    || p.specialization_count() > 0
                     || !member(&p.id)
             });
         }
@@ -217,7 +216,7 @@ impl Character {
             SkillKey::Knowledge(name) => self
                 .knowledge
                 .iter()
-                .find(|k| k.name == name)
+                .find(|k| k.name == *name)
                 .and_then(|k| k.rating)
                 .unwrap_or(0),
         }

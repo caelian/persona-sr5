@@ -137,16 +137,17 @@ fn magic_and_knowledge_are_paid_and_given_back() {
     assert_eq!(edited(&rules, &mut c, again), 0);
 
     let add = |c: &mut Character| {
-        add_named_knowledge(&rules, c, "Bars".into(), KnowledgeKind::Street);
+        add_named_knowledge(&rules, c, Picked::custom("Bars"), KnowledgeKind::Street);
         edit_knowledge(&rules, c, 0, |k| k.rating = Some(3));
     };
     assert_eq!(edited(&rules, &mut c, add), -6);
     // Under its new name it is still the one that was paid for.
-    let rename = |c: &mut Character| rename_knowledge(c, 0, "Pubs".into());
+    let rename = |c: &mut Character| rename_knowledge(c, 0, Picked::custom("Pubs"));
     assert_eq!(edited(&rules, &mut c, rename), 0);
     assert_eq!(knowledge_range(&rules, &c, &c.knowledge[0]), 1..=12);
-    let another =
-        |c: &mut Character| add_named_knowledge(&rules, c, "Clubs".into(), KnowledgeKind::Street);
+    let another = |c: &mut Character| {
+        add_named_knowledge(&rules, c, Picked::custom("Clubs"), KnowledgeKind::Street)
+    };
     assert_eq!(edited(&rules, &mut c, another), -1);
     // The next one moving up into its place is no new name for it.
     assert_eq!(edited(&rules, &mut c, |c| remove_knowledge(c, 0)), 6);
@@ -162,7 +163,9 @@ fn a_paid_price_stays_when_its_reason_is_gone() {
         ..Default::default()
     });
     let kind = KnowledgeKind::Academic;
-    let add = |c: &mut Character| add_named_knowledge(&rules, c, "Law".into(), kind);
+    let add = |c: &mut Character| {
+        add_named_knowledge(&rules, c, Picked::listed("knowledge-skill/law"), kind)
+    };
     assert_eq!(edited(&rules, &mut c, add), -2);
     // Twice its 8 Karma to be rid of it.
     assert_eq!(edited(&rules, &mut c, |c| c.qualities.clear()), -16);

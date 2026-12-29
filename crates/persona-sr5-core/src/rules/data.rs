@@ -156,8 +156,7 @@ pub struct CritterPower {
     pub id: String,
 }
 
-/// A knowledge skill or language to choose from. Characters write theirs as free text;
-/// where a rule names one, theirs is matched against the names in every language.
+/// A knowledge skill or language to choose from; characters can have their own besides.
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct KnowledgeSkill {

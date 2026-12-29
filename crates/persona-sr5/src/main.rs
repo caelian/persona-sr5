@@ -34,10 +34,10 @@ use persona_sr5_core::character::{
     ComplexFormPick, Contact, CostPart, Creation, CreationMethod, CreationReport, Derived,
     DicePool, ESSENCE_MAX, Essence, Formula, GUNNERY, GearPick, Grip, InPlay, Initiative,
     KNOWLEDGE_POINTS, KnowledgeKind, KnowledgePick, LETTERS, Level, LifestyleCost, Loaded,
-    MENTOR_SPIRIT, MYSTIC_ADEPT, Magic, MentorSide, NATURAL, PowerPick, Priorities, Priority,
-    Profile, QualityPick, RitualPick, RuleChoices, SPECIALIZATION_DICE, Side, SkillKey, SkillPick,
-    Source, SourceBonus, SpritePick, Toll, Value, is_mastery, is_way, mentor_offers_skill,
-    power_allows_skill, power_cost,
+    MENTOR_SPIRIT, MYSTIC_ADEPT, Magic, MentorSide, NATURAL, Picked, PowerPick, Priorities,
+    Priority, Profile, QualityPick, RitualPick, RuleChoices, SPECIALIZATION_DICE, Side, SkillKey,
+    SkillPick, Source, SourceBonus, SpritePick, Toll, Value, is_mastery, is_way,
+    mentor_offers_skill, power_allows_skill, power_cost,
 };
 use persona_sr5_core::edit::*;
 use persona_sr5_core::files::replace_file;
@@ -455,7 +455,7 @@ impl Persona {
     }
 
     fn load(&mut self, path: PathBuf, window: &mut Window, cx: &mut Context<Self>) {
-        match read_character(&path) {
+        match read_character(&path, self.base.as_deref().ok()) {
             Err(e) => window.push_notification(Notification::error(e), cx),
             Ok(character) => self.show(Some(path), character, window, cx),
         }
@@ -796,11 +796,15 @@ fn messages(title: &str, lines: &[String], color: Hsla) -> impl IntoElement {
         .children(lines.iter().map(|line| div().child(line.clone())))
 }
 
-fn read_character(path: &Path) -> Result<Character, String> {
-    std::fs::read_to_string(path)
+fn read_character(path: &Path, rules: Option<&Rules>) -> Result<Character, String> {
+    let mut character = std::fs::read_to_string(path)
         .map_err(|e| e.to_string())
         .and_then(|text| Character::parse(&text))
-        .map_err(|e| tr!("Couldn't open {file}: {e}", file = file_name(path), e))
+        .map_err(|e| tr!("Couldn't open {file}: {e}", file = file_name(path), e))?;
+    if let Some(rules) = rules {
+        character.update_choices(rules);
+    }
+    Ok(character)
 }
 
 fn file_name(path: &Path) -> String {
@@ -959,7 +963,7 @@ fn main() {
             let agents = cx.global::<Agents>().problem().cloned();
             let mut errors: Vec<_> = problem.into_iter().chain(agents).collect();
             let file = std::env::args_os().nth(1).and_then(|path| {
-                let read = read_character(Path::new(&path));
+                let read = read_character(Path::new(&path), rules.as_deref().ok());
                 let character = read.map_err(|e| errors.push(e)).ok()?;
                 Some((Some(path.into()), character))
             });

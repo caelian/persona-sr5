@@ -119,7 +119,7 @@ pub(super) fn add_knowledge_buttons(
         };
         let ask: MenuAction = Rc::new(move |_, window, cx| {
             ask_text(title, tr!("Add"), window, cx, move |r, c, name| {
-                add_named_knowledge(r, c, name, kind)
+                add_named_knowledge(r, c, Picked::custom(name), kind)
             })
         });
         Node::Item(format!("{}…", knowledge_kind_name(kind)), ask)
@@ -162,7 +162,7 @@ fn knowledge_row(
         false => abbreviation(k.kind.attribute()),
     };
     let mut name = knowledge_name(skill_name(rules, k), attribute, cx);
-    if rules.knowledge_named(&k.name).is_none() {
+    if k.name.id().is_none() {
         name = name.child(edit_menu(&key, i, k, cx));
     }
     if k.native || (k.kind == KnowledgeKind::Language && native_left) {
@@ -209,7 +209,7 @@ fn knowledge_row(
             .overflow_hidden()
             .child(knowledge_specialization(rules, character, &key, i, cx));
     }
-    if !k.specializations.is_empty() {
+    if k.specialization_count() > 0 {
         let on = k.specialization_points > 0;
         paid = paid.map(|paid| {
             paid.child(paid_with_point(&key, on, cx, move |r, c, on| {
@@ -228,11 +228,11 @@ fn knowledge_row(
 
 /// Renames a skill of the player's own or changes its kind; a listed one has both set.
 fn edit_menu(key: &str, i: usize, k: &KnowledgePick, cx: &mut Context<Persona>) -> AnyElement {
-    let name = k.name.clone();
+    let name = k.name.stored().to_owned();
     let rename: MenuAction = Rc::new(move |_, window, cx| {
         let title = tr!("Rename {name}", name = quoted(&name));
         let set = move |this: &mut Persona, _: &mut Window, cx: &mut Context<Persona>, name| {
-            this.edit(cx, |c| rename_knowledge(c, i, name))
+            this.edit(cx, |c| rename_knowledge(c, i, Picked::custom(name)))
         };
         ask_in(title, &name, tr!("Rename"), |_| None, window, cx, set)
     });
@@ -256,62 +256,54 @@ fn knowledge_specialization(
     cx: &mut Context<Persona>,
 ) -> AnyElement {
     let k = &character.knowledge[i];
-    let own = k.specializations.iter();
-    let own = own.map(|s| (specialization_name(rules, &k.name, s), s.clone()));
+    let name = |s: &String| specialization_name(rules, k.name.stored(), s);
+    let own = own_specialties(&k.specializations, &k.custom_specializations, name);
     let career = character.career.as_ref();
-    let listed = rules.knowledge_named(&k.name);
-    let names = listed.map(|listed| specialization_values(rules, listed));
+    let listed = k.name.id().and_then(|id| rules.knowledge_skill(id));
+    let names = listed.map(|listed| specialization_names(rules, listed));
     let answers = |id: &str| usual_answers(rules, id);
     let set = move |r: &Rules, c: &mut Character, choice: Specialty| {
         let several = c.career.is_some();
-        edit_knowledge(r, c, i, |k| choice.apply(&mut k.specializations, several))
+        edit_knowledge(r, c, i, |k| {
+            let lists = [&mut k.specializations, &mut k.custom_specializations];
+            choice.apply(lists, several)
+        })
     };
     let specializations = Specializations {
-        own: own.collect(),
+        own,
         listed: names.unwrap_or_default(),
         price: career.map(|_| character.knowledge_specialization_price(rules, k.kind)),
     };
-    specialization_menu(key, &k.name, specializations, answers, cx, set)
+    let of = skill_name(rules, k);
+    specialization_menu(key, &of, specializations, answers, cx, set)
 }
 
 /// The skill's name, in the language in use if it is a listed one.
 pub(super) fn skill_name(rules: &Rules, k: &KnowledgePick) -> String {
-    display_name(rules, "knowledge-skills", &k.name)
+    picked_name(rules, "knowledge-skills", &k.name)
 }
 
-/// The ids and names of a listed skill's specializations.
+/// The names and ids of a listed skill's specializations.
 fn specialization_names(rules: &Rules, listed: &KnowledgeSkill) -> Vec<(String, String)> {
     let text = rules.text("knowledge-skills", &listed.id);
     let ids = listed.specializations.iter();
-    let names = ids.filter_map(|id| Some((id.clone(), text?.specializations.get(id)?.clone())));
+    let names = ids.filter_map(|id| Some((text?.specializations.get(id)?.clone(), id.clone())));
     names.collect()
 }
 
-/// The names of a listed skill's specializations with what the menu chooses them by.
-fn specialization_values(rules: &Rules, listed: &KnowledgeSkill) -> Vec<(String, String)> {
-    let names = specialization_names(rules, listed).into_iter();
-    // One is stored by its name; an open one never is, so its id finds the answers.
-    let values = names.map(|(id, name)| match asked_detail(&name) {
-        Some(_) => (name, id),
-        None => (name.clone(), name),
-    });
-    values.collect()
-}
-
-/// The usual names for what the open specialization `id` asks for.
-fn usual_answers(rules: &Rules, id: &str) -> Vec<String> {
+/// The usual answers, by name and id, to what the open specialization `id` asks for.
+fn usual_answers(rules: &Rules, id: &str) -> Vec<(String, String)> {
     let mut skills = rules.knowledge_skills.iter();
     let answering = skills.find(|k| k.answers.as_deref() == Some(id));
     let names = answering.map(|k| specialization_names(rules, k));
-    let names = names.unwrap_or_default().into_iter();
-    names.map(|(_, name)| name).collect()
+    names.unwrap_or_default()
 }
 
 /// The listed skills the character doesn't have yet.
 fn offers(rules: &Rules, character: &Character) -> Vec<Offer> {
     let known = |k: &KnowledgeSkill| {
         let mut picks = character.knowledge.iter();
-        picks.any(|pick| rules.is_named("knowledge-skills", &k.id, &pick.name))
+        picks.any(|pick| pick.name.id() == Some(&k.id))
     };
     let listed = rules.knowledge_skills.iter().filter(|k| !known(k));
     listed
@@ -319,7 +311,7 @@ fn offers(rules: &Rules, character: &Character) -> Vec<Offer> {
             let name = display_name(rules, "knowledge-skills", &k.id);
             let kind = knowledge_kind_name(k.kind).to_owned();
             let base = KnowledgePick {
-                name: name.clone(),
+                name: Picked::listed(&*k.id),
                 kind: k.kind,
                 rating: Some(1),
                 ..Default::default()
@@ -341,7 +333,7 @@ fn offers(rules: &Rules, character: &Character) -> Vec<Offer> {
         .collect()
 }
 
-/// Stands for a specialization that isn't listed.
+/// Stands for a specialization that isn't listed, in a draft that waits for its text.
 const OTHER: &str = "[Custom specialization]";
 
 /// What a specialization that isn't one itself asks for.
@@ -359,13 +351,12 @@ fn finished_knowledge(draft: &KnowledgePick, text: &str) -> Result<KnowledgePick
         // It takes none, so what was chosen before asks for nothing.
         pick.specializations.clear();
     }
-    for name in &mut pick.specializations {
-        if let Some(detail) = asked(name) {
-            if text.trim().is_empty() {
-                return Err(not_typed(detail));
-            }
-            *name = text.trim().into();
+    if let Some(detail) = pick.specializations.iter().find_map(|s| asked(s)) {
+        if text.trim().is_empty() {
+            return Err(not_typed(detail));
         }
+        pick.specializations.clear();
+        pick.custom_specializations = vec![text.trim().into()];
     }
     Ok(pick)
 }
@@ -386,7 +377,7 @@ fn knowledge_details(
     let rules = this.rules.as_ref().ok()?;
     let character = this.character.as_ref()?;
     let draft = this.knowledge_draft.as_ref()?;
-    let listed = rules.knowledge_named(&draft.name)?;
+    let listed = rules.knowledge_skill(draft.name.id()?)?;
     let finished = finished_knowledge(draft, &text.read(cx).value());
     let mut after = character.clone();
     let pick = finished.as_ref().unwrap_or(draft).clone();
@@ -394,7 +385,7 @@ fn knowledge_details(
     after.settle(character, rules);
     let added = after.knowledge.last()?;
 
-    let title = div().font_semibold().child(draft.name.clone());
+    let title = div().font_semibold().child(skill_name(rules, draft));
     let kind = knowledge_kind_name(draft.kind).to_owned();
     let mut body = div()
         .v_flex()
@@ -452,7 +443,7 @@ fn specialization_choice(
     let label = match (chosen, open) {
         (Some(name), _) if name == OTHER => tr!("Custom…").into(),
         (_, Some(detail)) => format!("{detail}…"),
-        (Some(name), None) => name.clone(),
+        (Some(id), None) => specialization_name(rules, &listed.id, id),
         (None, _) => tr!("None").into(),
     };
     let choose = |name: Option<String>| -> MenuAction {
@@ -473,8 +464,8 @@ fn specialization_choice(
             })
         })
     };
-    let values = specialization_values(rules, listed);
-    let nodes = specialization_nodes(values, |id| usual_answers(rules, id), choose, ask);
+    let names = specialization_names(rules, listed);
+    let nodes = specialization_nodes(names, |id| usual_answers(rules, id), choose, ask);
     let menu = node_menu("knowledge-draft-spec", label, nodes, cx);
     let mut lines = vec![line(tr!("Specialization").into(), menu, false, cx)];
     lines.extend(open.map(|detail| text_line(detail.into(), text, cx)));
@@ -496,7 +487,7 @@ fn outcome(
             attribute = attribute_name(added.kind.attribute())
         );
         let mut dice = pool.total().to_string();
-        if !added.specializations.is_empty() {
+        if added.specialization_count() > 0 {
             dice += &tr!(
                 ", {dice} specialized",
                 dice = pool.total() + SPECIALIZATION_DICE
@@ -553,21 +544,23 @@ mod tests {
     fn a_draft_asks_for_open_details_and_tells_its_cost() {
         let (rules, mut c) = rules_and_human();
         let named = |name: &str| KnowledgePick {
-            name: "Seattle Street Gangs".into(),
+            name: Picked::listed("knowledge-skill/seattle-street-gangs"),
             rating: Some(3),
             specializations: vec![name.into()],
             ..Default::default()
         };
         assert_eq!(
-            finished_knowledge(&named("Ancients"), ""),
-            Ok(named("Ancients"))
+            finished_knowledge(&named("ancients"), ""),
+            Ok(named("ancients"))
         );
         let missing = Err("Enter the gang".to_string());
         assert_eq!(finished_knowledge(&named("[Gang]"), " "), missing);
-        assert_eq!(
-            finished_knowledge(&named("[Gang]"), " Rats "),
-            Ok(named("Rats"))
-        );
+        let own = KnowledgePick {
+            specializations: Vec::new(),
+            custom_specializations: vec!["Rats".into()],
+            ..named("")
+        };
+        assert_eq!(finished_knowledge(&named("[Gang]"), " Rats "), Ok(own));
         let native = KnowledgePick {
             native: true,
             ..named(OTHER)
@@ -580,7 +573,7 @@ mod tests {
         let mut costs = Vec::new();
         for _ in 0..2 {
             let before = c.clone();
-            add_knowledge_pick(&rules, &mut c, named("Ancients"));
+            add_knowledge_pick(&rules, &mut c, named("ancients"));
             let lines = outcome(&rules, &before, &c, c.knowledge.last().unwrap());
             costs.push(lines[..2].iter().map(|l| l.1.clone()).collect::<Vec<_>>());
         }

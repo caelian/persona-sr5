@@ -488,8 +488,9 @@ impl Character {
     ) -> Option<DicePool<'a>> {
         let rating = (BasePart::Rating, pick.rating?.into());
         let mut pool = self.knowledge_dice(rules, &pick.name, pick.kind, rating);
-        let source = Source::entry("knowledge-skills", &pick.name);
-        let special = pick.specializations.iter();
+        let source = Source::entry("knowledge-skills", pick.name.stored());
+        let own = &pick.custom_specializations;
+        let special = pick.specializations.iter().chain(own);
         let some = Specialized::SomeTests;
         let special =
             special.map(|name| Bonus::specialized(name, SPECIALIZATION_DICE, some, source));
@@ -504,27 +505,24 @@ impl Character {
         rules: &'a Rules,
         soft: &'a GearPick,
     ) -> Option<DicePool<'a>> {
-        let name = soft.detail.as_deref()?;
-        let mut known = self.knowledge.iter();
-        let own = known.find(|k| rules.same_knowledge(&k.name, name));
-        // What goes by the skill's name knows the character's own.
-        let name = own.map_or(name, |k| &k.name);
+        let name = rules.knowledge_meant(soft.detail.as_deref()?);
+        let own = self.knowledge.iter().find(|k| k.name == name);
         let kind = match soft.gear(rules)?.choice? {
             GearChoice::Language => KnowledgeKind::Language,
             GearChoice::Knowledge => {
-                let listed = || rules.knowledge_named(name).map(|k| k.kind);
+                let listed = || Some(rules.knowledge_skill(name.id()?)?.kind);
                 own.map(|k| k.kind).or_else(listed)?
             }
             _ => return None,
         };
         let rating = (BasePart::Skillsoft, soft.rating.unwrap_or(0).into());
-        Some(self.knowledge_dice(rules, name, kind, rating))
+        Some(self.knowledge_dice(rules, &name, kind, rating))
     }
 
     fn knowledge_dice<'a>(
         &'a self,
         rules: &'a Rules,
-        name: &str,
+        name: &Picked,
         kind: KnowledgeKind,
         rating: (BasePart, i32),
     ) -> DicePool<'a> {
