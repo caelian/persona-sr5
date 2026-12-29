@@ -913,6 +913,8 @@ pub enum CardSection {
     Matrix,
     /// Vehicles, drones and foci.
     Gear,
+    /// Reputation, fake SINs and contacts.
+    Profile,
 }
 
 #[derive(Debug, Deserialize)]

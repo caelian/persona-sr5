@@ -7,6 +7,7 @@ use std::collections::BTreeMap;
 const FIRST_AID: &str = "skill/first-aid";
 const MEDICINE: &str = "skill/medicine";
 const HARDWARE: &str = "skill/hardware";
+const NEGOTIATION: &str = "skill/negotiation";
 const ASSENSING: &str = "skill/assensing";
 const ASTRAL_COMBAT: &str = "skill/astral-combat";
 /// What helps to heal, but only at times.
@@ -38,6 +39,9 @@ pub(super) struct RuleCards {
     matrix: Vec<Card>,
     /// What holds for vehicles and drones, and for foci.
     gear: Vec<Card>,
+    /// What reputation does, how fake SINs and contacts are, by their ratings, and what to do
+    /// with them.
+    profile: Vec<Card>,
 }
 
 #[derive(Debug, Serialize)]
@@ -88,6 +92,7 @@ impl RuleCards {
             spirit_services: cards(CardSection::SpiritServices),
             matrix: cards(CardSection::Matrix),
             gear: cards(CardSection::Gear),
+            profile: cards(CardSection::Profile),
         }
     }
 }
@@ -188,6 +193,7 @@ fn values(rules: &Rules, character: &Character) -> BTreeMap<&'static str, String
     let value = |attribute| i32::from(character.attribute(rules, attribute));
     let test = |test| character.test_pool(rules, test).total().to_string();
     let mental = character.limit(rules, Limit::Mental).total();
+    let social = character.limit(rules, Limit::Social).total();
     let astral = sheet::skill_limit(rules, character, SkillLimit::Astral);
     let dice = |skill: &str, limit: &dyn Display| {
         let pool = character.dice_pool(rules, skill, None)?;
@@ -257,6 +263,7 @@ fn values(rules: &Rules, character: &Character) -> BTreeMap<&'static str, String
         ("intuition", intuition.to_string()),
         ("charisma", charisma.to_string()),
         ("assensing", own(dice(ASSENSING, &astral))),
+        ("negotiation", own(dice(NEGOTIATION, &social))),
         ("hardware", own(dice(HARDWARE, &mental))),
         ("astral-combat", own(dice(ASTRAL_COMBAT, &astral))),
         ("astral-defense", (intuition + logic).to_string()),

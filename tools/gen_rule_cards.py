@@ -697,7 +697,75 @@ card(GEAR, "using-foci", ("Using foci", 318), ("Foki verwenden", 317), [
      "Abhängigkeit: Mehr aktive Kraftstufe als {safe-force} kann zu Fokusabhängigkeit führen"),
 ])
 
-cards = ["# Rules in a few words, as cards of the play sheet (Core p.44-57, 158-196, 205-209, 228-233,\n# 281-282, 300-304, 312-316, 318-319, RG p.111-126, GRW p.46-59, 163-196, 198, 204-207, 225-230, 279-280, 299-302, 312-315, 317-319, KF p.110-126).\n"
+# Core p.363-364, 368-369, 387-389, GRW p.366-367, 371-372, 387-390. The rows named by numbers are
+# for ratings, those of "public-awareness" from their number on.
+PROFILE = "profile"
+def ratings(id, en, de, rows):
+    card(PROFILE, id, en, de, [(str(n), f"{n}: {en}", f"{n}: {de}") for n, (en, de) in enumerate(rows, 1)])
+card(PROFILE, "street-cred", ("Street Cred", 368), ("Straßenruf", 371), [
+    ("limit", "Limit: Raises your Social limit where your name is known", "Limit: Erhöht dein Soziales Limit, wo man deinen Namen kennt"),
+    ("notoriety", "Clear your name: Give up 2 for good to remove 1 Notoriety", "Ruf retten: Gib 2 für immer auf, um 1 Schlechten Ruf loszuwerden"),
+])
+card(PROFILE, "notoriety", ("Notoriety", 368), ("Schlechter Ruf", 371), [
+    ("help", "Help: The higher, the less contacts and others in the shadows want to help you",
+     "Hilfe: Je höher, desto weniger wollen dir Connections und andere in den Schatten helfen"),
+])
+card(PROFILE, "public-awareness", ("Public Awareness", 369), ("Prominenz", 372), [
+    ("0", "0–3: Known to the shadows only", "0–3: Nur in den Schatten bekannt"),
+    ("4", "4–6: Known to those who watch the shadows", "4–6: Denen bekannt, die die Schatten beobachten"),
+    ("7", "7–9: Known to journalists, police, officials", "7–9: Journalisten, Polizei, Beamten bekannt"),
+    ("10", "10+: Known to everyone", "10+: Allen bekannt"),
+])
+ratings("fake-sin", ("Fake SIN", 363), ("Gefälschte SIN", 367), [
+    ("Anyone's data: age, nation and sex may not fit", "Irgendjemandes Daten: Alter, Nation und Geschlecht passen vielleicht nicht"),
+    ("Rough fit: the sex is right, age and nation nearly", "Passt grob: das Geschlecht stimmt, Alter und Nation beinahe"),
+    ("Sex, age and nation fit; the rest is plainly made up", "Geschlecht, Alter und Nation passen; der Rest ist offensichtlich erfunden"),
+    ("Sex, age and nation fit; survives a quick look", "Geschlecht, Alter und Nation passen; übersteht einen flüchtigen Blick"),
+    ("All of it fits, with the biometrics and samples of someone else", "Alles passt, mit Biometrie und Proben von jemand anderem"),
+    ("A second life: fitting biometrics with samples, and a believable history", "Ein zweites Leben: passende Biometrie mit Proben und ein glaubwürdiger Lebenslauf"),
+])
+card(PROFILE, "checking-a-fake", ("When a fake is checked", 364), ("Wenn eine Fälschung geprüft wird", 367), [
+    ("test", "Test: The system rolls twice its Device Rating; its hits count against the rating of the SIN or license",
+     "Probe: Das System würfelt mit dem Doppelten seiner Gerätestufe; seine Erfolge zählen gegen die Stufe der SIN oder Lizenz"),
+    ("fewer", "Fewer hits than the rating: No problem", "Weniger Erfolge als die Stufe: Kein Problem"),
+    ("equal", "As many: Something seems odd, the operator is told to look closer",
+     "Genauso viele: Etwas wirkt seltsam, das Personal soll genauer hinsehen"),
+    ("more", "More: Exposed, and burned. Every further use in that country fails",
+     "Mehr: Aufgeflogen und verbrannt. Jede weitere Benutzung in diesem Land scheitert"),
+])
+ratings("connection", ("Connection", 387), ("Einfluss", 387), [
+    ("Knows no one who matters", "Kennt niemanden von Bedeutung"),
+    ("Has a friend or two", "Hat ein, zwei Freunde"),
+    ("Has a few friends", "Hat ein paar Freunde"),
+    ("Has a say in the neighborhood", "Hat im Viertel etwas zu sagen"),
+    ("Has a say in the city", "Hat in der Stadt etwas zu sagen"),
+    ("Known across the state", "Im ganzen Bundesland bekannt"),
+    ("Known across the nation", "Im ganzen Land bekannt"),
+    ("Known in several states", "In mehreren Bundesländern gut vernetzt"),
+    ("Known on the continent", "Auf dem ganzen Kontinent gut vernetzt"),
+    ("Known worldwide", "Weltweit gut vernetzt"),
+    ("Known worldwide, high up", "Weltweit bestens vernetzt, weit oben"),
+    ("A global power", "Eine Weltmacht"),
+])
+ratings("loyalty", ("Loyalty", 387), ("Loyalität", 387), [
+    ("strictly business", "rein geschäftlich"),
+    ("business with respect", "geschäftlich, mit Respekt"),
+    ("an acquaintance of yours", "gute Bekanntschaft"),
+    ("a friend of yours", "mit dir befreundet"),
+    ("stands by you", "hält zu dir"),
+    ("a friend for life", "Freundschaft fürs Leben"),
+])
+card(PROFILE, "asking-a-contact", ("Asking a contact", 389), ("Eine Connection fragen", 390), [
+    ("reach", "To reach one: 2D6, at least as high as the Connection", "Erreichen: 2W6, mindestens so hoch wie der Einfluss"),
+    ("price", "Price: Information costs about Connection × 100¥, goods or services up to Connection × 1,000¥; friends take up to Loyalty × 10% off",
+     "Preis: Informationen kosten etwa Einfluss × 100¥, Waren oder Dienste bis zu Einfluss × 1.000¥; Freunde geben bis zu Loyalität × 10 % Nachlass"),
+    ("haggling", "Haggling: Negotiation + CHA [Social]{negotiation}, and as many more dice as the Loyalty; each net hit is 10%",
+     "Feilschen: Verhandlung + CHA [Sozial]{negotiation}, und so viele Würfel mehr wie die Loyalität; jeder Nettoerfolg sind 10 %"),
+    ("favors", "Favors: Rated up to the Loyalty they are granted, others take a Negotiation Test; you owe one in return",
+     "Gefallen: Mit einer Stufe bis zur Loyalität werden sie gewährt, andere brauchen eine Probe auf Verhandlung; dafür schuldest du einen"),
+])
+
+cards = ["# Rules in a few words, as cards of the play sheet (Core p.44-57, 158-196, 205-209, 228-233,\n# 281-282, 300-304, 312-316, 318-319, 363-369, 387-389, RG p.111-126, GRW p.46-59, 163-196, 198, 204-207, 225-230, 279-280, 299-302, 312-315, 317-319, 366-372, 387-390, KF p.110-126).\n"
          "# Their texts are in lang."]
 for id, _, _, section in CARDS:
     rows = [f"    {{ id = {q(row[0])}{''.join(', ' + when for when in row[3:])} }},\n" for row in ROWS[id]]

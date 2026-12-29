@@ -17,6 +17,14 @@ pub fn plain(sign, key) {
     #{ top: 23.0, row: card, head: head, paired: false, grouped: true, sign, key }
 }
 
+// The same head with entries that `row` draws.
+pub fn drawn(row, sign, key, grouped) {
+    let kind = plain(sign, key);
+    kind.row = row;
+    kind.grouped = grouped;
+    kind
+}
+
 // Cards of titles with texts beside them, each with its own name, source and sign: |c, name, color|
 // draws in a square of 18 points.
 pub fn rows(sign) {

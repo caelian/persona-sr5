@@ -5,6 +5,7 @@ use super::archetype::archetype;
 use super::drugs::{drug_notes, habit_text, taken_title};
 use super::gear::{Drug, Focus, Owned, Roll, driver_rolls, own_rolls};
 use super::matrix::{Devices, Matrix};
+use super::profile::{Home, Identity, Reputation};
 use super::rule_cards::RuleCards;
 use super::spirits::Spirits;
 use super::*;
@@ -85,6 +86,12 @@ pub(super) struct Sheet {
     /// All that was earned, once in play.
     career_karma: Option<i64>,
     contacts: Vec<Contact>,
+    reputation: Reputation,
+    /// The real SINs, then the fake ones with their licenses.
+    identities: Vec<Identity>,
+    /// The lifestyles again with what they are like, and what else costs nuyen a month.
+    homes: Vec<Home>,
+    expenses: Vec<Line>,
     rules: RuleCards,
 }
 
@@ -887,6 +894,10 @@ impl Sheet {
             karma_left: budget - spent,
             career_karma: character.career.as_ref().map(|c| c.karma_earned()),
             contacts: contacts.collect(),
+            reputation: Reputation::of(rules, character),
+            identities: profile::identities(rules, character),
+            homes: profile::homes(rules, character),
+            expenses: profile::expenses(rules, character),
             rules: RuleCards::of(rules, character),
             form,
         }
@@ -1531,16 +1542,14 @@ fn other_gear(rules: &Rules, character: &Character) -> Vec<Group<Item>> {
 
 fn lifestyles(rules: &Rules, character: &Character) -> Vec<Lifestyle> {
     let costs = character.lifestyle_costs(rules);
-    let homes = character.lifestyles.iter().zip(&costs).map(|(pick, cost)| {
-        let options = pick.options.iter();
-        let options = options.map(|id| display_name(rules, "lifestyle-options", id));
-        let fun = pick.entertainments.iter();
-        let fun = fun.map(|e| entertainment_label(rules, e));
-        Lifestyle {
+    let homes = character
+        .lifestyles
+        .iter()
+        .zip(&costs)
+        .map(|(pick, cost)| Lifestyle {
             name: lifestyle_label(rules, pick),
             paid: paid_text(pick, cost),
-            options: options.chain(fun).collect(),
-        }
-    });
+            options: profile::home_options(rules, pick),
+        });
     homes.collect()
 }

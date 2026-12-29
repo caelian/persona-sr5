@@ -689,3 +689,90 @@ switch = "Aktiv: Einfache Handlung, um einen zu aktivieren, Freie Handlung, um i
 one = "Je einer: Nur ein Fokus gibt einer Probe seine Kraftstufe"
 end = "Ende: Alle enden, wenn du bewusstlos wirst; einer, den du verlierst, endet ebenfalls"
 addiction = "Abhängigkeit: Mehr aktive Kraftstufe als {safe-force} kann zu Fokusabhängigkeit führen"
+
+["rule-card/street-cred"]
+name = "Straßenruf"
+source = { book = "book/sr5-de", page = 371 }
+
+["rule-card/street-cred".choices]
+limit = "Limit: Erhöht dein Soziales Limit, wo man deinen Namen kennt"
+notoriety = "Ruf retten: Gib 2 für immer auf, um 1 Schlechten Ruf loszuwerden"
+
+["rule-card/notoriety"]
+name = "Schlechter Ruf"
+source = { book = "book/sr5-de", page = 371 }
+
+["rule-card/notoriety".choices]
+help = "Hilfe: Je höher, desto weniger wollen dir Connections und andere in den Schatten helfen"
+
+["rule-card/public-awareness"]
+name = "Prominenz"
+source = { book = "book/sr5-de", page = 372 }
+
+["rule-card/public-awareness".choices]
+0 = "0–3: Nur in den Schatten bekannt"
+4 = "4–6: Denen bekannt, die die Schatten beobachten"
+7 = "7–9: Journalisten, Polizei, Beamten bekannt"
+10 = "10+: Allen bekannt"
+
+["rule-card/fake-sin"]
+name = "Gefälschte SIN"
+source = { book = "book/sr5-de", page = 367 }
+
+["rule-card/fake-sin".choices]
+1 = "1: Irgendjemandes Daten: Alter, Nation und Geschlecht passen vielleicht nicht"
+2 = "2: Passt grob: das Geschlecht stimmt, Alter und Nation beinahe"
+3 = "3: Geschlecht, Alter und Nation passen; der Rest ist offensichtlich erfunden"
+4 = "4: Geschlecht, Alter und Nation passen; übersteht einen flüchtigen Blick"
+5 = "5: Alles passt, mit Biometrie und Proben von jemand anderem"
+6 = "6: Ein zweites Leben: passende Biometrie mit Proben und ein glaubwürdiger Lebenslauf"
+
+["rule-card/checking-a-fake"]
+name = "Wenn eine Fälschung geprüft wird"
+source = { book = "book/sr5-de", page = 367 }
+
+["rule-card/checking-a-fake".choices]
+test = "Probe: Das System würfelt mit dem Doppelten seiner Gerätestufe; seine Erfolge zählen gegen die Stufe der SIN oder Lizenz"
+fewer = "Weniger Erfolge als die Stufe: Kein Problem"
+equal = "Genauso viele: Etwas wirkt seltsam, das Personal soll genauer hinsehen"
+more = "Mehr: Aufgeflogen und verbrannt. Jede weitere Benutzung in diesem Land scheitert"
+
+["rule-card/connection"]
+name = "Einfluss"
+source = { book = "book/sr5-de", page = 387 }
+
+["rule-card/connection".choices]
+1 = "1: Kennt niemanden von Bedeutung"
+2 = "2: Hat ein, zwei Freunde"
+3 = "3: Hat ein paar Freunde"
+4 = "4: Hat im Viertel etwas zu sagen"
+5 = "5: Hat in der Stadt etwas zu sagen"
+6 = "6: Im ganzen Bundesland bekannt"
+7 = "7: Im ganzen Land bekannt"
+8 = "8: In mehreren Bundesländern gut vernetzt"
+9 = "9: Auf dem ganzen Kontinent gut vernetzt"
+10 = "10: Weltweit gut vernetzt"
+11 = "11: Weltweit bestens vernetzt, weit oben"
+12 = "12: Eine Weltmacht"
+
+["rule-card/loyalty"]
+name = "Loyalität"
+source = { book = "book/sr5-de", page = 387 }
+
+["rule-card/loyalty".choices]
+1 = "1: rein geschäftlich"
+2 = "2: geschäftlich, mit Respekt"
+3 = "3: gute Bekanntschaft"
+4 = "4: mit dir befreundet"
+5 = "5: hält zu dir"
+6 = "6: Freundschaft fürs Leben"
+
+["rule-card/asking-a-contact"]
+name = "Eine Connection fragen"
+source = { book = "book/sr5-de", page = 390 }
+
+["rule-card/asking-a-contact".choices]
+reach = "Erreichen: 2W6, mindestens so hoch wie der Einfluss"
+price = "Preis: Informationen kosten etwa Einfluss × 100¥, Waren oder Dienste bis zu Einfluss × 1.000¥; Freunde geben bis zu Loyalität × 10 % Nachlass"
+haggling = "Feilschen: Verhandlung + CHA [Sozial]{negotiation}, und so viele Würfel mehr wie die Loyalität; jeder Nettoerfolg sind 10 %"
+favors = "Gefallen: Mit einer Stufe bis zur Loyalität werden sie gewährt, andere brauchen eine Probe auf Verhandlung; dafür schuldest du einen"

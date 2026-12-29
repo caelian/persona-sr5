@@ -75,18 +75,22 @@ pub(super) fn paid_text(pick: &LifestylePick, cost: &LifestyleCost) -> String {
 }
 
 /// What costs nuyen every month besides the lifestyles.
-pub(super) fn upkeep(rules: &Rules, character: &Character) -> Vec<(String, u32)> {
+pub(super) fn expenses(rules: &Rules, character: &Character) -> Vec<(String, u32)> {
     let costs = character.upkeep(rules).into_iter();
-    let costs = costs.map(|(source, cost)| {
-        let label = tr!("{source}, a month", source = source_label(rules, source));
-        (label, cost)
-    });
+    let costs = costs.map(|(source, cost)| (source_label(rules, source), cost));
     let groups = character.magical_groups().iter();
     let dues = groups.filter(|g| g.dues > 0).map(|group| {
-        let label = tr!("Dues of {group}, a month", group = group.name);
+        let label = tr!("Dues of {group}", group = group.name);
         (label, group.dues_a_month())
     });
     costs.chain(dues).collect()
+}
+
+/// The same where the label has to say that it is for a month.
+pub(super) fn upkeep(rules: &Rules, character: &Character) -> Vec<(String, u32)> {
+    let expenses = expenses(rules, character).into_iter();
+    let expenses = expenses.map(|(source, cost)| (tr!("{source}, a month", source), cost));
+    expenses.collect()
 }
 
 /// "3D6 × 60¥".
@@ -147,7 +151,7 @@ fn offers(rules: &Rules, character: &Character) -> Vec<Offer> {
 }
 
 /// Whether the character's books have levels, points and entertainments (Run Faster p.216).
-fn advanced(character: &Character) -> bool {
+pub(super) fn advanced(character: &Character) -> bool {
     character.rules.allows(RUN_FASTER)
 }
 
@@ -390,7 +394,7 @@ fn levels(
     let (number, about) = left_of(available - spent, available.to_string(), |n| n.to_string());
     let points = gauge(tr!("Lifestyle points"), number, about, spent, available, cx);
     let categories = LifestyleCategory::ALL.map(|category| {
-        let (text, about) = level_text(rules, character, pick, category);
+        let (text, about) = category_text(rules, character, pick, category);
         with_tooltip(
             format!("lifestyle-{i}-{category:?}-about"),
             about,
@@ -455,7 +459,7 @@ fn level(
 }
 
 /// What the level of a category means, in short and in full.
-fn level_text(
+pub(super) fn category_text(
     rules: &Rules,
     character: &Character,
     pick: &LifestylePick,

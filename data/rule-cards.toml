@@ -1,5 +1,5 @@
 # Rules in a few words, as cards of the play sheet (Core p.44-57, 158-196, 205-209, 228-233,
-# 281-282, 300-304, 312-316, 318-319, RG p.111-126, GRW p.46-59, 163-196, 198, 204-207, 225-230, 279-280, 299-302, 312-315, 317-319, KF p.110-126).
+# 281-282, 300-304, 312-316, 318-319, 363-369, 387-389, RG p.111-126, GRW p.46-59, 163-196, 198, 204-207, 225-230, 279-280, 299-302, 312-315, 317-319, 366-372, 387-390, KF p.110-126).
 # Their texts are in lang.
 
 [[rule-card]]
@@ -632,4 +632,91 @@ rows = [
     { id = "one" },
     { id = "end" },
     { id = "addiction" },
+]
+
+[[rule-card]]
+id = "rule-card/street-cred"
+section = "profile"
+rows = [
+    { id = "limit" },
+    { id = "notoriety" },
+]
+
+[[rule-card]]
+id = "rule-card/notoriety"
+section = "profile"
+rows = [
+    { id = "help" },
+]
+
+[[rule-card]]
+id = "rule-card/public-awareness"
+section = "profile"
+rows = [
+    { id = "0" },
+    { id = "4" },
+    { id = "7" },
+    { id = "10" },
+]
+
+[[rule-card]]
+id = "rule-card/fake-sin"
+section = "profile"
+rows = [
+    { id = "1" },
+    { id = "2" },
+    { id = "3" },
+    { id = "4" },
+    { id = "5" },
+    { id = "6" },
+]
+
+[[rule-card]]
+id = "rule-card/checking-a-fake"
+section = "profile"
+rows = [
+    { id = "test" },
+    { id = "fewer" },
+    { id = "equal" },
+    { id = "more" },
+]
+
+[[rule-card]]
+id = "rule-card/connection"
+section = "profile"
+rows = [
+    { id = "1" },
+    { id = "2" },
+    { id = "3" },
+    { id = "4" },
+    { id = "5" },
+    { id = "6" },
+    { id = "7" },
+    { id = "8" },
+    { id = "9" },
+    { id = "10" },
+    { id = "11" },
+    { id = "12" },
+]
+
+[[rule-card]]
+id = "rule-card/loyalty"
+section = "profile"
+rows = [
+    { id = "1" },
+    { id = "2" },
+    { id = "3" },
+    { id = "4" },
+    { id = "5" },
+    { id = "6" },
+]
+
+[[rule-card]]
+id = "rule-card/asking-a-contact"
+section = "profile"
+rows = [
+    { id = "reach" },
+    { id = "price" },
+    { id = "haggling" },
+    { id = "favors" },
 ]

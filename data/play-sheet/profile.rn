@@ -1,20 +1,119 @@
-// Who the character is.
+// Who the character is: reputation and what is left to spend, contacts, identities as ID cards,
+// and homes.
 
+use crate::cards::general;
 use crate::look::FRAME;
-use crate::pen::barcode;
-use crate::{flow, tables, words};
+use crate::pen::{barcode, centered, column, display, fitted, letters, line, mix, note, noted, paper_on_board, rect, right, shadow, slivers, tracked};
+use crate::{cards, flow, tables, words};
+
+const LINE = 9.8;
+// Below a card.
+const APART = 9.0;
+// The dark head of the file, with the name.
+const NAMED = 27.0;
+// Pictures: in the file, and on an ID card.
+const PORTRAIT = (69.44, 86.8);
+const PHOTO = (42.0, 52.0);
+const HEAD = 15.0;
+// A light box with a number.
+const VALUE = (27.0, 20.0);
+// How high the credstick is.
+const STICK = 30.0;
 
 pub fn chapter(c, sheet) {
+    let own = sheet.own;
     let qualities = [];
     for (key, title) in [("positive_qualities", c.tr("Positive")), ("negative_qualities", c.tr("Negative"))] {
-        qualities.extend(words::under(title, words::things(c, sheet.own, key, [])));
+        qualities.extend(words::under(title, words::things(c, own, key, [])));
     }
+    let kind = |row| cards::drawn(row, |c, name, x, y, r, color| {}, "", false);
+    let identities = flow::half(c.tr("Identities"), kind(identity), all_identities(c, sheet));
+    identities.apart = true;
+    let homes = flow::half(c.tr("Lifestyle"), kind(home), words::list(own, "homes").iter().map(|value| {
+        let e = words::entry(words::shown(value, "name").unwrap_or(value.lifestyle));
+        e.about = if e.name == value.lifestyle { "" } else { value.lifestyle };
+        e.costs = value.costs;
+        e.levels = value.levels;
+        e.notes = value.options;
+        e
+    }).collect::<Vec>());
+    homes.apart = true;
+    let expenses = flow::half(c.tr("Other expenses"), kind(home), words::list(own, "expenses").iter().map(|value| {
+        let e = words::entry(value.label);
+        e.costs = [value.value];
+        e.levels = [];
+        e
+    }).collect::<Vec>());
     #{
         title: c.tr("Profile"),
-        about: c.tr("qualities"),
-        sections: [flow::whole(c.tr("Qualities"), tables::paper(), qualities)],
+        about: c.tr("reputation · qualities · contacts · identities · lifestyle"),
+        sections: [
+            flow::whole(c.tr("Runner file"), filed(), [file(c, sheet)]),
+            flow::whole(c.tr("Qualities"), tables::paper(), qualities),
+            flow::half(c.tr("Contacts"), kind(contact), contacts(c, own)),
+            identities, homes, expenses,
+        ],
         ornament: card,
     }
+}
+
+// The dark head and the paper below it.
+fn filed() {
+    let kind = flow::bare(panel);
+    kind.deeper = 11.0;
+    kind.ground = |c, sheet, x, y, width, foot, opens| paper_on_board(c, sheet.themes, x, y, width, foot, y + NAMED);
+    kind
+}
+
+fn file(c, sheet) {
+    let own = sheet.own;
+    let e = words::entry(sheet.name);
+    e.sub = words::joined([words::shown(own, "metatype"), words::shown(own, "kind")].iter().filter(|part| part.is_some()).map(|part| part.unwrap()).collect::<Vec>(), "  ·  ");
+    // The app does not have the last one: a field for the pen.
+    e.scores = [("street-cred", `${own.reputation.street_cred}`), ("notoriety", `${own.reputation.notoriety}`), ("public-awareness", "")].iter().map(|(id, value)| {
+        let card = words::card(own.rules.profile, id);
+        (card.name, value, words::rules(card))
+    }).collect::<Vec>();
+    e.cells = words::cells(own, [("nuyen_left", c.tr("Nuyen")), ("karma_left", c.tr("Karma")), ("career_karma", c.tr("Career Karma"))]);
+    e
+}
+
+// What a rating means, from the card with a row for each.
+fn meaning(own, id, rating) {
+    match words::card(own.rules.profile, id).rows.iter().find(|row| row.id == `${rating}`) {
+        Some(row) => row.value,
+        None => "",
+    }
+}
+
+fn contacts(c, own) {
+    let all = words::list(own, "contacts").iter().map(|value| {
+        let e = words::entry(value.name);
+        e.scores = [(c.tr("Conn"), `${value.connection}`), (c.tr("Loy"), `${value.loyalty}`)];
+        let told = [meaning(own, "connection", value.connection), meaning(own, "loyalty", value.loyalty)];
+        e.about = words::joined(told.iter().filter(|text| text != "").collect::<Vec>(), "  ·  ");
+        e
+    }).collect::<Vec>();
+    if !all.is_empty() {
+        all.push(words::ruled(words::card(own.rules.profile, "asking-a-contact")));
+    }
+    all
+}
+
+fn all_identities(c, sheet) {
+    let own = sheet.own;
+    let all = words::list(own, "identities").iter().map(|value| {
+        let e = words::entry(if value.name == "" { sheet.name } else { value.name });
+        e.kind = value.kind;
+        e.figure = words::shown(value, "rating");
+        e.licenses = value.licenses;
+        e.about = if e.figure.is_some() { meaning(own, "fake-sin", value.rating) } else { c.tr("Your own identity, in the Global SIN Registry") };
+        e
+    }).collect::<Vec>();
+    if all.iter().any(|e| e.figure.is_some()) {
+        all.push(words::ruled(words::card(own.rules.profile, "checking-a-fake")));
+    }
+    all
 }
 
 // Only this one is whole, not thinned out: a card with a name for scanners.
@@ -22,4 +121,343 @@ fn card(c, sheet, l, y) {
     let r = l + 88.0;
     c.polygon([(l, y + 2.5), (r, y + 2.5), (r, y + 17.5), (l + 5.0, y + 17.5), (l, y + 12.5)], #{ fill: 0xf2f0ea });
     barcode(c, sheet.name, l + 7.0, y + 4.5, r - l - 14.0, 11.0, FRAME);
+}
+
+// A box with a number; without one it is for the pen.
+fn score(c, theme, value, x, y) {
+    let (w, h) = VALUE;
+    let points = [(x, y), (x + w, y), (x + w, y + h - 6.0), (x + w - 6.0, y + h), (x, y + h)];
+    c.polygon(points, if value == "" { #{ fill: theme.outer, stroke: theme.accent, width: 0.8 } } else { #{ fill: theme.tint } });
+    if value != "" {
+        centered(c, x + w / 2.0, y + 15.2, value, fitted(c, value, letters("condensed", 15.0, theme.ink), w - 6.0));
+    }
+}
+
+// The right half of a figure in parts of its frame, mirrored to the left; how dark each facet is at
+// the left, and at the right.
+fn half() {
+    [
+        // The back of the collar, the neck.
+        ([(0.5, 0.52), (0.66, 0.50), (0.60, 0.72), (0.5, 0.80)], 0.88, 0.98),
+        ([(0.5, 0.50), (0.595, 0.48), (0.585, 0.64), (0.5, 0.72)], 0.56, 0.86),
+        ([(0.5, 0.60), (0.585, 0.60), (0.5, 0.74)], 0.42, 0.74),
+        // The coat.
+        ([(0.72, 0.625), (0.88, 0.67), (0.74, 0.80)], 0.30, 0.66),
+        ([(0.88, 0.67), (0.97, 0.75), (0.74, 0.80)], 0.20, 0.56),
+        ([(0.97, 0.75), (1.03, 1.0), (0.74, 0.80)], 0.36, 0.74),
+        ([(0.74, 0.80), (1.03, 1.0), (0.60, 1.0)], 0.48, 0.84),
+        ([(0.72, 0.625), (0.74, 0.80), (0.555, 0.80)], 0.44, 0.80),
+        ([(0.555, 0.80), (0.74, 0.80), (0.60, 1.0)], 0.54, 0.90),
+        ([(0.5, 0.74), (0.555, 0.78), (0.60, 1.0), (0.5, 1.0)], 0.76, 1.0),
+        // The collar, turned up.
+        ([(0.715, 0.475), (0.60, 0.63), (0.555, 0.80)], 0.12, 0.44),
+        ([(0.715, 0.475), (0.555, 0.80), (0.745, 0.65)], 0.26, 0.60),
+        // The ear, and the head without a face.
+        ([(0.645, 0.30), (0.683, 0.295), (0.675, 0.375), (0.645, 0.40)], 0.5, 0.8),
+        ([(0.5, 0.15), (0.64, 0.17), (0.655, 0.31), (0.65, 0.41), (0.605, 0.50), (0.545, 0.553), (0.5, 0.56)], 0.5, 0.8),
+        // Shaved at the sides.
+        ([(0.60, 0.13), (0.655, 0.18), (0.668, 0.30), (0.638, 0.315), (0.625, 0.20)], 0.66, 0.90),
+    ]
+}
+
+// Swept to one side, so not mirrored.
+fn hair() {
+    [
+        ([(0.355, 0.215), (0.325, 0.125), (0.44, 0.135)], 0.62),
+        ([(0.325, 0.125), (0.40, 0.055), (0.44, 0.135)], 0.44),
+        ([(0.40, 0.055), (0.53, 0.025), (0.44, 0.135)], 0.54),
+        ([(0.53, 0.025), (0.56, 0.13), (0.44, 0.135)], 0.68),
+        ([(0.355, 0.215), (0.44, 0.135), (0.50, 0.205)], 0.78),
+        ([(0.44, 0.135), (0.56, 0.13), (0.50, 0.205)], 0.88),
+        ([(0.53, 0.025), (0.665, 0.045), (0.56, 0.13)], 0.80),
+        ([(0.665, 0.045), (0.765, 0.125), (0.56, 0.13)], 0.90),
+        ([(0.50, 0.205), (0.56, 0.13), (0.62, 0.225)], 0.96),
+        ([(0.56, 0.13), (0.765, 0.125), (0.67, 0.165)], 1.0),
+        ([(0.56, 0.13), (0.67, 0.165), (0.725, 0.225), (0.62, 0.225)], 0.86),
+    ]
+}
+
+// Somebody against the light, in shades and a long coat: a silhouette, so without a face, and with
+// facets that hardly show.
+fn nobody(c, themes, x, y, w, h) {
+    let theme = themes.page;
+    let night = themes.is_night;
+    // Darker than the band across it, but on an e-reader, where that is black.
+    let body = if themes.is_ink { mix(theme.tint, 0, 0.68) } else { mix(theme.accent, 0, if night { 0.86 } else { 0.5 }) };
+    let shade = |part| mix(body, theme.accent, if themes.is_ink { 0.3 * part } else { 0.22 * (1.0 - part) });
+    let ground = mix(theme.tint, theme.accent, if night { 0.4 } else { 0.0 });
+    rect(c, x, y, w, h, #{ fill: ground });
+    let shape = |points, mirrored| points.iter().map(|p| (x + w * if mirrored { 1.0 - p.0 } else { p.0 }, y + h * p.1)).collect::<Vec>();
+    // Its own color around it closes the seams between facets.
+    let facet = |points, mirrored, color| c.polygon(shape(points, mirrored), #{ fill: color, stroke: color, width: 0.25 });
+    for i in 0..(h / 2.6) as i64 {
+        let at = y + 2.6 * i as f64;
+        line(c, (x, at), (x + w, at), mix(ground, if night { 0 } else { theme.accent }, 0.2), 0.5);
+    }
+    for (points, left, right) in half() {
+        facet(points, true, shade(left));
+        facet(points, false, shade(right));
+    }
+    for (points, dark) in hair() {
+        facet(points, false, shade(dark));
+    }
+    // The shades, with a gleam across each glass.
+    let dark = mix(body, 0, 0.6);
+    for mirrored in [true, false] {
+        facet([(0.5, 0.312), (0.672, 0.296), (0.664, 0.352), (0.625, 0.393), (0.555, 0.39), (0.518, 0.345), (0.5, 0.338)], mirrored, dark);
+    }
+    let gleam = mix(theme.accent, 0xffffff, 0.8);
+    for left in [0.375, 0.565] {
+        for (at, wide) in [(0.0, 0.034), (0.05, 0.013)] {
+            let l = left + at;
+            c.polygon(shape([(l + 0.022, 0.322), (l + 0.022 + wide, 0.322), (l + wide, 0.376), (l, 0.376)], false), #{ fill: gleam });
+        }
+    }
+}
+
+// The place of a picture, in a frame with cut corners: a figure, and a band that says there is none.
+fn picture(c, themes, x, y, size) {
+    let (w, h) = size;
+    let theme = themes.page;
+    let cut = w * 0.09;
+    let frame = [(x, y), (x + w - cut, y), (x + w, y + cut), (x + w, y + h), (x + cut, y + h), (x, y + h - cut)];
+    c.polygon(frame, #{ fill: theme.tint });
+    c.clipped(frame, || nobody(c, themes, x, y, w, h));
+    // A small one has no room for more.
+    let told = if w < 60.0 { c.tr("No image") } else { c.tr("No image on file") }.to_uppercase();
+    let style = fitted(c, told, tracked("condensed", 8.2, theme.on_accent, 0.5), w - 6.0);
+    let tall = style.size + 5.0;
+    let foot = y + h * 0.86;
+    rect(c, x, foot - tall, w, tall, #{ fill: theme.accent });
+    centered(c, x + w / 2.0, foot - 4.0, told, style);
+    c.polygon(frame, #{ stroke: theme.accent, width: 0.9 });
+}
+
+// The name is on the dark head, all else on the paper below it.
+fn panel(c, sheet, section, number, x, top, width, draw) {
+    let theme = sheet.themes.page;
+    let dark = sheet.themes.panel;
+    let e = section.entries[number];
+    let start = top + NAMED + 9.0;
+    let left = x + 4.0 + PORTRAIT.0 + 16.0;
+    if draw {
+        let about = tracked("condensed", 11.0, dark.ink, 0.6);
+        right(c, x + width - 6.0, top + 18.0, e.sub, about);
+        let name = e.name.to_uppercase();
+        let style = display(c, name, 15.0, dark.accent, 0.6);
+        c.text(x + 4.0, top + 19.0, name, fitted(c, name, style, width - 30.0 - c.measure(e.sub, about)));
+        picture(c, sheet.themes, x + 4.0, start, PORTRAIT);
+    }
+    // The reputation, a column for each score.
+    let gap = 12.0;
+    let wide = (x + width - 4.0 - left - gap * 2.0) / 3.0;
+    let foot = start + PORTRAIT.1;
+    let small = letters("regular", 7.4, theme.muted);
+    for (i, (name, value, told)) in e.scores.iter().enumerate() {
+        let l = left + (wide + gap) * i as f64;
+        if draw {
+            score(c, theme, value, l, start);
+            c.text(l + VALUE.0 + 6.0, start + 13.0, name, fitted(c, name, letters("bold", 8.8, theme.ink), wide - VALUE.0 - 6.0));
+        }
+        foot = foot.max(column(c, theme, told, l, start + VALUE.1 + 3.0, wide, small, draw) + 1.0);
+    }
+    let y = foot + 4.0;
+    if draw {
+        credstick(c, sheet.themes, e.cells, x + 4.0, y, width - 8.0);
+    }
+    y + STICK + 1.0 - top
+}
+
+// What is left to spend, on the displays of a credstick, each with a field for the pen.
+fn credstick(c, themes, means, x, y, width) {
+    let dark = themes.dark;
+    let r = x + width;
+    let b = y + STICK;
+    let body = [(x + 34.0, y), (r - 8.0, y), (r, y + 8.0), (r, b - 8.0), (r - 8.0, b), (x + 34.0, b)];
+    shadow(c, body);
+    // The end that goes into the reader, with its contacts.
+    let plug = [(x, y + 6.0), (x + 4.0, y + 3.0), (x + 36.0, y + 3.0), (x + 36.0, b - 3.0), (x + 4.0, b - 3.0), (x, b - 6.0)];
+    c.sheen(plug, (0.0, y), (0.0, b), [(0.0, 0xf4f5f7), (0.45, 0xb9bdc4), (0.55, 0x767b84), (1.0, 0xd6d9de)]);
+    c.polygon(plug, #{ stroke: FRAME, width: 1.0 });
+    for k in 0..4 {
+        rect(c, x + 6.0, y + 6.2 + 4.8 * k as f64, 17.0, 3.0, #{ fill: 0xd9a93a, stroke: FRAME, width: 0.4 });
+    }
+    c.polygon(body, #{ fill: FRAME, stroke: dark.accent, width: 0.9 });
+    slivers(c, x + 42.0, y + 0.5, STICK - 1.0, dark.accent);
+    let wide = (width - 71.0) / means.len() as f64;
+    let half = (wide - 8.0) / 2.0;
+    let t = y + 4.0;
+    let foot = b - 4.0;
+    for (i, (label, amount)) in means.iter().enumerate() {
+        let l = x + 66.0 + wide * i as f64;
+        rect(c, l, t, half, foot - t, #{ fill: dark.band });
+        c.text(l + 5.0, t + 7.6, label, fitted(c, label, letters("regular", 7.2, dark.muted), half - 9.0));
+        c.text(l + 5.0, t + 20.0, amount, fitted(c, amount, letters("condensed", 15.0, dark.ink), half - 9.0));
+        let from = l + half;
+        let to = l + wide - 6.0;
+        c.polygon([(from, t), (to, t), (to, foot - 5.0), (to - 5.0, foot), (from, foot)], #{ fill: themes.page.outer, stroke: dark.accent, width: 0.6 });
+    }
+}
+
+// An ID card: whose it is, how good it is, and its licenses.
+fn identity(c, sheet, section, number, x, top, width, draw) {
+    let theme = sheet.themes.page;
+    let e = section.entries[number];
+    if e.get("kind").is_none() {
+        return general(c, theme, e, x, top, width, draw) + APART - 8.0;
+    }
+    let mark = if draw { c.mark() } else { 0 };
+    let dark = sheet.themes.dark;
+    let r = x + width;
+    let left = x + 9.0 + PHOTO.0 + 9.0;
+    let plain = letters("regular", 7.6, theme.ink);
+    let start = top + HEAD + 8.0;
+    let fits = c.wrap(e.about, plain, r - 9.0 - left);
+    if draw {
+        c.text(x + 9.0, top + 10.8, e.kind.to_uppercase(), tracked("condensed", 9.4, dark.ink, 0.8));
+        picture(c, sheet.themes, x + 9.0, start, PHOTO);
+        let end = r - 9.0;
+        if let Some(rating) = e.figure {
+            end -= VALUE.0;
+            score(c, theme, rating, end, start);
+            let small = letters("regular", 7.4, theme.muted);
+            end -= c.measure(c.tr("Rating"), small) + 4.0;
+            c.text(end, start + 13.0, c.tr("Rating"), small);
+        }
+        c.text(left, start + 14.0, e.name, fitted(c, e.name, display(c, e.name, 11.0, theme.ink, 0.0), end - 6.0 - left));
+        for (i, text) in fits.iter().enumerate() {
+            c.text(left, start + 30.0 + LINE * i as f64, text, plain);
+        }
+    }
+    let y = (start + PHOTO.1).max(start + 24.0 + LINE * fits.len() as f64) + 7.0;
+    // Licenses in two columns, read down.
+    let rows = (e.licenses.len() + 1) / 2;
+    let wide = (width - 18.0 - 12.0) / 2.0;
+    if rows > 0 {
+        if draw {
+            c.text(x + 9.0, y + 6.6, c.tr("Licenses").to_uppercase(), tracked("condensed", 8.2, theme.muted, 0.5));
+            for (i, license) in e.licenses.iter().enumerate() {
+                let l = x + 9.0 + (wide + 12.0) * (i / rows) as f64;
+                let t = y + 10.0 + 13.0 * (i % rows) as f64;
+                let b = l + wide;
+                let a = b - 16.0;
+                c.text(l, t + 9.0, license.name, fitted(c, license.name, letters("bold", 8.2, theme.ink), wide - 22.0));
+                c.polygon([(a, t + 0.8), (b, t + 0.8), (b, t + 8.0), (b - 3.5, t + 11.4), (a, t + 11.4)], #{ fill: theme.tint });
+                centered(c, (a + b) / 2.0, t + 9.4, `${license.rating}`, letters("condensed", 10.0, theme.ink));
+                line(c, (l, t + 12.4), (b, t + 12.4), theme.rule, 0.4);
+            }
+        }
+        y += 16.0 + 13.0 * rows as f64;
+    }
+    if draw {
+        let fake = e.figure.is_some();
+        c.art(|| barcode(c, e.name, x + 9.0, y, if fake { width - 72.0 } else { width - 18.0 }, 9.0, theme.ink));
+        if fake {
+            let l = r - 18.0;
+            right(c, l - 5.0, y + 7.6, c.tr("Burned"), plain);
+            c.tick("box", [(l + 1.1, y), (l + 9.0, y), (l + 7.9, y + 9.0), (l, y + 9.0)], theme.ink, theme.accent);
+        }
+    }
+    y += 17.0;
+    if draw {
+        let card = [(x, top), (r - 8.0, top), (r, top + 8.0), (r, y), (x + 8.0, y), (x, y - 8.0)];
+        c.beneath(mark, || {
+            shadow(c, card);
+            c.polygon(card, #{ fill: theme.inner });
+            c.polygon([(x, top), (r - 8.0, top), (r, top + 8.0), (r, top + HEAD), (x, top + HEAD)], #{ fill: FRAME });
+            c.polygon(card, #{ stroke: theme.accent, width: 0.9 });
+        });
+    }
+    y + APART - top
+}
+
+fn home(c, sheet, section, number, x, top, width, draw) {
+    let theme = sheet.themes.page;
+    let e = section.entries[number];
+    let left = x + 4.0;
+    let end = x + width - 4.0;
+    let bold = letters("bold", 9.4, theme.ink);
+    let plain = letters("regular", 7.8, theme.ink);
+    // At the right what it is and what it costs, a line each.
+    let facts = e.costs.iter().map(|cost| (cost, plain)).collect::<Vec>();
+    if e.about != "" {
+        facts.insert(0, (e.about.to_uppercase(), tracked("condensed", 9.0, theme.muted, 0.5)));
+    }
+    let taken = facts.iter().fold(0.0, |most, fact| most.max(c.measure(fact.0, fact.1))) + 12.0;
+    if draw {
+        for (i, (fact, style)) in facts.iter().enumerate() {
+            right(c, end, top + 11.6 + 10.6 * i as f64, fact, style);
+        }
+    }
+    let y = top + 11.6;
+    for text in c.wrap(e.name, bold, end - left - taken) {
+        if draw {
+            c.text(left, y, text, bold);
+        }
+        y += 11.0;
+    }
+    y = column(c, theme, e.notes, left, y - 7.0, end - left - taken, plain, draw) + 7.0;
+    y = (y - 5.0).max(top + 6.0 + 10.6 * facts.len() as f64) + 1.0;
+    // A row for each level, with what it does.
+    let small = letters("regular", 7.6, theme.muted);
+    let plate = 18.0;
+    let told_at = left + plate + 70.0;
+    for level in e.levels {
+        let label = tracked("condensed", 8.6, theme.ink, 0.3);
+        let titles = c.wrap(level.label.to_uppercase(), label, 62.0);
+        let lines = noted(c, level.about, small, end - told_at);
+        if draw {
+            c.polygon([(left, y), (left + plate, y), (left + plate, y + 9.0), (left + plate - 4.5, y + 13.5), (left, y + 13.5)], #{ fill: theme.tint });
+            centered(c, left + plate / 2.0, y + 11.0, `${level.level}`, letters("condensed", 12.0, theme.ink));
+            for (k, text) in titles.iter().enumerate() {
+                c.text(left + plate + 6.0, y + 9.8 + LINE * k as f64, text, fitted(c, text, label.clone(), 62.0));
+            }
+            for (k, text) in lines.iter().enumerate() {
+                note(c, told_at, y + 9.6 + LINE * k as f64, text, small, theme.accent);
+            }
+        }
+        y += 16.0 + LINE * (lines.len().max(titles.len()) - 1) as f64;
+    }
+    if !e.levels.is_empty() {
+        y += 3.0;
+    }
+    if draw {
+        line(c, (x, y), (x + width, y), theme.rule, 0.5);
+    }
+    y + 3.0 - top
+}
+
+fn contact(c, sheet, section, number, x, top, width, draw) {
+    let theme = sheet.themes.page;
+    let e = section.entries[number];
+    if e.get("scores").is_none() {
+        // Clear of the line below the last contact.
+        return 5.0 + general(c, theme, e, x, top + 4.0, width, draw);
+    }
+    let left = x + VALUE.0 * 2.0 + 15.0;
+    let room = x + width - 4.0 - left;
+    let small = letters("regular", 7.6, theme.muted);
+    let bold = letters("bold", 10.0, theme.ink);
+    let names = c.wrap(e.name, bold, room);
+    let told = c.wrap(e.about, small, room);
+    let y = top + 11.6 + 11.4 * names.len() as f64;
+    if draw {
+        for (i, (title, value)) in e.scores.iter().enumerate() {
+            let l = x + (VALUE.0 + 5.0) * i as f64;
+            let title = title.to_uppercase();
+            score(c, theme, value, l, top + 2.0);
+            centered(c, l + VALUE.0 / 2.0, top + VALUE.1 + 11.0, title, fitted(c, title, tracked("condensed", 8.2, theme.muted, 0.4), VALUE.0 + 3.0));
+        }
+        for (i, text) in names.iter().enumerate() {
+            c.text(left, top + 11.6 + 11.4 * i as f64, text, bold);
+        }
+        for (i, text) in told.iter().enumerate() {
+            c.text(left, y + LINE * i as f64, text, small);
+        }
+    }
+    let y = (top + 35.0).max(y + 6.0 - LINE + LINE * told.len() as f64) + 2.0;
+    if draw {
+        line(c, (x, y), (x + width, y), theme.rule, 0.5);
+    }
+    y + 4.0 - top
 }
