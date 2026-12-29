@@ -159,7 +159,10 @@ fn data_loads() {
     );
     assert_eq!(fireball.keywords, ["indirect", "elemental"]);
     assert_eq!(
-        rules.texts["de"]["rituals"]["ritual/watcher"].source.page,
+        rules.texts["de"]["rituals"]["ritual/watcher"]
+            .source
+            .as_ref()
+            .and_then(|s| s.page),
         Some(297)
     );
     assert!(
@@ -176,7 +179,10 @@ fn data_loads() {
         (FormTarget::File, SpellDuration::Permanent, -1)
     );
     let de = &rules.texts["de"]["complex-forms"]["complex-form/resonance-veil"];
-    assert_eq!((&*de.name, de.source.page), ("Resonanzillusion", Some(251)));
+    assert_eq!(
+        (&*de.name, de.source.as_ref().unwrap().page),
+        ("Resonanzillusion", Some(251))
+    );
     assert_eq!(
         (
             point_buy.complex_form,
@@ -197,7 +203,7 @@ fn data_loads() {
         Some(1.0)
     );
     let de = &rules.texts["de"]["adept-powers"]["adept-power/improved-ability"];
-    assert_eq!(de.source.page, Some(311));
+    assert_eq!(de.source.as_ref().unwrap().page, Some(311));
 
     let shamanic = find(&rules.traditions, "tradition/shamanic");
     assert_eq!(shamanic.drain, [Attribute::Willpower, Attribute::Charisma]);
@@ -250,6 +256,18 @@ fn tradition_with_unknown_free_picks() {
         append(&mut files, file, &entry);
         assert_error(files, file, Some("tradition/nah"), message);
     }
+}
+
+#[test]
+fn only_suggestions_need_no_source() {
+    let mut files = data();
+    let rules = Rules::from_files(files.clone()).unwrap();
+    assert!(rules.entry_allowed("knowledge-skills", "knowledge-skill/law", |_| false));
+    let file = "lang/en/traditions.toml";
+    let text = files[file].lines();
+    let text: Vec<_> = text.filter(|line| !line.starts_with("source")).collect();
+    files.insert(file.to_owned(), text.join("\n"));
+    assert_error(files, file, Some("tradition/hermetic"), "missing source");
 }
 
 #[test]

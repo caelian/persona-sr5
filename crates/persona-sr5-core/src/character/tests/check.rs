@@ -667,6 +667,8 @@ fn check_allowed_books() {
             .get_mut("skill/pistols")
             .unwrap()
             .source
+            .as_mut()
+            .unwrap()
             .book = book.into();
     };
     let errors = |rules: &Rules, books: &str| {

@@ -5,50 +5,40 @@ import re, sys, pathlib, unicodedata
 sys.path.insert(0, str(pathlib.Path(__file__).parent))  # -I leaves tools/ off sys.path
 from gen_common import q, write
 
-# Where a name comes from: (Core page, GRW page). Knowledge skills are free to make up, so
-# what no list in the books names cites the rule that says so.
-RULE = (147, 148)
-EXAMPLE = (149, 149)  # the table of examples
-COMMON = (88, 73)  # the list of the common ones in 2075
-LANGUAGE = (150, 151)
-
-# Those the requirements of qualities name: Forbidden Arcana / Verbotene Künste.
-REQUIRED = {"magical-theory": (32, 36), "magical-traditions": (40, 41), "psychology": (39, 40), "zoology": (37, 37)}
-
 # Whose specializations are the usual answers to an open one of other skills.
 ANSWERS = {"corporations": "corporation"}
 
 E = []
-def kind(name, page, *entries):
-    """Each entry: "English|Deutsch" (one name if both are the same), its usual
-    specializations written the same way, and the page if it is another one."""
+def kind(name, *entries):
+    """Each entry: "English|Deutsch" (one name if both are the same) and its
+    usual specializations written the same way. Free to make up, so none cites a book."""
     for entry in entries:
-        names, specs, *own = entry if isinstance(entry, tuple) else (entry, "")
-        E.append((name, names, [s.strip() for s in specs.split(";") if s.strip()], own[0] if own else page))
+        names, specs = entry if isinstance(entry, tuple) else (entry, "")
+        E.append((name, names, [s.strip() for s in specs.split(";") if s.strip()]))
 
-kind("street", RULE,
+kind("street",
     # Who is who
-    ("Seattle Street Gangs|Straßengangs von Seattle", "Ancients; Brain Eaters; Crimson Crush; Halloweeners; 405 Hellhounds; Rusted Stilettos; [Gang]", EXAMPLE),
-    ("Street Gang Identification|Gangidentifizierung", "Colors|Farben; Tags|Graffiti-Tags; Tattoos|Tätowierungen", COMMON),
+    ("Seattle Street Gangs|Straßengangs von Seattle", "Ancients; Brain Eaters; Crimson Crush; Halloweeners; 405 Hellhounds; Rusted Stilettos; [Gang]"),
+    ("Street Gang Identification|Gangidentifizierung", "Colors|Farben; Tags|Graffiti-Tags; Tattoos|Tätowierungen"),
     ("Street Gang Politics|Politik der Straßengangs", "[Gang]; [District]|[Stadtteil]"),
     ("Go-Gangs", "Ancients; 405 Hellhounds; [Go-Gang]"),
-    ("Fixers|Schieber", "Gear|Ausrüstung; Information|Informationen; Jobs|Aufträge; [City]|[Stadt]", COMMON),
-    ("Mr. Johnsons", "Government|Regierung; Syndicates|Syndikate; [Corporation]|[Konzern]", COMMON),
+    ("Fixers|Schieber", "Gear|Ausrüstung; Information|Informationen; Jobs|Aufträge; [City]|[Stadt]"),
+    ("Mr. Johnsons", "Government|Regierung; Syndicates|Syndikate; [Corporation]|[Konzern]"),
     ("Fences|Hehler", "Art|Kunst; Electronics|Elektronik; Magical Goods|Magische Güter; Vehicles|Fahrzeuge; [City]|[Stadt]"),
     ("Shadowrunner Reputations|Ruf von Shadowrunnern", "Deckers|Decker; Magicians|Zauberer; Riggers|Rigger; Street Samurai|Straßensamurai; [City]|[Stadt]"),
     ("Local Deckers|Ortsansässige Decker", "Data Brokers|Datenhändler; [City]|[Stadt]; [Decker Crew]|[Deckergruppe]"),
     ("Local Technomancers|Ortsansässige Technomancer", "[City]|[Stadt]; [Tribe]|[Stamm]"),
-    ("Riggers|Rigger", "Drone Jockeys|Drohnenrigger; Getaway Drivers|Fluchtfahrer; Smugglers|Schmuggler", COMMON),
+    ("Riggers|Rigger", "Drone Jockeys|Drohnenrigger; Getaway Drivers|Fluchtfahrer; Smugglers|Schmuggler"),
     ("Bounty Hunters|Kopfgeldjäger", "Ghoul Bounties|Ghulkopfgelder; [City]|[Stadt]"),
     ("Assassin Networks|Attentäternetzwerke", "Corporate Assassins|Konzernattentäter; [Assassin]|[Attentäter]; [Syndicate]|[Syndikat]"),
     ("Information Brokers|Informationshändler", "Blackmail|Erpressung; Corporate Secrets|Konzerngeheimnisse; [City]|[Stadt]"),
     # Crime
-    ("Organized Crime|Organisiertes Verbrechen", "Koshari; Mafia; Triads|Triaden; Vory; Yakuza; [Syndicate]|[Syndikat]", COMMON),
-    ("Hong Kong Triads|Triaden von Hongkong", "Black Chrysanthemums|Schwarze Chrysanthemen; Red Dragons|Rote Drachen; Yellow Lotus|Gelber Lotus", EXAMPLE),
+    ("Organized Crime|Organisiertes Verbrechen", "Koshari; Mafia; Triads|Triaden; Vory; Yakuza; [Syndicate]|[Syndikat]"),
+    ("Hong Kong Triads|Triaden von Hongkong", "Black Chrysanthemums|Schwarze Chrysanthemen; Red Dragons|Rote Drachen; Yellow Lotus|Gelber Lotus"),
     ("Ghost Cartels|Geisterkartelle", "Tempo; [Cartel]|[Kartell]"),
-    ("Black Market Pipelines|Schwarzmarktrouten", "Augmentations|Bodytech; Drugs|Drogen; Vehicles|Fahrzeuge; Weapons|Waffen", COMMON),
+    ("Black Market Pipelines|Schwarzmarktrouten", "Augmentations|Bodytech; Drugs|Drogen; Vehicles|Fahrzeuge; Weapons|Waffen"),
     ("Smuggling Routes|Schmuggelrouten", "Caribbean League|Karibische Liga; Trans-Polar Aleut|Trans-Polar-Aleut; [Border]|[Grenze]"),
-    ("Smugglers|Schmuggler", "Cargo|Fracht; Coyotes|Schleuser; T-Bird Pilots|T-Bird-Piloten", COMMON),
+    ("Smugglers|Schmuggler", "Cargo|Fracht; Coyotes|Schleuser; T-Bird Pilots|T-Bird-Piloten"),
     ("Smuggler Safe Houses|Schmugglerverstecke", "Airstrips|Landepisten; Hidden Coves|Versteckte Buchten; [Region]"),
     ("BTL Dealers|BTL-Dealer", "Chip Houses|Chiphäuser; Personafix; [District]|[Stadtteil]"),
     ("Street Drug Dealers|Drogendealer", "Cram; Novacoke; Tempo; [District]|[Stadtteil]"),
@@ -62,7 +52,7 @@ kind("street", RULE,
     ("Talislegging|Talisschmuggel", "Awakened Critter Parts|Critterteile; Foci|Foki; Telesma"),
     ("Black Clinics|Schattenkliniken", "Bioware; Cyberware; Tamanous; [City]|[Stadt]"),
     # Places
-    ("Runner Hangouts|Runnertreffpunkte", "Dante's Inferno; Penumbra; Big Rhino; [Bar or Club]|[Bar oder Club]; [Matrix Host]|[Matrixhost]", COMMON),
+    ("Runner Hangouts|Runnertreffpunkte", "Dante's Inferno; Penumbra; Big Rhino; [Bar or Club]|[Bar oder Club]; [Matrix Host]|[Matrixhost]"),
     ("Safe Houses|Verstecke", "Corporate Districts|Konzernviertel; [City]|[Stadt]"),
     ("Street Clinics|Straßenkliniken", "Cyberdocs; Free Clinics|Kostenlose Kliniken; Magical Healing|Magische Heilung; [City]|[Stadt]"),
     ("Dive Bars|Billige Spelunken", "[Bar]; [District]|[Stadtteil]"),
@@ -75,44 +65,44 @@ kind("street", RULE,
     ("Dead Zones|Funklöcher", "Spam Zones|Spam-Zonen; Static Zones|Matrixlöcher; [City]|[Stadt]"),
     ("Drop Points|Tote Briefkästen", "Matrix; [City]|[Stadt]; [District]|[Stadtteil]"),
     ("Back Alleys and Shortcuts|Hintergassen und Abkürzungen", "Rooftops|Dächer; [District]|[Stadtteil]"),
-    ("Seattle City Knowledge|Wissen über Seattle", "Downtown; Everett; Redmond; Tacoma; Tarislar; [District]|[Stadtteil]", COMMON),
-    ("Denver City Knowledge|Wissen über Denver", "Border Checkpoints|Grenzposten; Ghostwalker; [Sector]|[Sektor]", COMMON),
-    ("Chicago City Knowledge|Wissen über Chicago", "Containment Zone|Sperrzone; Cermak Blast|Cermak-Explosion; [District]|[Stadtteil]", COMMON),
-    ("Hong Kong City Knowledge|Wissen über Hongkong", "Harbor|Hafen; Kowloon; [District]|[Stadtteil]", COMMON),
-    ("Berlin City Knowledge|Wissen über Berlin", "Anarchist Districts|Anarchobezirke; Corporate Districts|Konzernbezirke; [District]|[Bezirk]", COMMON),
-    ("Rhine-Ruhr City Knowledge|Wissen über Rhein-Ruhr-Plex", "Düsseldorf; Essen; Cologne|Köln; [District]|[Stadtteil]", COMMON),
+    ("Seattle City Knowledge|Wissen über Seattle", "Downtown; Everett; Redmond; Tacoma; Tarislar; [District]|[Stadtteil]"),
+    ("Denver City Knowledge|Wissen über Denver", "Border Checkpoints|Grenzposten; Ghostwalker; [Sector]|[Sektor]"),
+    ("Chicago City Knowledge|Wissen über Chicago", "Containment Zone|Sperrzone; Cermak Blast|Cermak-Explosion; [District]|[Stadtteil]"),
+    ("Hong Kong City Knowledge|Wissen über Hongkong", "Harbor|Hafen; Kowloon; [District]|[Stadtteil]"),
+    ("Berlin City Knowledge|Wissen über Berlin", "Anarchist Districts|Anarchobezirke; Corporate Districts|Konzernbezirke; [District]|[Bezirk]"),
+    ("Rhine-Ruhr City Knowledge|Wissen über Rhein-Ruhr-Plex", "Düsseldorf; Essen; Cologne|Köln; [District]|[Stadtteil]"),
     # Life on the street
-    ("Sprawl Life|Leben im Sprawl", "Scavenging|Müllsammeln; Soup Kitchens|Suppenküchen; Squats|Unterkünfte; Street Docs|Straßendocs", EXAMPLE),
+    ("Sprawl Life|Leben im Sprawl", "Scavenging|Müllsammeln; Soup Kitchens|Suppenküchen; Squats|Unterkünfte; Street Docs|Straßendocs"),
     ("Street Rumors|Straßengerüchte", "Corporate Rumors|Konzerngerüchte; Magical Rumors|Magische Gerüchte; [District]|[Stadtteil]"),
     ("Street Magicians|Straßenmagier", "Adepts|Adepten; Shamans|Schamanen; Talismongers; [City]|[Stadt]"),
     ("Law Enforcement Tactics|Taktiken der Ordnungskräfte", "Knight Errant; Lone Star; Raids|Razzien; [Agency]|[Behörde]"),
     ("Patrol Routes|Streifenrouten", "Drones|Drohnen; Watcher Spirits|Watcher; [District]|[Stadtteil]"),
     ("Border Patrol Tactics|Taktiken der Grenzpatrouillen", "Drones|Drohnen; NAN; [Border]|[Grenze]"),
-    ("Security Companies|Sicherheitsfirmen", "Hard Corps; Knight Errant; Lone Star; Seattle Sec Corps; [Company]|[Firma]", EXAMPLE),
-    ("Ares Macrotechnology", "Ares Arms; AresSpace; Damien Knight; Seattle Operations|Geschäfte in Seattle", EXAMPLE),
+    ("Security Companies|Sicherheitsfirmen", "Hard Corps; Knight Errant; Lone Star; Seattle Sec Corps; [Company]|[Firma]"),
+    ("Ares Macrotechnology", "Ares Arms; AresSpace; Damien Knight; Seattle Operations|Geschäfte in Seattle"),
     # The ten of 2075 and Spinrad Global, which joined them as NeoNET fell.
     ("Corporations|Konzerne", "Ares Macrotechnology; Aztechnology; Evo Corporation; Horizon Group; Mitsuhama Computer Technologies; NeoNET; Renraku Computer Systems; Saeder-Krupp Heavy Industries; Shiawase Corporation; Spinrad Global; Wuxing Incorporated"),
-    ("UCAS Politics|Politik der UCAS", "Congressional|Kongress; Presidential|Präsident; [Lobby Group]|[Lobbygruppe]; [State]|[Bundesstaat]", EXAMPLE),
+    ("UCAS Politics|Politik der UCAS", "Congressional|Kongress; Presidential|Präsident; [Lobby Group]|[Lobbygruppe]; [State]|[Bundesstaat]"),
     ("Neo-Anarchists|Neo-Anarchisten", "Black Star; Manifestos|Manifeste; [Group]|[Gruppe]"),
     ("Policlubs", "Alamos 20,000; Humanis; Mothers of Metahumans; Ork Rights Committee; Sons of Sauron; TerraFirst!; [Policlub]"),
     ("Ghoul Communities|Ghulgemeinschaften", "Etiquette|Umgangsformen; Food Supply|Nahrungsbeschaffung; [City]|[Stadt]"),
     ("Urban Critters|Critter der Großstadt", "Devil Rats|Teufelsratten; Ghouls|Ghule; Technocritters|Technocritter; [Critter]"),
-    ("Magic Threats|Magische Bedrohungen", "Insect Spirits|Insektengeister; Shedim; Toxics|Toxische", COMMON),
-    ("Vices|Laster", "BTLs; Drugs|Drogen; Gambling|Glücksspiel", COMMON),
+    ("Magic Threats|Magische Bedrohungen", "Insect Spirits|Insektengeister; Shedim; Toxics|Toxische"),
+    ("Vices|Laster", "BTLs; Drugs|Drogen; Gambling|Glücksspiel"),
 )
 
-kind("academic", RULE,
+kind("academic",
     # The Sixth World
     ("Magical Theory|Magietheorie", "Conjuring|Beschwören; Enchanting|Verzaubern; Spell Design|Spruchentwicklung; Astral Space|Astralraum"),
     ("Magical Traditions|Magische Traditionen", "Black Magic|Schwarze Magie; Chaos Magic|Chaosmagie; Hermeticism|Hermetik; Shamanism|Schamanismus; [Tradition]"),
-    ("Magic Groups|Magische Gruppen", "Atlantean Foundation; Black Lodge|Schwarze Loge; Illuminates of the New Dawn; [Group]|[Gruppe]", COMMON),
+    ("Magic Groups|Magische Gruppen", "Atlantean Foundation; Black Lodge|Schwarze Loge; Illuminates of the New Dawn; [Group]|[Gruppe]"),
     ("Metaplanes|Metaebenen", "Astral Quests|Astralqueste; Elemental Planes|Elementarebenen; [Metaplane]|[Metaebene]"),
     ("Aetherology|Ätherologie", "Background Counts|Hintergrundstrahlung; Mana Storms|Manastürme; Maya Cloud|Maya-Wolke; Watergate Rift|Watergate-Riss"),
     ("Alchera|Alcherae", "Predicting Manifestations|Vorhersage von Manifestationen; [Site]|[Ort]"),
     ("Mana Lines and Places of Power|Manalinien und Kraftorte", "Brocken; Crater Lake; Externsteine; Mount Shasta; Stonehenge; [Site]|[Ort]"),
     ("Spirits|Geister", "Free Spirits|Freie Geister; Insect Spirits|Insektengeister; Nature Spirits|Naturgeister; [Spirit Type]|[Geisterart]"),
-    ("Dragons|Drachen", "Dunkelzahn; Ghostwalker; Hestaby; Lofwyr; Feathered Serpents|Gefiederte Schlangen; [Dragon]|[Drache]", COMMON),
-    ("Parazoology|Parazoologie", "Behavior|Verhalten; Infected|Infizierte; Powers|Kräfte; [Critter]", COMMON),
+    ("Dragons|Drachen", "Dunkelzahn; Ghostwalker; Hestaby; Lofwyr; Feathered Serpents|Gefiederte Schlangen; [Dragon]|[Drache]"),
+    ("Parazoology|Parazoologie", "Behavior|Verhalten; Infected|Infizierte; Powers|Kräfte; [Critter]"),
     ("Parabotany|Parabotanik", "Carnivorous|Fleischfressende; Medicinal|Heilpflanzen; Reagents|Reagenzien"),
     ("HMHVV Research|MMVV-Forschung", "Ghouls|Ghule; Strains|Stämme; Vampires|Vampire"),
     ("Fourth World Myths|Mythen der Vierten Welt", "Atlantis; Horrors|Schrecken; Immortals|Unsterbliche"),
@@ -123,13 +113,13 @@ kind("academic", RULE,
     ("Cognitive Fragmentation Disorder (CFD)|Kognitives Fragmentierungssyndrom (KFS)", "Boston Outbreak|Ausbruch in Boston; Symptoms|Symptome; Treatment|Behandlung"),
     ("Orichalcum and Telesma|Orichalkum und Telesma", "Radicals|Radikale; Refining|Veredelung"),
     # History and politics
-    ("History|Geschichte", "American|Amerika; Ancient|Antike; Asian|Asien; European|Europa; Medieval|Mittelalter; Modern|Moderne; [Nation]; [Era]|[Epoche]", EXAMPLE),
+    ("History|Geschichte", "American|Amerika; Ancient|Antike; Asian|Asien; European|Europa; Medieval|Mittelalter; Modern|Moderne; [Nation]; [Era]|[Epoche]"),
     ("Military History|Militärgeschichte", "Amazonian-Aztlan War|Krieg Amazonien–Aztlan; EuroWars|Eurokriege; World Wars|Weltkriege; [War]|[Krieg]"),
     ("History of the Awakening|Geschichte des Erwachens", "Goblinization|Goblinisierung; Great Ghost Dance|Großer Geistertanz; VITAS"),
     ("Matrix History|Geschichte der Matrix", "Crash 2.0; Crash of '29|Crash von '29; Early Deckers|Erste Decker"),
     ("History of Native American Nations|Geschichte der NAN", "Relocation Camps|Umsiedlungslager; Sioux Nation|Sioux-Nation; Treaty of Denver|Vertrag von Denver; [Nation]"),
     ("Corporate History|Konzerngeschichte", "Corp Wars|Konzernkriege; Shiawase Decision|Shiawase-Urteil; [Corporation]|[Konzern]"),
-    ("National Politics|Nationale Politik", "Intelligence Services|Geheimdienste; [Nation]; [Party]|[Partei]", COMMON),
+    ("National Politics|Nationale Politik", "Intelligence Services|Geheimdienste; [Nation]; [Party]|[Partei]"),
     ("International Relations|Internationale Beziehungen", "Border Disputes|Grenzkonflikte; Extraterritoriality|Exterritorialität; [Nation]"),
     ("Tír Tairngire Society|Gesellschaft von Tír Tairngire", "Etiquette|Etikette; Nobility|Adel; Rinelle"),
     ("Tír na nÓg Society|Gesellschaft von Tír na nÓg", "Danaan Families|Danaan-Familien; Veil|Schleier; Paths|Pfade"),
@@ -139,7 +129,7 @@ kind("academic", RULE,
     ("Corporate Court|Konzerngerichtshof", "Justices|Richter; Rulings|Urteile; Zurich-Orbital|Zürich-Orbital"),
     ("Anarchism|Anarchie", "Berlin; Communes|Kommunen; Theory|Theorie"),
     # Humanities
-    ("Literature|Literatur", "Early Twentieth Century|Frühes 20. Jahrhundert; Japanese|Japanisch; Poetry|Lyrik; Science Fiction; [Author]|[Autor]", EXAMPLE),
+    ("Literature|Literatur", "Early Twentieth Century|Frühes 20. Jahrhundert; Japanese|Japanisch; Poetry|Lyrik; Science Fiction; [Author]|[Autor]"),
     ("Art History|Kunstgeschichte", "Elven|Elfenkunst; Digital|Digitale Kunst; Forgeries|Fälschungen; Modern|Moderne"),
     ("Musicology|Musikwissenschaft", "Classical|Klassik; Folk|Volksmusik; [Instrument]"),
     ("Philosophy|Philosophie", "Eastern|Östliche; Ethics|Ethik; Logic|Logik; Transhumanism|Transhumanismus"),
@@ -150,13 +140,13 @@ kind("academic", RULE,
     ("Sociology|Soziologie", "Corporate Enclaves|Konzernenklaven; Metahumanity|Metamenschheit; SINless|SINlose"),
     ("Psychology|Psychologie", "Criminal|Kriminalpsychologie; Cyberpsychosis|Cyberpsychose; Manipulation|Beeinflussung; Simsense Addiction|Simsinnsucht"),
     ("Criminology|Kriminologie", "Gangs; Serial Offenders|Serientäter; Syndicates|Syndikate"),
-    ("Economics|Wirtschaftswissenschaften", "Macro-Economics|Volkswirtschaft; Micro-Economics|Betriebswirtschaft; Nuyen Markets|Nuyenmärkte", EXAMPLE),
+    ("Economics|Wirtschaftswissenschaften", "Macro-Economics|Volkswirtschaft; Micro-Economics|Betriebswirtschaft; Nuyen Markets|Nuyenmärkte"),
     # Sciences
-    ("Biology|Biologie", "Anatomy|Anatomie; Microbiology|Mikrobiologie; Parazoology|Parazoologie; Physiology|Physiologie", EXAMPLE),
+    ("Biology|Biologie", "Anatomy|Anatomie; Microbiology|Mikrobiologie; Parazoology|Parazoologie; Physiology|Physiologie"),
     ("Zoology|Zoologie", "Birds|Vögel; Insects|Insekten; Mammals|Säugetiere; Marine|Meerestiere"),
     ("Botany|Botanik", "Crops|Nutzpflanzen; Forests|Wälder; Toxins|Pflanzengifte"),
     ("Genetics|Genetik", "Bioware; Cloning|Klonen; Genetech|Gentech; Metahuman Genes|Metamenschliche Gene"),
-    ("Chemistry|Chemie", "Industrial Chemicals|Industriechemikalien; Inorganic|Anorganische; Organic|Organische; Pharmaceuticals|Pharmazeutika", EXAMPLE),
+    ("Chemistry|Chemie", "Industrial Chemicals|Industriechemikalien; Inorganic|Anorganische; Organic|Organische; Pharmaceuticals|Pharmazeutika"),
     ("Physics|Physik", "Astrophysics|Astrophysik; Ballistics|Ballistik; Nuclear|Kernphysik"),
     ("Mathematics|Mathematik", "Cryptography|Kryptografie; Probability|Wahrscheinlichkeit; Statistics|Statistik"),
     ("Geology|Geologie", "Minerals|Mineralien; Oil and Gas|Öl und Gas; Volcanoes|Vulkane"),
@@ -167,14 +157,14 @@ kind("academic", RULE,
     ("Matrix Design|Matrixdesign", "Host Architecture|Hostarchitektur; Protocols|Protokolle; User Interfaces|Benutzeroberflächen"),
 )
 
-kind("professional", RULE,
+kind("professional",
     # Security and law
     ("Security Procedures|Sicherheitsprozeduren", "Corporate|Konzerne; Matrix; Prisons|Gefängnisse; Private|Privat"),
     ("Security Design|Sicherheitsdesign", "Alarm Systems|Alarmanlagen; Magical|Magisch; Matrix; Physical|Physisch"),
-    ("Corporate Security|Konzernsicherheit", "Red Samurai|Rote Samurai; Zero Zones|Nullzonen; [Corporation]|[Konzern]", COMMON),
+    ("Corporate Security|Konzernsicherheit", "Red Samurai|Rote Samurai; Zero Zones|Nullzonen; [Corporation]|[Konzern]"),
     ("Magical Security|Magische Sicherheit", "Awakened Guards|Erwachte Wachen; Spirits|Geister; Wards|Hüter"),
     ("Matrix Security|Matrixsicherheit", "Grid Overwatch Division; Hosts; Intrusion Countermeasures|ICs; Security Spiders|Sicherheitsspinnen"),
-    ("Police Procedures|Polizeiprozeduren", "Aztechnology; Knight Errant; Lone Star; [Agency]|[Behörde]", EXAMPLE),
+    ("Police Procedures|Polizeiprozeduren", "Aztechnology; Knight Errant; Lone Star; [Agency]|[Behörde]"),
     ("Forensics|Forensik", "Ballistics|Ballistik; DNA|DNS; Matrix; Ritual Links|Rituelle Verbindungen"),
     ("Bodyguarding|Personenschutz", "Celebrities|Prominente; Executives|Führungskräfte; Motorcades|Konvois"),
     ("Private Investigation|Privatermittlungen", "Missing Persons|Vermisste; Surveillance|Überwachung; [City]|[Stadt]"),
@@ -183,16 +173,16 @@ kind("professional", RULE,
     ("Intelligence Tradecraft|Geheimdiensthandwerk", "Codes; Counterintelligence|Spionageabwehr; Dead Drops|Tote Briefkästen"),
     ("Customs Regulations|Zollvorschriften", "CAS; Seaports|Seehäfen; UCAS; [Nation]"),
     # Military
-    ("Military|Militär", "Air Force|Luftwaffe; Army|Armee; Marines|Marineinfanterie; Navy|Marine; Special Forces|Spezialtruppen", EXAMPLE),
+    ("Military|Militär", "Air Force|Luftwaffe; Army|Armee; Marines|Marineinfanterie; Navy|Marine; Special Forces|Spezialtruppen"),
     ("Small Group Tactics|Kleingruppentaktik", "Ambushes|Hinterhalte; Astral Support|Astrale Unterstützung; Room Clearing|Häuserkampf"),
     ("Mercenary Companies|Söldnereinheiten", "10,000 Daggers; Free Marine Corps; Desert Wars|Wüstenkriege; [Company]|[Einheit]"),
     ("Military Vehicles|Militärfahrzeuge", "Aircraft|Luftfahrzeuge; Armor|Panzer; Naval|Marine"),
     ("Weapon Design|Waffendesign", "Blades|Klingen; Explosives|Sprengstoffe; Firearms|Feuerwaffen"),
     ("Bomb Disposal|Kampfmittelräumung", "Improvised Devices|Improvisierte Sprengsätze; Mines|Minen"),
     # Corporate world
-    ("Business|Wirtschaft", "Digital Accountancy|Elektronische Buchführung; Distribution|Logistik; Finance|Finanzen; Manufacturing|Herstellende Industrie; Small Business|Kleinunternehmen", EXAMPLE),
+    ("Business|Wirtschaft", "Digital Accountancy|Elektronische Buchführung; Distribution|Logistik; Finance|Finanzen; Manufacturing|Herstellende Industrie; Small Business|Kleinunternehmen"),
     ("Corporate Culture|Konzernkultur", "Etiquette|Etikette; Wageslave Life|Leben als Lohnsklave; [Corporation]|[Konzern]"),
-    ("Corporate Politics|Konzernpolitik", "Mergers|Fusionen; Succession Struggles|Nachfolgekämpfe; [Corporation]|[Konzern]", COMMON),
+    ("Corporate Politics|Konzernpolitik", "Mergers|Fusionen; Succession Struggles|Nachfolgekämpfe; [Corporation]|[Konzern]"),
     ("Corporate Finance|Konzernfinanzen", "Audits|Buchprüfung; Corporate Scrip|Konzernscrip; Shell Companies|Briefkastenfirmen"),
     ("Corporate Logos|Konzernlogos", "Defunct Corporations|Untergegangene Konzerne; Subsidiaries|Tochterfirmen; [Corporation]|[Konzern]"),
     ("Research and Development|Forschung und Entwicklung", "Cyberware; Lab Procedures|Laborprozeduren; Prototypes|Prototypen; [Corporation]|[Konzern]"),
@@ -212,8 +202,8 @@ kind("professional", RULE,
     ("Simsense Production|Simsinnproduktion", "BTL Conversion|BTL-Umwandlung; Editing|Schnitt; Emotive Tracks|Emotionsspuren"),
     ("Music Industry|Musikindustrie", "Talent Scouting|Talentsuche; Touring|Tourneen; [Label]"),
     # Trades
-    ("Architecture|Architektur", "Arcologies|Arkologien; Commercial|Bürobauten; Residential|Wohnhäuser", EXAMPLE),
-    ("Engineering|Technik", "Chemical|Chemische Industrie; Civil|Bauwesen; Electrical|Elektrotechnik; Mechanical|Maschinenbau; Nuclear|Nukleartechnik", EXAMPLE),
+    ("Architecture|Architektur", "Arcologies|Arkologien; Commercial|Bürobauten; Residential|Wohnhäuser"),
+    ("Engineering|Technik", "Chemical|Chemische Industrie; Civil|Bauwesen; Electrical|Elektrotechnik; Mechanical|Maschinenbau; Nuclear|Nukleartechnik"),
     ("Construction|Bauwesen", "Demolition|Abriss; High-Rises|Hochhäuser; Tunnels|Tunnel"),
     ("Operating Systems|Betriebssysteme", "Commlinks|Kommlinks; Cyberdecks; Vehicles|Fahrzeuge"),
     ("Drones|Drohnen", "Ares Macrotechnology; Mitsuhama Computer Technologies; Renraku Computer Systems; Steel Lynx; [Manufacturer]|[Hersteller]"),
@@ -235,9 +225,9 @@ kind("professional", RULE,
     ("Teaching|Lehrberuf", "Corporate Schools|Konzernschulen; Thaumaturgy|Thaumaturgie"),
 )
 
-kind("interest", RULE,
+kind("interest",
     # Sports
-    ("Sports|Sport", "Baseball; Basketball; Football; Hockey|Eishockey; MMA|Mixed Martial Arts; Soccer|Fußball; [Team]", EXAMPLE),
+    ("Sports|Sport", "Baseball; Basketball; Football; Hockey|Eishockey; MMA|Mixed Martial Arts; Soccer|Fußball; [Team]"),
     ("Urban Brawl|Stadtkrieg", "[Player]|[Spieler]; [Season]|[Saison]; [Team]"),
     ("Combat Biking|Combatbiking", "Texas Rattlers; [Player]|[Spieler]; [Team]"),
     ("Desert Wars|Wüstenkriege", "Betting|Wetten; [Season]|[Saison]; [Team]"),
@@ -248,14 +238,14 @@ kind("interest", RULE,
     ("Drone Racing|Drohnenrennen", "Tuning; [Drone Model]|[Drohnenmodell]; [Pilot]"),
     ("Professional Wrestling|Profi-Wrestling", "Troll League|Trollliga; [Wrestler]"),
     # Music
-    ("Club Music|Clubmusik", "Astral Rock; Electron Wave; Goblin Rock; Powernoize; Rockabilly; Sinthcore; WizPunk", EXAMPLE),
+    ("Club Music|Clubmusik", "Astral Rock; Electron Wave; Goblin Rock; Powernoize; Rockabilly; Sinthcore; WizPunk"),
     ("Orxploitation", "CrimeTime; Orxanne; [Artist]|[Künstler]"),
     ("Elven Folk|Elfenfolk", "Deirdre; [Artist]|[Künstler]; [Instrument]"),
     ("Classic Rock", "Concrete Dreams; Maria Mercurial; [Band]"),
     ("Underground Concerts|Untergrundkonzerte", "[Band]; [Venue]|[Veranstaltungsort]"),
     ("Vinyl Records|Schallplatten", "Jazz; Twentieth Century|20. Jahrhundert; [Artist]|[Künstler]"),
     # Trideo, Matrix, games
-    ("Matrix Games|Matrixspiele", "Dawn of Atlantis III; Dragon Storm; Grand Larceny; Killing Floor; Shadowrun Online; [Game]|[Spiel]", EXAMPLE),
+    ("Matrix Games|Matrixspiele", "Dawn of Atlantis III; Dragon Storm; Grand Larceny; Killing Floor; Shadowrun Online; [Game]|[Spiel]"),
     ("Popular Trideo Shows|Beliebte Trideoserien", "Cree & Dido; Neil the Ork Barbarian; Toxic Hunter; Water Margin; [Show]|[Serie]"),
     ("Simsense Stars|Simsinnstars", "Horizon Contracts|Horizon-Verträge; [Star]; [Studio]"),
     ("Vintage Simsense|Historisches Simsinn", "Early Chips|Frühe Chips; [Star]"),
@@ -269,7 +259,7 @@ kind("interest", RULE,
     ("Tabletop Games|Gesellschaftsspiele", "Chess|Schach; Go; Mahjong; Roleplaying Games|Rollenspiele; [Game]|[Spiel]"),
     ("Gambling Card Games|Glücksspiel mit Karten", "Blackjack; Cheating|Falschspielen; Poker"),
     # Food, drink and vices
-    ("Street Drugs|Straßendrogen", "BTLs; Cram; Deepweed; Novacoke; Tempo", EXAMPLE),
+    ("Street Drugs|Straßendrogen", "BTLs; Cram; Deepweed; Novacoke; Tempo"),
     ("Elven Wine|Elfenwein", "Forged Vintages|Gefälschte Jahrgänge; Tír Tairngire; [Vineyard]|[Weingut]"),
     ("Soykaf Blends|Soykafsorten", "Real Coffee|Echter Kaffee; [Brand]|[Marke]"),
     ("Beer|Bier", "Homebrew|Selbstgebrautes; Dwarven Breweries|Zwergenbrauereien; [Brewery]|[Brauerei]"),
@@ -280,7 +270,7 @@ kind("interest", RULE,
     ("Real Food Cooking|Kochen mit echten Zutaten", "Baking|Backen; French|Französisch; Japanese|Japanisch; [Cuisine]|[Landesküche]"),
     ("Troll Cuisine|Trollküche", "Barbecue|Grillen; Feasts|Gelage"),
     # Style and arts
-    ("Fashion|Modeszene", "Harajuku; London; New York; Paris; [Designer]", EXAMPLE),
+    ("Fashion|Modeszene", "Harajuku; London; New York; Paris; [Designer]"),
     ("Armored Fashion|Gepanzerte Mode", "Couture; Discreet Armor|Unauffällige Panzerung"),
     ("Tattoos|Tätowierungen", "Gang Marks|Gangzeichen; Nanotattoos; Yakuza Irezumi|Yakuza-Irezumi; [Artist]|[Künstler]"),
     ("Graffiti", "AR Tags|AR-Tags; Political|Politisch; [Artist]|[Künstler]"),
@@ -299,7 +289,7 @@ kind("interest", RULE,
     ("Paper Books|Papierbücher", "First Editions|Erstausgaben; Occult|Okkultes; [Author]|[Autor]"),
     ("Corporate Memorabilia|Konzern-Sammlerstücke", "Fuchi Industrial Electronics; [Corporation]|[Konzern]"),
     # Outdoors
-    ("Wilderness Survival|Überleben in der Wildnis", "Arctic|Arktis; Desert|Wüste; Forest|Wald; [Region]", COMMON),
+    ("Wilderness Survival|Überleben in der Wildnis", "Arctic|Arktis; Desert|Wüste; Forest|Wald; [Region]"),
     ("Dragon Spotting|Drachenbeobachtung", "Feathered Serpents|Gefiederte Schlangen; [Dragon]|[Drache]; [Region]"),
     ("Critter Watching|Critterbeobachtung", "Birds|Vögel; Sasquatches; [Critter]"),
     ("Hunting|Jagd", "Paranormal Game|Parawild; [Region]; [Quarry]|[Beutetier]"),
@@ -321,7 +311,7 @@ CORP = "; Corp|Kon; Milspec; Street|Straßensprache"
 def language(names, more=""):
     return (names, SPOKEN + (";" + more if more else ""))
 
-kind("language", LANGUAGE,
+kind("language",
     language("English|Englisch", "Cityspeak|Seattle Speak; Creole|Kreolisch; 'l33tspeak|l33tspeak; Orbital" + CORP),
     language("Japanese|Japanisch", "Cityspeak|Seattle Speak" + CORP),
     language("Mandarin", CORP), language("Cantonese|Kantonesisch", "Street|Straßensprache"),
@@ -357,7 +347,7 @@ def both(s):
     en, _, de = s.partition("|")
     return en, de or en
 
-entries = [(slug(both(n)[0]), k, both(n), [(slug(both(s)[0]), both(s)) for s in specs], page) for k, n, specs, page in E]
+entries = [(slug(both(n)[0]), k, both(n), [(slug(both(s)[0]), both(s)) for s in specs]) for k, n, specs in E]
 
 head = """# Knowledge skills and languages to choose from; any other is allowed too (Core p.147, GRW p.148).
 # A character's are free text: where a requirement names one, the name has to match one in
@@ -369,12 +359,11 @@ write("data/knowledge-skills.toml", head + "".join(
     f"\n[[knowledge-skill]]\nid = {q('knowledge-skill/' + id)}\nkind = {q(k)}\n"
     + (f"specializations = [{', '.join(q(s) for s, _ in specs)}]\n" if specs else "")
     + (f"answers = {q(ANSWERS[id])}\n" if id in ANSWERS else "")
-    for id, k, _, specs, _ in entries))
-for i, (lang, book, other) in enumerate([("en", "sr5", "fa"), ("de", "sr5-de", "vk")]):
+    for id, k, _, specs in entries))
+for i, lang in enumerate(["en", "de"]):
     tables = []
-    for id, _, names, specs, page in entries:
-        where = (other, REQUIRED[id][i]) if id in REQUIRED else (book, page[i])
-        table = f"[{q('knowledge-skill/' + id)}]\nname = {q(names[i])}\nsource = {{ book = {q('book/' + where[0])}, page = {where[1]} }}\n"
+    for id, _, names, specs in entries:
+        table = f"[{q('knowledge-skill/' + id)}]\nname = {q(names[i])}\n"
         if specs:
             table += f"\n[{q('knowledge-skill/' + id)}.specializations]\n" + "".join(f"{s} = {q(name[i])}\n" for s, name in specs)
         tables.append(table)

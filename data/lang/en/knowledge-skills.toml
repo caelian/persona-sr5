@@ -1,6 +1,5 @@
 ["knowledge-skill/seattle-street-gangs"]
 name = "Seattle Street Gangs"
-source = { book = "book/sr5", page = 149 }
 
 ["knowledge-skill/seattle-street-gangs".specializations]
 ancients = "Ancients"
@@ -13,7 +12,6 @@ gang = "[Gang]"
 
 ["knowledge-skill/street-gang-identification"]
 name = "Street Gang Identification"
-source = { book = "book/sr5", page = 88 }
 
 ["knowledge-skill/street-gang-identification".specializations]
 colors = "Colors"
@@ -22,7 +20,6 @@ tattoos = "Tattoos"
 
 ["knowledge-skill/street-gang-politics"]
 name = "Street Gang Politics"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/street-gang-politics".specializations]
 gang = "[Gang]"
@@ -30,7 +27,6 @@ district = "[District]"
 
 ["knowledge-skill/go-gangs"]
 name = "Go-Gangs"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/go-gangs".specializations]
 ancients = "Ancients"
@@ -39,7 +35,6 @@ go-gang = "[Go-Gang]"
 
 ["knowledge-skill/fixers"]
 name = "Fixers"
-source = { book = "book/sr5", page = 88 }
 
 ["knowledge-skill/fixers".specializations]
 gear = "Gear"
@@ -49,7 +44,6 @@ city = "[City]"
 
 ["knowledge-skill/mr-johnsons"]
 name = "Mr. Johnsons"
-source = { book = "book/sr5", page = 88 }
 
 ["knowledge-skill/mr-johnsons".specializations]
 government = "Government"
@@ -58,7 +52,6 @@ corporation = "[Corporation]"
 
 ["knowledge-skill/fences"]
 name = "Fences"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/fences".specializations]
 art = "Art"
@@ -69,7 +62,6 @@ city = "[City]"
 
 ["knowledge-skill/shadowrunner-reputations"]
 name = "Shadowrunner Reputations"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/shadowrunner-reputations".specializations]
 deckers = "Deckers"
@@ -80,7 +72,6 @@ city = "[City]"
 
 ["knowledge-skill/local-deckers"]
 name = "Local Deckers"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/local-deckers".specializations]
 data-brokers = "Data Brokers"
@@ -89,7 +80,6 @@ decker-crew = "[Decker Crew]"
 
 ["knowledge-skill/local-technomancers"]
 name = "Local Technomancers"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/local-technomancers".specializations]
 city = "[City]"
@@ -97,7 +87,6 @@ tribe = "[Tribe]"
 
 ["knowledge-skill/riggers"]
 name = "Riggers"
-source = { book = "book/sr5", page = 88 }
 
 ["knowledge-skill/riggers".specializations]
 drone-jockeys = "Drone Jockeys"
@@ -106,7 +95,6 @@ smugglers = "Smugglers"
 
 ["knowledge-skill/bounty-hunters"]
 name = "Bounty Hunters"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/bounty-hunters".specializations]
 ghoul-bounties = "Ghoul Bounties"
@@ -114,7 +102,6 @@ city = "[City]"
 
 ["knowledge-skill/assassin-networks"]
 name = "Assassin Networks"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/assassin-networks".specializations]
 corporate-assassins = "Corporate Assassins"
@@ -123,7 +110,6 @@ syndicate = "[Syndicate]"
 
 ["knowledge-skill/information-brokers"]
 name = "Information Brokers"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/information-brokers".specializations]
 blackmail = "Blackmail"
@@ -132,7 +118,6 @@ city = "[City]"
 
 ["knowledge-skill/organized-crime"]
 name = "Organized Crime"
-source = { book = "book/sr5", page = 88 }
 
 ["knowledge-skill/organized-crime".specializations]
 koshari = "Koshari"
@@ -144,7 +129,6 @@ syndicate = "[Syndicate]"
 
 ["knowledge-skill/hong-kong-triads"]
 name = "Hong Kong Triads"
-source = { book = "book/sr5", page = 149 }
 
 ["knowledge-skill/hong-kong-triads".specializations]
 black-chrysanthemums = "Black Chrysanthemums"
@@ -153,7 +137,6 @@ yellow-lotus = "Yellow Lotus"
 
 ["knowledge-skill/ghost-cartels"]
 name = "Ghost Cartels"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/ghost-cartels".specializations]
 tempo = "Tempo"
@@ -161,7 +144,6 @@ cartel = "[Cartel]"
 
 ["knowledge-skill/black-market-pipelines"]
 name = "Black Market Pipelines"
-source = { book = "book/sr5", page = 88 }
 
 ["knowledge-skill/black-market-pipelines".specializations]
 augmentations = "Augmentations"
@@ -171,7 +153,6 @@ weapons = "Weapons"
 
 ["knowledge-skill/smuggling-routes"]
 name = "Smuggling Routes"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/smuggling-routes".specializations]
 caribbean-league = "Caribbean League"
@@ -180,7 +161,6 @@ border = "[Border]"
 
 ["knowledge-skill/smugglers"]
 name = "Smugglers"
-source = { book = "book/sr5", page = 88 }
 
 ["knowledge-skill/smugglers".specializations]
 cargo = "Cargo"
@@ -189,7 +169,6 @@ t-bird-pilots = "T-Bird Pilots"
 
 ["knowledge-skill/smuggler-safe-houses"]
 name = "Smuggler Safe Houses"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/smuggler-safe-houses".specializations]
 airstrips = "Airstrips"
@@ -198,7 +177,6 @@ region = "[Region]"
 
 ["knowledge-skill/btl-dealers"]
 name = "BTL Dealers"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/btl-dealers".specializations]
 chip-houses = "Chip Houses"
@@ -207,7 +185,6 @@ district = "[District]"
 
 ["knowledge-skill/street-drug-dealers"]
 name = "Street Drug Dealers"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/street-drug-dealers".specializations]
 cram = "Cram"
@@ -217,7 +194,6 @@ district = "[District]"
 
 ["knowledge-skill/organlegging-rings"]
 name = "Organlegging Rings"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/organlegging-rings".specializations]
 body-shops = "Body Shops"
@@ -226,7 +202,6 @@ tamanous = "Tamanous"
 
 ["knowledge-skill/bunraku-parlors"]
 name = "Bunraku Parlors"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/bunraku-parlors".specializations]
 personafixes = "Personafixes"
@@ -235,7 +210,6 @@ city = "[City]"
 
 ["knowledge-skill/underground-gambling"]
 name = "Underground Gambling"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/underground-gambling".specializations]
 bookmakers = "Bookmakers"
@@ -245,7 +219,6 @@ city = "[City]"
 
 ["knowledge-skill/chop-shops"]
 name = "Chop Shops"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/chop-shops".specializations]
 drones = "Drones"
@@ -254,7 +227,6 @@ city = "[City]"
 
 ["knowledge-skill/sin-forgers"]
 name = "SIN Forgers"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/sin-forgers".specializations]
 forged-licenses = "Forged Licenses"
@@ -263,7 +235,6 @@ nation = "[Nation]"
 
 ["knowledge-skill/money-laundering"]
 name = "Money Laundering"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/money-laundering".specializations]
 casinos = "Casinos"
@@ -272,7 +243,6 @@ shell-companies = "Shell Companies"
 
 ["knowledge-skill/protection-rackets"]
 name = "Protection Rackets"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/protection-rackets".specializations]
 mafia = "Mafia"
@@ -281,7 +251,6 @@ district = "[District]"
 
 ["knowledge-skill/talislegging"]
 name = "Talislegging"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/talislegging".specializations]
 awakened-critter-parts = "Awakened Critter Parts"
@@ -290,7 +259,6 @@ telesma = "Telesma"
 
 ["knowledge-skill/black-clinics"]
 name = "Black Clinics"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/black-clinics".specializations]
 bioware = "Bioware"
@@ -300,7 +268,6 @@ city = "[City]"
 
 ["knowledge-skill/runner-hangouts"]
 name = "Runner Hangouts"
-source = { book = "book/sr5", page = 88 }
 
 ["knowledge-skill/runner-hangouts".specializations]
 dantes-inferno = "Dante's Inferno"
@@ -311,7 +278,6 @@ matrix-host = "[Matrix Host]"
 
 ["knowledge-skill/safe-houses"]
 name = "Safe Houses"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/safe-houses".specializations]
 corporate-districts = "Corporate Districts"
@@ -319,7 +285,6 @@ city = "[City]"
 
 ["knowledge-skill/street-clinics"]
 name = "Street Clinics"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/street-clinics".specializations]
 cyberdocs = "Cyberdocs"
@@ -329,7 +294,6 @@ city = "[City]"
 
 ["knowledge-skill/dive-bars"]
 name = "Dive Bars"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/dive-bars".specializations]
 bar = "[Bar]"
@@ -337,7 +301,6 @@ district = "[District]"
 
 ["knowledge-skill/charity-shelters"]
 name = "Charity Shelters"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/charity-shelters".specializations]
 food-banks = "Food Banks"
@@ -345,7 +308,6 @@ city = "[City]"
 
 ["knowledge-skill/sniper-nests"]
 name = "Sniper Nests"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/sniper-nests".specializations]
 rooftops = "Rooftops"
@@ -353,7 +315,6 @@ district = "[District]"
 
 ["knowledge-skill/squats-and-abandoned-buildings"]
 name = "Squats and Abandoned Buildings"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/squats-and-abandoned-buildings".specializations]
 subway-stations = "Subway Stations"
@@ -362,7 +323,6 @@ district = "[District]"
 
 ["knowledge-skill/ork-underground"]
 name = "Ork Underground"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/ork-underground".specializations]
 hidden-entrances = "Hidden Entrances"
@@ -371,7 +331,6 @@ skraacha = "Skraacha"
 
 ["knowledge-skill/sewers-and-service-tunnels"]
 name = "Sewers and Service Tunnels"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/sewers-and-service-tunnels".specializations]
 sewer-dwellers = "Sewer Dwellers"
@@ -380,7 +339,6 @@ city = "[City]"
 
 ["knowledge-skill/barrens-survival"]
 name = "Barrens Survival"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/barrens-survival".specializations]
 glow-city = "Glow City"
@@ -390,7 +348,6 @@ scavenging = "Scavenging"
 
 ["knowledge-skill/dead-zones"]
 name = "Dead Zones"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/dead-zones".specializations]
 spam-zones = "Spam Zones"
@@ -399,7 +356,6 @@ city = "[City]"
 
 ["knowledge-skill/drop-points"]
 name = "Drop Points"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/drop-points".specializations]
 matrix = "Matrix"
@@ -408,7 +364,6 @@ district = "[District]"
 
 ["knowledge-skill/back-alleys-and-shortcuts"]
 name = "Back Alleys and Shortcuts"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/back-alleys-and-shortcuts".specializations]
 rooftops = "Rooftops"
@@ -416,7 +371,6 @@ district = "[District]"
 
 ["knowledge-skill/seattle-city-knowledge"]
 name = "Seattle City Knowledge"
-source = { book = "book/sr5", page = 88 }
 
 ["knowledge-skill/seattle-city-knowledge".specializations]
 downtown = "Downtown"
@@ -428,7 +382,6 @@ district = "[District]"
 
 ["knowledge-skill/denver-city-knowledge"]
 name = "Denver City Knowledge"
-source = { book = "book/sr5", page = 88 }
 
 ["knowledge-skill/denver-city-knowledge".specializations]
 border-checkpoints = "Border Checkpoints"
@@ -437,7 +390,6 @@ sector = "[Sector]"
 
 ["knowledge-skill/chicago-city-knowledge"]
 name = "Chicago City Knowledge"
-source = { book = "book/sr5", page = 88 }
 
 ["knowledge-skill/chicago-city-knowledge".specializations]
 containment-zone = "Containment Zone"
@@ -446,7 +398,6 @@ district = "[District]"
 
 ["knowledge-skill/hong-kong-city-knowledge"]
 name = "Hong Kong City Knowledge"
-source = { book = "book/sr5", page = 88 }
 
 ["knowledge-skill/hong-kong-city-knowledge".specializations]
 harbor = "Harbor"
@@ -455,7 +406,6 @@ district = "[District]"
 
 ["knowledge-skill/berlin-city-knowledge"]
 name = "Berlin City Knowledge"
-source = { book = "book/sr5", page = 88 }
 
 ["knowledge-skill/berlin-city-knowledge".specializations]
 anarchist-districts = "Anarchist Districts"
@@ -464,7 +414,6 @@ district = "[District]"
 
 ["knowledge-skill/rhine-ruhr-city-knowledge"]
 name = "Rhine-Ruhr City Knowledge"
-source = { book = "book/sr5", page = 88 }
 
 ["knowledge-skill/rhine-ruhr-city-knowledge".specializations]
 dusseldorf = "Düsseldorf"
@@ -474,7 +423,6 @@ district = "[District]"
 
 ["knowledge-skill/sprawl-life"]
 name = "Sprawl Life"
-source = { book = "book/sr5", page = 149 }
 
 ["knowledge-skill/sprawl-life".specializations]
 scavenging = "Scavenging"
@@ -484,7 +432,6 @@ street-docs = "Street Docs"
 
 ["knowledge-skill/street-rumors"]
 name = "Street Rumors"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/street-rumors".specializations]
 corporate-rumors = "Corporate Rumors"
@@ -493,7 +440,6 @@ district = "[District]"
 
 ["knowledge-skill/street-magicians"]
 name = "Street Magicians"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/street-magicians".specializations]
 adepts = "Adepts"
@@ -503,7 +449,6 @@ city = "[City]"
 
 ["knowledge-skill/law-enforcement-tactics"]
 name = "Law Enforcement Tactics"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/law-enforcement-tactics".specializations]
 knight-errant = "Knight Errant"
@@ -513,7 +458,6 @@ agency = "[Agency]"
 
 ["knowledge-skill/patrol-routes"]
 name = "Patrol Routes"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/patrol-routes".specializations]
 drones = "Drones"
@@ -522,7 +466,6 @@ district = "[District]"
 
 ["knowledge-skill/border-patrol-tactics"]
 name = "Border Patrol Tactics"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/border-patrol-tactics".specializations]
 drones = "Drones"
@@ -531,7 +474,6 @@ border = "[Border]"
 
 ["knowledge-skill/security-companies"]
 name = "Security Companies"
-source = { book = "book/sr5", page = 149 }
 
 ["knowledge-skill/security-companies".specializations]
 hard-corps = "Hard Corps"
@@ -542,7 +484,6 @@ company = "[Company]"
 
 ["knowledge-skill/ares-macrotechnology"]
 name = "Ares Macrotechnology"
-source = { book = "book/sr5", page = 149 }
 
 ["knowledge-skill/ares-macrotechnology".specializations]
 ares-arms = "Ares Arms"
@@ -552,7 +493,6 @@ seattle-operations = "Seattle Operations"
 
 ["knowledge-skill/corporations"]
 name = "Corporations"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/corporations".specializations]
 ares-macrotechnology = "Ares Macrotechnology"
@@ -569,7 +509,6 @@ wuxing-incorporated = "Wuxing Incorporated"
 
 ["knowledge-skill/ucas-politics"]
 name = "UCAS Politics"
-source = { book = "book/sr5", page = 149 }
 
 ["knowledge-skill/ucas-politics".specializations]
 congressional = "Congressional"
@@ -579,7 +518,6 @@ state = "[State]"
 
 ["knowledge-skill/neo-anarchists"]
 name = "Neo-Anarchists"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/neo-anarchists".specializations]
 black-star = "Black Star"
@@ -588,7 +526,6 @@ group = "[Group]"
 
 ["knowledge-skill/policlubs"]
 name = "Policlubs"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/policlubs".specializations]
 alamos-20-000 = "Alamos 20,000"
@@ -601,7 +538,6 @@ policlub = "[Policlub]"
 
 ["knowledge-skill/ghoul-communities"]
 name = "Ghoul Communities"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/ghoul-communities".specializations]
 etiquette = "Etiquette"
@@ -610,7 +546,6 @@ city = "[City]"
 
 ["knowledge-skill/urban-critters"]
 name = "Urban Critters"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/urban-critters".specializations]
 devil-rats = "Devil Rats"
@@ -620,7 +555,6 @@ critter = "[Critter]"
 
 ["knowledge-skill/magic-threats"]
 name = "Magic Threats"
-source = { book = "book/sr5", page = 88 }
 
 ["knowledge-skill/magic-threats".specializations]
 insect-spirits = "Insect Spirits"
@@ -629,7 +563,6 @@ toxics = "Toxics"
 
 ["knowledge-skill/vices"]
 name = "Vices"
-source = { book = "book/sr5", page = 88 }
 
 ["knowledge-skill/vices".specializations]
 btls = "BTLs"
@@ -638,7 +571,6 @@ gambling = "Gambling"
 
 ["knowledge-skill/magical-theory"]
 name = "Magical Theory"
-source = { book = "book/fa", page = 32 }
 
 ["knowledge-skill/magical-theory".specializations]
 conjuring = "Conjuring"
@@ -648,7 +580,6 @@ astral-space = "Astral Space"
 
 ["knowledge-skill/magical-traditions"]
 name = "Magical Traditions"
-source = { book = "book/fa", page = 40 }
 
 ["knowledge-skill/magical-traditions".specializations]
 black-magic = "Black Magic"
@@ -659,7 +590,6 @@ tradition = "[Tradition]"
 
 ["knowledge-skill/magic-groups"]
 name = "Magic Groups"
-source = { book = "book/sr5", page = 88 }
 
 ["knowledge-skill/magic-groups".specializations]
 atlantean-foundation = "Atlantean Foundation"
@@ -669,7 +599,6 @@ group = "[Group]"
 
 ["knowledge-skill/metaplanes"]
 name = "Metaplanes"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/metaplanes".specializations]
 astral-quests = "Astral Quests"
@@ -678,7 +607,6 @@ metaplane = "[Metaplane]"
 
 ["knowledge-skill/aetherology"]
 name = "Aetherology"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/aetherology".specializations]
 background-counts = "Background Counts"
@@ -688,7 +616,6 @@ watergate-rift = "Watergate Rift"
 
 ["knowledge-skill/alchera"]
 name = "Alchera"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/alchera".specializations]
 predicting-manifestations = "Predicting Manifestations"
@@ -696,7 +623,6 @@ site = "[Site]"
 
 ["knowledge-skill/mana-lines-and-places-of-power"]
 name = "Mana Lines and Places of Power"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/mana-lines-and-places-of-power".specializations]
 brocken = "Brocken"
@@ -708,7 +634,6 @@ site = "[Site]"
 
 ["knowledge-skill/spirits"]
 name = "Spirits"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/spirits".specializations]
 free-spirits = "Free Spirits"
@@ -718,7 +643,6 @@ spirit-type = "[Spirit Type]"
 
 ["knowledge-skill/dragons"]
 name = "Dragons"
-source = { book = "book/sr5", page = 88 }
 
 ["knowledge-skill/dragons".specializations]
 dunkelzahn = "Dunkelzahn"
@@ -730,7 +654,6 @@ dragon = "[Dragon]"
 
 ["knowledge-skill/parazoology"]
 name = "Parazoology"
-source = { book = "book/sr5", page = 88 }
 
 ["knowledge-skill/parazoology".specializations]
 behavior = "Behavior"
@@ -740,7 +663,6 @@ critter = "[Critter]"
 
 ["knowledge-skill/parabotany"]
 name = "Parabotany"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/parabotany".specializations]
 carnivorous = "Carnivorous"
@@ -749,7 +671,6 @@ reagents = "Reagents"
 
 ["knowledge-skill/hmhvv-research"]
 name = "HMHVV Research"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/hmhvv-research".specializations]
 ghouls = "Ghouls"
@@ -758,7 +679,6 @@ vampires = "Vampires"
 
 ["knowledge-skill/fourth-world-myths"]
 name = "Fourth World Myths"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/fourth-world-myths".specializations]
 atlantis = "Atlantis"
@@ -767,7 +687,6 @@ immortals = "Immortals"
 
 ["knowledge-skill/awakened-archaeology"]
 name = "Awakened Archaeology"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/awakened-archaeology".specializations]
 artifacts = "Artifacts"
@@ -776,7 +695,6 @@ site = "[Site]"
 
 ["knowledge-skill/resonance-theory"]
 name = "Resonance Theory"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/resonance-theory".specializations]
 dissonance = "Dissonance"
@@ -785,7 +703,6 @@ sprites = "Sprites"
 
 ["knowledge-skill/artificial-intelligences"]
 name = "Artificial Intelligences"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/artificial-intelligences".specializations]
 ai-rights = "AI Rights"
@@ -795,7 +712,6 @@ ai = "[AI]"
 
 ["knowledge-skill/metahuman-biology"]
 name = "Metahuman Biology"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/metahuman-biology".specializations]
 changelings = "Changelings"
@@ -804,7 +720,6 @@ metatype = "[Metatype]"
 
 ["knowledge-skill/cognitive-fragmentation-disorder-cfd"]
 name = "Cognitive Fragmentation Disorder (CFD)"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/cognitive-fragmentation-disorder-cfd".specializations]
 boston-outbreak = "Boston Outbreak"
@@ -813,7 +728,6 @@ treatment = "Treatment"
 
 ["knowledge-skill/orichalcum-and-telesma"]
 name = "Orichalcum and Telesma"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/orichalcum-and-telesma".specializations]
 radicals = "Radicals"
@@ -821,7 +735,6 @@ refining = "Refining"
 
 ["knowledge-skill/history"]
 name = "History"
-source = { book = "book/sr5", page = 149 }
 
 ["knowledge-skill/history".specializations]
 american = "American"
@@ -835,7 +748,6 @@ era = "[Era]"
 
 ["knowledge-skill/military-history"]
 name = "Military History"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/military-history".specializations]
 amazonian-aztlan-war = "Amazonian-Aztlan War"
@@ -845,7 +757,6 @@ war = "[War]"
 
 ["knowledge-skill/history-of-the-awakening"]
 name = "History of the Awakening"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/history-of-the-awakening".specializations]
 goblinization = "Goblinization"
@@ -854,7 +765,6 @@ vitas = "VITAS"
 
 ["knowledge-skill/matrix-history"]
 name = "Matrix History"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/matrix-history".specializations]
 crash-2-0 = "Crash 2.0"
@@ -863,7 +773,6 @@ early-deckers = "Early Deckers"
 
 ["knowledge-skill/history-of-native-american-nations"]
 name = "History of Native American Nations"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/history-of-native-american-nations".specializations]
 relocation-camps = "Relocation Camps"
@@ -873,7 +782,6 @@ nation = "[Nation]"
 
 ["knowledge-skill/corporate-history"]
 name = "Corporate History"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/corporate-history".specializations]
 corp-wars = "Corp Wars"
@@ -882,7 +790,6 @@ corporation = "[Corporation]"
 
 ["knowledge-skill/national-politics"]
 name = "National Politics"
-source = { book = "book/sr5", page = 88 }
 
 ["knowledge-skill/national-politics".specializations]
 intelligence-services = "Intelligence Services"
@@ -891,7 +798,6 @@ party = "[Party]"
 
 ["knowledge-skill/international-relations"]
 name = "International Relations"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/international-relations".specializations]
 border-disputes = "Border Disputes"
@@ -900,7 +806,6 @@ nation = "[Nation]"
 
 ["knowledge-skill/tir-tairngire-society"]
 name = "Tír Tairngire Society"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/tir-tairngire-society".specializations]
 etiquette = "Etiquette"
@@ -909,7 +814,6 @@ rinelle = "Rinelle"
 
 ["knowledge-skill/tir-na-nog-society"]
 name = "Tír na nÓg Society"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/tir-na-nog-society".specializations]
 danaan-families = "Danaan Families"
@@ -918,7 +822,6 @@ paths = "Paths"
 
 ["knowledge-skill/politics-of-the-allied-german-states"]
 name = "Politics of the Allied German States"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/politics-of-the-allied-german-states".specializations]
 berlin = "Berlin"
@@ -928,7 +831,6 @@ state = "[State]"
 
 ["knowledge-skill/magical-law"]
 name = "Magical Law"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/magical-law".specializations]
 extraterritorial = "Extraterritorial"
@@ -937,7 +839,6 @@ summoned-spirits = "Summoned Spirits"
 
 ["knowledge-skill/law"]
 name = "Law"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/law".specializations]
 civil = "Civil"
@@ -948,7 +849,6 @@ nation = "[Nation]"
 
 ["knowledge-skill/corporate-court"]
 name = "Corporate Court"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/corporate-court".specializations]
 justices = "Justices"
@@ -957,7 +857,6 @@ zurich-orbital = "Zurich-Orbital"
 
 ["knowledge-skill/anarchism"]
 name = "Anarchism"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/anarchism".specializations]
 berlin = "Berlin"
@@ -966,7 +865,6 @@ theory = "Theory"
 
 ["knowledge-skill/literature"]
 name = "Literature"
-source = { book = "book/sr5", page = 149 }
 
 ["knowledge-skill/literature".specializations]
 early-twentieth-century = "Early Twentieth Century"
@@ -977,7 +875,6 @@ author = "[Author]"
 
 ["knowledge-skill/art-history"]
 name = "Art History"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/art-history".specializations]
 elven = "Elven"
@@ -987,7 +884,6 @@ modern = "Modern"
 
 ["knowledge-skill/musicology"]
 name = "Musicology"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/musicology".specializations]
 classical = "Classical"
@@ -996,7 +892,6 @@ instrument = "[Instrument]"
 
 ["knowledge-skill/philosophy"]
 name = "Philosophy"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/philosophy".specializations]
 eastern = "Eastern"
@@ -1006,7 +901,6 @@ transhumanism = "Transhumanism"
 
 ["knowledge-skill/religion"]
 name = "Religion"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/religion".specializations]
 christianity = "Christianity"
@@ -1017,7 +911,6 @@ religion = "[Religion]"
 
 ["knowledge-skill/linguistics"]
 name = "Linguistics"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/linguistics".specializations]
 ancient-languages = "Ancient Languages"
@@ -1026,7 +919,6 @@ slang = "Slang"
 
 ["knowledge-skill/archaeology"]
 name = "Archaeology"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/archaeology".specializations]
 egyptian = "Egyptian"
@@ -1036,7 +928,6 @@ culture = "[Culture]"
 
 ["knowledge-skill/anthropology"]
 name = "Anthropology"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/anthropology".specializations]
 cultural = "Cultural"
@@ -1045,7 +936,6 @@ tribal = "Tribal"
 
 ["knowledge-skill/sociology"]
 name = "Sociology"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/sociology".specializations]
 corporate-enclaves = "Corporate Enclaves"
@@ -1054,7 +944,6 @@ sinless = "SINless"
 
 ["knowledge-skill/psychology"]
 name = "Psychology"
-source = { book = "book/fa", page = 39 }
 
 ["knowledge-skill/psychology".specializations]
 criminal = "Criminal"
@@ -1064,7 +953,6 @@ simsense-addiction = "Simsense Addiction"
 
 ["knowledge-skill/criminology"]
 name = "Criminology"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/criminology".specializations]
 gangs = "Gangs"
@@ -1073,7 +961,6 @@ syndicates = "Syndicates"
 
 ["knowledge-skill/economics"]
 name = "Economics"
-source = { book = "book/sr5", page = 149 }
 
 ["knowledge-skill/economics".specializations]
 macro-economics = "Macro-Economics"
@@ -1082,7 +969,6 @@ nuyen-markets = "Nuyen Markets"
 
 ["knowledge-skill/biology"]
 name = "Biology"
-source = { book = "book/sr5", page = 149 }
 
 ["knowledge-skill/biology".specializations]
 anatomy = "Anatomy"
@@ -1092,7 +978,6 @@ physiology = "Physiology"
 
 ["knowledge-skill/zoology"]
 name = "Zoology"
-source = { book = "book/fa", page = 37 }
 
 ["knowledge-skill/zoology".specializations]
 birds = "Birds"
@@ -1102,7 +987,6 @@ marine = "Marine"
 
 ["knowledge-skill/botany"]
 name = "Botany"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/botany".specializations]
 crops = "Crops"
@@ -1111,7 +995,6 @@ toxins = "Toxins"
 
 ["knowledge-skill/genetics"]
 name = "Genetics"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/genetics".specializations]
 bioware = "Bioware"
@@ -1121,7 +1004,6 @@ metahuman-genes = "Metahuman Genes"
 
 ["knowledge-skill/chemistry"]
 name = "Chemistry"
-source = { book = "book/sr5", page = 149 }
 
 ["knowledge-skill/chemistry".specializations]
 industrial-chemicals = "Industrial Chemicals"
@@ -1131,7 +1013,6 @@ pharmaceuticals = "Pharmaceuticals"
 
 ["knowledge-skill/physics"]
 name = "Physics"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/physics".specializations]
 astrophysics = "Astrophysics"
@@ -1140,7 +1021,6 @@ nuclear = "Nuclear"
 
 ["knowledge-skill/mathematics"]
 name = "Mathematics"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/mathematics".specializations]
 cryptography = "Cryptography"
@@ -1149,7 +1029,6 @@ statistics = "Statistics"
 
 ["knowledge-skill/geology"]
 name = "Geology"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/geology".specializations]
 minerals = "Minerals"
@@ -1158,7 +1037,6 @@ volcanoes = "Volcanoes"
 
 ["knowledge-skill/geography"]
 name = "Geography"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/geography".specializations]
 arctic = "Arctic"
@@ -1168,7 +1046,6 @@ region = "[Region]"
 
 ["knowledge-skill/ecology"]
 name = "Ecology"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/ecology".specializations]
 oceans = "Oceans"
@@ -1177,7 +1054,6 @@ restoration = "Restoration"
 
 ["knowledge-skill/astronomy"]
 name = "Astronomy"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/astronomy".specializations]
 halleys-comet = "Halley's Comet"
@@ -1186,7 +1062,6 @@ orbital-habitats = "Orbital Habitats"
 
 ["knowledge-skill/medicine"]
 name = "Medicine"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/medicine".specializations]
 awakened-diseases = "Awakened Diseases"
@@ -1196,7 +1071,6 @@ toxicology = "Toxicology"
 
 ["knowledge-skill/matrix-design"]
 name = "Matrix Design"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/matrix-design".specializations]
 host-architecture = "Host Architecture"
@@ -1205,7 +1079,6 @@ user-interfaces = "User Interfaces"
 
 ["knowledge-skill/security-procedures"]
 name = "Security Procedures"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/security-procedures".specializations]
 corporate = "Corporate"
@@ -1215,7 +1088,6 @@ private = "Private"
 
 ["knowledge-skill/security-design"]
 name = "Security Design"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/security-design".specializations]
 alarm-systems = "Alarm Systems"
@@ -1225,7 +1097,6 @@ physical = "Physical"
 
 ["knowledge-skill/corporate-security"]
 name = "Corporate Security"
-source = { book = "book/sr5", page = 88 }
 
 ["knowledge-skill/corporate-security".specializations]
 red-samurai = "Red Samurai"
@@ -1234,7 +1105,6 @@ corporation = "[Corporation]"
 
 ["knowledge-skill/magical-security"]
 name = "Magical Security"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/magical-security".specializations]
 awakened-guards = "Awakened Guards"
@@ -1243,7 +1113,6 @@ wards = "Wards"
 
 ["knowledge-skill/matrix-security"]
 name = "Matrix Security"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/matrix-security".specializations]
 grid-overwatch-division = "Grid Overwatch Division"
@@ -1253,7 +1122,6 @@ security-spiders = "Security Spiders"
 
 ["knowledge-skill/police-procedures"]
 name = "Police Procedures"
-source = { book = "book/sr5", page = 149 }
 
 ["knowledge-skill/police-procedures".specializations]
 aztechnology = "Aztechnology"
@@ -1263,7 +1131,6 @@ agency = "[Agency]"
 
 ["knowledge-skill/forensics"]
 name = "Forensics"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/forensics".specializations]
 ballistics = "Ballistics"
@@ -1273,7 +1140,6 @@ ritual-links = "Ritual Links"
 
 ["knowledge-skill/bodyguarding"]
 name = "Bodyguarding"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/bodyguarding".specializations]
 celebrities = "Celebrities"
@@ -1282,7 +1148,6 @@ motorcades = "Motorcades"
 
 ["knowledge-skill/private-investigation"]
 name = "Private Investigation"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/private-investigation".specializations]
 missing-persons = "Missing Persons"
@@ -1291,7 +1156,6 @@ city = "[City]"
 
 ["knowledge-skill/drone-security"]
 name = "Drone Security"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/drone-security".specializations]
 aerial = "Aerial"
@@ -1300,7 +1164,6 @@ patrol-patterns = "Patrol Patterns"
 
 ["knowledge-skill/hostage-negotiation"]
 name = "Hostage Negotiation"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/hostage-negotiation".specializations]
 corporate-policy = "Corporate Policy"
@@ -1308,7 +1171,6 @@ ransoms = "Ransoms"
 
 ["knowledge-skill/intelligence-tradecraft"]
 name = "Intelligence Tradecraft"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/intelligence-tradecraft".specializations]
 codes = "Codes"
@@ -1317,7 +1179,6 @@ dead-drops = "Dead Drops"
 
 ["knowledge-skill/customs-regulations"]
 name = "Customs Regulations"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/customs-regulations".specializations]
 cas = "CAS"
@@ -1327,7 +1188,6 @@ nation = "[Nation]"
 
 ["knowledge-skill/military"]
 name = "Military"
-source = { book = "book/sr5", page = 149 }
 
 ["knowledge-skill/military".specializations]
 air-force = "Air Force"
@@ -1338,7 +1198,6 @@ special-forces = "Special Forces"
 
 ["knowledge-skill/small-group-tactics"]
 name = "Small Group Tactics"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/small-group-tactics".specializations]
 ambushes = "Ambushes"
@@ -1347,7 +1206,6 @@ room-clearing = "Room Clearing"
 
 ["knowledge-skill/mercenary-companies"]
 name = "Mercenary Companies"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/mercenary-companies".specializations]
 10-000-daggers = "10,000 Daggers"
@@ -1357,7 +1215,6 @@ company = "[Company]"
 
 ["knowledge-skill/military-vehicles"]
 name = "Military Vehicles"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/military-vehicles".specializations]
 aircraft = "Aircraft"
@@ -1366,7 +1223,6 @@ naval = "Naval"
 
 ["knowledge-skill/weapon-design"]
 name = "Weapon Design"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/weapon-design".specializations]
 blades = "Blades"
@@ -1375,7 +1231,6 @@ firearms = "Firearms"
 
 ["knowledge-skill/bomb-disposal"]
 name = "Bomb Disposal"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/bomb-disposal".specializations]
 improvised-devices = "Improvised Devices"
@@ -1383,7 +1238,6 @@ mines = "Mines"
 
 ["knowledge-skill/business"]
 name = "Business"
-source = { book = "book/sr5", page = 149 }
 
 ["knowledge-skill/business".specializations]
 digital-accountancy = "Digital Accountancy"
@@ -1394,7 +1248,6 @@ small-business = "Small Business"
 
 ["knowledge-skill/corporate-culture"]
 name = "Corporate Culture"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/corporate-culture".specializations]
 etiquette = "Etiquette"
@@ -1403,7 +1256,6 @@ corporation = "[Corporation]"
 
 ["knowledge-skill/corporate-politics"]
 name = "Corporate Politics"
-source = { book = "book/sr5", page = 88 }
 
 ["knowledge-skill/corporate-politics".specializations]
 mergers = "Mergers"
@@ -1412,7 +1264,6 @@ corporation = "[Corporation]"
 
 ["knowledge-skill/corporate-finance"]
 name = "Corporate Finance"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/corporate-finance".specializations]
 audits = "Audits"
@@ -1421,7 +1272,6 @@ shell-companies = "Shell Companies"
 
 ["knowledge-skill/corporate-logos"]
 name = "Corporate Logos"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/corporate-logos".specializations]
 defunct-corporations = "Defunct Corporations"
@@ -1430,7 +1280,6 @@ corporation = "[Corporation]"
 
 ["knowledge-skill/research-and-development"]
 name = "Research and Development"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/research-and-development".specializations]
 cyberware = "Cyberware"
@@ -1440,7 +1289,6 @@ corporation = "[Corporation]"
 
 ["knowledge-skill/stock-market"]
 name = "Stock Market"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/stock-market".specializations]
 boston = "Boston"
@@ -1451,7 +1299,6 @@ corporation = "[Corporation]"
 
 ["knowledge-skill/public-relations"]
 name = "Public Relations"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/public-relations".specializations]
 crisis-management = "Crisis Management"
@@ -1460,7 +1307,6 @@ social-media = "Social Media"
 
 ["knowledge-skill/human-resources"]
 name = "Human Resources"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/human-resources".specializations]
 extraction-targets = "Extraction Targets"
@@ -1469,7 +1315,6 @@ recruiting = "Recruiting"
 
 ["knowledge-skill/insurance"]
 name = "Insurance"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/insurance".specializations]
 docwagon-contracts = "DocWagon Contracts"
@@ -1478,7 +1323,6 @@ valuables = "Valuables"
 
 ["knowledge-skill/shipping-and-logistics"]
 name = "Shipping and Logistics"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/shipping-and-logistics".specializations]
 air-freight = "Air Freight"
@@ -1488,7 +1332,6 @@ tracking = "Tracking"
 
 ["knowledge-skill/real-estate"]
 name = "Real Estate"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/real-estate".specializations]
 arcologies = "Arcologies"
@@ -1497,7 +1340,6 @@ commercial = "Commercial"
 
 ["knowledge-skill/retail-operations"]
 name = "Retail Operations"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/retail-operations".specializations]
 loss-prevention = "Loss Prevention"
@@ -1507,7 +1349,6 @@ chain = "[Chain]"
 
 ["knowledge-skill/advertising"]
 name = "Advertising"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/advertising".specializations]
 ar-billboards = "AR Billboards"
@@ -1516,7 +1357,6 @@ brand = "[Brand]"
 
 ["knowledge-skill/government-procedures"]
 name = "Government Procedures"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/government-procedures".specializations]
 permits = "Permits"
@@ -1526,7 +1366,6 @@ nation = "[Nation]"
 
 ["knowledge-skill/politics"]
 name = "Politics"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/politics".specializations]
 campaigns = "Campaigns"
@@ -1536,7 +1375,6 @@ city = "[City]"
 
 ["knowledge-skill/journalism"]
 name = "Journalism"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/journalism".specializations]
 investigative = "Investigative"
@@ -1545,7 +1383,6 @@ war-reporting = "War Reporting"
 
 ["knowledge-skill/trideo-production"]
 name = "Trideo Production"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/trideo-production".specializations]
 news = "News"
@@ -1554,7 +1391,6 @@ studio = "[Studio]"
 
 ["knowledge-skill/simsense-production"]
 name = "Simsense Production"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/simsense-production".specializations]
 btl-conversion = "BTL Conversion"
@@ -1563,7 +1399,6 @@ emotive-tracks = "Emotive Tracks"
 
 ["knowledge-skill/music-industry"]
 name = "Music Industry"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/music-industry".specializations]
 talent-scouting = "Talent Scouting"
@@ -1572,7 +1407,6 @@ label = "[Label]"
 
 ["knowledge-skill/architecture"]
 name = "Architecture"
-source = { book = "book/sr5", page = 149 }
 
 ["knowledge-skill/architecture".specializations]
 arcologies = "Arcologies"
@@ -1581,7 +1415,6 @@ residential = "Residential"
 
 ["knowledge-skill/engineering"]
 name = "Engineering"
-source = { book = "book/sr5", page = 149 }
 
 ["knowledge-skill/engineering".specializations]
 chemical = "Chemical"
@@ -1592,7 +1425,6 @@ nuclear = "Nuclear"
 
 ["knowledge-skill/construction"]
 name = "Construction"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/construction".specializations]
 demolition = "Demolition"
@@ -1601,7 +1433,6 @@ tunnels = "Tunnels"
 
 ["knowledge-skill/operating-systems"]
 name = "Operating Systems"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/operating-systems".specializations]
 commlinks = "Commlinks"
@@ -1610,7 +1441,6 @@ vehicles = "Vehicles"
 
 ["knowledge-skill/drones"]
 name = "Drones"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/drones".specializations]
 ares-macrotechnology = "Ares Macrotechnology"
@@ -1621,7 +1451,6 @@ manufacturer = "[Manufacturer]"
 
 ["knowledge-skill/power-grids"]
 name = "Power Grids"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/power-grids".specializations]
 fusion = "Fusion"
@@ -1630,7 +1459,6 @@ sprawl-infrastructure = "Sprawl Infrastructure"
 
 ["knowledge-skill/medical-practice"]
 name = "Medical Practice"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/medical-practice".specializations]
 billing = "Billing"
@@ -1640,7 +1468,6 @@ triage = "Triage"
 
 ["knowledge-skill/augmentation-clinics"]
 name = "Augmentation Clinics"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/augmentation-clinics".specializations]
 betaware = "Betaware"
@@ -1649,7 +1476,6 @@ clinic = "[Clinic]"
 
 ["knowledge-skill/talismongering"]
 name = "Talismongering"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/talismongering".specializations]
 foci = "Foci"
@@ -1658,7 +1484,6 @@ telesma = "Telesma"
 
 ["knowledge-skill/paranormal-animal-handling"]
 name = "Paranormal Animal Handling"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/paranormal-animal-handling".specializations]
 barghests = "Barghests"
@@ -1667,7 +1492,6 @@ critter = "[Critter]"
 
 ["knowledge-skill/farming"]
 name = "Farming"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/farming".specializations]
 hydroponics = "Hydroponics"
@@ -1676,7 +1500,6 @@ urban = "Urban"
 
 ["knowledge-skill/fishing-industry"]
 name = "Fishing Industry"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/fishing-industry".specializations]
 krill-farms = "Krill Farms"
@@ -1684,7 +1507,6 @@ trawlers = "Trawlers"
 
 ["knowledge-skill/mining"]
 name = "Mining"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/mining".specializations]
 deep-sea = "Deep Sea"
@@ -1693,7 +1515,6 @@ safety = "Safety"
 
 ["knowledge-skill/seafaring"]
 name = "Seafaring"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/seafaring".specializations]
 navigation = "Navigation"
@@ -1702,7 +1523,6 @@ port = "[Port]"
 
 ["knowledge-skill/aviation"]
 name = "Aviation"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/aviation".specializations]
 air-traffic-control = "Air Traffic Control"
@@ -1711,7 +1531,6 @@ zeppelins = "Zeppelins"
 
 ["knowledge-skill/trucking"]
 name = "Trucking"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/trucking".specializations]
 convoys = "Convoys"
@@ -1720,7 +1539,6 @@ route = "[Route]"
 
 ["knowledge-skill/space-operations"]
 name = "Space Operations"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/space-operations".specializations]
 orbital-habitats = "Orbital Habitats"
@@ -1729,7 +1547,6 @@ zurich-orbital = "Zurich-Orbital"
 
 ["knowledge-skill/waste-disposal"]
 name = "Waste Disposal"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/waste-disposal".specializations]
 recycling = "Recycling"
@@ -1737,7 +1554,6 @@ toxic-waste = "Toxic Waste"
 
 ["knowledge-skill/hospitality"]
 name = "Hospitality"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/hospitality".specializations]
 coffin-hotels = "Coffin Hotels"
@@ -1746,7 +1562,6 @@ luxury-hotels = "Luxury Hotels"
 
 ["knowledge-skill/funeral-services"]
 name = "Funeral Services"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/funeral-services".specializations]
 cremation = "Cremation"
@@ -1754,7 +1569,6 @@ record-keeping = "Record Keeping"
 
 ["knowledge-skill/teaching"]
 name = "Teaching"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/teaching".specializations]
 corporate-schools = "Corporate Schools"
@@ -1762,7 +1576,6 @@ thaumaturgy = "Thaumaturgy"
 
 ["knowledge-skill/sports"]
 name = "Sports"
-source = { book = "book/sr5", page = 149 }
 
 ["knowledge-skill/sports".specializations]
 baseball = "Baseball"
@@ -1775,7 +1588,6 @@ team = "[Team]"
 
 ["knowledge-skill/urban-brawl"]
 name = "Urban Brawl"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/urban-brawl".specializations]
 player = "[Player]"
@@ -1784,7 +1596,6 @@ team = "[Team]"
 
 ["knowledge-skill/combat-biking"]
 name = "Combat Biking"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/combat-biking".specializations]
 texas-rattlers = "Texas Rattlers"
@@ -1793,7 +1604,6 @@ team = "[Team]"
 
 ["knowledge-skill/desert-wars"]
 name = "Desert Wars"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/desert-wars".specializations]
 betting = "Betting"
@@ -1802,7 +1612,6 @@ team = "[Team]"
 
 ["knowledge-skill/miracle-shooter"]
 name = "Miracle Shooter"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/miracle-shooter".specializations]
 league = "[League]"
@@ -1810,7 +1619,6 @@ player = "[Player]"
 
 ["knowledge-skill/court-ball"]
 name = "Court Ball"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/court-ball".specializations]
 mesoamerican-origins = "Mesoamerican Origins"
@@ -1819,7 +1627,6 @@ team = "[Team]"
 
 ["knowledge-skill/martial-arts-legends"]
 name = "Martial Arts Legends"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/martial-arts-legends".specializations]
 fighter = "[Fighter]"
@@ -1827,7 +1634,6 @@ style = "[Style]"
 
 ["knowledge-skill/street-racing"]
 name = "Street Racing"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/street-racing".specializations]
 tuning = "Tuning"
@@ -1836,7 +1642,6 @@ driver = "[Driver]"
 
 ["knowledge-skill/drone-racing"]
 name = "Drone Racing"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/drone-racing".specializations]
 tuning = "Tuning"
@@ -1845,7 +1650,6 @@ pilot = "[Pilot]"
 
 ["knowledge-skill/professional-wrestling"]
 name = "Professional Wrestling"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/professional-wrestling".specializations]
 troll-league = "Troll League"
@@ -1853,7 +1657,6 @@ wrestler = "[Wrestler]"
 
 ["knowledge-skill/club-music"]
 name = "Club Music"
-source = { book = "book/sr5", page = 149 }
 
 ["knowledge-skill/club-music".specializations]
 astral-rock = "Astral Rock"
@@ -1866,7 +1669,6 @@ wizpunk = "WizPunk"
 
 ["knowledge-skill/orxploitation"]
 name = "Orxploitation"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/orxploitation".specializations]
 crimetime = "CrimeTime"
@@ -1875,7 +1677,6 @@ artist = "[Artist]"
 
 ["knowledge-skill/elven-folk"]
 name = "Elven Folk"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/elven-folk".specializations]
 deirdre = "Deirdre"
@@ -1884,7 +1685,6 @@ instrument = "[Instrument]"
 
 ["knowledge-skill/classic-rock"]
 name = "Classic Rock"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/classic-rock".specializations]
 concrete-dreams = "Concrete Dreams"
@@ -1893,7 +1693,6 @@ band = "[Band]"
 
 ["knowledge-skill/underground-concerts"]
 name = "Underground Concerts"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/underground-concerts".specializations]
 band = "[Band]"
@@ -1901,7 +1700,6 @@ venue = "[Venue]"
 
 ["knowledge-skill/vinyl-records"]
 name = "Vinyl Records"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/vinyl-records".specializations]
 jazz = "Jazz"
@@ -1910,7 +1708,6 @@ artist = "[Artist]"
 
 ["knowledge-skill/matrix-games"]
 name = "Matrix Games"
-source = { book = "book/sr5", page = 149 }
 
 ["knowledge-skill/matrix-games".specializations]
 dawn-of-atlantis-iii = "Dawn of Atlantis III"
@@ -1922,7 +1719,6 @@ game = "[Game]"
 
 ["knowledge-skill/popular-trideo-shows"]
 name = "Popular Trideo Shows"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/popular-trideo-shows".specializations]
 cree-dido = "Cree & Dido"
@@ -1933,7 +1729,6 @@ show = "[Show]"
 
 ["knowledge-skill/simsense-stars"]
 name = "Simsense Stars"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/simsense-stars".specializations]
 horizon-contracts = "Horizon Contracts"
@@ -1942,7 +1737,6 @@ studio = "[Studio]"
 
 ["knowledge-skill/vintage-simsense"]
 name = "Vintage Simsense"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/vintage-simsense".specializations]
 early-chips = "Early Chips"
@@ -1950,7 +1744,6 @@ star = "[Star]"
 
 ["knowledge-skill/flatvid-classics"]
 name = "Flatvid Classics"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/flatvid-classics".specializations]
 horror = "Horror"
@@ -1961,7 +1754,6 @@ director = "[Director]"
 
 ["knowledge-skill/anime-and-manga"]
 name = "Anime and Manga"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/anime-and-manga".specializations]
 mecha = "Mecha"
@@ -1970,7 +1762,6 @@ series = "[Series]"
 
 ["knowledge-skill/pirate-trideo"]
 name = "Pirate Trideo"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/pirate-trideo".specializations]
 ksaf = "KSAF"
@@ -1978,7 +1769,6 @@ station = "[Station]"
 
 ["knowledge-skill/matrix-memes"]
 name = "Matrix Memes"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/matrix-memes".specializations]
 viral-hoaxes = "Viral Hoaxes"
@@ -1986,7 +1776,6 @@ meme = "[Meme]"
 
 ["knowledge-skill/shadow-host-lore"]
 name = "Shadow Host Lore"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/shadow-host-lore".specializations]
 denver-nexus = "Denver Nexus"
@@ -1995,7 +1784,6 @@ shadowland = "Shadowland"
 
 ["knowledge-skill/famous-hacks"]
 name = "Famous Hacks"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/famous-hacks".specializations]
 crash-2-0 = "Crash 2.0"
@@ -2004,7 +1792,6 @@ hacker = "[Hacker]"
 
 ["knowledge-skill/retro-computers"]
 name = "Retro Computers"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/retro-computers".specializations]
 early-cyberdecks = "Early Cyberdecks"
@@ -2013,7 +1800,6 @@ game-consoles = "Game Consoles"
 
 ["knowledge-skill/tabletop-games"]
 name = "Tabletop Games"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/tabletop-games".specializations]
 chess = "Chess"
@@ -2024,7 +1810,6 @@ game = "[Game]"
 
 ["knowledge-skill/gambling-card-games"]
 name = "Gambling Card Games"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/gambling-card-games".specializations]
 blackjack = "Blackjack"
@@ -2033,7 +1818,6 @@ poker = "Poker"
 
 ["knowledge-skill/street-drugs"]
 name = "Street Drugs"
-source = { book = "book/sr5", page = 149 }
 
 ["knowledge-skill/street-drugs".specializations]
 btls = "BTLs"
@@ -2044,7 +1828,6 @@ tempo = "Tempo"
 
 ["knowledge-skill/elven-wine"]
 name = "Elven Wine"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/elven-wine".specializations]
 forged-vintages = "Forged Vintages"
@@ -2053,7 +1836,6 @@ vineyard = "[Vineyard]"
 
 ["knowledge-skill/soykaf-blends"]
 name = "Soykaf Blends"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/soykaf-blends".specializations]
 real-coffee = "Real Coffee"
@@ -2061,7 +1843,6 @@ brand = "[Brand]"
 
 ["knowledge-skill/beer"]
 name = "Beer"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/beer".specializations]
 homebrew = "Homebrew"
@@ -2070,7 +1851,6 @@ brewery = "[Brewery]"
 
 ["knowledge-skill/fine-spirits"]
 name = "Fine Spirits"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/fine-spirits".specializations]
 sake = "Sake"
@@ -2079,7 +1859,6 @@ whiskey = "Whiskey"
 
 ["knowledge-skill/cocktails"]
 name = "Cocktails"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/cocktails".specializations]
 synthahol = "Synthahol"
@@ -2087,7 +1866,6 @@ bar-or-club = "[Bar or Club]"
 
 ["knowledge-skill/tobacco"]
 name = "Tobacco"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/tobacco".specializations]
 cigars = "Cigars"
@@ -2095,7 +1873,6 @@ ritual-tobacco = "Ritual Tobacco"
 
 ["knowledge-skill/street-food"]
 name = "Street Food"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/street-food".specializations]
 noodle-stands = "Noodle Stands"
@@ -2104,7 +1881,6 @@ city = "[City]"
 
 ["knowledge-skill/real-food-cooking"]
 name = "Real Food Cooking"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/real-food-cooking".specializations]
 baking = "Baking"
@@ -2114,7 +1890,6 @@ cuisine = "[Cuisine]"
 
 ["knowledge-skill/troll-cuisine"]
 name = "Troll Cuisine"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/troll-cuisine".specializations]
 barbecue = "Barbecue"
@@ -2122,7 +1897,6 @@ feasts = "Feasts"
 
 ["knowledge-skill/fashion"]
 name = "Fashion"
-source = { book = "book/sr5", page = 149 }
 
 ["knowledge-skill/fashion".specializations]
 harajuku = "Harajuku"
@@ -2133,7 +1907,6 @@ designer = "[Designer]"
 
 ["knowledge-skill/armored-fashion"]
 name = "Armored Fashion"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/armored-fashion".specializations]
 couture = "Couture"
@@ -2141,7 +1914,6 @@ discreet-armor = "Discreet Armor"
 
 ["knowledge-skill/tattoos"]
 name = "Tattoos"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/tattoos".specializations]
 gang-marks = "Gang Marks"
@@ -2151,7 +1923,6 @@ artist = "[Artist]"
 
 ["knowledge-skill/graffiti"]
 name = "Graffiti"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/graffiti".specializations]
 ar-tags = "AR Tags"
@@ -2160,7 +1931,6 @@ artist = "[Artist]"
 
 ["knowledge-skill/dance"]
 name = "Dance"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/dance".specializations]
 ballroom = "Ballroom"
@@ -2169,7 +1939,6 @@ tribal = "Tribal"
 
 ["knowledge-skill/poetry"]
 name = "Poetry"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/poetry".specializations]
 haiku = "Haiku"
@@ -2179,7 +1948,6 @@ poet = "[Poet]"
 
 ["knowledge-skill/theater"]
 name = "Theater"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/theater".specializations]
 improvisation = "Improvisation"
@@ -2189,7 +1957,6 @@ playwright = "[Playwright]"
 
 ["knowledge-skill/romance-novels"]
 name = "Romance Novels"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/romance-novels".specializations]
 corporate-affairs = "Corporate Affairs"
@@ -2198,7 +1965,6 @@ author = "[Author]"
 
 ["knowledge-skill/celebrity-gossip"]
 name = "Celebrity Gossip"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/celebrity-gossip".specializations]
 elven-nobility = "Elven Nobility"
@@ -2207,7 +1973,6 @@ celebrity = "[Celebrity]"
 
 ["knowledge-skill/vintage-firearms"]
 name = "Vintage Firearms"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/vintage-firearms".specializations]
 revolvers = "Revolvers"
@@ -2216,7 +1981,6 @@ manufacturer = "[Manufacturer]"
 
 ["knowledge-skill/historical-swords"]
 name = "Historical Swords"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/historical-swords".specializations]
 european = "European"
@@ -2225,7 +1989,6 @@ restoration = "Restoration"
 
 ["knowledge-skill/classic-cars"]
 name = "Classic Cars"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/classic-cars".specializations]
 combustion-engines = "Combustion Engines"
@@ -2234,7 +1997,6 @@ make = "[Make]"
 
 ["knowledge-skill/motorcycles"]
 name = "Motorcycles"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/motorcycles".specializations]
 choppers = "Choppers"
@@ -2244,7 +2006,6 @@ make = "[Make]"
 
 ["knowledge-skill/model-building"]
 name = "Model Building"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/model-building".specializations]
 drones = "Drones"
@@ -2253,7 +2014,6 @@ trains = "Trains"
 
 ["knowledge-skill/twentieth-century-trivia"]
 name = "Twentieth Century Trivia"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/twentieth-century-trivia".specializations]
 advertising = "Advertising"
@@ -2262,7 +2022,6 @@ politics = "Politics"
 
 ["knowledge-skill/paper-books"]
 name = "Paper Books"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/paper-books".specializations]
 first-editions = "First Editions"
@@ -2271,7 +2030,6 @@ author = "[Author]"
 
 ["knowledge-skill/corporate-memorabilia"]
 name = "Corporate Memorabilia"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/corporate-memorabilia".specializations]
 fuchi-industrial-electronics = "Fuchi Industrial Electronics"
@@ -2279,7 +2037,6 @@ corporation = "[Corporation]"
 
 ["knowledge-skill/wilderness-survival"]
 name = "Wilderness Survival"
-source = { book = "book/sr5", page = 88 }
 
 ["knowledge-skill/wilderness-survival".specializations]
 arctic = "Arctic"
@@ -2289,7 +2046,6 @@ region = "[Region]"
 
 ["knowledge-skill/dragon-spotting"]
 name = "Dragon Spotting"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/dragon-spotting".specializations]
 feathered-serpents = "Feathered Serpents"
@@ -2298,7 +2054,6 @@ region = "[Region]"
 
 ["knowledge-skill/critter-watching"]
 name = "Critter Watching"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/critter-watching".specializations]
 birds = "Birds"
@@ -2307,7 +2062,6 @@ critter = "[Critter]"
 
 ["knowledge-skill/hunting"]
 name = "Hunting"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/hunting".specializations]
 paranormal-game = "Paranormal Game"
@@ -2316,7 +2070,6 @@ quarry = "[Quarry]"
 
 ["knowledge-skill/pets"]
 name = "Pets"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/pets".specializations]
 awakened = "Awakened"
@@ -2326,7 +2079,6 @@ breed = "[Breed]"
 
 ["knowledge-skill/rooftop-gardening"]
 name = "Rooftop Gardening"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/rooftop-gardening".specializations]
 awakened-herbs = "Awakened Herbs"
@@ -2334,7 +2086,6 @@ vegetables = "Vegetables"
 
 ["knowledge-skill/parkour"]
 name = "Parkour"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/parkour".specializations]
 urban-brawl-parkour = "Urban Brawl Parkour"
@@ -2342,7 +2093,6 @@ city = "[City]"
 
 ["knowledge-skill/conspiracy-theories"]
 name = "Conspiracy Theories"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/conspiracy-theories".specializations]
 corporate-court = "Corporate Court"
@@ -2352,7 +2102,6 @@ theory = "[Theory]"
 
 ["knowledge-skill/urban-legends"]
 name = "Urban Legends"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/urban-legends".specializations]
 haunted-hosts = "Haunted Hosts"
@@ -2362,7 +2111,6 @@ legend = "[Legend]"
 
 ["knowledge-skill/ghost-stories"]
 name = "Ghost Stories"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/ghost-stories".specializations]
 haunted-places = "Haunted Places"
@@ -2371,7 +2119,6 @@ city = "[City]"
 
 ["knowledge-skill/fortune-telling"]
 name = "Fortune Telling"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/fortune-telling".specializations]
 astrology = "Astrology"
@@ -2380,7 +2127,6 @@ tarot = "Tarot"
 
 ["knowledge-skill/true-crime"]
 name = "True Crime"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/true-crime".specializations]
 heists = "Heists"
@@ -2389,7 +2135,6 @@ case = "[Case]"
 
 ["knowledge-skill/failed-cyberware"]
 name = "Failed Cyberware"
-source = { book = "book/sr5", page = 147 }
 
 ["knowledge-skill/failed-cyberware".specializations]
 recalls-and-lawsuits = "Recalls and Lawsuits"
@@ -2397,7 +2142,6 @@ manufacturer = "[Manufacturer]"
 
 ["knowledge-skill/english"]
 name = "English"
-source = { book = "book/sr5", page = 150 }
 
 ["knowledge-skill/english".specializations]
 read-write = "Read/Write"
@@ -2412,7 +2156,6 @@ street = "Street"
 
 ["knowledge-skill/japanese"]
 name = "Japanese"
-source = { book = "book/sr5", page = 150 }
 
 ["knowledge-skill/japanese".specializations]
 read-write = "Read/Write"
@@ -2424,7 +2167,6 @@ street = "Street"
 
 ["knowledge-skill/mandarin"]
 name = "Mandarin"
-source = { book = "book/sr5", page = 150 }
 
 ["knowledge-skill/mandarin".specializations]
 read-write = "Read/Write"
@@ -2435,7 +2177,6 @@ street = "Street"
 
 ["knowledge-skill/cantonese"]
 name = "Cantonese"
-source = { book = "book/sr5", page = 150 }
 
 ["knowledge-skill/cantonese".specializations]
 read-write = "Read/Write"
@@ -2444,7 +2185,6 @@ street = "Street"
 
 ["knowledge-skill/spanish"]
 name = "Spanish"
-source = { book = "book/sr5", page = 150 }
 
 ["knowledge-skill/spanish".specializations]
 read-write = "Read/Write"
@@ -2455,7 +2195,6 @@ street = "Street"
 
 ["knowledge-skill/aztlaner-spanish"]
 name = "Aztlaner Spanish"
-source = { book = "book/sr5", page = 150 }
 
 ["knowledge-skill/aztlaner-spanish".specializations]
 read-write = "Read/Write"
@@ -2466,7 +2205,6 @@ street = "Street"
 
 ["knowledge-skill/german"]
 name = "German"
-source = { book = "book/sr5", page = 150 }
 
 ["knowledge-skill/german".specializations]
 read-write = "Read/Write"
@@ -2477,7 +2215,6 @@ street = "Street"
 
 ["knowledge-skill/french"]
 name = "French"
-source = { book = "book/sr5", page = 150 }
 
 ["knowledge-skill/french".specializations]
 read-write = "Read/Write"
@@ -2489,7 +2226,6 @@ street = "Street"
 
 ["knowledge-skill/russian"]
 name = "Russian"
-source = { book = "book/sr5", page = 150 }
 
 ["knowledge-skill/russian".specializations]
 read-write = "Read/Write"
@@ -2500,7 +2236,6 @@ street = "Street"
 
 ["knowledge-skill/italian"]
 name = "Italian"
-source = { book = "book/sr5", page = 150 }
 
 ["knowledge-skill/italian".specializations]
 read-write = "Read/Write"
@@ -2509,7 +2244,6 @@ street = "Street"
 
 ["knowledge-skill/sperethiel"]
 name = "Sperethiel"
-source = { book = "book/sr5", page = 150 }
 
 ["knowledge-skill/sperethiel".specializations]
 read-write = "Read/Write"
@@ -2519,7 +2253,6 @@ tir-tairngire-dialect = "Tír Tairngire Dialect"
 
 ["knowledge-skill/orzet"]
 name = "Or'zet"
-source = { book = "book/sr5", page = 150 }
 
 ["knowledge-skill/orzet".specializations]
 read-write = "Read/Write"
@@ -2527,19 +2260,15 @@ speak = "Speak"
 
 ["knowledge-skill/dragonspeak"]
 name = "Dragonspeak"
-source = { book = "book/sr5", page = 150 }
 
 ["knowledge-skill/sasquatch"]
 name = "Sasquatch"
-source = { book = "book/sr5", page = 150 }
 
 ["knowledge-skill/naga"]
 name = "Naga"
-source = { book = "book/sr5", page = 150 }
 
 ["knowledge-skill/lakota"]
 name = "Lakota"
-source = { book = "book/sr5", page = 150 }
 
 ["knowledge-skill/lakota".specializations]
 read-write = "Read/Write"
@@ -2547,7 +2276,6 @@ speak = "Speak"
 
 ["knowledge-skill/dakota"]
 name = "Dakota"
-source = { book = "book/sr5", page = 150 }
 
 ["knowledge-skill/dakota".specializations]
 read-write = "Read/Write"
@@ -2555,7 +2283,6 @@ speak = "Speak"
 
 ["knowledge-skill/dine"]
 name = "Diné"
-source = { book = "book/sr5", page = 150 }
 
 ["knowledge-skill/dine".specializations]
 read-write = "Read/Write"
@@ -2563,7 +2290,6 @@ speak = "Speak"
 
 ["knowledge-skill/cherokee"]
 name = "Cherokee"
-source = { book = "book/sr5", page = 150 }
 
 ["knowledge-skill/cherokee".specializations]
 read-write = "Read/Write"
@@ -2571,7 +2297,6 @@ speak = "Speak"
 
 ["knowledge-skill/cree"]
 name = "Cree"
-source = { book = "book/sr5", page = 150 }
 
 ["knowledge-skill/cree".specializations]
 read-write = "Read/Write"
@@ -2579,7 +2304,6 @@ speak = "Speak"
 
 ["knowledge-skill/salish"]
 name = "Salish"
-source = { book = "book/sr5", page = 150 }
 
 ["knowledge-skill/salish".specializations]
 read-write = "Read/Write"
@@ -2587,7 +2311,6 @@ speak = "Speak"
 
 ["knowledge-skill/nahuatl"]
 name = "Nahuatl"
-source = { book = "book/sr5", page = 150 }
 
 ["knowledge-skill/nahuatl".specializations]
 read-write = "Read/Write"
@@ -2595,7 +2318,6 @@ speak = "Speak"
 
 ["knowledge-skill/mayan"]
 name = "Mayan"
-source = { book = "book/sr5", page = 150 }
 
 ["knowledge-skill/mayan".specializations]
 read-write = "Read/Write"
@@ -2603,7 +2325,6 @@ speak = "Speak"
 
 ["knowledge-skill/quechua"]
 name = "Quechua"
-source = { book = "book/sr5", page = 150 }
 
 ["knowledge-skill/quechua".specializations]
 read-write = "Read/Write"
@@ -2611,7 +2332,6 @@ speak = "Speak"
 
 ["knowledge-skill/inuktitut"]
 name = "Inuktitut"
-source = { book = "book/sr5", page = 150 }
 
 ["knowledge-skill/inuktitut".specializations]
 read-write = "Read/Write"
@@ -2619,7 +2339,6 @@ speak = "Speak"
 
 ["knowledge-skill/arabic"]
 name = "Arabic"
-source = { book = "book/sr5", page = 150 }
 
 ["knowledge-skill/arabic".specializations]
 read-write = "Read/Write"
@@ -2627,7 +2346,6 @@ speak = "Speak"
 
 ["knowledge-skill/hebrew"]
 name = "Hebrew"
-source = { book = "book/sr5", page = 150 }
 
 ["knowledge-skill/hebrew".specializations]
 read-write = "Read/Write"
@@ -2635,7 +2353,6 @@ speak = "Speak"
 
 ["knowledge-skill/turkish"]
 name = "Turkish"
-source = { book = "book/sr5", page = 150 }
 
 ["knowledge-skill/turkish".specializations]
 read-write = "Read/Write"
@@ -2643,7 +2360,6 @@ speak = "Speak"
 
 ["knowledge-skill/farsi"]
 name = "Farsi"
-source = { book = "book/sr5", page = 150 }
 
 ["knowledge-skill/farsi".specializations]
 read-write = "Read/Write"
@@ -2651,7 +2367,6 @@ speak = "Speak"
 
 ["knowledge-skill/hindi"]
 name = "Hindi"
-source = { book = "book/sr5", page = 150 }
 
 ["knowledge-skill/hindi".specializations]
 read-write = "Read/Write"
@@ -2659,7 +2374,6 @@ speak = "Speak"
 
 ["knowledge-skill/urdu"]
 name = "Urdu"
-source = { book = "book/sr5", page = 150 }
 
 ["knowledge-skill/urdu".specializations]
 read-write = "Read/Write"
@@ -2667,7 +2381,6 @@ speak = "Speak"
 
 ["knowledge-skill/bengali"]
 name = "Bengali"
-source = { book = "book/sr5", page = 150 }
 
 ["knowledge-skill/bengali".specializations]
 read-write = "Read/Write"
@@ -2675,7 +2388,6 @@ speak = "Speak"
 
 ["knowledge-skill/korean"]
 name = "Korean"
-source = { book = "book/sr5", page = 150 }
 
 ["knowledge-skill/korean".specializations]
 read-write = "Read/Write"
@@ -2683,7 +2395,6 @@ speak = "Speak"
 
 ["knowledge-skill/vietnamese"]
 name = "Vietnamese"
-source = { book = "book/sr5", page = 150 }
 
 ["knowledge-skill/vietnamese".specializations]
 read-write = "Read/Write"
@@ -2691,7 +2402,6 @@ speak = "Speak"
 
 ["knowledge-skill/thai"]
 name = "Thai"
-source = { book = "book/sr5", page = 150 }
 
 ["knowledge-skill/thai".specializations]
 read-write = "Read/Write"
@@ -2699,7 +2409,6 @@ speak = "Speak"
 
 ["knowledge-skill/tagalog"]
 name = "Tagalog"
-source = { book = "book/sr5", page = 150 }
 
 ["knowledge-skill/tagalog".specializations]
 read-write = "Read/Write"
@@ -2707,7 +2416,6 @@ speak = "Speak"
 
 ["knowledge-skill/indonesian"]
 name = "Indonesian"
-source = { book = "book/sr5", page = 150 }
 
 ["knowledge-skill/indonesian".specializations]
 read-write = "Read/Write"
@@ -2715,7 +2423,6 @@ speak = "Speak"
 
 ["knowledge-skill/portuguese"]
 name = "Portuguese"
-source = { book = "book/sr5", page = 150 }
 
 ["knowledge-skill/portuguese".specializations]
 read-write = "Read/Write"
@@ -2723,7 +2430,6 @@ speak = "Speak"
 
 ["knowledge-skill/dutch"]
 name = "Dutch"
-source = { book = "book/sr5", page = 150 }
 
 ["knowledge-skill/dutch".specializations]
 read-write = "Read/Write"
@@ -2731,7 +2437,6 @@ speak = "Speak"
 
 ["knowledge-skill/danish"]
 name = "Danish"
-source = { book = "book/sr5", page = 150 }
 
 ["knowledge-skill/danish".specializations]
 read-write = "Read/Write"
@@ -2739,7 +2444,6 @@ speak = "Speak"
 
 ["knowledge-skill/norwegian"]
 name = "Norwegian"
-source = { book = "book/sr5", page = 150 }
 
 ["knowledge-skill/norwegian".specializations]
 read-write = "Read/Write"
@@ -2747,7 +2451,6 @@ speak = "Speak"
 
 ["knowledge-skill/swedish"]
 name = "Swedish"
-source = { book = "book/sr5", page = 150 }
 
 ["knowledge-skill/swedish".specializations]
 read-write = "Read/Write"
@@ -2755,7 +2458,6 @@ speak = "Speak"
 
 ["knowledge-skill/finnish"]
 name = "Finnish"
-source = { book = "book/sr5", page = 150 }
 
 ["knowledge-skill/finnish".specializations]
 read-write = "Read/Write"
@@ -2763,7 +2465,6 @@ speak = "Speak"
 
 ["knowledge-skill/polish"]
 name = "Polish"
-source = { book = "book/sr5", page = 150 }
 
 ["knowledge-skill/polish".specializations]
 read-write = "Read/Write"
@@ -2771,7 +2472,6 @@ speak = "Speak"
 
 ["knowledge-skill/czech"]
 name = "Czech"
-source = { book = "book/sr5", page = 150 }
 
 ["knowledge-skill/czech".specializations]
 read-write = "Read/Write"
@@ -2779,7 +2479,6 @@ speak = "Speak"
 
 ["knowledge-skill/hungarian"]
 name = "Hungarian"
-source = { book = "book/sr5", page = 150 }
 
 ["knowledge-skill/hungarian".specializations]
 read-write = "Read/Write"
@@ -2787,7 +2486,6 @@ speak = "Speak"
 
 ["knowledge-skill/romanian"]
 name = "Romanian"
-source = { book = "book/sr5", page = 150 }
 
 ["knowledge-skill/romanian".specializations]
 read-write = "Read/Write"
@@ -2795,7 +2493,6 @@ speak = "Speak"
 
 ["knowledge-skill/greek"]
 name = "Greek"
-source = { book = "book/sr5", page = 150 }
 
 ["knowledge-skill/greek".specializations]
 read-write = "Read/Write"
@@ -2803,7 +2500,6 @@ speak = "Speak"
 
 ["knowledge-skill/ukrainian"]
 name = "Ukrainian"
-source = { book = "book/sr5", page = 150 }
 
 ["knowledge-skill/ukrainian".specializations]
 read-write = "Read/Write"
@@ -2811,7 +2507,6 @@ speak = "Speak"
 
 ["knowledge-skill/serbo-croatian"]
 name = "Serbo-Croatian"
-source = { book = "book/sr5", page = 150 }
 
 ["knowledge-skill/serbo-croatian".specializations]
 read-write = "Read/Write"
@@ -2819,7 +2514,6 @@ speak = "Speak"
 
 ["knowledge-skill/albanian"]
 name = "Albanian"
-source = { book = "book/sr5", page = 150 }
 
 ["knowledge-skill/albanian".specializations]
 read-write = "Read/Write"
@@ -2827,7 +2521,6 @@ speak = "Speak"
 
 ["knowledge-skill/romani"]
 name = "Romani"
-source = { book = "book/sr5", page = 150 }
 
 ["knowledge-skill/romani".specializations]
 read-write = "Read/Write"
@@ -2835,7 +2528,6 @@ speak = "Speak"
 
 ["knowledge-skill/irish-gaelic"]
 name = "Irish Gaelic"
-source = { book = "book/sr5", page = 150 }
 
 ["knowledge-skill/irish-gaelic".specializations]
 read-write = "Read/Write"
@@ -2843,7 +2535,6 @@ speak = "Speak"
 
 ["knowledge-skill/welsh"]
 name = "Welsh"
-source = { book = "book/sr5", page = 150 }
 
 ["knowledge-skill/welsh".specializations]
 read-write = "Read/Write"
@@ -2851,7 +2542,6 @@ speak = "Speak"
 
 ["knowledge-skill/swahili"]
 name = "Swahili"
-source = { book = "book/sr5", page = 150 }
 
 ["knowledge-skill/swahili".specializations]
 read-write = "Read/Write"
@@ -2859,7 +2549,6 @@ speak = "Speak"
 
 ["knowledge-skill/yoruba"]
 name = "Yoruba"
-source = { book = "book/sr5", page = 150 }
 
 ["knowledge-skill/yoruba".specializations]
 read-write = "Read/Write"
@@ -2867,7 +2556,6 @@ speak = "Speak"
 
 ["knowledge-skill/zulu"]
 name = "Zulu"
-source = { book = "book/sr5", page = 150 }
 
 ["knowledge-skill/zulu".specializations]
 read-write = "Read/Write"
@@ -2875,7 +2563,6 @@ speak = "Speak"
 
 ["knowledge-skill/amharic"]
 name = "Amharic"
-source = { book = "book/sr5", page = 150 }
 
 ["knowledge-skill/amharic".specializations]
 read-write = "Read/Write"
@@ -2883,7 +2570,6 @@ speak = "Speak"
 
 ["knowledge-skill/haitian-creole"]
 name = "Haitian Creole"
-source = { book = "book/sr5", page = 150 }
 
 ["knowledge-skill/haitian-creole".specializations]
 read-write = "Read/Write"
@@ -2891,7 +2577,6 @@ speak = "Speak"
 
 ["knowledge-skill/sign-language"]
 name = "Sign Language"
-source = { book = "book/sr5", page = 150 }
 
 ["knowledge-skill/sign-language".specializations]
 read-write = "Read/Write"
@@ -2899,7 +2584,6 @@ speak = "Speak"
 
 ["knowledge-skill/latin"]
 name = "Latin"
-source = { book = "book/sr5", page = 150 }
 
 ["knowledge-skill/latin".specializations]
 hermetic-texts = "Hermetic Texts"
@@ -2907,21 +2591,18 @@ liturgy = "Liturgy"
 
 ["knowledge-skill/ancient-greek"]
 name = "Ancient Greek"
-source = { book = "book/sr5", page = 150 }
 
 ["knowledge-skill/ancient-greek".specializations]
 philosophical-texts = "Philosophical Texts"
 
 ["knowledge-skill/sanskrit"]
 name = "Sanskrit"
-source = { book = "book/sr5", page = 150 }
 
 ["knowledge-skill/sanskrit".specializations]
 religious-texts = "Religious Texts"
 
 ["knowledge-skill/ancient-egyptian"]
 name = "Ancient Egyptian"
-source = { book = "book/sr5", page = 150 }
 
 ["knowledge-skill/ancient-egyptian".specializations]
 hieroglyphs = "Hieroglyphs"

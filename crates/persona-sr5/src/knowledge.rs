@@ -416,8 +416,6 @@ fn knowledge_details(
     for (label, value, bad) in outcome(rules, character, &after, added) {
         body = body.child(line(label, value, bad, cx));
     }
-    let source = source_text(rules, "knowledge-skills", &listed.id);
-    let body = body.children(source.map(|(label, s)| line(label.into(), s, false, cx)));
     let action = finished.map(|pick| -> MenuAction {
         Rc::new(move |this, _, cx| {
             edit_with_rules(this, cx, |r, c| add_knowledge_pick(r, c, pick.clone()))
