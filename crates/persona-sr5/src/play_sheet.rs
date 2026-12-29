@@ -1,17 +1,14 @@
 //! The character on paper: a PDF to print or to have on a tablet at the table.
 //!
-//! `sheet` is what there is to show, a layout how it looks: the files `sheet.html`, a Jinja
-//! template, and `sheet.css`, which are all that another layout has to bring.
+//! `sheet` is what there is to show; how it looks is up to the layout in `data/play-sheet`.
 
 use super::*;
+use gpui_component::checkbox::Checkbox;
 use gpui_component::spinner::Spinner;
-use ironpress::{HtmlConverter, PageSize};
-use minijinja::value::{Kwargs, Serde};
-use minijinja::{Environment, HtmlEscape, Value, context};
-use persona_sr5_core::language::{filled, translated};
+use persona_sr5_core::language::translated;
+use persona_sr5_core::rules::CardSection;
 use serde::{Deserialize, Serialize};
 use std::cell::Cell;
-use std::fmt::Display;
 
 mod archetype;
 mod gear;
@@ -38,12 +35,33 @@ impl Paper {
         Self::ALL.map(|p| (p, format!("{p:?}").into())).into()
     }
 
-    fn size(self) -> PageSize {
+    /// In points.
+    fn size(self) -> (f32, f32) {
         match self {
-            Paper::A4 => PageSize::A4,
-            Paper::Letter => PageSize::LETTER,
-            Paper::Legal => PageSize::LEGAL,
+            Paper::A4 => (595.0, 842.0),
+            Paper::Letter => (612.0, 792.0),
+            Paper::Legal => (612.0, 1008.0),
         }
+    }
+}
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub(super) enum Look {
+    #[default]
+    Day,
+    Night,
+    /// Only grays, for e-paper and printers without colors.
+    Ink,
+}
+
+impl Look {
+    pub(super) fn choices() -> Vec<(Look, SharedString)> {
+        vec![
+            (Look::Day, tr!("Day").into()),
+            (Look::Night, tr!("Night").into()),
+            (Look::Ink, tr!("Grayscale").into()),
+        ]
     }
 }
 
@@ -52,176 +70,159 @@ impl Paper {
 struct PrintChoice {
     language: Language,
     paper: Paper,
+    look: Look,
+    archetype: &'static str,
+    how_to_roll: bool,
+    called_shots: bool,
 }
 
-/// The files of a layout.
-#[derive(Debug, Clone, Copy)]
-struct Layout<'a> {
-    html: &'a str,
-    css: &'a str,
+/// What the layout is given.
+#[derive(Serialize)]
+struct Given<'a> {
+    sheet: &'a Sheet,
+    trade: &'static str,
+    look: Look,
+    /// Width and height in points.
+    paper: (f32, f32),
+    /// Chapters that are only there if asked for.
+    extras: Vec<&'static str>,
 }
 
-const STANDARD: Layout = Layout {
-    html: include_str!("../assets/play-sheet/sheet.html"),
-    css: include_str!("../assets/play-sheet/sheet.css"),
-};
+fn layout_folder() -> PathBuf {
+    data_dir().join("play-sheet")
+}
 
-/// The sheet in the layout, both in the language in use; what isn't markup in the template is escaped.
-fn html(sheet: &Sheet, layout: Layout) -> Result<String, minijinja::Error> {
-    let mut environment = Environment::new();
-    environment.add_filter("halves", halves);
-    environment.add_filter("css_string", css_string);
-    environment.add_filter("whole_words", whole_words);
-    environment.add_function("tr", translate);
-    environment.add_template("sheet.css", layout.css)?;
-    environment.add_template("sheet.html", layout.html)?;
-    let template = environment.get_template("sheet.html")?;
-    template.render(context! {
-        sheet => Value::from(Serde(sheet)),
-        language => Language::in_use().id(),
+/// The sheet, whose texts are in the language already, as a PDF.
+fn pdf(sheet: &Sheet, choice: PrintChoice) -> Result<Vec<u8>, String> {
+    let extras = [
+        (choice.how_to_roll, "how-to-roll"),
+        (choice.called_shots, "called-shots"),
+    ];
+    let extras = extras.into_iter().filter(|(asked, _)| *asked);
+    let given = Given {
+        sheet,
+        trade: choice.archetype,
+        look: choice.look,
+        paper: choice.paper.size(),
+        extras: extras.map(|(_, name)| name).collect(),
+    };
+    let translate = |english: &str| translated(english).unwrap_or(english).to_owned();
+    let grey = choice.look == Look::Ink;
+    choice
+        .language
+        .during(|| persona_sr5_print::draw(&layout_folder(), &given, translate, sheet.name(), grey))
+}
+
+/// Whether the books of the character have rules for them.
+fn has_called_shots(rules: &Rules, character: &Character) -> bool {
+    let mut parts = rules.rule_cards.iter();
+    parts.any(|card| {
+        card.section == CardSection::BodyParts && allowed(rules, character, "rule-cards", &card.id)
     })
 }
 
-/// `tr!` for a template: `tr("With: {parts}", parts=it.parts)`.
-fn translate(english: &str, values: Kwargs) -> Result<String, minijinja::Error> {
-    let names: Vec<_> = values.args().collect();
-    let shown: Vec<Value> = names
-        .iter()
-        .map(|name| values.get(name))
-        .collect::<Result<_, _>>()?;
-    let shown = shown.iter().map(|value| value as &dyn Display);
-    let named: Vec<_> = names.into_iter().zip(shown).collect();
-    Ok(filled(translated(english).unwrap_or(english), &named))
-}
-
-/// The text as a CSS string.
-fn css_string(text: &str) -> Value {
-    let escaped = text.chars().map(|c| match c {
-        c if c.is_alphanumeric() || c == ' ' => c.to_string(),
-        c => format!("\\{:x} ", u32::from(c)),
-    });
-    Value::from_safe_string(format!("\"{}\"", escaped.collect::<String>()))
-}
-
-/// The text with nothing but its spaces to break it at: the renderer breaks words with
-/// brackets, slashes or plus signs anywhere.
-fn whole_words(text: Value) -> Value {
-    let Some(words) = text.as_str().filter(|_| !text.is_safe()) else {
-        return text;
-    };
-    let words = words.split(' ').map(|word| {
-        let escaped = HtmlEscape(word);
-        match word.contains(['/', '+', '(', ')', '[', ']', '{', '}']) {
-            true => format!("<span class=\"whole\">{escaped}</span>"),
-            false => escaped.to_string(),
-        }
-    });
-    Value::from_safe_string(words.collect::<Vec<_>>().join(" "))
-}
-
-/// Groups of entries as two lists of about the same height; a group may be in both.
-fn halves(groups: Vec<Value>) -> Result<Vec<Vec<Value>>, minijinja::Error> {
-    let mut read = Vec::new();
-    for group in groups {
-        let mut entries = Vec::new();
-        for entry in group.get_attr("entries")?.try_iter()? {
-            // The remarks are below it.
-            let dice = entry.get_attr("dice").unwrap_or_default();
-            let remarks = dice.get_attr("remarks").unwrap_or_default();
-            entries.push((1 + remarks.len().unwrap_or(0), entry));
-        }
-        read.push((group.get_attr("title")?, entries));
+/// For a control of the dialog: changes what is chosen there.
+fn choosing<T, F: Fn(&mut PrintChoice, &T) + 'static>(
+    chosen: &Rc<Cell<PrintChoice>>,
+    change: F,
+) -> impl Fn(&T, &mut Window, &mut App) + use<T, F> {
+    let chosen = chosen.clone();
+    move |to, window, _| {
+        let mut choice = chosen.get();
+        change(&mut choice, to);
+        chosen.set(choice);
+        window.refresh();
     }
-    // A title takes a line too.
-    let lines = read.iter();
-    let lines = lines.map(|(_, entries)| 1 + entries.iter().map(|(n, _)| n).sum::<usize>());
-    let all: usize = lines.sum();
-    let mut halves = vec![Vec::new(), Vec::new()];
-    let mut above = 0;
-    for (title, entries) in read {
-        above += 1;
-        let mut parts = [Vec::new(), Vec::new()];
-        for (lines, entry) in entries {
-            // Where its middle is.
-            let right = 2 * above + lines > all && !(halves[0].is_empty() && parts[0].is_empty());
-            parts[usize::from(right)].push(entry);
-            above += lines;
-        }
-        for (half, entries) in halves.iter_mut().zip(parts) {
-            if !entries.is_empty() {
-                half.push(context! { title => title.clone(), entries });
-            }
-        }
-    }
-    Ok(halves)
 }
 
-fn pdf(html: &str, paper: Paper) -> Result<Vec<u8>, String> {
-    // Embedded, so that the sheet looks the same on every system.
-    let fonts: [(&str, &[u8]); 3] = [
-        (
-            "DINish",
-            include_bytes!("../../../data/play-sheet/fonts/DINish-Regular.ttf"),
-        ),
-        ("DINish SemiBold", HEADING_FONT),
-        (
-            "DINish Condensed",
-            include_bytes!("../../../data/play-sheet/fonts/DINishCondensed-SemiBold.ttf"),
-        ),
-    ];
-    let converter = HtmlConverter::new().page_size(paper.size());
-    let converter = fonts
-        .into_iter()
-        .fold(converter, |converter, (name, font)| {
-            converter.add_font(name, font.to_vec())
-        });
-    converter.convert(html).map_err(|e| e.to_string())
+fn archetype_menu(
+    chosen: &Rc<Cell<PrintChoice>>,
+    entity: &Entity<Persona>,
+    cx: &mut App,
+) -> AnyElement {
+    let names = archetype::names();
+    let current = chosen.get().archetype;
+    let label = names.iter().find(|(id, _)| *id == current);
+    let label = label.map_or(current, |(_, name)| name).to_owned();
+    let items = names.into_iter().map(|(id, name)| {
+        let choose = choosing(chosen, move |c, _: &()| c.archetype = id);
+        let action: MenuAction = Rc::new(move |_, window, cx| choose(&(), window, cx));
+        (name.to_owned(), action)
+    });
+    let items = items.collect();
+    entity.update(cx, |_, cx| menu("print-archetype", label, items, cx))
 }
 
 impl Persona {
-    /// Asks for the language and paper of this one print, starting with the app's.
+    /// Asks how this one print is to be, starting with the settings and the likely archetype.
     pub(super) fn print(&mut self, _: &Print, window: &mut Window, cx: &mut Context<Self>) {
         // The menus stay usable under a dialog.
-        if self.character.is_none() || self.printing || window.has_active_dialog(cx) {
+        if self.printing || window.has_active_dialog(cx) {
             return;
         }
+        let (Ok(rules), Some(character)) = (&self.rules, &self.character) else {
+            return;
+        };
+        let settings = cx.global::<Settings>();
         let chosen = Rc::new(Cell::new(PrintChoice {
             language: Language::in_use(),
-            paper: cx.global::<Settings>().paper,
+            paper: settings.paper,
+            look: settings.look,
+            archetype: archetype::archetype(rules, character),
+            how_to_roll: false,
+            called_shots: false,
         }));
+        let has_called_shots = has_called_shots(rules, character);
         let entity = cx.entity();
         window.open_dialog(cx, move |dialog, _, cx| {
             let choice = chosen.get();
-            let set = chosen.clone();
-            let languages = Language::ALL.map(|l| (l, l.name().into())).into();
             let languages = radio_row(
                 "print-language",
-                languages,
+                Language::ALL.map(|l| (l, l.name().into())).into(),
                 choice.language,
-                move |language, _, _| {
-                    set.set(PrintChoice {
-                        language: *language,
-                        ..set.get()
-                    })
-                },
+                choosing(&chosen, |c, language| c.language = *language),
             );
-            let set = chosen.clone();
             let papers = radio_row(
                 "print-paper",
                 Paper::choices(),
                 choice.paper,
-                move |paper, _, _| {
-                    set.set(PrintChoice {
-                        paper: *paper,
-                        ..set.get()
-                    })
-                },
+                choosing(&chosen, |c, paper| c.paper = *paper),
             );
+            let looks = radio_row(
+                "print-look",
+                Look::choices(),
+                choice.look,
+                choosing(&chosen, |c, look| c.look = *look),
+            );
+            let archetypes = archetype_menu(&chosen, &entity, cx);
+            let extras = div()
+                .v_flex()
+                .gap_2()
+                .child(
+                    Checkbox::new("print-how-to-roll")
+                        .label(tr!("How to roll"))
+                        .checked(choice.how_to_roll)
+                        .on_click(choosing(&chosen, |c, on| c.how_to_roll = *on)),
+                )
+                .child(
+                    Checkbox::new("print-called-shots")
+                        .label(if has_called_shots {
+                            tr!("Called shots")
+                        } else {
+                            tr!("Called shots (needs Run & Gun)")
+                        })
+                        .checked(choice.called_shots)
+                        .disabled(!has_called_shots)
+                        .on_click(choosing(&chosen, |c, on| c.called_shots = *on)),
+                );
             let choices = div()
                 .v_flex()
                 .gap_3()
                 .child(field(tr!("Language"), languages, cx))
-                .child(field(tr!("Paper"), papers, cx));
+                .child(field(tr!("Paper"), papers, cx))
+                .child(field(tr!("Look"), looks, cx))
+                .child(field(tr!("Archetype"), archetypes, cx))
+                .child(field(tr!("Extra chapters"), extras, cx));
             let entity = entity.clone();
             let print = Rc::new(move |window: &mut Window, cx: &mut App| {
                 entity.update(cx, |this, cx| this.write_print(choice, window, cx));
@@ -272,7 +273,7 @@ impl Persona {
     }
 }
 
-/// Tells that it is at work, as that takes a second or more.
+/// Tells that it is at work, as that may take a second.
 async fn write_sheet(
     sheet: Sheet,
     choice: PrintChoice,
@@ -293,9 +294,7 @@ async fn write_sheet(
         .ok();
     let file = path.clone();
     let made = cx.background_spawn(async move {
-        let html = choice.language.during(|| html(&sheet, STANDARD));
-        let html = html.map_err(|e| e.to_string())?;
-        let pdf = pdf(&html, choice.paper)?;
+        let pdf = pdf(&sheet, choice)?;
         replace_file(&file, pdf, false).map_err(|e| e.to_string())
     });
     let made = made.await;
@@ -326,44 +325,24 @@ mod tests {
         }
     }
 
-    fn standard(rules: &Rules, character: &Character) -> String {
-        html(&Sheet::of(rules, character), STANDARD).unwrap()
-    }
-
-    #[test]
-    fn names_never_become_markup() {
-        let (rules, mut character) = rules_and_human();
-        character.name = "Night & \"</style><i>Day".into();
-        character.contacts = vec![contact("<b>Fixer</b>")];
-        let html = standard(&rules, &character);
-        assert_eq!(html.matches("</style>").count(), 1);
-        assert!(!html.contains("<i>Day") && !html.contains("<b>Fixer"));
-        assert!(html.contains("<span class=\"whole\">&lt;b&gt;Fixer&lt;&#x2f;b&gt;</span>"));
-        assert!(html.contains("content: \"Night \\26  \\22 \\3c \\2f style"));
-    }
-
-    #[test]
-    fn career_karma_is_there_once_in_play() {
-        let (rules, mut character) = rules_and_human();
-        assert!(!standard(&rules, &character).contains("Career Karma"));
-        character.career = Some(persona_sr5_core::character::Career {
-            created: Box::new(character.clone()),
-            log: Vec::new(),
+    /// Its own and those of its chapters.
+    fn titles(pdf: &lopdf::Document) -> Vec<String> {
+        let titles = pdf.objects.values().filter_map(|object| {
+            let title = object.as_dict().ok()?.get(b"Title").ok()?;
+            lopdf::decode_text_string(title).ok()
         });
-        persona_sr5_core::edit::add_reward(&mut character, "Run".into(), 4321, 0);
-        let html = standard(&rules, &character);
-        let line = &html[html.find("Career Karma").unwrap()..];
-        assert!(line[..line.find("</tr>").unwrap()].contains("4321"));
+        titles.collect()
     }
 
-    #[derive(Serialize)]
-    struct Given {
-        sheet: Sheet,
-        trade: &'static str,
-        look: &'static str,
-        paper: (f32, f32),
-        /// Chapters that are only there if asked for.
-        extras: &'static [&'static str],
+    /// As a layout is told it.
+    fn told(rules: &Rules, character: &Character) -> toml::Value {
+        toml::Value::try_from(Sheet::of(rules, character)).unwrap()
+    }
+
+    /// The entries of a list that hold this under `key`.
+    fn with<'a>(list: &'a toml::Value, key: &str, value: &str) -> Vec<&'a toml::Value> {
+        let entries = list.as_array().unwrap().iter();
+        entries.filter(|e| e[key].as_str() == Some(value)).collect()
     }
 
     /// A script finds a mistake only where it runs, so this one has something of all chapters.
@@ -440,11 +419,10 @@ mod tests {
         drake.qualities = vec![toml::from_str(quality).unwrap()];
         assert!(drake.check(&rules).is_empty(), "{:?}", drake.check(&rules));
 
-        let folder = persona_sr5_core::rules::data_dir().join("play-sheet");
         for (trade, look, paper, language) in [
-            ("technomancer", "day", (595.0, 842.0), Language::English),
-            ("mage", "night", (612.0, 792.0), Language::German),
-            ("face", "ink", (612.0, 1008.0), Language::German),
+            ("technomancer", Look::Day, Paper::A4, Language::English),
+            ("mage", Look::Night, Paper::Letter, Language::German),
+            ("face", Look::Ink, Paper::Legal, Language::German),
         ] {
             language.during(|| {
                 let tr = |english: &str| {
@@ -453,22 +431,25 @@ mod tests {
                     assert!(known.is_some() || !needed, "no German for {english:?}");
                     known.unwrap_or(english).to_owned()
                 };
-                let mut titles = Vec::new();
+                let mut found = Vec::new();
                 for character in [&character, &drake] {
                     let given = Given {
-                        sheet: Sheet::of(&rules, character),
+                        sheet: &Sheet::of(&rules, character),
                         trade,
                         look,
-                        paper,
-                        extras: &["how-to-roll", "called-shots"],
+                        paper: paper.size(),
+                        extras: vec!["how-to-roll", "called-shots"],
                     };
-                    let pdf = persona_sr5_print::draw(&folder, &given, tr, "Zoë", look == "ink");
+                    let pdf = persona_sr5_print::draw(
+                        &layout_folder(),
+                        &given,
+                        tr,
+                        "Zoë",
+                        look == Look::Ink,
+                    );
                     let pdf = pdf.unwrap_or_else(|error| panic!("{error}"));
                     let pdf = lopdf::Document::load_mem(&pdf).unwrap();
-                    titles.extend(pdf.objects.values().filter_map(|object| {
-                        let title = object.as_dict().ok()?.get(b"Title").ok()?;
-                        lopdf::decode_text_string(title).ok()
-                    }));
+                    found.extend(titles(&pdf));
                 }
                 for chapter in [
                     "At the table",
@@ -499,7 +480,7 @@ mod tests {
                     "Identities",
                     "Lifestyle",
                 ] {
-                    assert!(titles.contains(&tr(chapter)), "{chapter}: {titles:?}");
+                    assert!(found.contains(&tr(chapter)), "{chapter}: {found:?}");
                 }
             });
         }
@@ -523,7 +504,6 @@ mod tests {
         let weapons = ["combat-axe", "knife", "sword", "katana", "club"];
         let weapons = weapons.map(|id| toml::from_str(&format!("id = \"weapon/{id}\"")).unwrap());
         crowded.gear.extend(weapons);
-        let folder = persona_sr5_core::rules::data_dir().join("play-sheet");
         let one = [
             "samurai",
             "infiltrator",
@@ -538,116 +518,17 @@ mod tests {
             one.into_iter().chain([("adept", &crowded, 560.0, 2)])
         {
             let given = Given {
-                sheet: Sheet::of(&rules, character),
+                sheet: &Sheet::of(&rules, character),
                 trade,
-                look: "day",
+                look: Look::Day,
                 paper: (612.0, height),
-                extras: &[],
+                extras: Vec::new(),
             };
             PANELS.store(0, Relaxed);
-            let pdf = persona_sr5_print::draw(&folder, &given, count_panels, "A", false);
+            let pdf = persona_sr5_print::draw(&layout_folder(), &given, count_panels, "A", false);
             pdf.unwrap_or_else(|error| panic!("{trade}: {error}"));
             assert_eq!(PANELS.load(Relaxed), panels, "{trade}");
         }
-    }
-
-    #[test]
-    fn long_lists_go_on_over_the_page() {
-        let (rules, mut character) = rules_and_human();
-        let pages = |character: &Character, paper| {
-            let pdf = pdf(&standard(&rules, character), paper).unwrap();
-            assert!(pdf.starts_with(b"%PDF"));
-            let text = String::from_utf8_lossy(&pdf).replace("/Type /Pages", "");
-            text.matches("/Type /Page").count()
-        };
-        for paper in Paper::ALL {
-            assert_eq!(pages(&character, paper), 1, "{paper:?}");
-        }
-        // Beside another column, where the renderer may cut off what doesn't fit.
-        character.contacts = (0..150).map(|i| contact(&i.to_string())).collect();
-        assert!(pages(&character, Paper::A4) >= 4);
-    }
-
-    #[test]
-    fn a_group_may_be_in_both_halves() {
-        let group = |title: &str, entries: &[i32]| context! { title, entries => entries.to_vec() };
-        let shown = |groups| {
-            let halves = halves(groups).unwrap().into_iter();
-            let halves = halves.map(|half| {
-                let groups = half.iter();
-                let groups = groups.map(|g| {
-                    let of = |name| g.get_attr(name).unwrap();
-                    format!("{}{}", of("title"), of("entries"))
-                });
-                groups.collect::<Vec<_>>().join(" ")
-            });
-            halves.collect::<Vec<_>>()
-        };
-        let split = shown(vec![group("a", &[1]), group("b", &[2, 3, 4, 5])]);
-        assert_eq!(split, ["a[1] b[2]", "b[3, 4, 5]"]);
-        assert_eq!(shown(vec![group("a", &[1])]), ["a[1]", ""]);
-        assert_eq!(shown(Vec::new()), ["", ""]);
-    }
-
-    #[test]
-    fn notes_stand_by_their_values() {
-        let (rules, mut character) = rules_and_human();
-        let line = |character: &Character| {
-            let html = standard(&rules, character);
-            let start = html.find("Toxin Resistance").unwrap();
-            html[start..start + html[start..].find("</tr>").unwrap()].to_owned()
-        };
-        assert!(!line(&character).contains("class=\"note\""));
-        let allergy =
-            "id = \"quality/allergy\"\nparts = { prevalence = \"common\", severity = \"mild\" }";
-        character.qualities = vec![toml::from_str(allergy).unwrap()];
-        assert_eq!(line(&character).matches("class=\"note\"").count(), 2);
-    }
-
-    /// Else a player would add it twice.
-    #[test]
-    fn attacks_do_not_note_what_their_values_have() {
-        let (rules, mut character) = rules_and_human();
-        character.attributes.insert(Attribute::Magic, 6);
-        let magic = r#"
-            type = "magic-type/adept"
-            [[power]]
-            id = "adept-power/critical-strike"
-            skill = "skill/unarmed-combat"
-            [[power]]
-            id = "adept-power/enhanced-accuracy"
-            skill = "skill/pistols"
-        "#;
-        character.magic = Some(toml::from_str(magic).unwrap());
-        character.gear = vec![toml::from_str("id = \"weapon/ares-predator-v\"").unwrap()];
-        for skill in ["skill/unarmed-combat", "skill/pistols"] {
-            character.skills.push(SkillPick {
-                id: skill.into(),
-                rating: 1,
-                ..Default::default()
-            });
-        }
-        let html = plain(&standard(&rules, &character));
-        // Below the skill only, which shows neither value.
-        for note in ["+1 DV (Critical Strike", "+1 limit (Enhanced Accuracy"] {
-            assert_eq!(html.matches(note).count(), 1, "{note}");
-        }
-    }
-
-    #[test]
-    fn untrained_skills_show_their_attribute() {
-        let (rules, mut character) = rules_and_human();
-        character.attributes.insert(Attribute::Agility, 4);
-        let html = standard(&rules, &character);
-        let shown = |name, attribute, dice| {
-            let of = format!("{name} <span class=\"small\">{attribute}</span> <b>{dice}</b>");
-            html.contains(&of)
-        };
-        assert!(shown("Archery", "AGI", 3));
-        // Another attribute may leave dice.
-        assert!(shown("Hacking", "LOG", 0));
-        // It can't be defaulted.
-        assert!(!html.contains("Spellcasting"));
     }
 
     #[test]
@@ -669,93 +550,6 @@ mod tests {
         assert_eq!(shown("skill/pistols"), "Acc");
     }
 
-    /// Without what keeps words whole.
-    fn plain(html: &str) -> String {
-        html.replace("<span class=\"whole\">", "")
-            .replace("</span>", "")
-    }
-
-    #[test]
-    fn spells_and_forms_show_what_they_do() {
-        let (rules, mut character) = rules_and_human();
-        let magic = r#"
-            type = "magic-type/magician"
-            spell = [{ id = "spell/manaball" }, { id = "spell/heal" }, { id = "spell/claw" },
-                { id = "spell/manablade" }, { id = "spell/sunbeam" },
-                { id = "spell/radiation-beam" }]
-            ritual = [{ id = "ritual/curse" }]
-            complex-form = [{ id = "complex-form/puppeteer" }]
-        "#;
-        character.magic = Some(toml::from_str(magic).unwrap());
-        let html = standard(&rules, &character);
-        let cells = |name: &str| {
-            let (_, after) = html.split_once(&format!("<b>{name}</b>")).unwrap();
-            let row = after.split("</tr>").next().unwrap();
-            let cells = row.split("<td").skip(1);
-            let cells = cells.map(|c| {
-                let (_, cell) = c.split_once('>').unwrap();
-                cell.split("</td>").next().unwrap().to_owned()
-            });
-            (row.to_owned(), cells.collect::<Vec<_>>())
-        };
-        let (row, ball) = cells("Manaball");
-        assert!(row.contains("Direct"));
-        let values = ["M", "LOS (A)", "Net hits P", "I", "F"];
-        assert_eq!(ball[2..7], values);
-        let damage = |name| plain(&cells(name).1[4]);
-        assert_eq!(damage("Claw"), "F - 2 + net hits P, AP -F - 4");
-        assert_eq!(damage("Manablade"), "F + net hits P, no armor");
-        assert_eq!(damage("Radiation Beam"), "F + net hits P, no armor");
-        assert!(html.contains("Allergy to sunlight"));
-        // Damage is for spells that do some.
-        let values = ["Essence", "T", "–", "P", "F - 4"];
-        let heal = cells("Heal").1;
-        assert_eq!([&heal[0], &heal[3], &heal[4], &heal[5], &heal[6]], values);
-        // What the keywords and codes in use mean, and no others.
-        let rule = |keyword: &str| {
-            let (_, after) = html.split_once(&format!("<b>{keyword}:</b>"))?;
-            after.split("</div>").next()
-        };
-        assert!(rule("Essence").unwrap().contains("Essence 4.3"));
-        assert!(rule("Material link").unwrap().contains("hair or blood"));
-        assert_eq!(rule("Realistic"), None);
-        assert!(html.contains("<b>Duration:</b> I = Instant, P = Permanent, S = Sustained ·"));
-        assert!(cells("Curse").0.contains("Material link, Spell"));
-        let values = ["Device", "I", "L + 1"];
-        assert_eq!(cells("Puppeteer").1[1..4], values);
-        assert!(html.contains("<b>Duration:</b> I = Instant · <b>Fading:</b> L = Level<"));
-        assert!(!html.contains("Resonance actions"));
-
-        let magic = character.magic.as_mut().unwrap();
-        magic.kind = "magic-type/technomancer".into();
-        character.attributes.insert(Attribute::Resonance, 5);
-        character.skills = vec![SkillPick {
-            id: "skill/software".into(),
-            rating: 3,
-            ..Default::default()
-        }];
-        let html = standard(&rules, &character);
-        let (_, after) = html.split_once("<b>Thread Complex Form</b>").unwrap();
-        let row = after.split("</tr>").next().unwrap();
-        assert!(row.contains("Software + RES [Level]") && row.contains(">8<"));
-        assert!(html.contains("Fading"));
-
-        let magic = character.magic.as_mut().unwrap();
-        magic.sprites = vec![SpritePick {
-            id: "sprite/courier".into(),
-            tasks: 3,
-        }];
-        let html = standard(&rules, &character);
-        let (_, after) = html.split_once("<b>Courier Sprite</b>").unwrap();
-        let row = after.split("</tbody>").next().unwrap();
-        // Tasks, Level, dice and Sleaze.
-        for value in ["<td>3</td><td>5</td>", ">10<", "<td>8</td>", "11 + 4D6"] {
-            assert!(row.contains(value), "{value}");
-        }
-        assert!(plain(row).contains("Cookie: Hacking + Level [Sleaze 8], 10 dice"));
-        assert_eq!(row.matches("class=\"box").count(), 11);
-    }
-
     #[test]
     fn formulae_have_the_rules_of_their_keywords() {
         let (rules, mut character) = rules_and_human();
@@ -766,7 +560,7 @@ mod tests {
             power = [{ id = "adept-power/combat-sense" }, { id = "adept-power/killing-hands" }]
         "#;
         character.magic = Some(toml::from_str(magic).unwrap());
-        let sheet = toml::Value::try_from(Sheet::of(&rules, &character)).unwrap();
+        let sheet = told(&rules, &character);
         let names = |told: &toml::Value| -> Vec<String> {
             let told = told.as_array().unwrap().iter();
             let names = told.map(|rule| rule.as_str().unwrap().split(':').next().unwrap().into());
@@ -797,6 +591,212 @@ mod tests {
     }
 
     #[test]
+    fn career_karma_is_there_once_in_play() {
+        let (rules, mut character) = rules_and_human();
+        assert!(told(&rules, &character).get("career_karma").is_none());
+        character.career = Some(persona_sr5_core::character::Career {
+            created: Box::new(character.clone()),
+            log: Vec::new(),
+        });
+        persona_sr5_core::edit::add_reward(&mut character, "Run".into(), 4321, 0);
+        let sheet = told(&rules, &character);
+        assert_eq!(sheet["career_karma"].as_integer(), Some(4321));
+    }
+
+    #[test]
+    fn a_print_is_as_chosen() {
+        let (rules, mut character) = rules_and_human();
+        let choice = PrintChoice {
+            language: Language::English,
+            paper: Paper::A4,
+            look: Look::Day,
+            archetype: "samurai",
+            how_to_roll: false,
+            called_shots: false,
+        };
+        // How many pages it has, and its titles.
+        let printed = |character: &Character, choice: PrintChoice| {
+            let sheet = choice.language.during(|| Sheet::of(&rules, character));
+            let pdf = lopdf::Document::load_mem(&pdf(&sheet, choice).unwrap()).unwrap();
+            (pdf.get_pages().len(), titles(&pdf))
+        };
+        let (pages, titles) = printed(&character, choice);
+        assert!(titles.contains(&"Combat".into()), "{titles:?}");
+        for extra in ["How to roll", "Called shots"] {
+            assert!(!titles.contains(&extra.into()), "{titles:?}");
+        }
+        assert!(!has_called_shots(&rules, &character));
+        character.rules.allow_book("book/rg", true);
+        assert!(has_called_shots(&rules, &character));
+        let (_, titles) = printed(
+            &character,
+            PrintChoice {
+                language: Language::German,
+                how_to_roll: true,
+                called_shots: true,
+                ..choice
+            },
+        );
+        for title in ["Kampf", "So wird gewürfelt", "Angesagte Ziele"] {
+            assert!(titles.contains(&title.into()), "{titles:?}");
+        }
+        assert_eq!(Language::in_use(), Language::English);
+        // A long list goes on over the page.
+        character.contacts = (0..150).map(|i| contact(&i.to_string())).collect();
+        assert!(printed(&character, choice).0 > pages + 1);
+    }
+
+    #[test]
+    fn notes_stand_by_their_values() {
+        let (rules, mut character) = rules_and_human();
+        let notes = |character: &Character| {
+            let sheet = told(&rules, character);
+            let tests = with(&sheet["form"]["combat_tests"], "label", "Toxin Resistance");
+            tests[0]["dice"]["remarks"].as_array().unwrap().len()
+        };
+        assert_eq!(notes(&character), 0);
+        let allergy =
+            "id = \"quality/allergy\"\nparts = { prevalence = \"common\", severity = \"mild\" }";
+        character.qualities = vec![toml::from_str(allergy).unwrap()];
+        assert_eq!(notes(&character), 2);
+    }
+
+    /// Else a player would add it twice.
+    #[test]
+    fn attacks_do_not_note_what_their_values_have() {
+        let (rules, mut character) = rules_and_human();
+        character.attributes.insert(Attribute::Magic, 6);
+        let magic = r#"
+            type = "magic-type/adept"
+            [[power]]
+            id = "adept-power/critical-strike"
+            skill = "skill/unarmed-combat"
+            [[power]]
+            id = "adept-power/enhanced-accuracy"
+            skill = "skill/pistols"
+        "#;
+        character.magic = Some(toml::from_str(magic).unwrap());
+        character.gear = vec![toml::from_str("id = \"weapon/ares-predator-v\"").unwrap()];
+        for skill in ["skill/unarmed-combat", "skill/pistols"] {
+            character.skills.push(SkillPick {
+                id: skill.into(),
+                rating: 1,
+                ..Default::default()
+            });
+        }
+        let sheet = told(&rules, &character);
+        // Below the skill only, which shows neither value.
+        for note in ["+1 DV (Critical Strike", "+1 limit (Enhanced Accuracy"] {
+            assert!(sheet["skills"].to_string().contains(note), "{note}");
+            assert!(!sheet["weapons"].to_string().contains(note), "{note}");
+        }
+    }
+
+    #[test]
+    fn untrained_skills_show_their_attribute() {
+        let (rules, mut character) = rules_and_human();
+        character.attributes.insert(Attribute::Agility, 4);
+        let sheet = told(&rules, &character);
+        let groups = sheet["untrained"].as_array().unwrap();
+        let shown = |name| {
+            let found = groups
+                .iter()
+                .flat_map(|g| with(&g["entries"], "name", name));
+            let shown = found.map(|s| {
+                let dice = s["dice"]["total"].as_integer().unwrap();
+                (s["attribute"].as_str().unwrap(), dice)
+            });
+            shown.collect::<Vec<_>>()
+        };
+        assert_eq!(shown("Archery"), [("AGI", 3)]);
+        // Another attribute may leave dice.
+        assert_eq!(shown("Hacking"), [("LOG", 0)]);
+        // It can't be defaulted.
+        assert_eq!(shown("Spellcasting"), []);
+    }
+
+    #[test]
+    fn spells_and_forms_show_what_they_do() {
+        let (rules, mut character) = rules_and_human();
+        let magic = r#"
+            type = "magic-type/magician"
+            spell = [{ id = "spell/manaball" }, { id = "spell/heal" }, { id = "spell/claw" },
+                { id = "spell/manablade" }, { id = "spell/sunbeam" },
+                { id = "spell/radiation-beam" }]
+            ritual = [{ id = "ritual/curse" }]
+            complex-form = [{ id = "complex-form/puppeteer" }]
+        "#;
+        character.magic = Some(toml::from_str(magic).unwrap());
+        let sheet = told(&rules, &character);
+        let spell = |name: &str| {
+            let groups = sheet["spells"].as_array().unwrap().iter();
+            let mut found = groups.flat_map(|g| with(&g["entries"], "name", name));
+            found.next().unwrap()
+        };
+        let words = |name, keys: &[&str]| {
+            let words = &spell(name)["words"];
+            let words = keys.iter().map(|k| words.get(k).and_then(|w| w.as_str()));
+            words.collect::<Vec<_>>()
+        };
+        let all = ["type", "range", "damage", "duration", "drain"];
+        let ball = [
+            "Mana spell",
+            "Line of sight (Area)",
+            "Net hits P",
+            "Instant",
+            "Force",
+        ];
+        assert_eq!(words("Manaball", &all), ball.map(Some));
+        assert!(spell("Manaball")["rules"].to_string().contains("Direct"));
+        // Damage is for spells that do some.
+        let heal = [Some("Touch"), None, Some("Permanent"), Some("Force - 4")];
+        assert_eq!(words("Heal", &all[1..]), heal);
+        for (name, damage) in [
+            ("Claw", "Force - 2 + net hits P, AP -Force - 4"),
+            ("Manablade", "Force + net hits P, no armor"),
+            ("Radiation Beam", "Force + net hits P, no armor"),
+        ] {
+            assert_eq!(words(name, &["damage"]), [Some(damage)], "{name}");
+        }
+        let sunbeam = spell("Sunbeam").to_string();
+        assert!(sunbeam.contains("Allergy to sunlight"), "{sunbeam}");
+        // What the keywords mean.
+        assert!(spell("Heal")["rules"].to_string().contains("Essence 4.3"));
+        let curse = with(&sheet["rituals"], "name", "Curse")[0]["rules"].to_string();
+        assert!(curse.contains("hair or blood"), "{curse}");
+        let puppeteer = with(&sheet["complex_forms"], "name", "Puppeteer")[0];
+        let values = ["target", "duration", "fading"].map(|k| puppeteer[k].as_str().unwrap());
+        assert_eq!(values, ["Device", "I", "L + 1"]);
+        assert_eq!(sheet["resonance_actions"].as_array().unwrap().len(), 0);
+
+        let magic = character.magic.as_mut().unwrap();
+        magic.kind = "magic-type/technomancer".into();
+        magic.sprites = vec![SpritePick {
+            id: "sprite/courier".into(),
+            tasks: 3,
+        }];
+        character.attributes.insert(Attribute::Resonance, 5);
+        character.skills = vec![SkillPick {
+            id: "skill/software".into(),
+            rating: 3,
+            ..Default::default()
+        }];
+        let sheet = told(&rules, &character);
+        let thread = with(&sheet["resonance_actions"], "name", "Thread Complex Form")[0];
+        assert_eq!(thread["test"].as_str(), Some("Software + RES [Level]"));
+        assert_eq!(thread["dice"]["total"].as_integer(), Some(8));
+        let sprite = with(&sheet["sprites"], "name", "Courier Sprite")[0];
+        let values = ["tasks", "level", "dice", "monitor"];
+        let values = values.map(|k| sprite[k].as_integer().unwrap());
+        assert_eq!(values, [3, 5, 10, 11]);
+        // Sleaze.
+        assert_eq!(sprite["attributes"][1].as_integer(), Some(8));
+        assert_eq!(sprite["initiative"].as_str(), Some("11 + 4D6"));
+        let powers = sprite["powers"].to_string();
+        assert!(powers.contains("Cookie: Hacking + Level [Sleaze 8], 10 dice"));
+    }
+
+    #[test]
     fn metamagics_change_drain_and_spirits() {
         let (rules, mut character) = rules_and_human();
         let magic = r#"
@@ -808,13 +808,20 @@ mod tests {
                 { metamagic = "metamagic/spirit-expansion-umt-beasts" }]
         "#;
         character.magic = Some(toml::from_str(magic).unwrap());
-        let text = plain(&standard(&rules, &character));
-        assert!(text.contains("Further spirits"));
-        assert!(text.contains("1: Structured Spellcasting"));
-        assert!(!text.contains("Magical groups"));
+        let drain = |sheet: &toml::Value| {
+            ["spells", "preparations"].map(|list| {
+                let spell = &sheet[list][0]["entries"][0];
+                spell["words"]["drain"].as_str().unwrap().to_owned()
+            })
+        };
+        let sheet = told(&rules, &character);
+        let lines = &sheet["tradition"]["lines"];
+        assert_eq!(with(lines, "label", "Further spirits").len(), 1);
+        let first = sheet["initiations"][0]["name"].as_str().unwrap();
+        assert_eq!(first, "1: Structured Spellcasting");
+        assert_eq!(sheet["groups"].as_array().unwrap().len(), 0);
         // The spell's, and the preparation's as printed.
-        assert_eq!(text.matches("F - 5").count(), 1);
-        assert_eq!(text.matches("F - 4").count(), 1);
+        assert_eq!(drain(&sheet), ["Force - 5", "Force - 4"]);
 
         // A broken stricture makes both harder.
         let group = r#"name = "Lodge"
@@ -822,11 +829,11 @@ mod tests {
             strictures = { secrecy = true, dues = false }"#;
         let magic = character.magic.as_mut().unwrap();
         magic.groups.push(toml::from_str(group).unwrap());
-        let text = plain(&standard(&rules, &character));
-        assert_eq!(text.matches("F - 5").count(), 0);
-        assert_eq!(text.matches("F - 3").count(), 1);
-        for shown in ["Magical groups", "Lodge", "50¥ a month", "Secrecy (broken)"] {
-            assert!(text.contains(shown), "{shown}");
+        let sheet = told(&rules, &character);
+        assert_eq!(drain(&sheet), ["Force - 4", "Force - 3"]);
+        let group = with(&sheet["groups"], "name", "Lodge")[0].to_string();
+        for shown in ["50¥ a month", "Secrecy (broken)"] {
+            assert!(group.contains(shown), "{shown}: {group}");
         }
     }
 
@@ -835,34 +842,31 @@ mod tests {
         let (rules, mut character) = rules_and_human();
         let magic = r#"
             type = "magic-type/magician"
-            spell = [{ id = "spell/manaball" }, { id = "spell/claw" }]
+            spell = [{ id = "spell/claw" }]
         "#;
         character.magic = Some(toml::from_str(magic).unwrap());
-        let html = Language::German.during(|| standard(&rules, &character));
-        let shown = plain(&html);
-        for text in [
-            "<html lang=\"de\">",
-            ">Übersicht<",
-            "KS - 2 + Nettoerfolge K, DK\u{a0}-KS - 4",
-            "S = Sofort",
-            "BF = Blickfeld",
-            ">Reichw.<",
-            "Körperliches Limit",
-        ] {
-            assert!(shown.contains(text), "{text}");
-        }
-        assert!(!shown.contains("Overview") && !shown.contains("LOS"));
+        let sheet = Language::German.during(|| told(&rules, &character));
+        let words = &sheet["spells"][0]["entries"][0]["words"];
+        let damage = "Kraftstufe - 2 + Nettoerfolge K, DK\u{a0}-Kraftstufe - 4";
+        assert_eq!(words["damage"].as_str(), Some(damage));
+        assert_eq!(words["duration"].as_str(), Some("Sofort"));
         assert_eq!(Language::in_use(), Language::English);
     }
 
     #[test]
-    fn qualities_of_the_metatype_have_a_tag() {
+    fn qualities_of_the_metatype_are_marked() {
         let (rules, mut character) = rules_and_human();
-        assert!(!standard(&rules, &character).contains(">Meta<"));
         character.metatype = "metatype/troll".into();
-        let html = standard(&rules, &character);
-        assert!(html.contains("<b>Dermal Armor</b> <span class=\"tag origin\">Meta</span>"));
-        assert!(!html.contains("From Troll"));
+        character.qualities = vec![QualityPick {
+            id: "quality/toughness".into(),
+            ..Default::default()
+        }];
+        let sheet = told(&rules, &character);
+        let marked = |name| {
+            let quality = with(&sheet["positive_qualities"], "name", name)[0];
+            quality["metatype"].as_bool().unwrap()
+        };
+        assert!(marked("Dermal Armor") && !marked("Toughness"));
     }
 
     #[test]
@@ -879,11 +883,8 @@ mod tests {
                 ..Default::default()
             },
         ];
-        let html = standard(&rules, &character);
-        let about = |name: &str| {
-            let (_, after) = html.split_once(&format!("<b>{name}</b>")).unwrap();
-            after.split("<b>").next().unwrap().to_owned()
-        };
+        let sheet = told(&rules, &character);
+        let about = |name| with(&sheet["negative_qualities"], "name", name)[0].to_string();
         assert!(about("Allergy").contains("Pollutants"));
         assert!(about("Wanted").contains("Being a drake"));
     }
@@ -901,7 +902,8 @@ mod tests {
                 mentor: Some(mentor.into()),
                 ..Default::default()
             }];
-            assert!(standard(&rules, &character).contains(text), "{mentor}");
+            let sheet = told(&rules, &character).to_string();
+            assert!(sheet.contains(text), "{mentor}");
         }
     }
 }

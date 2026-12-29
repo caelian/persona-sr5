@@ -1,7 +1,6 @@
 //! The character as a play sheet needs it, in the terms of the app: finished values and texts,
 //! nothing about how they look. This is what a layout can use; every field has its name there.
 
-use super::archetype::archetype;
 use super::drugs::{drug_notes, habit_text, taken_title};
 use super::gear::{Drug, Focus, Owned, Roll, driver_rolls, own_rolls};
 use super::matrix::{Devices, Matrix};
@@ -24,9 +23,6 @@ pub(super) struct Sheet {
     metatype: String,
     /// "Magician", "Technomancer"
     kind: Option<String>,
-    /// What kind of runner it is, a guess: "samurai", "infiltrator", "face", "decker", "rigger",
-    /// "mage", "shaman", "adept" or "technomancer".
-    archetype: &'static str,
     /// The values as they are now; for a drake those of their metahuman form.
     form: Form,
     dracoform: Option<Dracoform>,
@@ -677,6 +673,10 @@ pub(super) fn dice_beside(rules: &Rules, pool: &DicePool, counted: &[BonusKind])
 }
 
 impl Sheet {
+    pub(super) fn name(&self) -> &str {
+        &self.name
+    }
+
     pub(super) fn of(rules: &Rules, character: &Character) -> Sheet {
         let form = Form::of(rules, character);
         let magic = character.magic.as_ref();
@@ -838,7 +838,6 @@ impl Sheet {
             },
             metatype: display_name(rules, "metatypes", &character.metatype),
             kind: magic.map(|m| display_name(rules, "magic-types", &m.kind)),
-            archetype: archetype(rules, character),
             dracoform: dracoform(rules, character),
             weapons: weapons(rules, character),
             skills: skills(rules, character, true),

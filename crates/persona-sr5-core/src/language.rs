@@ -215,7 +215,7 @@ mod tests {
                 let path = entry.unwrap().path();
                 if path.is_dir() {
                     read(&path, texts);
-                } else if path.extension().is_some_and(|e| e == "html" || e == "rn") {
+                } else if path.extension().is_some_and(|e| e == "rn") {
                     let code = std::fs::read_to_string(&path).unwrap();
                     let calls = code.split("tr(\"").skip(1);
                     texts.extend(calls.map(|call| call.split('"').next().unwrap().to_owned()));
