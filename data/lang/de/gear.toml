@@ -1302,7 +1302,7 @@ does = "{dice}, um einen Gegenstand zu entzaubern, den der Fokus berührt"
 ["focus/centering"]
 name = "Zentrierungsfokus"
 source = { book = "book/sr5-de", page = 467 }
-does = "{dice} beim Entzugswiderstand, wenn du Zentrierung einsetzt"
+does = "Dein Initiatengrad zählt um {force} höher, wenn du Zentrierung beim Entzugswiderstand einsetzt"
 
 ["focus/flexible-signature"]
 name = "Signaturschleier"

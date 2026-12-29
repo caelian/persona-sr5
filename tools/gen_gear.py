@@ -1193,8 +1193,8 @@ FOCUS_DOES = {f"focus/{x[0]}": x for x in [
     ("alchemical", "{dice} on Alchemy tests", "{dice} auf Alchemieproben"),
     ("disenchanting", "{dice} to disenchant an artifact the focus touches",
      "{dice}, um einen Gegenstand zu entzaubern, den der Fokus berührt"),
-    # EN and DE add to the initiate grade, which is the dice Centering gives.
-    ("centering", "{dice} to resist Drain when you use Centering", "{dice} beim Entzugswiderstand, wenn du Zentrierung einsetzt"),
+    ("centering", "Your initiate grade counts as {force} higher when you resist Drain with Centering",
+     "Dein Initiatengrad zählt um {force} höher, wenn du Zentrierung beim Entzugswiderstand einsetzt"),
     ("flexible-signature", "Your initiate grade counts as {force} higher when you change your astral signature with Flexible Signature",
      "Dein Initiatengrad zählt um {force} höher, wenn du deine astrale Signatur mit Flexible Signatur veränderst"),
     ("masking", "{dice} against Assensing when you use Masking", "{dice} gegen Askennen, wenn du Maskierung einsetzt"),

@@ -1302,7 +1302,7 @@ does = "{dice} to disenchant an artifact the focus touches"
 ["focus/centering"]
 name = "Centering focus"
 source = { book = "book/sr5", page = 461 }
-does = "{dice} to resist Drain when you use Centering"
+does = "Your initiate grade counts as {force} higher when you resist Drain with Centering"
 
 ["focus/flexible-signature"]
 name = "Flexible signature focus"
