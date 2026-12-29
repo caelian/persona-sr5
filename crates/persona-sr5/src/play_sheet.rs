@@ -11,6 +11,8 @@ use serde::{Deserialize, Serialize};
 use std::cell::Cell;
 
 mod archetype;
+#[cfg(test)]
+mod contrast;
 mod gear;
 mod matrix;
 mod profile;
@@ -347,6 +349,7 @@ mod tests {
     }
 
     /// A script finds a mistake only where it runs, so this one has something of all chapters.
+    /// All of it must be readable, too.
     #[test]
     fn the_layout_in_rune_draws_all_chapters() {
         let (rules, mut character) = rules_and_human();
@@ -424,11 +427,13 @@ mod tests {
         drake.qualities = vec![toml::from_str(quality).unwrap()];
         assert!(drake.check(&rules).is_empty(), "{:?}", drake.check(&rules));
 
-        for (trade, look, paper, language) in [
+        let drawn = [
             ("technomancer", Look::Day, Paper::A4, Language::English),
             ("mage", Look::Night, Paper::Letter, Language::German),
             ("face", Look::Ink, Paper::Legal, Language::German),
-        ] {
+        ];
+        let (rules, characters) = (&rules, [&character, &drake]);
+        let draw = |(trade, look, paper, language): (_, _, Paper, Language)| {
             language.during(|| {
                 let tr = |english: &str| {
                     let known = translated(english);
@@ -437,9 +442,9 @@ mod tests {
                     known.unwrap_or(english).to_owned()
                 };
                 let mut found = Vec::new();
-                for character in [&character, &drake] {
+                for character in characters {
                     let given = Given {
-                        sheet: &Sheet::of(&rules, character),
+                        sheet: &Sheet::of(rules, character),
                         trade,
                         look,
                         paper: paper.size(),
@@ -453,6 +458,12 @@ mod tests {
                         look == Look::Ink,
                     );
                     let pdf = pdf.unwrap_or_else(|error| panic!("{error}"));
+                    let print = contrast::Print::read(&pdf);
+                    assert_eq!(print.colliding(), [""; 0], "{look:?}");
+                    // The other looks are for color screens and printers.
+                    if look == Look::Ink {
+                        assert_eq!(print.weak(), [""; 0]);
+                    }
                     let pdf = lopdf::Document::load_mem(&pdf).unwrap();
                     found.extend(titles(&pdf));
                 }
@@ -488,7 +499,12 @@ mod tests {
                     assert!(found.contains(&tr(chapter)), "{chapter}: {found:?}");
                 }
             });
-        }
+        };
+        std::thread::scope(|scope| {
+            for one in drawn {
+                scope.spawn(move || draw(one));
+            }
+        });
     }
 
     #[test]
