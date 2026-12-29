@@ -106,6 +106,13 @@ id = "condition/current-tide"
 tests-open = true
 
 [[condition]]
+id = "condition/damage-from-scorching-ic"
+
+[[condition]]
+id = "condition/dealing-with-the-disliked"
+tests-open = true
+
+[[condition]]
 id = "condition/deceiving-others"
 
 [[condition]]
@@ -601,6 +608,9 @@ id = "condition/using-ar-vr-simsense"
 
 [[condition]]
 id = "condition/using-authoritative-tone"
+
+[[condition]]
+id = "condition/using-devices-with-gremlins"
 
 [[condition]]
 id = "condition/using-knowledge-or-language"

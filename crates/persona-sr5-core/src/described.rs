@@ -1,7 +1,7 @@
 //! What qualities, mentor spirits, powers and gear do, in words made from their effects.
 
 use crate::character::{
-    BonusTo, Character, FreePower, MentorSide, QualityPick, SkillKey, Source, SourceBonus,
+    BonusTo, Character, FreePower, MentorSide, Picked, QualityPick, SkillKey, Source, SourceBonus,
 };
 use crate::language::{decimal, in_sentence, nuyen};
 use crate::names::*;
@@ -99,11 +99,16 @@ fn told_bonus(rules: &Rules, bonus: &SourceBonus, source: Option<Source>) -> Tol
                 attribute = attribute_name(*a)
             ),
             Stat::AllLimits => tr!("All limits").into(),
-            Stat::HighPainTolerance => {
-                tr!("Ignored for wound modifiers (High Pain Tolerance)").into()
+            // Drugs give it too: there it says what it doesn't add up with.
+            Stat::HighPainTolerance if !matches!(source, Some(Source::Quality(_))) => {
+                tr!("Damage ignored for wound modifiers (High Pain Tolerance)").into()
             }
-            Stat::WoundBoxesIgnored => tr!("Ignored for wound modifiers").into(),
-            Stat::WoundBoxesShared => tr!("Ignored for wound modifiers, on either monitor").into(),
+            Stat::HighPainTolerance | Stat::WoundBoxesIgnored => {
+                tr!("Damage ignored for wound modifiers").into()
+            }
+            Stat::WoundBoxesShared => {
+                tr!("Damage ignored for wound modifiers, on either monitor").into()
+            }
             Stat::FreeSpells => tr!("Free spells").into(),
             Stat::NoWoundModifiers => tr!("No wound modifiers").into(),
             Stat::BowStrength => tr!("Strength for the Rating of a bow").into(),
@@ -337,7 +342,7 @@ fn told_effect(rules: &Rules, effect: &Effect, source: Source, skills: &[SkillSe
             Told::new(tr!("Essence cost of cyberware"), format!("×{factor}"))
         }
         Effect::NoBioware => Told::new(tr!("The body rejects bioware"), ""),
-        Effect::NoOffHand => Told::new(tr!("No penalty for using the off hand"), ""),
+        Effect::NoOffHand => Told::new(tr!("No -2 dice for using the off hand"), ""),
         Effect::Unaware(skills) => Told::about(tr!("Can't be used untrained"), set(skills), ""),
         Effect::ForbidSkills(skills) => Told::about(tr!("Can't be learned"), set(skills), ""),
         Effect::ForbidGroups(skills) => {
@@ -425,7 +430,11 @@ pub fn quality_texts(rules: &Rules, pick: &QualityPick) -> Vec<String> {
     let effects = quality.map_or(&[][..], |q| &q.effects);
     let mut texts = effect_texts(rules, effects, Source::Quality(pick), &[]);
     if let Some(text) = rules.text("qualities", &pick.id) {
-        let chosen = pick.parts.values();
+        let detail = match &pick.detail {
+            Some(Picked::Listed(id)) => Some(id),
+            _ => None,
+        };
+        let chosen = pick.parts.values().chain(detail);
         let chosen = chosen.filter_map(|option| text.choice_notes.get(option));
         texts.extend(chosen.chain([&text.notes]).flatten().cloned());
     }
@@ -564,6 +573,7 @@ mod tests {
     use super::*;
     use crate::edit::rules_and_human;
     use crate::language::Language;
+    use std::collections::BTreeMap;
 
     fn quality(text: &str) -> QualityPick {
         toml::from_str(text).unwrap()
@@ -584,6 +594,8 @@ mod tests {
                 &[
                     "Binding (Spirits of Fire) +1 die",
                     "Services of each spirit (Spirits of Fire) +1",
+                    "These spirits may be reluctant to attack the character; if forced to, they \
+                     rather use nonlethal means",
                 ],
             ),
             (
@@ -601,6 +613,30 @@ mod tests {
                 "Dedicated Spellslinger",
                 &["Can't be learned: Summoning, Binding"],
             ),
+            (
+                "id = \"quality/high-pain-tolerance\"\nrating = 2",
+                "High Pain Tolerance 2",
+                &["Damage ignored for wound modifiers +2 boxes"],
+            ),
+            (
+                "id = \"quality/gremlins\"\nrating = 2",
+                "Gremlins 2",
+                &[
+                    "Using a moderately sophisticated device (not implants) -2 to the 1s for a glitch",
+                    "Notoriety +1",
+                    "May need a test even for what a device would simply do",
+                    "Useless for sabotage: what the character tries to break this way works perfectly",
+                ],
+            ),
+            (
+                "id = \"quality/prejudiced\"\nparts = { group = \"common\", degree = \"outspoken\" }",
+                "Prejudiced",
+                &[
+                    "Dealing with the group you are prejudiced against: Social skills, Composure, \
+                     Judge Intentions -4 dice",
+                    "In negotiations with them the other side gets +4 dice",
+                ],
+            ),
             // The condition doesn't say for which tests.
             (
                 "id = \"quality/allergy\"\nparts = { prevalence = \"common\", severity = \"severe\" }",
@@ -608,6 +644,7 @@ mod tests {
                 &[
                     "While exposed to the allergen: All tests -4 dice",
                     "Resistance tests against an attack with the allergen -3 dice",
+                    "1 box of Physical damage for every minute of exposure, not resisted",
                 ],
             ),
         ] {
@@ -633,6 +670,57 @@ mod tests {
         let sinner = quality("id = \"quality/sinner-layered\"\nparts.sin = \"corporate\"");
         let texts = quality_texts(&rules, &sinner);
         assert_eq!(texts[0], "Taxes: 10% of the gross income");
+    }
+
+    #[test]
+    fn only_the_listed_detail_is_told() {
+        let (rules, _) = rules_and_human();
+        let scorched = |detail: &str| {
+            let pick = format!("id = \"quality/scorched\"\ndetail = {detail}");
+            quality_texts(&rules, &quality(&pick)).join("\n")
+        };
+        let blackout = scorched("\"blackout\"");
+        assert!(blackout.contains("Remembers nothing") && !blackout.contains("nausea"));
+        let own = scorched("{ custom = \"Blackout\" }");
+        assert!(own.contains("Body + Willpower (4)") && !own.contains("Remembers nothing"));
+    }
+
+    #[test]
+    fn every_core_quality_tells_what_it_does() {
+        let (rules, _) = rules_and_human();
+        for quality in &rules.qualities {
+            let source = rules
+                .text("qualities", &quality.id)
+                .unwrap()
+                .source
+                .as_ref();
+            if source.is_none_or(|s| s.book != "book/sr5") {
+                continue;
+            }
+            // One pick for each option, as some are told by option alone.
+            let options = quality.karma_parts.iter().flat_map(|(part, options)| {
+                let options = options.iter();
+                options.map(|o| BTreeMap::from([(part.clone(), o.id.clone())]))
+            });
+            let options: Vec<_> = options.collect();
+            let told = |parts| {
+                let pick = QualityPick {
+                    id: quality.id.clone(),
+                    rating: (!quality.ratings.is_empty()).then_some(1),
+                    parts,
+                    ..Default::default()
+                };
+                !quality_texts(&rules, &pick).is_empty()
+            };
+            let any = options.is_empty() && told(Default::default());
+            // The mentor tells for itself.
+            let mentor = quality.id == "quality/mentor-spirit";
+            assert!(
+                any || mentor || options.into_iter().any(told),
+                "{}",
+                quality.id
+            );
+        }
     }
 
     #[test]

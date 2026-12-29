@@ -213,7 +213,8 @@ q("distinctive-style", N, 'karma = 5\ndetails = ["glamour"]', ("Distinctive Styl
   requires='{ not = { quality = "quality/blandness" } }')
 q("elf-poser", N, "karma = 6", ("Elf Poser", 81), ("Elfenposer", 90),
   requires='{ metatype = "metatype/human" }')
-q("gremlins", N, "ratings = [4, 8, 12, 16]", ("Gremlins", 81), ("Gremlins", 91))
+q("gremlins", N, "ratings = [4, 8, 12, 16]", ("Gremlins", 81), ("Gremlins", 91),
+  extra='effects = [{ glitch = { by = [-1, -2, -3, -4], when = "condition/using-devices-with-gremlins" } }]')
 # Core p.81 / GRW p.92: one active skill group, never one the character can't use.
 q("incompetent", N, "karma = 5", ("Incompetent", 81), ("Inkompetenz", 92),
   extra="""effects = [
@@ -234,8 +235,15 @@ q("low-pain-tolerance", N, "karma = 9", ("Low Pain Tolerance", 82),
 q("ork-poser", N, "karma = 6", ("Ork Poser", 82), ("Orkposer", 92),
   requires='{ any = [{ metatype = "metatype/human" }, { metatype = "metatype/elf" }] }')
 q("prejudiced", N, 'karma-parts.group = [{ id = "common", karma = 5 }, { id = "specific", karma = 3 }]\n'
-  'karma-parts.degree = [{ id = "biased", karma = 0 }, { id = "outspoken", karma = 2 }, { id = "radical", karma = 5 }]', ("Prejudiced", 82), ("Vorurteile", 96))
-q("scorched", N, "karma = 10", ("Scorched", 83), ("Gezeichnet", 90),
+  'karma-parts.degree = [{ id = "biased", karma = 0 }, { id = "outspoken", karma = 2 }, { id = "radical", karma = 5 }]', ("Prejudiced", 82), ("Vorurteile", 96),
+  extra='''# "All Social Tests" as for Addiction. What the other side gets in negotiations is a note.
+effects = [
+    { dice = { pool = { category = "social" }, by = { degree = { biased = -2, outspoken = -4, radical = -6 } }, when = "condition/dealing-with-the-disliked" } },
+    { dice = { pool = { test = "composure" }, by = { degree = { biased = -2, outspoken = -4, radical = -6 } }, when = "condition/dealing-with-the-disliked" } },
+    { dice = { pool = { test = "judge-intentions" }, by = { degree = { biased = -2, outspoken = -4, radical = -6 } }, when = "condition/dealing-with-the-disliked" } },
+]''')
+q("scorched", N, 'karma = 10\ndetails = ["short-term-memory", "long-term-memory", "blackout", "migraines", "paranoia"]', ("Scorched", 83), ("Gezeichnet", 90),
+  extra='effects = [{ dice = { pool = { test = "damage-resistance" }, by = -2, when = "condition/damage-from-scorching-ic" } }]',
   note="BTL requires a BTL addiction; Black or Psychotropic IC requires a decker or technomancer. IC: Composure (4) test or panic (GRW p.91 errata).")
 q("sensitive-system", N, "karma = 12", ("Sensitive System", 83), ("Immunabstoßung", 92),
   # `Test::SensitiveSystem` is its test before Drain or Fading.
@@ -826,7 +834,12 @@ CHOICES = {
                   ("criminal", "Criminal", "Kriminell")],
     "code-of-honor": [("detail", "Code", "Kodex")],
     "distinctive-style": [("detail", "Style", "Stil"), ("glamour", "Glamour", "Feenglanz")],
-    "scorched": [("detail", "Effect", "Auswirkung")],
+    "scorched": [
+        ("detail", "Effect", "Auswirkung"),
+        ("short-term-memory", "Short-term memory loss", "Schaden am Kurzzeitgedächtnis"),
+        ("long-term-memory", "Long-term memory loss", "Schaden am Langzeitgedächtnis"),
+        ("blackout", "Blackout", "Blackout"), ("migraines", "Migraines", "Migräne"),
+        ("paranoia", "Paranoia/Anxiety", "Paranoia/Angstneurose")],
     "social-stress": [("detail", "Trigger", "Auslöser")],
     "wanted": [("detail", "Reason", "Grund"), ("drake", "Being a drake", "Drake zu sein")],
     "dark-ally": [("detail", "Spirit", "Geist")],
@@ -838,6 +851,36 @@ TAKES_DETAIL = {id for id, names in CHOICES.items() if any(name[0] == "detail" f
 
 # What no value shows, in our own words; line by line the same in German.
 NOTES = {
+    "low-light-vision": ["Partial Light and Dim Light count as Full Light"],
+    "thermographic-vision": ["Visibility and light conditions count as one row better"],
+    "analytical-mind": ["Solves such problems in half the time (rounded up)"],
+    "astral-chameleon": ["The character's astral signatures last only half as long (rounded up)", "Others get -2 dice to assense them"],
+    "blandness": ["Memory tests about details of the character have a threshold 1 higher", "In populated places others get -2 dice to shadow or find the character, or to ask around by looks; not by magic or in the Matrix", "Doesn't hold while the character stands out, such as by visible tattoos, scars or obvious cyberware"],
+    "double-jointed": ["May squeeze into small, cramped spaces where others can't"],
+    "gearhead": ["Lasts 1D6 minutes, and up to 1D6 more if wanted: for each of those the vehicle takes 1 box of damage, not resisted"],
+    "human-looking": ["Passes for human in most situations; human NPCs react neutrally, even those biased against metahumans", "Metahuman NPCs prejudiced against humans may be hostile"],
+    "juryrigger": ["What it achieves is only temporary"],
+    "magic-resistance": ["Always on, against helpful spells such as Heal too; spells that need a voluntary subject fail"],
+    "natural-immunity": ["One dose or exposure every 6 hours does nothing; any more in that time work as usual, but recovery takes half as long (rounded up)", "Can still infect others with the disease"],
+    "spirit-affinity": ["These spirits may be reluctant to attack the character; if forced to, they rather use nonlethal means"],
+    "astral-beacon": ["The character's astral signatures last twice as long", "Others have a threshold 1 lower to assense them"],
+    "bad-luck": ["Roll 1D6 when using Edge: on a 1 the point is spent, but does the exact opposite", "Strikes only once per game session; after that there is no roll"],
+    "bad-rep": ["This Notoriety only goes away once its cause is resolved; only then can the quality be bought off"],
+    "code-of-honor": ["Protecting a group: when anyone tries to kill a member, Charisma + Willpower (4) test; on a failure the character has to stop it at once", "Only nonlethal means against the group; the gamemaster rolls 1D6 each time, and a 1 brings a complication", "Each member killed: 1 Karma less for the adventure. Each one left alive who can remember the character: Public Awareness +1", "Assassin's Creed instead: 1 Karma less and Public Awareness +1 for each unpaid or unintended killing", "Warrior's Code instead: 1 Karma less for each unarmed or defenseless person killed or left to be killed"],
+    "combat-paralysis": ["In the first Combat Turn the Initiative Score is halved (rounded down), in astral and Matrix combat too"],
+    "dependents": ["Long-term projects take 50% longer too"],
+    "elf-poser": ["Can pass for an elf and so avoid the Social modifiers for not being one", "An elf who finds out is likely to be hostile; prejudiced humans may see a traitor"],
+    "gremlins": ["May need a test even for what a device would simply do", "Useless for sabotage: what the character tries to break this way works perfectly"],
+    "incompetent": ["Gear gives no bonus on these skills, and even simple tasks may need a test"],
+    "insomnia": ["Before resting to heal Stun damage: Intuition + Willpower (4) test; on a failure the rest takes twice as long, at level 2 it heals nothing", "After a failure no Edge comes back for 24 hours, else 1 point after 8 hours of sleep"],
+    "loss-of-confidence": ["No Edge and no specialization on tests with this skill"],
+    "ork-poser": ["Can pass for an ork", "An ork who finds out is either hostile or asks for a hazing ritual; prejudiced humans and elves may see a traitor"],
+    "scorched": ["On entering VR or slotting a BTL chip: Body + Willpower (4) test; on a failure the effect lasts 6 hours, after a glitch 24 hours", "If IC caused it: Composure (4) test to face such IC without panic", "Can be bought off only after medical treatment; another bad encounter brings it back"],
+    "social-stress": ["More Social tests may be called for, above all when the trigger comes up"],
+    "spirit-bane": ["These spirits harass the character and are reluctant to obey", "Ordered to attack, they go for the character first, always with lethal force"],
+    "uncouth": ["May need a test in social situations that are no problem for others"],
+    "uneducated": ["May need a test for everyday tasks that others take for granted"],
+    "unsteady-hands": ["After a stressful encounter such as combat: Agility + Body (4) test; on a failure the episode lasts for the rest of the run"],
     "addiction": ["To buy it off: stay clean for as many weeks as the Addiction Rating, then pass an Addiction Test"],
     "dead-sin": ["Counts as dead; a scanner exposes this SIN on a tie too", "Once it is exposed, the quality has to be bought off at once, with Karma debt if need be"],
     "special-modifications": ["They work only for the owner; another weapon of the same model can replace a lost one after a month of work and its lifestyle costs"],
@@ -855,6 +898,36 @@ NOTES = {
     "volks-sin": ["A real national SIN, valid only in Berlin and recognized by the ADL", "Taxes: 10% of the gross income", "Comes with a free VolksKOMM"],
 }
 NOTES_DE = {
+    "low-light-vision": ["Teilbeleuchtung und Schwache Beleuchtung gelten als Gute Beleuchtung"],
+    "thermographic-vision": ["Sichtverhältnisse und Beleuchtung gelten als 1 Kategorie besser"],
+    "analytical-mind": ["Löst solche Aufgaben in der halben Zeit (aufgerundet)"],
+    "astral-chameleon": ["Astrale Signaturen des Charakters halten nur halb so lange (aufgerundet)", "Andere erhalten -2 Würfel, um sie zu askennen"],
+    "blandness": ["Erinnerungsproben zu Merkmalen des Charakters haben einen um 1 höheren Schwellenwert", "In belebter Umgebung erhalten andere -2 Würfel, um den Charakter zu verfolgen, zu finden oder sich nach seinem Aussehen durchzufragen; nicht mit Magie oder in der Matrix", "Gilt nicht, solange der Charakter auffällt, etwa durch sichtbare Tätowierungen, Narben oder offensichtliche Cyberware"],
+    "double-jointed": ["Kann sich womöglich durch enge Öffnungen und in kleine Räume zwängen, wo andere scheitern"],
+    "gearhead": ["Hält 1W6 Minuten, auf Wunsch bis zu 1W6 weitere: für jede davon erleidet das Fahrzeug 1 Kästchen Schaden ohne Widerstandsprobe"],
+    "human-looking": ["Geht meist als Mensch durch; menschliche NSCs reagieren neutral, selbst mit Vorurteilen gegen Metamenschen", "Metamenschliche NSCs mit Vorurteilen gegen Menschen können feindselig sein"],
+    "juryrigger": ["Was damit gelingt, hält nur vorübergehend"],
+    "magic-resistance": ["Wirkt immer, auch gegen hilfreiche Zauber wie Heilen; Zauber, die ein Freiwilliges Ziel brauchen, schlagen fehl"],
+    "natural-immunity": ["Eine Dosis oder Ansteckung alle 6 Stunden bleibt folgenlos; weitere in dieser Zeit wirken normal, aber die Genesung dauert nur halb so lange (aufgerundet)", "Kann andere trotzdem mit der Krankheit anstecken"],
+    "spirit-affinity": ["Diese Geister greifen den Charakter womöglich nur widerwillig an; gezwungen nutzen sie eher nichttödliche Mittel"],
+    "astral-beacon": ["Astrale Signaturen des Charakters halten doppelt so lange", "Andere haben einen um 1 niedrigeren Schwellenwert, um sie zu askennen"],
+    "bad-luck": ["Beim Einsatz von Edge 1W6 würfeln: bei einer 1 ist der Punkt ausgegeben, bewirkt aber das genaue Gegenteil", "Tritt nur einmal pro Spielsitzung ein; danach wird nicht mehr gewürfelt"],
+    "bad-rep": ["Dieser Schlechte Ruf verschwindet erst, wenn seine Ursache beseitigt ist; erst dann lässt sich der Nachteil abkaufen"],
+    "code-of-honor": ["Schutz einer Gruppe: will jemand ein Mitglied töten, Probe auf Charisma + Willenskraft (4); misslingt sie, muss der Charakter sofort einschreiten", "Gegen die Gruppe nur nichttödliche Mittel; der Spielleiter würfelt jedes Mal 1W6, bei einer 1 gibt es eine Komplikation", "Jedes getötete Mitglied: 1 Karma weniger für den Run. Jedes überlebende, das sich an den Charakter erinnern kann: Prominenz +1", "Stattdessen Credo des Assassinen: 1 Karma weniger und Prominenz +1 für jeden unbezahlten oder unabsichtlichen Mord", "Stattdessen Kriegerkodex: 1 Karma weniger für jede unbewaffnete oder wehrlose Person, die der Charakter tötet oder töten lässt"],
+    "combat-paralysis": ["In der ersten Kampfrunde wird das Initiativeergebnis halbiert (abgerundet), auch im Astral- und Matrixkampf"],
+    "dependents": ["Auch Langzeitprojekte dauern 50 % länger"],
+    "elf-poser": ["Kann als Elf durchgehen und so Soziale Modifikatoren für Nicht-Elfen umgehen", "Ein Elf, der es herausfindet, wird wahrscheinlich feindselig; Menschen mit Vorurteilen sehen womöglich einen Verräter"],
+    "gremlins": ["Braucht womöglich selbst dann eine Probe, wenn ein Gerät sonst einfach funktioniert", "Taugt nicht zur Sabotage: was der Charakter so zerstören will, funktioniert einwandfrei"],
+    "incompetent": ["Ausrüstung gibt keinen Bonus auf diese Fertigkeiten, und selbst einfache Aufgaben können eine Probe erfordern"],
+    "insomnia": ["Vor einer Ruhephase zur Genesung von Geistigem Schaden: Probe auf Intuition + Willenskraft (4); misslingt sie, dauert die Genesung doppelt so lange, auf Stufe 2 heilt nichts", "Nach einem Misslingen kehrt 24 Stunden lang kein Edge zurück, sonst 1 Punkt nach 8 Stunden Schlaf"],
+    "loss-of-confidence": ["Kein Edge und keine Spezialisierung bei Proben mit dieser Fertigkeit"],
+    "ork-poser": ["Kann als Ork durchgehen", "Ein Ork, der es herausfindet, wird feindselig oder verlangt ein Aufnahmeritual; Menschen und Elfen mit Vorurteilen sehen womöglich einen Verräter"],
+    "scorched": ["Beim Eintauchen in die VR oder Einschieben eines BTL-Chips: Probe auf Konstitution + Willenskraft (4); misslingt sie, hält die Auswirkung 6 Stunden an, nach einem Patzer 24 Stunden", "Wenn IC die Ursache war: Selbstbeherrschungsprobe (4), um solchem IC ohne Panik zu begegnen", "Lässt sich erst nach medizinischer Behandlung abkaufen; ein weiteres schlimmes Erlebnis bringt es zurück"],
+    "social-stress": ["Es können mehr Soziale Proben nötig sein, vor allem wenn der Auslöser auftritt"],
+    "spirit-bane": ["Diese Geister bedrängen den Charakter und gehorchen nur unwillig", "Sollen sie angreifen, stürzen sie sich zuerst auf den Charakter, immer mit tödlicher Gewalt"],
+    "uncouth": ["Braucht womöglich Proben in sozialen Situationen, die anderen keine Mühe machen"],
+    "uneducated": ["Braucht womöglich Proben für Alltägliches, das anderen selbstverständlich ist"],
+    "unsteady-hands": ["Nach einer belastenden Erfahrung wie einem Kampf: Probe auf Geschicklichkeit + Konstitution (4); misslingt sie, hält das Zittern bis zum Ende des Runs an"],
     "addiction": ["Zum Abkaufen: so viele Wochen clean bleiben wie der Abhängigkeitswert, dann eine Abhängigkeitsprobe bestehen"],
     "dead-sin": ["Gilt als tot; ein Scanner entlarvt diese SIN auch bei Gleichstand", "Sobald sie auffliegt, muss der Nachteil sofort abgekauft werden, notfalls mit Karmaschulden"],
     "special-modifications": ["Wirken nur beim Besitzer; eine verlorene Waffe ersetzt eine baugleiche nach einem Monat Arbeit und den Lebensstilkosten"],
@@ -871,7 +944,7 @@ NOTES_DE = {
     "weak-immune-system": ["Krankheiten haben bei jeder Widerstandsprobe Kraft +2"],
     "volks-sin": ["Eine echte staatliche SIN, gültig nur in Berlin und von der ADL anerkannt", "Steuern: 10 % des Bruttoeinkommens", "Dazu gibt es ein kostenloses VolksKOMM"],
 }
-assert set(NOTES) <= {e[0] for e in Q}
+assert set(NOTES) <= {e[0] for e in [*TRAITS, *Q]}
 
 # The same for what holds only with one of the choices.
 def by_severity(craving, worse, often, fixes, steps):
@@ -879,7 +952,33 @@ def by_severity(craving, worse, often, fixes, steps):
             for level, o, f, s in zip(("mild", "moderate", "severe", "burnout"), often, fixes, steps)}
 def by_sin(taxes):
     return {sin: [taxes.format(n)] for sin, n in {"national": 15, "criminal": 15, "corporate-limited": 20, "corporate": 10}.items()}
+FORGETS = ["After slotting a BTL chip: forgets it and makes another Withdrawal Test at once; on a failure craving and withdrawal are back", "After meeting IC: Memory test with a threshold 1 higher; on a failure gaps in memory"]
 CHOICE_NOTES = {
+    "home-ground": {
+        "astral-acclimation": ["Ignores up to 2 points of background count there"],
+        "you-know-a-guy": ["People from there are friendly toward the character, unless given a reason not to be", "Street Cred +2 when negotiating with them"],
+        "digital-turf": ["Lost after more than six months away from the host"],
+    },
+    "natural-immunity": {
+        "natural": ["Immune to one natural disease or toxin, not to magical ones"],
+        "synthetic": ["Immune to one synthetic disease or toxin, not to magical ones"],
+    },
+    "allergy": {
+        "severe": ["1 box of Physical damage for every minute of exposure, not resisted"],
+        "extreme": ["1 box of Physical damage for every 30 seconds of exposure, not resisted; First Aid, Medicine or magical healing can stop it"],
+    },
+    "prejudiced": {
+        "biased": ["In negotiations with them the other side gets +2 dice"],
+        "outspoken": ["In negotiations with them the other side gets +4 dice"],
+        "radical": ["In negotiations with them the other side gets +6 dice"],
+    },
+    "scorched": {
+        "short-term-memory": FORGETS,
+        "long-term-memory": [*FORGETS, "While it lasts, the character is unaware in one active skill"],
+        "blackout": ["Remembers nothing of the time it lasts, and nothing can bring it back"],
+        "migraines": ["While it lasts: -2 dice on all Physical and Mental tests, sensitivity to light and nausea"],
+        "paranoia": ["While it lasts, even simple contacts need a Social test (5), without a fitting skill with Charisma - 1; on a failure the character reacts with fear or paranoia"],
+    },
     "addiction": by_severity(
         "Craving {}: takes {}, else a Withdrawal Test; if that fails, withdrawal", "A failed Addiction Test {}",
         ("once a month", "every two weeks", "every week", "every day"),
@@ -888,7 +987,33 @@ CHOICE_NOTES = {
          "lowers Body or Willpower, the higher one, and its maximum by 1 for good")),
     "sinner-layered": by_sin("Taxes: {}% of the gross income"),
 }
+FORGETS_DE = ["Nach einem BTL-Chip: vergisst ihn und legt sofort eine weitere Entzugsprobe ab; misslingt sie, sind Verlangen und Entzug wieder da", "Nach Begegnung mit IC: Erinnerungsprobe mit um 1 höherem Schwellenwert; misslingt sie, Gedächtnislücken"]
 CHOICE_NOTES_DE = {
+    "home-ground": {
+        "astral-acclimation": ["Ignoriert dort bis zu 2 Punkte Hintergrundstrahlung"],
+        "you-know-a-guy": ["Leute von dort sind dem Charakter freundlich gesinnt, solange er es sich nicht verdirbt", "Straßenruf +2 bei Verhandlungen mit ihnen"],
+        "digital-turf": ["Geht verloren, wenn der Charakter mehr als sechs Monate nicht in dem Host war"],
+    },
+    "natural-immunity": {
+        "natural": ["Immun gegen eine natürliche Krankheit oder ein natürliches Toxin, nicht gegen magische"],
+        "synthetic": ["Immun gegen eine synthetische Krankheit oder ein synthetisches Toxin, nicht gegen magische"],
+    },
+    "allergy": {
+        "severe": ["1 Kästchen Körperlicher Schaden pro Minute Kontakt, ohne Widerstandsprobe"],
+        "extreme": ["1 Kästchen Körperlicher Schaden pro 30 Sekunden Kontakt, ohne Widerstandsprobe; Erste Hilfe, Medizin oder magische Heilung können ihn aufhalten"],
+    },
+    "prejudiced": {
+        "biased": ["Bei Verhandlungen mit ihr erhält die Gegenseite +2 Würfel"],
+        "outspoken": ["Bei Verhandlungen mit ihr erhält die Gegenseite +4 Würfel"],
+        "radical": ["Bei Verhandlungen mit ihr erhält die Gegenseite +6 Würfel"],
+    },
+    "scorched": {
+        "short-term-memory": FORGETS_DE,
+        "long-term-memory": [*FORGETS_DE, "Solange die Auswirkung anhält, gilt der Charakter in einer Aktionsfertigkeit als Ahnungslos"],
+        "blackout": ["Erinnert sich an nichts aus der Zeit der Auswirkung, und nichts bringt es zurück"],
+        "migraines": ["Solange die Auswirkung anhält: -2 Würfel auf alle Körperlichen und Geistigen Proben, Lichtempfindlichkeit und Übelkeit"],
+        "paranoia": ["Solange die Auswirkung anhält, erfordern selbst einfache Kontakte eine Soziale Probe (5), ohne passende Fertigkeit mit Charisma - 1; misslingt sie, reagiert der Charakter ängstlich oder paranoid"],
+    },
     "addiction": by_severity(
         "Verlangen {}: braucht {}, sonst eine Entzugsprobe; misslingt sie, Entzug", "Eine misslungene Abhängigkeitsprobe {}",
         ("einmal im Monat", "alle zwei Wochen", "jede Woche", "jeden Tag"),

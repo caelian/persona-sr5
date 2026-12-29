@@ -1,10 +1,16 @@
 ["quality/low-light-vision"]
 name = "Low-Light Vision"
 source = { book = "book/sr5", page = 66 }
+notes = [
+    "Partial Light and Dim Light count as Full Light",
+]
 
 ["quality/thermographic-vision"]
 name = "Thermographic Vision"
 source = { book = "book/sr5", page = 66 }
+notes = [
+    "Visibility and light conditions count as one row better",
+]
 
 ["quality/pathogen-toxin-resistance"]
 name = "Pathogen and Toxin Resistance"
@@ -25,6 +31,9 @@ source = { book = "book/sr5", page = 71 }
 ["quality/analytical-mind"]
 name = "Analytical Mind"
 source = { book = "book/sr5", page = 72 }
+notes = [
+    "Solves such problems in half the time (rounded up)",
+]
 
 ["quality/aptitude"]
 name = "Aptitude"
@@ -33,6 +42,10 @@ source = { book = "book/sr5", page = 72 }
 ["quality/astral-chameleon"]
 name = "Astral Chameleon"
 source = { book = "book/sr5", page = 72 }
+notes = [
+    "The character's astral signatures last only half as long (rounded up)",
+    "Others get -2 dice to assense them",
+]
 
 ["quality/bilingual"]
 name = "Bilingual"
@@ -41,6 +54,11 @@ source = { book = "book/sr5", page = 72 }
 ["quality/blandness"]
 name = "Blandness"
 source = { book = "book/sr5", page = 72 }
+notes = [
+    "Memory tests about details of the character have a threshold 1 higher",
+    "In populated places others get -2 dice to shadow or find the character, or to ask around by looks; not by magic or in the Matrix",
+    "Doesn't hold while the character stands out, such as by visible tattoos, scars or obvious cyberware",
+]
 
 ["quality/catlike"]
 name = "Catlike"
@@ -53,6 +71,9 @@ source = { book = "book/sr5", page = 72 }
 ["quality/double-jointed"]
 name = "Double-Jointed"
 source = { book = "book/sr5", page = 72 }
+notes = [
+    "May squeeze into small, cramped spaces where others can't",
+]
 
 ["quality/exceptional-attribute"]
 name = "Exceptional Attribute"
@@ -69,6 +90,9 @@ source = { book = "book/sr5", page = 74 }
 ["quality/gearhead"]
 name = "Gearhead"
 source = { book = "book/sr5", page = 74 }
+notes = [
+    "Lasts 1D6 minutes, and up to 1D6 more if wanted: for each of those the vehicle takes 1 box of damage, not resisted",
+]
 
 ["quality/guts"]
 name = "Guts"
@@ -92,9 +116,25 @@ on-the-lam = "On the Lam"
 street-politics = "Street Politics"
 detail = "Place"
 
+["quality/home-ground".choice-notes]
+astral-acclimation = [
+    "Ignores up to 2 points of background count there",
+]
+you-know-a-guy = [
+    "People from there are friendly toward the character, unless given a reason not to be",
+    "Street Cred +2 when negotiating with them",
+]
+digital-turf = [
+    "Lost after more than six months away from the host",
+]
+
 ["quality/human-looking"]
 name = "Human-Looking"
 source = { book = "book/sr5", page = 75 }
+notes = [
+    "Passes for human in most situations; human NPCs react neutrally, even those biased against metahumans",
+    "Metahuman NPCs prejudiced against humans may be hostile",
+]
 
 ["quality/indomitable"]
 name = "Indomitable"
@@ -103,6 +143,9 @@ source = { book = "book/sr5", page = 75 }
 ["quality/juryrigger"]
 name = "Juryrigger"
 source = { book = "book/sr5", page = 75 }
+notes = [
+    "What it achieves is only temporary",
+]
 
 ["quality/lucky"]
 name = "Lucky"
@@ -111,6 +154,9 @@ source = { book = "book/sr5", page = 76 }
 ["quality/magic-resistance"]
 name = "Magic Resistance"
 source = { book = "book/sr5", page = 76 }
+notes = [
+    "Always on, against helpful spells such as Heal too; spells that need a voluntary subject fail",
+]
 
 ["quality/mentor-spirit"]
 name = "Mentor Spirit"
@@ -127,12 +173,24 @@ source = { book = "book/sr5", page = 76 }
 ["quality/natural-immunity"]
 name = "Natural Immunity"
 source = { book = "book/sr5", page = 76 }
+notes = [
+    "One dose or exposure every 6 hours does nothing; any more in that time work as usual, but recovery takes half as long (rounded up)",
+    "Can still infect others with the disease",
+]
 
 ["quality/natural-immunity".choices]
 kind = "Kind"
 natural = "Natural"
 synthetic = "Synthetic"
 detail = "Toxin or disease"
+
+["quality/natural-immunity".choice-notes]
+natural = [
+    "Immune to one natural disease or toxin, not to magical ones",
+]
+synthetic = [
+    "Immune to one synthetic disease or toxin, not to magical ones",
+]
 
 ["quality/photographic-memory"]
 name = "Photographic Memory"
@@ -155,6 +213,9 @@ both = "Both"
 ["quality/spirit-affinity"]
 name = "Spirit Affinity"
 source = { book = "book/sr5", page = 77 }
+notes = [
+    "These spirits may be reluctant to attack the character; if forced to, they rather use nonlethal means",
+]
 
 ["quality/toughness"]
 name = "Toughness"
@@ -214,21 +275,47 @@ detail = "Allergen"
 pollutants = "Pollutants"
 sunlight = "Sunlight"
 
+["quality/allergy".choice-notes]
+severe = [
+    "1 box of Physical damage for every minute of exposure, not resisted",
+]
+extreme = [
+    "1 box of Physical damage for every 30 seconds of exposure, not resisted; First Aid, Medicine or magical healing can stop it",
+]
+
 ["quality/astral-beacon"]
 name = "Astral Beacon"
 source = { book = "book/sr5", page = 78 }
+notes = [
+    "The character's astral signatures last twice as long",
+    "Others have a threshold 1 lower to assense them",
+]
 
 ["quality/bad-luck"]
 name = "Bad Luck"
 source = { book = "book/sr5", page = 79 }
+notes = [
+    "Roll 1D6 when using Edge: on a 1 the point is spent, but does the exact opposite",
+    "Strikes only once per game session; after that there is no roll",
+]
 
 ["quality/bad-rep"]
 name = "Bad Rep"
 source = { book = "book/sr5", page = 79 }
+notes = [
+    "This Notoriety only goes away once its cause is resolved; only then can the quality be bought off",
+]
 
 ["quality/code-of-honor"]
 name = "Code of Honor"
 source = { book = "book/sr5", page = 79 }
+notes = [
+    "Protecting a group: when anyone tries to kill a member, Charisma + Willpower (4) test; on a failure the character has to stop it at once",
+    "Only nonlethal means against the group; the gamemaster rolls 1D6 each time, and a 1 brings a complication",
+    "Each member killed: 1 Karma less for the adventure. Each one left alive who can remember the character: Public Awareness +1",
+    "Assassin's Creed instead: 1 Karma less and Public Awareness +1 for each unpaid or unintended killing",
+    "Warrior's Code instead: 1 Karma less for each unarmed or defenseless person killed or left to be killed",
+]
 
 ["quality/code-of-honor".choices]
 detail = "Code"
@@ -240,10 +327,16 @@ source = { book = "book/sr5", page = 80 }
 ["quality/combat-paralysis"]
 name = "Combat Paralysis"
 source = { book = "book/sr5", page = 80 }
+notes = [
+    "In the first Combat Turn the Initiative Score is halved (rounded down), in astral and Matrix combat too",
+]
 
 ["quality/dependents"]
 name = "Dependents"
 source = { book = "book/sr5", page = 80 }
+notes = [
+    "Long-term projects take 50% longer too",
+]
 
 ["quality/dependents".choices]
 commitment = "Commitment"
@@ -267,22 +360,40 @@ glamour = "Glamour"
 ["quality/elf-poser"]
 name = "Elf Poser"
 source = { book = "book/sr5", page = 81 }
+notes = [
+    "Can pass for an elf and so avoid the Social modifiers for not being one",
+    "An elf who finds out is likely to be hostile; prejudiced humans may see a traitor",
+]
 
 ["quality/gremlins"]
 name = "Gremlins"
 source = { book = "book/sr5", page = 81 }
+notes = [
+    "May need a test even for what a device would simply do",
+    "Useless for sabotage: what the character tries to break this way works perfectly",
+]
 
 ["quality/incompetent"]
 name = "Incompetent"
 source = { book = "book/sr5", page = 81 }
+notes = [
+    "Gear gives no bonus on these skills, and even simple tasks may need a test",
+]
 
 ["quality/insomnia"]
 name = "Insomnia"
 source = { book = "book/sr5", page = 81 }
+notes = [
+    "Before resting to heal Stun damage: Intuition + Willpower (4) test; on a failure the rest takes twice as long, at level 2 it heals nothing",
+    "After a failure no Edge comes back for 24 hours, else 1 point after 8 hours of sleep",
+]
 
 ["quality/loss-of-confidence"]
 name = "Loss of Confidence"
 source = { book = "book/sr5", page = 82 }
+notes = [
+    "No Edge and no specialization on tests with this skill",
+]
 
 ["quality/low-pain-tolerance"]
 name = "Low Pain Tolerance"
@@ -291,6 +402,10 @@ source = { book = "book/sr5", page = 82 }
 ["quality/ork-poser"]
 name = "Ork Poser"
 source = { book = "book/sr5", page = 82 }
+notes = [
+    "Can pass for an ork",
+    "An ork who finds out is either hostile or asks for a hazing ritual; prejudiced humans and elves may see a traitor",
+]
 
 ["quality/prejudiced"]
 name = "Prejudiced"
@@ -306,12 +421,53 @@ outspoken = "Outspoken"
 radical = "Radical"
 detail = "Against"
 
+["quality/prejudiced".choice-notes]
+biased = [
+    "In negotiations with them the other side gets +2 dice",
+]
+outspoken = [
+    "In negotiations with them the other side gets +4 dice",
+]
+radical = [
+    "In negotiations with them the other side gets +6 dice",
+]
+
 ["quality/scorched"]
 name = "Scorched"
 source = { book = "book/sr5", page = 83 }
+notes = [
+    "On entering VR or slotting a BTL chip: Body + Willpower (4) test; on a failure the effect lasts 6 hours, after a glitch 24 hours",
+    "If IC caused it: Composure (4) test to face such IC without panic",
+    "Can be bought off only after medical treatment; another bad encounter brings it back",
+]
 
 ["quality/scorched".choices]
 detail = "Effect"
+short-term-memory = "Short-term memory loss"
+long-term-memory = "Long-term memory loss"
+blackout = "Blackout"
+migraines = "Migraines"
+paranoia = "Paranoia/Anxiety"
+
+["quality/scorched".choice-notes]
+short-term-memory = [
+    "After slotting a BTL chip: forgets it and makes another Withdrawal Test at once; on a failure craving and withdrawal are back",
+    "After meeting IC: Memory test with a threshold 1 higher; on a failure gaps in memory",
+]
+long-term-memory = [
+    "After slotting a BTL chip: forgets it and makes another Withdrawal Test at once; on a failure craving and withdrawal are back",
+    "After meeting IC: Memory test with a threshold 1 higher; on a failure gaps in memory",
+    "While it lasts, the character is unaware in one active skill",
+]
+blackout = [
+    "Remembers nothing of the time it lasts, and nothing can bring it back",
+]
+migraines = [
+    "While it lasts: -2 dice on all Physical and Mental tests, sensitivity to light and nausea",
+]
+paranoia = [
+    "While it lasts, even simple contacts need a Social test (5), without a fitting skill with Charisma - 1; on a failure the character reacts with fear or paranoia",
+]
 
 ["quality/sensitive-system"]
 name = "Sensitive System"
@@ -356,6 +512,9 @@ corporate = [
 ["quality/social-stress"]
 name = "Social Stress"
 source = { book = "book/sr5", page = 85 }
+notes = [
+    "More Social tests may be called for, above all when the trigger comes up",
+]
 
 ["quality/social-stress".choices]
 detail = "Trigger"
@@ -363,18 +522,31 @@ detail = "Trigger"
 ["quality/spirit-bane"]
 name = "Spirit Bane"
 source = { book = "book/sr5", page = 85 }
+notes = [
+    "These spirits harass the character and are reluctant to obey",
+    "Ordered to attack, they go for the character first, always with lethal force",
+]
 
 ["quality/uncouth"]
 name = "Uncouth"
 source = { book = "book/sr5", page = 85 }
+notes = [
+    "May need a test in social situations that are no problem for others",
+]
 
 ["quality/uneducated"]
 name = "Uneducated"
 source = { book = "book/sr5", page = 87 }
+notes = [
+    "May need a test for everyday tasks that others take for granted",
+]
 
 ["quality/unsteady-hands"]
 name = "Unsteady Hands"
 source = { book = "book/sr5", page = 87 }
+notes = [
+    "After a stressful encounter such as combat: Agility + Body (4) test; on a failure the episode lasts for the rest of the run",
+]
 
 ["quality/weak-immune-system"]
 name = "Weak Immune System"
