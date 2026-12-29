@@ -177,7 +177,7 @@ notes = [
 name = "Mental"
 source = { book = "book/sr5", page = 292 }
 notes = [
-    "Against Logic + Willpower; for a Complex Action the target rolls it again with -Force dice, each hit takes 1 net hit away, at 0 the spell ends",
+    "Against Logic + Willpower; for a Complex Action the target rolls it again, with Force fewer dice, each hit takes 1 net hit away, at 0 the spell ends",
 ]
 
 ["spell-rule/physical"]

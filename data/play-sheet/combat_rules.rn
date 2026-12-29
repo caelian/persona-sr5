@@ -1,7 +1,7 @@
 // What a fight asks for again and again: how an Initiative Pass goes, the actions, and what changes
 // the dice. Only what the character can do.
 
-use crate::pen::{board, centered, headline, in_two, letters, line, mix, right, tracked};
+use crate::pen::{board, centered, fitted, headline, in_two, letters, line, mix, right, tracked};
 use crate::{cards, combat, flow, rules, tables};
 
 // The bar of an Initiative Pass, with all that belongs to it.
@@ -9,7 +9,7 @@ const TRACK = 122.0;
 
 pub fn chapter(c, sheet, pages) {
     let own = sheet.own.rules;
-    let heads = [(c.tr("Dice"), 60.0), (c.tr("Visibility"), 120.0), (c.tr("Light"), 130.0), (c.tr("Wind"), 100.0), (c.tr("Range"), 90.0)];
+    let heads = [(c.tr("Dice"), 60.0), (c.tr("Visibility"), 120.0), (c.tr("Light"), 130.0), (c.tr("Wind"), 100.0), (c.tr("Ranges"), 90.0)];
     let conditions = #{ top: 23.0, row: conditions, head: cards::titled, paired: false, grouped: true, heads };
     let actions = |all| rules::entries(c, all, pages);
     // One panel for all of them.
@@ -97,6 +97,7 @@ fn track(c, theme, paper, name, x, top, width) {
         let bold = letters("condensed", 11.0, theme.accent);
         let small = letters("regular", 7.8, theme.ink);
         let end = l + 9.0 + c.measure(price, bold);
+        let small = fitted(c, told, small, r - end - 13.0);
         let text = end + 4.0 + c.measure(told, small) + 5.0;
         line(c, pin, (r, y), theme.accent, 1.2);
         c.polygon([(pin.0, pin.1 - 4.4), (pin.0 + 4.4, pin.1), (pin.0, pin.1 + 4.4), (pin.0 - 4.4, pin.1)], #{ fill: theme.accent, stroke: theme.ground, width: 1.2 });

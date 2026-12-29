@@ -3,10 +3,10 @@ name = "Arten von Proben"
 source = { book = "book/sr5-de", page = 49 }
 
 ["rule-card/kinds-of-tests".choices]
-success = "Erfolgsprobe: Erreiche so viele Erfolge, wie der Spielleiter verlangt: den Schwellenwert"
-opposed = "Vergleichende Probe: Jemand würfelt gegen dich, etwa eine Wache, an der du vorbeischleichst. Wer mehr Erfolge hat, gewinnt"
-extended = "Ausgedehnte Probe: Eine lange Arbeit. Würfle immer wieder, jedes Mal mit einem Würfel weniger, und zähle die Erfolge zusammen"
-teamwork = "Teamworkprobe: Einer führt an, die anderen würfeln zuerst. Jeder ihrer Erfolge ist ein Würfel für den Anführer, höchstens so viele wie seine Stufe"
+success = "Erfolgsprobe: Erreiche den Schwellenwert des Spielleiters"
+opposed = "Vergleichende Probe: Jemand würfelt gegen dich, etwa eine Wache. Wer mehr Erfolge hat, gewinnt"
+extended = "Ausgedehnte Probe: Würfle immer wieder, jedes Mal ein Würfel weniger, und zähle die Erfolge zusammen"
+teamwork = "Teamworkprobe: Jeder Erfolg der Helfer ist ein Würfel für den Anführer, höchstens dessen Stufe"
 no-skill = "Ohne Fertigkeit: Proben nur auf Attribute haben kein Limit"
 
 ["rule-card/glitches"]
@@ -14,7 +14,7 @@ name = "Patzer"
 source = { book = "book/sr5-de", page = 47 }
 
 ["rule-card/glitches".choices]
-critical = "Kritischer Patzer: Ein Patzer ohne einen einzigen Erfolg: Jetzt wird es richtig schlimm"
+critical = "Kritischer Patzer: Ein Patzer ohne Erfolg: Jetzt wird es schlimm"
 way-out = "Ausweg: Gib Edge aus: siehe Edge und Heilung, Seite {page:edge-and-healing}"
 
 ["rule-card/around-a-roll"]
@@ -22,7 +22,7 @@ name = "Statt eines Wurfs und danach"
 source = { book = "book/sr5-de", page = 47 }
 
 ["rule-card/around-a-roll".choices]
-buy = "Erfolge kaufen: 1 Erfolg für je 4 Würfel, ohne Wurf, wenn der Spielleiter zustimmt"
+buy = "Erfolge kaufen: 1 je 4 Würfel, wenn der Spielleiter zustimmt"
 again = "Noch einmal: Nach einer misslungenen Probe: -2 Würfel beim zweiten Versuch, -4 beim dritten und so weiter, bis du eine Pause machst. Ein neuer Angriff ist kein weiterer Versuch"
 
 ["rule-card/thresholds"]
@@ -147,8 +147,8 @@ notes = [
     "Nach dem Durchgang noch über 0: Du handelst noch einmal",
     "Nur eine der Einfachen Handlungen darf ein Angriff sein",
     "Die Freie Handlung kann bis später im Durchgang warten",
-    "Unterbrechungen jederzeit, wenn dein Ergebnis reicht. Manche kosten etwas anderes",
-    "Überrascht: -10 und keine Verteidigung. Auch Verletzungen senken das Ergebnis",
+    "Unterbrechungen jederzeit, wenn dein Ergebnis reicht",
+    "Überrascht: -10, keine Verteidigung. Verletzungen senken den Wert",
     "Verzögerte Handlung: -1 Würfel",
 ]
 
@@ -170,8 +170,8 @@ full-auto = "Vollautomatisch (AM): Komplex | 10 | -9 Würfel"
 brain-blaster = "Gezieltes Automatikfeuer (AM): Komplex | 6 | –, aber Schaden +2"
 suppressive-fire = "Sperrfeuer (AM): Komplex | 20 | REA + Edge"
 enhanced-suppression = "Verbessertes Sperrfeuer (AM): Komplex | 20 | Ebenso, auch liegend"
-recoil = "Rückstoß: -1 Würfel für jeden Schuss über der RK, zusammengezählt, bis du nicht mehr schießt"
-too-few-rounds = "Zu wenig Munition: Das Ziel verliert für jeden fehlenden Schuss einen Würfel weniger"
+recoil = "Rückstoß: -1 Würfel je Schuss über der RK, addiert, bis du nicht mehr schießt"
+too-few-rounds = "Zu wenig Munition: Das Ziel verliert je fehlendem Schuss 1 Würfel weniger"
 
 ["rule-card/free"]
 name = "Frei"
@@ -180,14 +180,14 @@ further = { book = "book/kf", page = 122 }
 
 ["rule-card/free".choices]
 call-a-shot = "Ziel ansagen: Bei einem Angriff, für -4 Würfel"
-multiple-attacks = "Mehrfachangriffe: Teilt die Würfel auf; höchstens so viele Angriffe wie die halbe Fertigkeit"
+multiple-attacks = "Mehrfachangriffe: Teilt die Würfel; Angriffe bis zur halben Fertigkeit"
 run = "Laufen: In jedem Initiativedurchgang, in dem du läufst"
 drop-prone = "Sich hinwerfen: Nicht, wenn du überrascht bist"
 drop-object = "Fallen lassen: Einen Gegenstand, oder einen aus jeder Hand"
 speak = "Sprechen, Zeichen: Ein kurzer Satz oder ein paar Gesten"
-linked-device = "Verlinktes Gerät: Schalte um, was per Direktem Neuralinterface mit dir verbunden ist"
+linked-device = "Verlinktes Gerät: Schalte um, was per DNI verbunden ist"
 eject-clip = "Ladestreifen: Den einer Smartgun auswerfen"
-pre-emptive-defense = "Präventive Abwehr: -5: Ausweichen, Blocken oder Parieren für die ganze Kampfrunde"
+pre-emptive-defense = "Präventive Abwehr: -5: Nahkampfabwehr für die ganze Kampfrunde"
 
 ["rule-card/simple"]
 name = "Einfach"
@@ -196,12 +196,12 @@ further = { book = "book/kf", page = 123 }
 
 ["rule-card/simple".choices]
 fire-weapon = "Waffe abfeuern: Nicht in den Modi, die Komplex sind"
-fire-bow = "Pfeil abschießen: Wenn er eingelegt ist, was auch eine Einfache Handlung ist"
+fire-bow = "Pfeil abschießen: Ist er eingelegt; auch das ist Einfach"
 throw-weapon = "Werfen: Eine Waffe, die bereit ist"
 ready-weapon = "Waffe bereitmachen: Ziehe sie oder hebe sie auf"
 ready-throwing-weapons = "Waffe bereitmachen: Ziehe sie, oder {throwing-weapons} kleine Wurfwaffen"
-quick-draw = "Schnellziehen: Und angreifen: Fertigkeit + REA (3); Schnellziehholster (2)"
-take-aim = "Zielen: +1 Würfel oder Präzision, bis +{aim}. Andere Handlungen beenden es"
+quick-draw = "Schnellziehen: Und angreifen: Fertigkeit + REA (3), Holster (2)"
+take-aim = "Zielen: +1 Würfel oder Präzision, bis +{aim}, am Stück"
 take-cover = "In Deckung gehen: Nicht, wenn du überrascht bist"
 clip = "Ladestreifen: Einen herausnehmen oder einen einschieben"
 device-mode = "Gerätemodus: Schalte Waffe, Sicht oder WiFi von Hand um"
@@ -213,7 +213,7 @@ activate-focus = "Fokus aktivieren: Einen, den du bei dir hast"
 spirits = "Geister: Rufen, befehligen oder entlassen"
 shift-perception = "Wahrnehmung: In den Astralraum oder zurück verlagern"
 push = "Wegstoßen: Waffenlos: aus deiner Reichweite, kein Schaden"
-shove = "Wegdrängen: Waffenlos, laufend: Liegt STR + Nettoerfolge über dem Körperlichen Limit des Ziels, bewegt es sich Nettoerfolge Meter"
+shove = "Wegdrängen: Waffenlos, laufend: STR + Nettoerfolge über dem Körperlichen Limit: Ziel weicht Nettoerfolge Meter"
 
 ["rule-card/complex"]
 name = "Komplex"
@@ -234,9 +234,9 @@ matrix-action = "Matrixhandlung: Die meisten"
 jump-in = "Hineinspringen: In ein Fahrzeug oder eine Drohne"
 sprint = "Sprinten: Laufen + STR [{physical-limit}]"
 use-skill = "Fertigkeit: Jede andere einsetzen"
-sacrifice-move = "Niederrennen: Wie Wegdrängen, mit STR + KON; beide gehen zu Boden"
-reading-the-defense = "Schwachstellen: Fertigkeit + INT (3): +3 Würfel auf deinen nächsten Nahkampfangriff gegen diesen Gegner"
-playing-possum = "Verletzung vortäuschen: Wirke besiegt: Wer es glaubt, hat keine Verteidigung"
+sacrifice-move = "Niederrennen: Wegdrängen mit STR + KON; beide fallen"
+reading-the-defense = "Schwachstellen: Fertigkeit + INT (3): +3 Würfel auf deinen nächsten Nahkampfangriff gegen ihn"
+playing-possum = "Verletzung vortäuschen: Wer es glaubt, hat keine Verteidigung"
 
 ["rule-card/interrupt"]
 name = "Unterbrechung"
@@ -247,16 +247,16 @@ notes = [
 ]
 
 ["rule-card/interrupt".choices]
-dodge-block-parry = "Ausweichen, Blocken, Parieren: -5: eine Fertigkeit auf eine Verteidigung im Nahkampf"
-full-defense = "Volle Abwehr: -10: +{willpower} Würfel auf Verteidigung für die ganze Kampfrunde"
-intercept = "Abfangen: -5: triff, wer innerhalb von 1 Meter + Reichweite vorbeikommt"
+dodge-block-parry = "Im Nahkampf: -5: Ausweichen, Blocken oder Parieren: eine Fertigkeit auf eine Verteidigung"
+full-defense = "Volle Abwehr: -10: +{willpower} Würfel für die ganze Kampfrunde"
+intercept = "Abfangen: -5: triff, wer bis 1 Meter + Reichweite entfernt vorbeikommt"
 hit-the-dirt = "Volle Deckung: -5: zu Boden, aus dem Sperrfeuer"
 push = "Wegstoßen: -5: wer in deine Reichweite kommt"
-dive-for-cover = "In Deckung werfen: -5: zu Boden hinter Deckung im Umkreis von 4 Metern"
-run-for-your-life = "Lauf um dein Leben: -5: weg von einer Granate oder einem Flächenzauber"
+dive-for-cover = "In Deckung werfen: -5: hinter Deckung, bis 4 Meter weit"
+run-for-your-life = "Lauf um dein Leben: -5: weg von Granate oder Flächenzauber"
 dive-on-the-grenade = "Auf die Granate werfen: -5: nimm ihren ganzen Schaden allein"
-protecting-the-principal = "Dazwischengehen: -5, 1 Edge: fange ohne Verteidigung einen Treffer für jemanden innerhalb von 2 Metern ab"
-right-back-at-ya = "Zurück an den Absender: -10: GES (2), dann wirf die Granate mit -2 Würfeln zurück"
+protecting-the-principal = "Dazwischengehen: -5, 1 Edge: fange ohne Verteidigung einen Treffer für jemanden bis 2 Meter weit ab"
+right-back-at-ya = "Zurück an den Absender: -10: GES (2), dann Wurf mit -2 Würfeln"
 counterstrike = "Gegenangriff: -5: siehe Adeptenkräfte, Seite {page:adept-powers}"
 riposte = "Riposte: -5: siehe Adeptenkräfte, Seite {page:adept-powers}"
 missile-parry = "Geschossparade: -5: siehe Adeptenkräfte, Seite {page:adept-powers}"

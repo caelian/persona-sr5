@@ -44,6 +44,11 @@ pub fn fitted(c, words, style, width) {
     style
 }
 
+// A title, or its short form where that has no room.
+pub fn shorter(c, title, short, style, width) {
+    if c.measure(title.to_uppercase(), style) <= width { title } else { short }
+}
+
 pub fn right(c, x, y, words, style) {
     c.text(x - c.measure(words, style), y, words, style);
 }

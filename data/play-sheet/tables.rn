@@ -38,6 +38,9 @@ fn columns(c, section, x, width) {
     if section.has_sources {
         all.push(("source", c.tr("Source"), SOURCE));
     }
+    // A column is as wide as its title at least.
+    let title = tracked("condensed", if section.kind.get("striped").is_some() { 9.5 } else { 8.6 }, 0, 0.5);
+    let all = all.iter().map(|(key, head, wide)| (key, head, wide.max(c.measure(head.to_uppercase(), title) + 3.0))).collect::<Vec>();
     let at = x + width;
     for (_, _, wide) in all {
         at -= wide;
@@ -88,7 +91,8 @@ fn table_head(c, sheet, section, opening, x, y, width) {
     rect(c, x, y, width, 12.5, #{ fill: FRAME });
     let small = tracked("condensed", 8.6, sheet.themes.dark.ink, 0.5);
     if section.has_figures {
-        centered(c, x + 11.5, y + 9.2, c.tr("Dice").to_uppercase(), small);
+        let dice = c.tr("Dice").to_uppercase();
+        centered(c, x + 11.5, y + 9.2, dice, fitted(c, dice, small.clone(), 22.0));
     }
     c.text(x + if section.has_figures { 29.0 } else { 4.0 }, y + 9.2, c.tr("Name").to_uppercase(), small);
     for (_, head, middle, _) in columns(c, section, x, width) {

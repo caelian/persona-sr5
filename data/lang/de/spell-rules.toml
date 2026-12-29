@@ -177,7 +177,7 @@ notes = [
 name = "Beherrschung"
 source = { book = "book/sr5-de", page = 288 }
 notes = [
-    "Gegen Willenskraft + Logik; mit einer Komplexen Handlung würfelt das Ziel erneut mit -Kraftstufe Würfeln, jeder Erfolg nimmt 1 Nettoerfolg, bei 0 endet der Zauber",
+    "Gegen Willenskraft + Logik; mit einer Komplexen Handlung würfelt das Ziel erneut, mit Kraftstufe Würfeln weniger, jeder Erfolg nimmt 1 Nettoerfolg, bei 0 endet der Zauber",
 ]
 
 ["spell-rule/physical"]

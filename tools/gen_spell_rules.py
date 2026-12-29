@@ -99,8 +99,8 @@ keyword("manipulation", "damaging", ("Damaging", 292), ("Schaden", 288), (
 keyword("manipulation", "environmental", ("Environmental", 292), ("Umgebung", 288), (
     "Has no target, only an area", "Hat kein Ziel, nur einen Bereich"))
 keyword("manipulation", "mental", ("Mental", 292), ("Beherrschung", 288), (
-    "Against Logic + Willpower; for a Complex Action the target rolls it again with -Force dice, each hit takes 1 net hit away, at 0 the spell ends",
-    "Gegen Willenskraft + Logik; mit einer Komplexen Handlung würfelt das Ziel erneut mit -Kraftstufe Würfeln, jeder Erfolg nimmt 1 Nettoerfolg, bei 0 endet der Zauber"))
+    "Against Logic + Willpower; for a Complex Action the target rolls it again, with Force fewer dice, each hit takes 1 net hit away, at 0 the spell ends",
+    "Gegen Willenskraft + Logik; mit einer Komplexen Handlung würfelt das Ziel erneut, mit Kraftstufe Würfeln weniger, jeder Erfolg nimmt 1 Nettoerfolg, bei 0 endet der Zauber"))
 keyword("manipulation", "physical", ("Physical", 292), ("Transformation", 288), (
     "Against Body + Strength, Object Resistance of objects",
     "Gegen Konstitution + Stärke, Objektwiderstand von Objekten"))
