@@ -643,18 +643,34 @@ notes = [
 ["quality/adept-healer"]
 name = "Adept Healer"
 source = { book = "book/fa", page = 31 }
+notes = [
+    "Empathic Healing: each hit heals 3 boxes of damage and costs the adept 2",
+]
 
 ["quality/alchemical-armorer"]
 name = "Alchemical Armorer"
 source = { book = "book/fa", page = 31 }
+notes = [
+    "Brings the spell Alter Ballistics for free",
+]
 
 ["quality/alchemical-bomb-maker"]
 name = "Alchemical Bomb Maker"
 source = { book = "book/fa", page = 31 }
+notes = [
+    "Preparations with an area in line of sight: +2 damage or +10 meters radius for each +1 Drain",
+    "One type of trigger, chosen for good with the quality, causes 1 less Drain (at least 0)",
+]
 
 ["quality/animal-familiar"]
 name = "Animal Familiar"
 source = { book = "book/fa", page = 31 }
+notes = [
+    "Bonds with one mundane animal as by the ritual Attune [Animal], until one of them dies; for a new familiar the quality has to be bought again",
+    "Shares emotions with the animal and commands it by thought; no other senses are shared",
+    "Knows where the animal is within Magic × 50 meters",
+    "The Beast's Way costs adepts with a familiar 3 Karma less",
+]
 
 ["quality/apt-pupil"]
 name = "Apt Pupil"
@@ -663,54 +679,114 @@ source = { book = "book/fa", page = 32 }
 ["quality/arcane-bodyguard"]
 name = "Arcane Bodyguard"
 source = { book = "book/fa", page = 32 }
+notes = [
+    "Twice as many spell defense dice, but at most a third of them (rounded up) for oneself, even with no one else to protect",
+    "Protects twice as many people at the same time",
+]
 
 ["quality/arcane-improviser"]
 name = "Arcane Improviser"
 source = { book = "book/fa", page = 32 }
+notes = [
+    "Once a week, for 1 point of Edge: casts any spell the character hasn't learned, as a Complex Action but with the Drain of Reckless Spellcasting",
+]
 
 ["quality/archivist"]
 name = "Archivist"
 source = { book = "book/fa", page = 32 }
+notes = [
+    "For every 2 Academic knowledge skills on magical studies at 4 or higher, Magic counts as 1 higher to tell whether Drain is Stun or Physical",
+]
 
 ["quality/astral-bouncer"]
 name = "Astral Bouncer"
 source = { book = "book/fa", page = 32 }
+notes = [
+    "Assensing a living being: every 2 hits also reveal one of these: all positive qualities, all negative qualities, the Physical attributes, the Mental attributes, the initiate grade, a metamagic, an adept power or Edge",
+]
 
 ["quality/astral-infiltrator"]
 name = "Astral Infiltrator"
 source = { book = "book/fa", page = 32 }
+notes = [
+    "An astral barrier the character gets through loses Force equal to the initiate grade, only once per barrier",
+    "At Force 0 it is destroyed and its maker knows; the character may leave it at Force 1 instead",
+]
 
 ["quality/barehanded-adept"]
 name = "Barehanded Adept"
 source = { book = "book/fa", page = 33 }
+notes = [
+    "Can learn touch spells at the usual cost, up to Magic / 2 (rounded up), and casts them with Unarmed Combat + Magic [Force]",
+    "Any bare skin will do, touching the target or its clothing",
+    "Force at most Magic / 3 (rounded up); twice the Drain, resisted with Body + Willpower",
+]
 
 ["quality/blood-necromancer"]
 name = "Blood Necromancer"
 source = { book = "book/fa", page = 33 }
+notes = [
+    "Can bring back someone whose overflow is full, within their Essence - 1 minutes (rounded up)",
+    "The revived loses 1 point of Essence per minute they were dead; if that leaves none, it is impossible",
+    "Then both the revived and the character: Composure (4) test; on a failure a negative quality for each missing hit. Critters: threshold 2 with Sapience, else 1",
+]
 
 ["quality/chain-breaker"]
 name = "Chain Breaker"
 source = { book = "book/fa", page = 33 }
+notes = [
+    "Can summon two more types of spirit, besides those of the tradition",
+    "The first point of Astral Reputation takes twice the Spirit Index, each later one only 10",
+    "When a mage binds a spirit nearby: Composure (2) test; on a failure attacks them with words or fists, teammates too",
+    "From Astral Reputation 3 on the extra spirits are lost and this counts as a negative quality, until atoned for or bought off for twice its cost",
+    "Ranks bought in the skill before stay as a Knowledge skill",
+]
 
 ["quality/chakra-interrupter"]
 name = "Chakra Interrupter"
 source = { book = "book/fa", page = 34 }
+notes = [
+    "Melee hits with Nerve Strike, or called shots to an arm or leg, also lower the target's Magic by 1 per 2 net hits, for as many Combat Turns as the character's Unarmed Combat rating",
+    "Only against a target assensed before with at least 2 net hits",
+]
 
 ["quality/charlatan"]
 name = "Charlatan"
 source = { book = "book/fa", page = 34 }
+notes = [
+    "While performing a mundane illusion, the rating in Performance or Palming is added to Spellcasting for the threshold to notice the character's spells",
+    "Who watches gets that rating as a penalty to assense the character, their spells and magical gear, during the show and for Charisma minutes after",
+]
 
 ["quality/chosen-follower"]
 name = "Chosen Follower"
 source = { book = "book/fa", page = 35 }
+notes = [
+    "At each solstice and equinox the mentor spirit grants one kind of help, each kind only once a year:",
+    "Learning: two spells or rituals, a magical active skill from 1 to 3, or an Academic knowledge skill on magic from 1 to 4",
+    "Training: half the time for a magical active skill, skill group or specialization, or for Magic",
+    "Crafting one focus or sealing one ritual: glitches are ignored, critical glitches count as glitches",
+    "Ally spirit formula: threshold only Force × 3",
+]
 
 ["quality/close-combat-mage"]
 name = "Close Combat Mage"
 source = { book = "book/fa", page = 35 }
+notes = [
+    "For Spell Shaping, one of these per level, each only once:",
+    "The radius changes by 2 meters instead of 1 for each -1 die",
+    "The total dice pool penalty is 2 lower (at least 0)",
+    "The area left out of the spell may have a radius of up to 3 meters",
+]
 
 ["quality/dark-ally"]
 name = "Dark Ally"
 source = { book = "book/fa", page = 35 }
+notes = [
+    "Can bind this kind of spirit after calling it with its Calling ritual, which has to be learned as usual; Force at most Magic",
+    "It counts toward the limit of bound spirits, and its services are only for Manipulation spells",
+    "It resists being bound with the quality Restless",
+]
 
 ["quality/dark-ally".choices]
 detail = "Spirit"
@@ -718,26 +794,53 @@ detail = "Spirit"
 ["quality/death-dealer"]
 name = "Death Dealer"
 source = { book = "book/fa", page = 35 }
+notes = [
+    "Magicians, per level: Combat spells +1 damage and +1 Drain",
+    "Adepts, only one level: attacks with a skill that Critical Strike applies to get another +1 damage",
+    "Mystic adepts choose one of the two when taking the quality",
+]
 
 ["quality/dedicated-conjurer"]
 name = "Dedicated Conjurer"
 source = { book = "book/fa", page = 36 }
+notes = [
+    "Can summon and bind one more type of spirit for every 2 full ranks in Summoning, besides those of the tradition",
+    "With Conjuring skills, Magic counts as 1 higher to tell whether Drain is Stun or Physical",
+    "Ranks bought in the skill before stay as a Knowledge skill",
+]
 
 ["quality/dedicated-spellslinger"]
 name = "Dedicated Spellslinger"
 source = { book = "book/fa", page = 36 }
+notes = [
+    "Learning a new spell costs 1 Karma less",
+    "Each time Spellcasting is raised: a new spell for free; a new specialization brings one too, which has to fit it",
+    "Ranks bought in these skills before stay as Knowledge skills",
+]
 
 ["quality/dual-natured-defender"]
 name = "Dual-Natured Defender"
 source = { book = "book/fa", page = 36 }
+notes = [
+    "Can stop perceiving astrally as a Free Action, for up to Magic minutes in 24 hours; every minute beyond costs 1 point of Magic for good",
+    "Meanwhile -2 dice on everything and no powers, but others get -2 dice to perceive the character astrally",
+    "Once unconscious, the character is back on the astral plane at once",
+]
 
 ["quality/durable-preparations"]
 name = "Durable Preparations"
 source = { book = "book/fa", page = 36 }
+notes = [
+    "Preparations keep their full potency for potency × 3 hours instead of × 2",
+]
 
 ["quality/elemental-master"]
 name = "Elemental Master"
 source = { book = "book/fa", page = 36 }
+notes = [
+    "Damage from this element is halved (rounded up) before it is resisted, for the character and the gear they wear",
+    "Immune to its secondary effects",
+]
 
 ["quality/elemental-master".choices]
 detail = "Element"
@@ -745,14 +848,25 @@ detail = "Element"
 ["quality/flesh-sculpter"]
 name = "Flesh Sculpter"
 source = { book = "book/fa", page = 37 }
+notes = [
+    "Shapechange and [Critter] Form: per level, the animal's Body may be 2 further above or below what the spell allows, on oneself and on voluntary subjects",
+]
 
 ["quality/healer"]
 name = "Healer"
 source = { book = "book/fa", page = 37 }
+notes = [
+    "Each net hit used for it makes a Health spell permanent 2 Combat Turns sooner instead of 1",
+    "Dice pool penalties of Health spells for the patient's lowered Essence are halved (rounded down)",
+]
 
 ["quality/illusionist"]
 name = "Illusionist"
 source = { book = "book/fa", page = 37 }
+notes = [
+    "Sustains one Illusion spell per level without penalty; each level is for either Physical or Mana spells, chosen when it is bought",
+    "Not while sustaining any spell with a Force above Magic",
+]
 
 ["quality/items-of-power"]
 name = "Items of Power"
@@ -761,94 +875,183 @@ source = { book = "book/fa", page = 38 }
 ["quality/mage-hunter"]
 name = "Mage Hunter"
 source = { book = "book/fa", page = 38 }
+notes = [
+    "Combat spells: up to -2 dice per level on the target's spell defense, for +1 Drain per level used",
+]
 
 ["quality/missile-deflector"]
 name = "Missile Deflector"
 source = { book = "book/fa", page = 38 }
+notes = [
+    "Counterstrike as an Interrupt Action: throws an object just caught with Missile Parry at once, at any target within normal throwing range",
+]
 
 ["quality/mystic-foreman"]
 name = "Mystic Foreman"
 source = { book = "book/fa", page = 38 }
+notes = [
+    "Shape [Material]: the material's Object Resistance test gets the spell's Force as a dice pool penalty",
+    "Shape [Material] lowers the Structure of reinforced material by Force × 2 per Combat Turn instead of Force",
+]
 
 ["quality/mystic-pitcher"]
 name = "Mystic Pitcher"
 source = { book = "book/fa", page = 38 }
+notes = [
+    "Fling: range modifiers count as one category better, on top of other such bonuses; or it uses the ranges of aerodynamic grenades instead",
+    "Called shots with Fling have a penalty 1 lower",
+]
 
 ["quality/pacifist-adept"]
 name = "Pacifist Adept"
 source = { book = "book/fa", page = 39 }
+notes = [
+    "With Pacifist for 10 Karma: attacks for Physical damage within Magic meters have a limit 2 lower; +1 die and limit +1 on opposed Social tests and Knowledge tests to avoid violence; attacks by or on the character glitch with one 1 fewer",
+    "With Pacifist for 15 Karma: attacks for any damage within Magic × 2 meters have a limit 4 lower; +3 dice and limit +3 on those tests; attacks by or on the character glitch with three 1s fewer",
+    "Holds for attackers without Essence too, but not for attacks on targets without Essence",
+]
 
 ["quality/potion-maker"]
 name = "Potion Maker"
 source = { book = "book/fa", page = 39 }
+notes = [
+    "Basic triggers add no Drain if the preparation's lynchpin is a liquid with an ingredient that fits the spell, one for each of its elements",
+    "Unless the trigger is a timer, all of the liquid has to be drunk by or poured over the target first",
+]
 
 ["quality/practiced-alchemist"]
 name = "Practiced Alchemist"
 source = { book = "book/fa", page = 39 }
+notes = [
+    "Preparations keep their full potency twice as long",
+    "Preparations get 1 + initiate grade more dice when triggered",
+]
 
 ["quality/puppet-master"]
 name = "Puppet Master"
 source = { book = "book/fa", page = 39 }
+notes = [
+    "Sustains one Mental Manipulation spell per level without penalty",
+    "Not while sustaining any spell with a Force above Magic",
+]
 
 ["quality/reckless-spell-master"]
 name = "Reckless Spell Master"
 source = { book = "book/fa", page = 39 }
+notes = [
+    "Once a day per level: Reckless Spellcasting without its extra Drain",
+    "Comes back only after eight hours of uninterrupted rest",
+]
 
 ["quality/renaissance-ritualist"]
 name = "Renaissance Ritualist"
 source = { book = "book/fa", page = 40 }
+notes = [
+    "As leader of a ritual: up to Magic + initiate grade participants may be of other traditions without penalty",
+]
 
 ["quality/revenant-adept"]
 name = "Revenant Adept"
 source = { book = "book/fa", page = 40 }
+notes = [
+    "Up to four times a year: the power Regeneration, until all injuries are healed",
+    "Then not again before the next solstice or equinox, and at least 30 days",
+]
 
 ["quality/shock-mage"]
 name = "Shock Mage"
 source = { book = "book/fa", page = 40 }
+notes = [
+    "Combat spells that do damage also lower the target's Initiative Score by half the net hits (rounded up), on top of other effects that lower it",
+]
 
 ["quality/skinwalker"]
 name = "Skinwalker"
 source = { book = "book/fa", page = 40 }
+notes = [
+    "[Critter] Form on oneself: per level, the animal's Body may be 6 higher or lower than one's own, given its skin or pelt",
+]
 
 ["quality/spectral-warden"]
 name = "Spectral Warden"
 source = { book = "book/fa", page = 40 }
+notes = [
+    "Summons spirits only as part of binding them; they get an optional power for every 2 full points of Force instead of 3",
+    "Can use Binding instead of Ritual Spellcasting for Minion rituals",
+    "The ritual Atonement costs twice the Karma to get rid of Astral Reputation",
+    "Ranks bought in the skill before stay as a Knowledge skill",
+]
 
 ["quality/spell-jammer"]
 name = "Spell Jammer"
 source = { book = "book/fa", page = 40 }
+notes = [
+    "Complex Action: Counterspelling + Magic [Astral] against Spellcasting + Magic [Astral] of up to Magic / 2 targets (rounded up) in sight; net hits are their penalty on Spellcasting tests, for as many Combat Turns",
+]
 
 ["quality/spirit-hunter"]
 name = "Spirit Hunter"
 source = { book = "book/fa", page = 40 }
+notes = [
+    "A spirit can't use its powers for 2 Combat Turns per level after the character removes a service by Banishing or damages it in astral combat or with Killing Hands",
+]
 
 ["quality/spiritual-lodge"]
 name = "Spiritual Lodge"
 source = { book = "book/fa", page = 41 }
+notes = [
+    "Creates a magical lodge by meditation, without materials: +1 Force per hour, radius Force in meters",
+    "Magicians of the same tradition who all have this quality add 1 Force per hour each; at most twice the highest Magic among them",
+    "Active once the meditation ends, until the next sunrise or sunset; it has no physical form",
+]
 
 ["quality/spiritual-pilgrim"]
 name = "Spiritual Pilgrim"
 source = { book = "book/fa", page = 41 }
+notes = [
+    "Gets used to 1 point of background count every three days instead of every week",
+]
 
 ["quality/sprawl-tamer"]
 name = "Sprawl Tamer"
 source = { book = "book/fa", page = 41 }
+notes = [
+    "Critters can learn up to Logic × 2 tricks from the character, domesticated ones Logic × 3",
+    "Critters resist being dominated with only Willpower × 2",
+    "Any training of critters has a threshold 1 lower",
+]
 
 ["quality/stalwart-ally"]
 name = "Stalwart Ally"
 source = { book = "book/fa", page = 42 }
+notes = [
+    "Once a day either the character or the ally spirit gives the other 1 point of Edge, which lasts until the next sunrise or sunset",
+    "Once a day, as a Complex Action, one adds their Magic or Force as dice to a Drain Resistance test of the other in the same Combat Turn",
+]
 
 ["quality/taboo-transformer"]
 name = "Taboo Transformer"
 source = { book = "book/fa", page = 42 }
+notes = [
+    "Can cast Shapechange and [Critter] Form on involuntary targets: Spellcasting + Magic [Force] against Body (+ Counterspelling), with a Force of at least the target's Body",
+    "Each net hit lowers the animal's Physical attributes by 1 (at least 1); the target keeps its Mental attributes",
+]
 
 ["quality/vexcraft"]
 name = "Vexcraft"
 source = { book = "book/fa", page = 42 }
+notes = [
+    "Suppress Focus, in line of sight: Disenchanting + Magic [Astral] against the focus's Force + its owner's Magic; the focus is off for net hits Combat Turns",
+    "Grounding Focus, needs Disenchanting 10: the same test; the owner takes Force + net hits as Stun damage, not resisted, or Physical for 1 point of Edge. Works on fetishes too (Force 0) and destroys them",
+    "Drain: the hits of the other side, Physical if the Force is above Magic; impossible above twice Magic",
+]
 
 ["quality/worship-leader"]
 name = "Worship Leader"
 source = { book = "book/fa", page = 42 }
+notes = [
+    "As leader of a ritual: +1 die and limit +1 on its spells and its sealing for every 60 / Charisma mundane participants who believe in the tradition, at most the rating in Ritual Spellcasting",
+]
 
 ["quality/barrens-rat"]
 name = "Barrens Rat"

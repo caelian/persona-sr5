@@ -643,18 +643,34 @@ notes = [
 ["quality/adept-healer"]
 name = "Heiladept"
 source = { book = "book/vk", page = 37 }
+notes = [
+    "Empathische Heilung: jeder Erfolg heilt 3 Kästchen Schaden und kostet den Adepten 2",
+]
 
 ["quality/alchemical-armorer"]
 name = "Alchemischer Waffenbauer"
 source = { book = "book/vk", page = 33 }
+notes = [
+    "Bringt den Zauber Ballistik verändern kostenlos mit",
+]
 
 ["quality/alchemical-bomb-maker"]
 name = "Alchemischer Bombenbauer"
 source = { book = "book/vk", page = 33 }
+notes = [
+    "Erzeugnisse mit Reichweite BF (F): Schaden +2 oder Radius +10 Meter für je +1 Entzug",
+    "Eine Art von Auslöser, mit dem Vorteil endgültig festgelegt, verursacht 1 weniger Entzug (mindestens 0)",
+]
 
 ["quality/animal-familiar"]
 name = "Tiervertrauter"
 source = { book = "book/vk", page = 42 }
+notes = [
+    "Bindet ein mundanes Tier wie mit dem Ritual [Tier] einstimmen, bis der Tod sie trennt; für einen neuen Tiervertrauten muss der Vorteil erneut gekauft werden",
+    "Ist mit dem Tier emotional verbunden und befiehlt ihm in Gedanken; andere Sinne werden nicht geteilt",
+    "Weiß, wo das Tier ist, solange es innerhalb von Magie × 50 Metern ist",
+    "Der Weg des Tiers kostet Adepten mit Tiervertrautem 3 Karma weniger",
+]
 
 ["quality/apt-pupil"]
 name = "Gelehriger Schüler"
@@ -663,54 +679,114 @@ source = { book = "book/vk", page = 36 }
 ["quality/arcane-bodyguard"]
 name = "Arkane Leibwache"
 source = { book = "book/vk", page = 34 }
+notes = [
+    "Doppelt so viele Zauberabwehrwürfel, aber höchstens ein Drittel davon (aufgerundet) für sich selbst, auch wenn sonst niemand zu schützen ist",
+    "Schützt doppelt so viele Personen gleichzeitig",
+]
 
 ["quality/arcane-improviser"]
 name = "Arkane Improvisationskunst"
 source = { book = "book/vk", page = 34 }
+notes = [
+    "Einmal pro Woche, für 1 Punkt Edge: wirkt einen beliebigen nicht erlernten Zauber, als Komplexe Handlung, aber mit dem Entzug von Schnellzaubern",
+]
 
 ["quality/archivist"]
 name = "Archivar"
 source = { book = "book/vk", page = 33 }
+notes = [
+    "Je 2 Akademische Wissensfertigkeiten zu magischen Studien auf mindestens Stufe 4 gilt die Magie als um 1 höher, wenn es darum geht, ob Entzug Geistig oder Körperlich ist",
+]
 
 ["quality/astral-bouncer"]
 name = "Astraler Rausschmeißer"
 source = { book = "book/vk", page = 34 }
+notes = [
+    "Askennen eines Lebewesens: je 2 Erfolge verraten zusätzlich eines davon: alle Vorteile, alle Nachteile, die Körperlichen Attribute, die Geistigen Attribute, den Initiatengrad, eine Metamagie, eine Adeptenkraft oder Edge",
+]
 
 ["quality/astral-infiltrator"]
 name = "Astraler Infiltrator"
 source = { book = "book/vk", page = 34 }
+notes = [
+    "Eine astrale Barriere, durch die der Charakter dringt, verliert Kraftstufe in Höhe des Initiatengrads, nur einmal pro Barriere",
+    "Bei Kraftstufe 0 wird sie zerstört, und ihr Erschaffer erfährt davon; der Charakter kann sie stattdessen auf Kraftstufe 1 belassen",
+]
 
 ["quality/barehanded-adept"]
 name = "Zauberfaust"
 source = { book = "book/vk", page = 43 }
+notes = [
+    "Kann Berührungszauber zu den üblichen Kosten lernen, höchstens Magie / 2 (aufgerundet), und wirkt sie mit Waffenloser Kampf + Magie [Kraftstufe]",
+    "Jede bloße Haut genügt, die das Ziel oder seine Kleidung berührt",
+    "Kraftstufe höchstens Magie / 3 (aufgerundet); doppelter Entzug, dem mit Konstitution + Willenskraft widerstanden wird",
+]
 
 ["quality/blood-necromancer"]
 name = "Blutnekromant"
 source = { book = "book/vk", page = 35 }
+notes = [
+    "Kann jemanden zurückholen, dessen Überzählige Schadenskästchen gefüllt sind, innerhalb von dessen Essenz - 1 Minuten (aufgerundet)",
+    "Der Wiederbelebte verliert 1 Punkt Essenz pro Minute, die er tot war; bleibt keine übrig, ist es unmöglich",
+    "Danach legen Wiederbelebter und Charakter eine Selbstbeherrschungsprobe (4) ab; misslingt sie, ein Nachteil pro fehlendem Erfolg. Critter: Schwellenwert 2 mit Bewusstsein, sonst 1",
+]
 
 ["quality/chain-breaker"]
 name = "Kettensprenger"
 source = { book = "book/vk", page = 38 }
+notes = [
+    "Kann zwei weitere Geisterarten herbeirufen, zusätzlich zu denen der Tradition",
+    "Der erste Punkt Schlechter Astraler Ruf braucht doppelt so viel Geisterschuld, jeder weitere nur 10",
+    "Bindet ein Zauberer in der Nähe einen Geist: Selbstbeherrschungsprobe (2); misslingt sie, greift der Charakter ihn mit Worten oder Fäusten an, auch Teammitglieder",
+    "Ab Schlechtem Astralen Ruf 3 sind die zusätzlichen Geister verloren, und dies gilt als Nachteil, bis er gesühnt oder zum doppelten Preis abgekauft ist",
+    "Bisherige Stufen in der Fertigkeit bleiben als Wissensfertigkeit",
+]
 
 ["quality/chakra-interrupter"]
 name = "Chakra-Unterbrecher"
 source = { book = "book/vk", page = 35 }
+notes = [
+    "Nahkampftreffer mit Nervenschlag oder Angesagte Ziele auf Arm oder Bein senken auch die Magie des Ziels um 1 pro 2 Nettoerfolge, für so viele Kampfrunden wie die Stufe des Charakters in Waffenlosem Kampf",
+    "Nur gegen ein Ziel, das zuvor mit mindestens 2 Nettoerfolgen askennt wurde",
+]
 
 ["quality/charlatan"]
 name = "Scharlatan"
 source = { book = "book/vk", page = 41 }
+notes = [
+    "Während einer mundanen Illusion zählt die Stufe in Vorführung oder Fingerfertigkeit zur Spruchzauberei hinzu, wenn der Schwellenwert zum Bemerken der eigenen Zauber bestimmt wird",
+    "Wer zusieht, erhält diese Stufe als Würfelpoolmalus, um den Charakter, seine Zauber und seine magische Ausrüstung zu askennen, während der Vorführung und Charisma Minuten danach",
+]
 
 ["quality/chosen-follower"]
 name = "Auserwählter Jünger"
 source = { book = "book/vk", page = 34 }
+notes = [
+    "Zu jeder Sonnenwende und Tagundnachtgleiche gewährt der Schutzgeist eine Art von Hilfe, jede Art nur einmal im Jahr:",
+    "Lernen: zwei Zauber oder Rituale, eine magische Aktionsfertigkeit von 1 auf 3 oder eine Akademische Wissensfertigkeit zu Magie von 1 auf 4",
+    "Training: halbe Zeit für eine magische Aktionsfertigkeit, Fertigkeitsgruppe oder Spezialisierung, oder für die Magie",
+    "Herstellen eines Fokus oder Besiegeln eines Rituals: Patzer werden ignoriert, Kritische Patzer gelten als Patzer",
+    "Verbündetenformel: Schwellenwert nur Kraftstufe × 3",
+]
 
 ["quality/close-combat-mage"]
 name = "Zauberarchitekt"
 source = { book = "book/vk", page = 43 }
+notes = [
+    "Für Zauberformung, eine davon pro Stufe, jede nur einmal:",
+    "Der Radius ändert sich um 2 Meter statt 1 pro -1 Würfel",
+    "Der gesamte Würfelpoolmalus ist um 2 niedriger (mindestens 0)",
+    "Der vom Zauber ausgesparte Bereich darf bis zu 3 Meter Radius haben",
+]
 
 ["quality/dark-ally"]
 name = "Unwilliger Verbündeter"
 source = { book = "book/vk", page = 42 }
+notes = [
+    "Kann diese Unterart von Geist binden, nachdem er sie mit ihrem Ritual gerufen hat, das wie üblich erlernt werden muss; Kraftstufe höchstens Magie",
+    "Der Geist zählt gegen das Maximum an gebundenen Geistern, und seine Dienste gelten nur für Manipulationszauber",
+    "Beim Binden erhält er den Vorteil Rastlos",
+]
 
 ["quality/dark-ally".choices]
 detail = "Geist"
@@ -718,26 +794,53 @@ detail = "Geist"
 ["quality/death-dealer"]
 name = "Todbringer"
 source = { book = "book/vk", page = 42 }
+notes = [
+    "Zauberer, pro Stufe: Kampfzauber Schaden +1 und Entzug +1",
+    "Adepten, nur eine Stufe: Angriffe mit einer Fertigkeit, für die Kritischer Schlag gilt, erhalten weitere +1 Schaden",
+    "Magieradepten wählen beim Erwerb eine der beiden Varianten",
+]
 
 ["quality/dedicated-conjurer"]
 name = "Leidenschaftlicher Beschwörer"
 source = { book = "book/vk", page = 38 }
+notes = [
+    "Kann für je 2 volle Stufen in Herbeirufen eine weitere Geisterart herbeirufen und binden, zusätzlich zu denen der Tradition",
+    "Mit Fertigkeiten der Gruppe Beschwören gilt die Magie als um 1 höher, wenn es darum geht, ob Entzug Geistig oder Körperlich ist",
+    "Bisherige Stufen in der Fertigkeit bleiben als Wissensfertigkeit",
+]
 
 ["quality/dedicated-spellslinger"]
 name = "Leidenschaftlicher Hexer"
 source = { book = "book/vk", page = 38 }
+notes = [
+    "Ein neuer Zauber kostet 1 Karma weniger",
+    "Bei jeder Steigerung von Spruchzauberei: ein neuer Zauber gratis; auch eine neue Spezialisierung bringt einen, der zu ihr passen muss",
+    "Bisherige Stufen in diesen Fertigkeiten bleiben als Wissensfertigkeiten",
+]
 
 ["quality/dual-natured-defender"]
 name = "Dualer Verteidiger"
 source = { book = "book/vk", page = 35 }
+notes = [
+    "Kann mit einer Freien Handlung aufhören, astral wahrzunehmen, bis zu Magie Minuten in 24 Stunden; jede Minute darüber kostet dauerhaft 1 Punkt Magie",
+    "Währenddessen -2 Würfel auf alles und keine Kräfte, dafür erhalten andere -2 Würfel, um den Charakter astral wahrzunehmen",
+    "Wird der Charakter bewusstlos, ist er sofort wieder mit der Astralebene verbunden",
+]
 
 ["quality/durable-preparations"]
 name = "Haltbare Erzeugnisse"
 source = { book = "book/vk", page = 37 }
+notes = [
+    "Erzeugnisse behalten ihre volle Wirksamkeit für Wirksamkeit × 3 Stunden statt × 2",
+]
 
 ["quality/elemental-master"]
 name = "Elementmeister"
 source = { book = "book/vk", page = 36 }
+notes = [
+    "Schaden durch dieses Element wird vor der Widerstandsprobe halbiert (aufgerundet), für den Charakter und seine getragene Ausrüstung",
+    "Immun gegen dessen Nebenwirkungen",
+]
 
 ["quality/elemental-master".choices]
 detail = "Element"
@@ -745,14 +848,25 @@ detail = "Element"
 ["quality/flesh-sculpter"]
 name = "Gestaltformer"
 source = { book = "book/vk", page = 37 }
+notes = [
+    "Gestaltwandlung und Verwandlung in [Critter]: pro Stufe darf die Konstitution des Tiers um 2 weiter über oder unter dem liegen, was der Zauber erlaubt, bei sich selbst und bei freiwilligen Zielen",
+]
 
 ["quality/healer"]
 name = "Meisterheiler"
 source = { book = "book/vk", page = 38 }
+notes = [
+    "Jeder dafür genutzte Nettoerfolg macht einen Heilzauber 2 Kampfrunden früher permanent statt 1",
+    "Würfelpoolmali auf Heilzauber wegen verringerter Essenz des Patienten werden halbiert (abgerundet)",
+]
 
 ["quality/illusionist"]
 name = "Illusionist"
 source = { book = "book/vk", page = 37 }
+notes = [
+    "Hält pro Stufe einen Illusionszauber ohne Malus aufrecht; jede Stufe gilt entweder für Physische oder für Manazauber, beim Erwerb gewählt",
+    "Nicht, solange ein Zauber mit Kraftstufe über der Magie aufrechterhalten wird",
+]
 
 ["quality/items-of-power"]
 name = "Mächtige Gegenstände"
@@ -761,94 +875,183 @@ source = { book = "book/vk", page = 38 }
 ["quality/mage-hunter"]
 name = "Magierjäger"
 source = { book = "book/vk", page = 38 }
+notes = [
+    "Kampfzauber: bis zu -2 Würfel pro Stufe auf die Zauberabwehr des Ziels, für +1 Entzug je genutzter Stufe",
+]
 
 ["quality/missile-deflector"]
 name = "Geschossumlenkung"
 source = { book = "book/vk", page = 37 }
+notes = [
+    "Gegenangriff als Unterbrechungshandlung: wirft ein gerade mit Geschossparade gefangenes Objekt sofort auf ein beliebiges Ziel in normaler Wurfreichweite",
+]
 
 ["quality/mystic-foreman"]
 name = "Mystischer Bauleiter"
 source = { book = "book/vk", page = 39 }
+notes = [
+    "[Material] formen: die Objektwiderstandsprobe des Materials erhält die Kraftstufe des Zaubers als Würfelpoolmalus",
+    "[Material] formen senkt die Struktur verstärkten Materials um Kraftstufe × 2 pro Kampfrunde statt um die Kraftstufe",
+]
 
 ["quality/mystic-pitcher"]
 name = "Mystischer Werfer"
 source = { book = "book/vk", page = 39 }
+notes = [
+    "Schleuder: Reichweitenmodifikatoren gelten als 1 Kategorie besser, zusätzlich zu anderen solchen Boni; oder es gelten stattdessen die Reichweiten aerodynamischer Granaten",
+    "Angesagte Ziele mit Schleuder haben einen um 1 niedrigeren Malus",
+]
 
 ["quality/pacifist-adept"]
 name = "Pazifistenadept"
 source = { book = "book/vk", page = 39 }
+notes = [
+    "Mit Pazifist für 10 Karma: Angriffe mit Körperlichem Schaden innerhalb von Magie Metern haben ein um 2 niedrigeres Limit; +1 Würfel und Limit +1 auf Vergleichende Soziale Proben und Wissensproben, um Gewalt zu vermeiden; Angriffe von ihm oder auf ihn patzen bei einer Eins weniger",
+    "Mit Pazifist für 15 Karma: Angriffe mit jeglichem Schaden innerhalb von Magie × 2 Metern haben ein um 4 niedrigeres Limit; +3 Würfel und Limit +3 auf diese Proben; Angriffe von ihm oder auf ihn patzen bei drei Einsen weniger",
+    "Gilt auch für Angreifer ohne Essenz, aber nicht für Angriffe auf Ziele ohne Essenz",
+]
 
 ["quality/potion-maker"]
 name = "Trankmischer"
 source = { book = "book/vk", page = 42 }
+notes = [
+    "Gewöhnliche Auslöser erhöhen den Entzug nicht, wenn das Herzstück des Erzeugnisses eine Flüssigkeit mit einer zum Zauber passenden Zutat ist, einer für jedes seiner Elemente",
+    "Außer bei einem Zeitzünder muss das Ziel erst die ganze Flüssigkeit trinken oder damit übergossen werden",
+]
 
 ["quality/practiced-alchemist"]
 name = "Versierter Alchemist"
 source = { book = "book/vk", page = 43 }
+notes = [
+    "Erzeugnisse behalten ihre volle Wirksamkeit doppelt so lange",
+    "Erzeugnisse erhalten beim Auslösen 1 + Initiatengrad zusätzliche Würfel",
+]
 
 ["quality/puppet-master"]
 name = "Puppenspieler"
 source = { book = "book/vk", page = 40 }
+notes = [
+    "Hält pro Stufe einen Beherrschungszauber ohne Malus aufrecht",
+    "Nicht, solange ein Zauber mit Kraftstufe über der Magie aufrechterhalten wird",
+]
 
 ["quality/reckless-spell-master"]
 name = "Schnellzaubermeister"
 source = { book = "book/vk", page = 41 }
+notes = [
+    "Einmal pro Tag und Stufe: Schnellzaubern ohne den zusätzlichen Entzug",
+    "Kehrt erst nach acht Stunden ununterbrochener Ruhe zurück",
+]
 
 ["quality/renaissance-ritualist"]
 name = "Renaissance-Ritualist"
 source = { book = "book/vk", page = 41 }
+notes = [
+    "Als Ritualleiter: bis zu Magie + Initiatengrad Teilnehmer dürfen ohne Malus anderen Traditionen angehören",
+]
 
 ["quality/revenant-adept"]
 name = "Adeptenregeneration"
 source = { book = "book/vk", page = 33 }
+notes = [
+    "Bis zu viermal im Jahr: die Kraft Regeneration, bis alle Verletzungen geheilt sind",
+    "Danach erst wieder ab der nächsten Sonnenwende oder Tagundnachtgleiche, frühestens nach 30 Tagen",
+]
 
 ["quality/shock-mage"]
 name = "Schockmagier"
 source = { book = "book/vk", page = 41 }
+notes = [
+    "Kampfzauber, die Schaden verursachen, senken auch das Initiativeergebnis des Ziels um die Hälfte der Nettoerfolge (aufgerundet), zusätzlich zu anderen Wirkungen, die es senken",
+]
 
 ["quality/skinwalker"]
 name = "Hautwechsler"
 source = { book = "book/vk", page = 37 }
+notes = [
+    "Verwandlung in [Critter] auf sich selbst: pro Stufe darf die Konstitution des Tiers um 6 höher oder niedriger sein als die eigene, sofern seine Haut oder sein Pelz vorhanden ist",
+]
 
 ["quality/spectral-warden"]
 name = "Geisterwärter"
 source = { book = "book/vk", page = 36 }
+notes = [
+    "Beschwört Geister nur als Teil des Bindens; sie erhalten eine Zusätzliche Kraft pro volle 2 Kraftstufen statt 3",
+    "Kann bei Ritualen mit dem Merkmal Diener Binden statt Ritualzauberei einsetzen",
+    "Das Ritual Sühne kostet doppelt so viel Karma, um Schlechten Astralen Ruf loszuwerden",
+    "Bisherige Stufen in der Fertigkeit bleiben als Wissensfertigkeit",
+]
 
 ["quality/spell-jammer"]
 name = "Zauberstörer"
 source = { book = "book/vk", page = 44 }
+notes = [
+    "Komplexe Handlung: Antimagie + Magie [Astral] gegen Spruchzauberei + Magie [Astral] von bis zu Magie / 2 Zielen (aufgerundet) im Blickfeld; die Nettoerfolge sind ihr Malus auf Spruchzauberei-Proben, für ebenso viele Kampfrunden",
+]
 
 ["quality/spirit-hunter"]
 name = "Geisterjäger"
 source = { book = "book/vk", page = 36 }
+notes = [
+    "Ein Geist kann 2 Kampfrunden pro Stufe keine Kräfte einsetzen, nachdem der Charakter ihm mit Verbannen einen Dienst genommen oder ihn im Astralkampf oder mit Todeskralle verletzt hat",
+]
 
 ["quality/spiritual-lodge"]
 name = "Spirituelles Refugium"
 source = { book = "book/vk", page = 41 }
+notes = [
+    "Errichtet durch Meditation ein magisches Refugium ohne Materialien: +1 Kraftstufe pro Stunde, Radius Kraftstufe in Metern",
+    "Zauberer derselben Tradition, die alle diesen Vorteil haben, steigern sie je um 1 pro Stunde; höchstens das Doppelte der höchsten Magie unter ihnen",
+    "Aktiv, sobald die Meditation endet, bis zum nächsten Sonnenauf- oder -untergang; es hat keine physische Gestalt",
+]
 
 ["quality/spiritual-pilgrim"]
 name = "Spiritueller Pilger"
 source = { book = "book/vk", page = 41 }
+notes = [
+    "Gewöhnt sich alle drei Tage an 1 Punkt Hintergrundstrahlung statt jede Woche",
+]
 
 ["quality/sprawl-tamer"]
 name = "Sprawl-Zähmer"
 source = { book = "book/vk", page = 41 }
+notes = [
+    "Critter können vom Charakter bis zu Logik × 2 Kommandos lernen, domestizierte Logik × 3",
+    "Critter widerstehen dem Behaupten der Dominanz nur mit Willenskraft × 2",
+    "Jede Art von Training mit Crittern hat einen um 1 niedrigeren Schwellenwert",
+]
 
 ["quality/stalwart-ally"]
 name = "Treuer Verbündeter"
 source = { book = "book/vk", page = 42 }
+notes = [
+    "Einmal am Tag gibt entweder der Charakter oder sein Verbündeter dem anderen 1 Punkt Edge, der bis zum nächsten Sonnenauf- oder -untergang bleibt",
+    "Einmal am Tag, als Komplexe Handlung, gibt einer seine Magie oder Kraftstufe als Würfelbonus auf eine Entzugswiderstandsprobe des anderen in derselben Kampfrunde",
+]
 
 ["quality/taboo-transformer"]
 name = "Tabu-Verwandler"
 source = { book = "book/vk", page = 42 }
+notes = [
+    "Kann Gestaltwandlung und Verwandlung in [Critter] auf unfreiwillige Ziele wirken: Spruchzauberei + Magie [Kraftstufe] gegen Konstitution (+ Antimagie), mit einer Kraftstufe von mindestens der Konstitution des Ziels",
+    "Jeder Nettoerfolg senkt die Körperlichen Attribute des Tiers um 1 (mindestens 1); das Ziel behält seine Geistigen Attribute",
+]
 
 ["quality/vexcraft"]
 name = "Fokusstörer"
 source = { book = "book/vk", page = 36 }
+notes = [
+    "Fokus Unterdrücken, im Blickfeld: Entzaubern + Magie [Astral] gegen Kraftstufe des Fokus + Magie des Besitzers; der Fokus ist für Nettoerfolge Kampfrunden deaktiviert",
+    "Fokus-Kurzschluss, braucht Entzaubern 10: dieselbe Probe; der Besitzer erleidet Kraftstufe + Nettoerfolge als Geistigen Schaden ohne Widerstandsprobe, für 1 Punkt Edge Körperlich. Geht auch gegen Fetische (Kraftstufe 0) und zerstört sie",
+    "Entzug: die Erfolge der Gegenseite, Körperlich, wenn die Kraftstufe über der Magie liegt; über dem Doppelten der Magie unmöglich",
+]
 
 ["quality/worship-leader"]
 name = "Vorbeter"
 source = { book = "book/vk", page = 43 }
+notes = [
+    "Als Ritualleiter: +1 Würfel und Limit +1 auf Zauber des Rituals und das Besiegeln je 60 / Charisma mundane Teilnehmer, die an die Tradition glauben, höchstens die Stufe in Ritualzauberei",
+]
 
 ["quality/barrens-rat"]
 name = "Slumratte"
