@@ -2,7 +2,7 @@
 # Usage: python -I tools/gen_rule_cards.py .
 # Rules of the play sheet, worded for someone new to the game. A row is "title: text"; what stands
 # in braces is a value of the character, or "page:" with the section that a pointer leads to, see
-# play_sheet/rule_cards.rs. Core p.44-57, 158-196, 205-209, 281-282, 300-304, 312-316 / GRW p.46-59, 163-196, 204-207, 279-280, 299-302, 312-315;
+# play_sheet/rule_cards.rs. Core p.44-57, 158-196, 205-209, 228-233, 281-282, 300-304, 312-316 / GRW p.46-59, 163-196, 204-207, 225-230, 279-280, 299-302, 312-315;
 # RG p.111-126 / KF p.110-126 with its errata. In a table " | " parts the columns; a row without
 # it is a note below the table.
 # EN/DE differences (DE wins): Dead Man's Trigger allows any action but no movement, only one use
@@ -646,7 +646,37 @@ conjuring(SERVICES, "bound-spirits-also", ("Bound spirits also", 302), ("Gebunde
      "Zauber binden: Erhält ihn ohne Ende aufrecht, verliert aber jeden Tag für immer 1 Kraftstufe", True),
 ])
 
-cards = ["# Rules in a few words, as cards of the play sheet (Core p.44-57, 158-196, 205-209, 281-282,\n# 300-304, 312-316, RG p.111-126, GRW p.46-59, 163-196, 204-207, 279-280, 299-302, 312-315, KF p.110-126).\n"
+# Core p.228-233, GRW p.225-230. The ways to be online have the ids of `SimMode`.
+MATRIX = "matrix"
+card(MATRIX, "ar", ("AR", 229), ("AR", 226), [],
+     [("No biofeedback, no dumpshock", "Kein Biofeedback, kein Auswurfschock")])
+card(MATRIX, "cold-sim", ("Cold-sim VR", 229), ("VR, kaltes Sim", 227), [],
+     [("Biofeedback is Stun damage", "Biofeedback ist Geistiger Schaden"),
+      ("Dumpshock 6S", "Auswurfschock 6G")])
+card(MATRIX, "hot-sim", ("Hot-sim VR", 230), ("VR, heißes Sim", 227), [],
+     [("+2 dice on Matrix actions", "+2 Würfel auf Matrixhandlungen"),
+      ("Biofeedback is Physical damage", "Biofeedback ist Körperlicher Schaden"),
+      ("Dumpshock 6P", "Auswurfschock 6K")])
+card(MATRIX, "illegal-actions", ("Attack and Sleaze are illegal", 231), ("Angriff und Schleicher sind illegal", 228), [],
+     [("The target's hits raise your Overwatch Score", "Die Erfolge des Ziels erhöhen deinen Overwatch-Wert"),
+      ("Failed Attack: 1 box per net hit, no resistance", "Angriff misslungen: 1 Kästchen je Nettoerfolg, ohne Widerstand"),
+      ("Failed Sleaze: the target gets a mark on you", "Schleicher misslungen: Das Ziel erhält eine Marke auf dir")])
+card(MATRIX, "devices", ("Devices", 228), ("Geräte", 225), [
+    ("defense", "WIL, LOG, INT: Dice to defend a device, by the attribute the action names",
+     "WIL, LOG, INT: Würfel, mit denen sich ein Gerät verteidigt, je nach Attribut der Handlung"),
+    ("resist", "Resist: Its dice against Matrix damage", "Widerstand: Seine Würfel gegen Matrixschaden"),
+    ("monitor", "Monitor: No effect until it is full; then the device is bricked and stops working",
+     "Monitor: Ohne Wirkung, bis er voll ist; dann ist das Gerät lahmgelegt und funktioniert nicht mehr"),
+    ("repair", "Repair: Toolkit, 1 hour, Hardware + LOG [Mental]{hardware}; each hit removes a box or halves the time",
+     "Reparieren: Werkzeugkasten, 1 Stunde, Hardware + LOG [Geistig]{hardware}; jeder Erfolg entfernt ein Kästchen oder halbiert die Zeit"),
+])
+card(MATRIX, "slaves", ("Slaves", 233), ("Slaves", 230), [
+    ("defense", "Slave: Defends with the better ratings of itself and its master, but only with its own against a direct connection",
+     "Slave: Verteidigt sich mit den besseren Werten von sich und seinem Master, gegen eine Direktverbindung aber nur mit seinen eigenen"),
+    ("marks", "Marks: One on a slave is one on its master as well", "Marken: Eine auf einem Slave ist auch eine auf seinem Master"),
+])
+
+cards = ["# Rules in a few words, as cards of the play sheet (Core p.44-57, 158-196, 205-209, 228-233,\n# 281-282, 300-304, 312-316, RG p.111-126, GRW p.46-59, 163-196, 204-207, 225-230, 279-280, 299-302, 312-315, KF p.110-126).\n"
          "# Their texts are in lang."]
 for id, _, _, section in CARDS:
     rows = [f"    {{ id = {q(row[0])}{''.join(', ' + when for when in row[3:])} }},\n" for row in ROWS[id]]

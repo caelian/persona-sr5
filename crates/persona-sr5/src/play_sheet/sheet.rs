@@ -3,6 +3,7 @@
 
 use super::archetype::archetype;
 use super::drugs::{drug_notes, habit_text, taken_title};
+use super::matrix::{Devices, Matrix};
 use super::rule_cards::RuleCards;
 use super::spirits::Spirits;
 use super::*;
@@ -59,6 +60,9 @@ pub(super) struct Sheet {
     form_codes: Vec<Line>,
     sprites: Vec<Sprite>,
     resonance_actions: Vec<Action>,
+    /// `None` without a persona.
+    matrix: Option<Matrix>,
+    devices: Devices,
     positive_qualities: Vec<Quality>,
     negative_qualities: Vec<Quality>,
     armor: Vec<Armor>,
@@ -84,34 +88,34 @@ pub(super) struct Line {
 }
 
 #[derive(Debug, Serialize)]
-struct Group<T> {
+pub(super) struct Group<T> {
     title: String,
     entries: Vec<T>,
 }
 
 /// A name with its page and what there is to say about it.
 #[derive(Debug, Serialize)]
-struct Listed {
-    name: String,
+pub(super) struct Listed {
+    pub(super) name: String,
     /// "SR5 p. 283"
     source: Option<String>,
     remarks: Vec<String>,
 }
 
 #[derive(Debug, PartialEq, Serialize)]
-struct Dice {
+pub(super) struct Dice {
     total: i32,
     /// What changes them only sometimes.
-    remarks: Vec<String>,
+    pub(super) remarks: Vec<String>,
 }
 
 #[derive(Debug, PartialEq, Serialize)]
-struct Test {
-    label: String,
-    dice: Dice,
+pub(super) struct Test {
+    pub(super) label: String,
+    pub(super) dice: Dice,
     /// What the dice are made of: "REA + INT + 2".
-    made: String,
-    limit: Option<u8>,
+    pub(super) made: String,
+    pub(super) limit: Option<u8>,
 }
 
 /// A way to move.
@@ -326,7 +330,7 @@ struct Sprite {
     /// For all its skills and powers.
     dice: u8,
     /// Boxes.
-    monitor: u8,
+    monitor: i32,
     skills: Vec<String>,
     /// Each with its test and what it does.
     powers: Vec<String>,
@@ -437,7 +441,7 @@ pub(super) fn line(label: impl Into<String>, value: impl ToString) -> Line {
 }
 
 /// `None` for an empty group.
-fn group<T>(title: impl Into<String>, entries: Vec<T>) -> Option<Group<T>> {
+pub(super) fn group<T>(title: impl Into<String>, entries: Vec<T>) -> Option<Group<T>> {
     let title = title.into();
     (!entries.is_empty()).then_some(Group { title, entries })
 }
@@ -616,7 +620,7 @@ fn other_keywords(
     keyword_text(rules, &others, applies)
 }
 
-fn listed(rules: &Rules, category: &str, id: &str) -> Listed {
+pub(super) fn listed(rules: &Rules, category: &str, id: &str) -> Listed {
     Listed {
         name: display_name(rules, category, id),
         source: source(rules, category, id),
@@ -636,12 +640,12 @@ fn mentor(rules: &Rules, mentor: &MentorSpirit) -> Listed {
     listed
 }
 
-fn dice(rules: &Rules, pool: &DicePool) -> Dice {
+pub(super) fn dice(rules: &Rules, pool: &DicePool) -> Dice {
     dice_beside(rules, pool, &[])
 }
 
 /// The same without what the values beside it have already, see `Bonus::is_counted`.
-fn dice_beside(rules: &Rules, pool: &DicePool, counted: &[BonusKind]) -> Dice {
+pub(super) fn dice_beside(rules: &Rules, pool: &DicePool, counted: &[BonusKind]) -> Dice {
     Dice {
         total: pool.total(),
         remarks: left_out(rules, &pool.bonuses, counted),
@@ -846,6 +850,8 @@ impl Sheet {
             form_codes: form_codes(&threaded),
             sprites: sprites.collect(),
             resonance_actions: actions.collect(),
+            matrix: Matrix::of(rules, character),
+            devices: Devices::of(rules, character),
             positive_qualities: qualities(rules, character, QualityKind::Positive),
             negative_qualities: qualities(rules, character, QualityKind::Negative),
             armor: armor(rules, character),
@@ -955,11 +961,13 @@ impl Form {
 
 /// The parts of a pool, and the dice that something else adds: "REA + INT + Blades + 2". `skill`
 /// is the one whose Rating is in it.
-fn made_of(pool: &DicePool, skill: Option<&str>) -> String {
+pub(super) fn made_of(pool: &DicePool, skill: Option<&str>) -> String {
     let parts = pool.base.iter().filter_map(|(part, n)| {
         let name = match part {
             BasePart::Attribute(attribute) => abbreviation(*attribute),
             BasePart::Armor => tr!("Armor").into(),
+            BasePart::DeviceRating => tr!("Device Rating").into(),
+            BasePart::Matrix(attribute) => matrix_attribute_name(*attribute).into(),
             BasePart::Rating | BasePart::Skillsoft => skill?.to_owned(),
             _ => return None,
         };
@@ -1148,7 +1156,7 @@ fn weapons(rules: &Rules, character: &Character) -> Vec<Weapon> {
     ways.chain(itemless).chain(unarmed).collect()
 }
 
-fn times_text(name: String, times: u32) -> String {
+pub(super) fn times_text(name: String, times: u32) -> String {
     match times {
         1 => name,
         n => format!("{name} × {n}"),
@@ -1157,6 +1165,11 @@ fn times_text(name: String, times: u32) -> String {
 
 /// "Fake SIN 4: Jane Doe × 2"
 fn item_name(rules: &Rules, pick: &GearPick) -> String {
+    times_text(item_label(rules, pick), pick.amount(rules))
+}
+
+/// The same without the amount.
+pub(super) fn item_label(rules: &Rules, pick: &GearPick) -> String {
     let source = Source::Gear {
         pick,
         host: None,
@@ -1167,7 +1180,7 @@ fn item_name(rules: &Rules, pick: &GearPick) -> String {
     if let Some(detail) = gear_detail(rules, pick).filter(|_| pick.names_detail(rules)) {
         name += &format!(": {detail}");
     }
-    times_text(name, pick.amount(rules))
+    name
 }
 
 /// "Smartgun, Gas-Vent 2 (…)"

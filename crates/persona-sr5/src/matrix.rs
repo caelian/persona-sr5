@@ -1,6 +1,6 @@
 use super::gear::{capacity_gauge, effects_text};
 use super::*;
-use persona_sr5_core::character::{MatrixPersona, SimMode};
+use persona_sr5_core::character::{MatrixPersona, SimMode, VirtualReality};
 use persona_sr5_core::edit::gear::{arrange, run_persona, slaving_stopped_by, stopped_by, switch};
 
 /// The width of the left column.
@@ -95,13 +95,8 @@ fn initiative(rules: &Rules, character: &Character, cx: &App) -> Option<Div> {
             dice = SimMode::HotSim.action_dice()
         )
     });
-    let interface = vr.lacks_neural_interface.then(|| {
-        tr!("VR needs a direct neural interface: trodes, a datajack or an implant.").into()
-    });
-    let module = vr.lacks_sim_module.then(|| {
-        tr!("VR needs a sim module: in the device the persona runs on, or a control rig.").into()
-    });
-    let hints = [hot, interface, module].into_iter().flatten();
+    let lacks = vr_lacks(&vr).into_iter().map(String::from);
+    let hints = hot.into_iter().chain(lacks);
     let block = div()
         .v_flex()
         .child(list_head(
@@ -120,14 +115,28 @@ fn initiative(rules: &Rules, character: &Character, cx: &App) -> Option<Div> {
     Some(block)
 }
 
+/// What is missing for virtual reality.
+pub(super) fn vr_lacks(vr: &VirtualReality) -> Vec<&'static str> {
+    let interface = vr
+        .lacks_neural_interface
+        .then(|| tr!("VR needs a direct neural interface: trodes, a datajack or an implant."));
+    let module = vr.lacks_sim_module.then(|| {
+        tr!("VR needs a sim module: in the device the persona runs on, or a control rig.")
+    });
+    [interface, module].into_iter().flatten().collect()
+}
+
 /// The tests against what others do to the persona.
-fn defenses(rules: &Rules, character: &Character, cx: &App) -> Div {
-    let tests = [
+pub(super) fn defense_tests() -> [(&'static str, Test); 3] {
+    [
         (tr!("Resist Matrix damage"), Test::MatrixDamage),
         (tr!("Resist biofeedback damage"), Test::BiofeedbackDamage),
         (tr!("Defend against Trace Icon"), Test::TraceDefense),
-    ];
-    let lines = tests.map(|(title, test)| {
+    ]
+}
+
+fn defenses(rules: &Rules, character: &Character, cx: &App) -> Div {
+    let lines = defense_tests().map(|(title, test)| {
         let pool = character.test_pool(rules, test);
         let of = Breakdown::pool(rules, title.into(), &pool);
         line(

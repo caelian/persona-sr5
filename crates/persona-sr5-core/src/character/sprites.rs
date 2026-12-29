@@ -1,3 +1,4 @@
+use super::network::matrix_monitor;
 use super::*;
 
 /// The Initiative Dice of every sprite.
@@ -37,7 +38,7 @@ impl Sprite {
     }
 
     /// The boxes of its Matrix Condition Monitor.
-    pub fn monitor(level: u8) -> u8 {
-        8 + level.div_ceil(2)
+    pub fn monitor(level: u8) -> i32 {
+        matrix_monitor(level.into())
     }
 }

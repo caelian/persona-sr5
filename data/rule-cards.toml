@@ -1,5 +1,5 @@
-# Rules in a few words, as cards of the play sheet (Core p.44-57, 158-196, 205-209, 281-282,
-# 300-304, 312-316, RG p.111-126, GRW p.46-59, 163-196, 204-207, 279-280, 299-302, 312-315, KF p.110-126).
+# Rules in a few words, as cards of the play sheet (Core p.44-57, 158-196, 205-209, 228-233,
+# 281-282, 300-304, 312-316, RG p.111-126, GRW p.46-59, 163-196, 204-207, 225-230, 279-280, 299-302, 312-315, KF p.110-126).
 # Their texts are in lang.
 
 [[rule-card]]
@@ -565,4 +565,46 @@ rows = [
     { id = "aid", if = ["magic", { trained = "skill/summoning" }, { trained = "skill/binding" }] },
     { id = "sustain", if = ["magic", { trained = "skill/summoning" }, { trained = "skill/binding" }] },
     { id = "bind", if = ["magic", { trained = "skill/summoning" }, { trained = "skill/binding" }] },
+]
+
+[[rule-card]]
+id = "rule-card/ar"
+section = "matrix"
+rows = [
+]
+
+[[rule-card]]
+id = "rule-card/cold-sim"
+section = "matrix"
+rows = [
+]
+
+[[rule-card]]
+id = "rule-card/hot-sim"
+section = "matrix"
+rows = [
+]
+
+[[rule-card]]
+id = "rule-card/illegal-actions"
+section = "matrix"
+rows = [
+]
+
+[[rule-card]]
+id = "rule-card/devices"
+section = "matrix"
+rows = [
+    { id = "defense" },
+    { id = "resist" },
+    { id = "monitor" },
+    { id = "repair" },
+]
+
+[[rule-card]]
+id = "rule-card/slaves"
+section = "matrix"
+rows = [
+    { id = "defense" },
+    { id = "marks" },
 ]

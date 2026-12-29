@@ -1,0 +1,519 @@
+// The persona with what it can do, and the devices of the character in the Matrix.
+
+use crate::look::FRAME;
+use crate::pen::{board, boxes_in, boxes_width, centered, fitted, headline, hexagon, in_two, letters, line, mix, monitor, monitor_height, note, noted, right, tracked};
+use crate::{flow, tables, words};
+
+const LINE = 9.8;
+// Between the two columns of the persona, where the honeycomb is.
+const MIDDLE = 190.0;
+const CELL = 27.0;
+// Between two columns of devices.
+const APART = 24.0;
+// The title of the devices.
+const HEAD = 24.0;
+// The title of a master, and a device of a network.
+const TITLE = 19.0;
+const ROW = 29.0;
+// The line down a column, and how far slaves stand in.
+const STEM = 9.0;
+const SLAVE = 27.0;
+// In a list: a row, and how many devices have one heading, so that it can go on on another page.
+const LISTED = 16.0;
+const TOGETHER = 40;
+// Boxes are only counted, as they bring no penalties.
+const COUNTED = 5;
+
+pub fn chapter(c, sheet, pages) {
+    let own = sheet.own;
+    let sections = match words::part(own, "matrix") {
+        Some(matrix) => [
+            flow::whole(c.tr("Persona"), flow::bare(persona), [asked(c, own, matrix)]),
+            flow::half(c.tr("Matrix actions"), tables::table([("limited", c.tr("Attribute [Limit]"), 90.0)]), actions(c, matrix)),
+            devices(c, sheet, pages),
+        ],
+        None => [],
+    };
+    #{
+        title: c.tr("Matrix"),
+        about: c.tr("persona · defense · actions · devices"),
+        sections,
+        ornament: traces,
+    }
+}
+
+// The rule card of this name; the app has it for everyone.
+fn card(own, id) {
+    own.rules.matrix.iter().find(|card| card.id == id).unwrap()
+}
+
+// By skill; the limit keeps its name, since what fails and what is illegal depends on it.
+fn actions(c, matrix) {
+    let all = [];
+    for group in matrix.actions {
+        let entries = group.entries.iter().map(|action| {
+            let e = words::thing(c, action, []);
+            let limit = match action.limited_by {
+                "attack" => c.tr("Attack"),
+                "sleaze" => c.tr("Sleaze"),
+                "data-processing" => c.tr("Data Proc"),
+                _ => c.tr("Firewall"),
+            };
+            e.values.limited = `${action.attribute} [${limit} ${action.limit}]`;
+            e
+        });
+        all.extend(words::under(group.title, entries.collect::<Vec>()));
+    }
+    all
+}
+
+// What the panel of the persona shows.
+fn asked(c, own, matrix) {
+    let living = !words::shown(matrix, "device").is_some();
+    let e = words::entry(words::shown(matrix, "device").unwrap_or(c.tr("Living persona")));
+    for (key, title) in [
+        ("rating", c.tr("Rating")), ("attack", c.tr("Attack")), ("sleaze", c.tr("Sleaze")),
+        ("data_processing", c.tr("Data Proc")), ("firewall", c.tr("Firewall")),
+    ] {
+        e.cells.push((title, words::shown(matrix, key).unwrap_or("–")));
+    }
+    if let Some(programs) = matrix.get("programs") {
+        if programs is Vec {
+            e.cells.push((c.tr("Programs"), `${programs[0]}/${programs[1]}`));
+        }
+    }
+    e.tests = matrix.tests.iter().map(|test| {
+        let told = [test.made];
+        told.extend(test.dice.remarks.clone());
+        (test.label, `${test.dice.total}`, told)
+    }).collect::<Vec>();
+    e.ways = matrix.ways.iter().enumerate().map(|(i, way)| {
+        let about = card(own, way.id);
+        let told = about.remarks.clone();
+        if i == 0 {
+            told.extend(matrix.lacks.clone());
+        }
+        (about.name, way.initiative.replace(" ", ""), told)
+    }).collect::<Vec>();
+    if ["attack", "sleaze"].iter().any(|key| words::shown(matrix, key).unwrap_or("0") != "0") {
+        e.illegal = Some(card(own, "illegal-actions"));
+    } else {
+        e.illegal = None;
+    }
+    if living {
+        e.sub = c.tr("Matrix damage is Stun damage");
+    } else {
+        e.tracks = [matrix.monitor];
+    }
+    e
+}
+
+// The persona as a honeycomb around its rating, what defends it at the left, how it goes online at
+// the right.
+fn persona(c, sheet, section, number, x, top, width, draw) {
+    let e = section.entries[number];
+    let theme = sheet.themes.panel.clone();
+    theme.tint = theme.stripe;
+    let mark = if draw { c.mark() } else { 0 };
+    let left = x + 4.0;
+    let right_edge = x + width - 4.0;
+    let room = (right_edge - left - MIDDLE) / 2.0;
+    let small = letters("regular", 7.4, theme.muted);
+    let y = tests(c, theme, c.tr("Defense"), e.tests, 27.0, left, top, room, false, draw);
+    if let Some(illegal) = e.illegal {
+        if draw {
+            c.text(left, y + 8.0, illegal.name, letters("bold", 8.8, theme.ink));
+        }
+        for line in noted(c, illegal.remarks, small, room) {
+            y += LINE;
+            if draw {
+                note(c, left, y + 9.0, line, small, theme.accent);
+            }
+        }
+        y += 16.0;
+    }
+    let foot = y.max(tests(c, theme, c.tr("Going online"), e.ways, 45.0, right_edge - room, top, room, true, draw));
+    let middle = x + width / 2.0;
+    let step = CELL + 1.6;
+    if draw {
+        let name = letters("bold", 10.4, theme.ink);
+        centered(c, middle, top + 17.0, e.name, fitted(c, e.name, name, MIDDLE - 16.0));
+        honeycomb(c, theme, e.cells, middle, top + 86.0, step);
+    }
+    let y = top + 86.0 + 0.866 * step * 2.0 + CELL * 0.866 + 7.0;
+    for count in e.tracks {
+        let in_row = boxes_in(MIDDLE - 16.0, COUNTED).min(count);
+        if draw {
+            monitor(c, sheet.themes.page, theme.accent, count, middle - boxes_width(in_row, COUNTED) / 2.0, y, in_row, COUNTED);
+        }
+        y += monitor_height(count, in_row);
+    }
+    if e.sub != "" {
+        if draw {
+            centered(c, middle, y + 7.0, e.sub, letters("regular", 7.8, theme.ink));
+        }
+        y += LINE;
+    }
+    let foot = foot.max(y) + 8.0;
+    if draw {
+        board(c, theme, mark, x, top, width, foot);
+    }
+    foot - top
+}
+
+// Values on plates with what they are about: (name, value, remarks). At the right of the honeycomb
+// all is `mirrored`. Returns where they end.
+fn tests(c, theme, title, all, plate, x, top, room, mirrored, draw) {
+    let bold = letters("bold", 8.8, theme.ink);
+    let small = letters("regular", 7.4, theme.muted);
+    if draw {
+        headline(c, theme, title, x, top + 19.0, room, mirrored);
+    }
+    let y = top + 30.0;
+    let left = if mirrored { x } else { x + plate + 7.0 };
+    for (name, value, told) in all {
+        let lines = noted(c, told, small, room - plate - 7.0);
+        if draw {
+            let (edge, inward) = if mirrored { (x + room, -1.0) } else { (x, 1.0) };
+            let corners = [(0.0, 0.0), (plate, 0.0), (plate, 12.5), (plate - 6.0, 18.5), (0.0, 18.5)];
+            c.polygon(corners.iter().map(|p| (edge + p.0 * inward, y + p.1)).collect::<Vec>(), #{ fill: theme.accent });
+            centered(c, edge + plate / 2.0 * inward, y + 14.0, value, fitted(c, value, letters("condensed", 14.0, theme.on_accent), plate - 8.0));
+            c.text(left, y + 8.0, name, bold);
+            for (i, line) in lines.iter().enumerate() {
+                note(c, left, y + 18.0 + LINE * i as f64, line, small, theme.accent);
+            }
+        }
+        y += (13.0 + LINE * lines.len() as f64).max(20.0) + 5.0;
+    }
+    y
+}
+
+// The cells touch, with a gap between them.
+fn honeycomb(c, theme, cells, x, y, step) {
+    let place = |across, down| (x + across * 1.5 * step, y + down * 0.866 * step);
+    // Small cells break off at the outside, clear of the name and the columns.
+    c.art(|| for (percent, r, u, v) in [(60, 7.0, 1.85, 0.0), (45, 5.0, 1.75, 2.35), (45, 5.0, 1.75, -2.35), (35, 6.0, 1.2, 2.7), (25, 3.5, 1.55, 3.1)] {
+        c.faded(percent, || for side in [-1.0, 1.0] {
+            c.polygon(hexagon(place(u * side, v), r), #{ stroke: theme.accent, width: 0.9 });
+        });
+    });
+    for (part, r) in [(0.10, CELL + 9.0), (0.18, CELL + 5.0)] {
+        c.polygon(hexagon((x, y), r), #{ fill: mix(theme.ground, theme.accent, part) });
+    }
+    for (i, (across, down)) in [(0.0, 0.0), (-1.0, -1.0), (-1.0, 1.0), (1.0, -1.0), (1.0, 1.0), (0.0, 2.0)].iter().enumerate() {
+        if i >= cells.len() {
+            break;
+        }
+        let (label, value) = cells[i];
+        let at = place(across, down);
+        let lit = i == 0;
+        let paint = if lit { #{ fill: theme.accent } } else { #{ fill: theme.tint, stroke: theme.accent, width: 1.1 } };
+        let ink = if lit { theme.on_accent } else { theme.ink };
+        c.polygon(hexagon(at, CELL), paint);
+        c.polygon(hexagon(at, CELL - 3.0), #{ stroke: if lit { theme.on_accent } else { theme.accent }, width: 0.4 });
+        // The cell narrows to its top and foot: what is inside the inner line, with some air.
+        let label = label.to_uppercase();
+        centered(c, at.0, at.1 - 8.4, label, fitted(c, label, tracked("condensed", 6.9, ink, 0.2), CELL * 1.3));
+        centered(c, at.0, at.1 + 12.6, value, fitted(c, value, letters("condensed", 22.0, ink), CELL * 0.87));
+    }
+}
+
+// All devices: the rules, the networks a row at a time, then the others, those with the same values
+// together. No entry is higher than a page, so there can be any number of them.
+pub fn devices(c, sheet, pages) {
+    let all = sheet.own.devices;
+    let entries = network(c, all.networks, (sheet.place.wide - 8.0 - APART) / 2.0);
+    for own in alike(all.others) {
+        for part in 0..(own.len() + TOGETHER - 1) / TOGETHER {
+            let e = words::entry("");
+            e.devices = own.iter().skip(part * TOGETHER).take(TOGETHER).collect::<Vec>();
+            e.show = listed;
+            entries.push(e);
+        }
+    }
+    // In place of a second monitor for the same device.
+    let elsewhere = match pages.get("Matrix") {
+        Some(page) => page,
+        None => c.page_number(),
+    };
+    for e in entries {
+        e.elsewhere = c.tr("Monitor: see persona, page {page}").replace("{page}", `${elsewhere}`);
+    }
+    let told = [];
+    if !entries.is_empty() {
+        for id in if all.networks.is_empty() { ["devices"] } else { ["devices", "slaves"] } {
+            for row in card(sheet.own, id).rows {
+                told.push(`${row.label}: ${row.value}`);
+            }
+        }
+        let first = words::entry("");
+        first.notes = told;
+        first.show = general;
+        entries.insert(0, first);
+    }
+    // The rules stand on the dark ground, all devices on paper: more dark would be heavy, and
+    // cost ink.
+    let tall = if told.is_empty() { 0.0 } else { general(c, sheet, entries[0], 0.0, 0.0, sheet.place.wide - 8.0, false) };
+    let kind = flow::bare(|c, sheet, section, number, x, y, width, draw| {
+        let e = section.entries[number];
+        (e.show)(c, sheet, e, x + 4.0, y, width - 8.0, draw)
+    });
+    kind.top = HEAD;
+    kind.head = head;
+    kind.deeper = 11.0;
+    kind.ground = |c, sheet, x, y, width, foot, opens| ground(c, sheet, x, y, width, foot, y + HEAD + if opens { tall - 10.0 } else { 1.0 });
+    flow::whole(c.tr("Devices"), kind, entries)
+}
+
+fn head(c, sheet, section, opening, x, y, width) {
+    let title = if opening.opens { section.title } else { `${section.title}, ${c.tr("continued")}` };
+    headline(c, sheet.themes.panel, title, x + 4.0, y + 17.0, width - 8.0, false);
+}
+
+fn ground(c, sheet, x, y, width, foot, list) {
+    board(c, sheet.themes.panel, c.mark(), x, y, width, foot);
+    let l = x - 3.0;
+    let r = x + width + 3.0;
+    let b = foot - 4.0;
+    c.polygon([(l, list), (r, list), (r, b), (l + 7.0, b), (l, b - 7.0)], #{ fill: sheet.themes.page.inner });
+}
+
+fn general(c, sheet, e, x, y, width, draw) {
+    let theme = sheet.themes.panel;
+    in_two(c, theme, e.notes, x, y + 4.0, width, letters("regular", 7.8, theme.ink), draw) - y + 18.0
+}
+
+// Devices with the same values, the highest rating first.
+fn alike(devices) {
+    let groups = [];
+    for device in devices {
+        match groups.iter().find(|group| values(group[0]) == values(device)) {
+            Some(group) => group.push(device),
+            None => groups.push([device]),
+        }
+    }
+    let sorted = [];
+    for group in groups {
+        let at = sorted.iter().filter(|other| other[0].rating >= group[0].rating).count();
+        sorted.insert(at, group);
+    }
+    sorted
+}
+
+// Firewall, the dice to defend, and those to resist.
+fn values(device) {
+    let firewall = if device.firewall == device.defends { `${device.firewall}` } else { `${device.firewall} (${device.defends})` };
+    let all = [`${device.rating}`, firewall];
+    all.extend(device.dice.iter().map(|n| `${n}`).collect::<Vec>());
+    all.push(`${device.resist}`);
+    all
+}
+
+fn heads(c) {
+    [c.tr("Firewall"), c.tr("WIL"), c.tr("LOG"), c.tr("INT"), c.tr("Resist")]
+}
+
+// The rows of the networks: masters side by side, or below each other with their slaves in two
+// columns, whichever is lower. A row is a list of nodes, each a device at its place with the lines
+// from the upper left corner of its column that tie it to others.
+fn network(c, networks, width) {
+    let middle = TITLE + 10.0;
+    let far = width + APART;
+    let master = |own, right, more| {
+        let name = if own.console { c.tr("Rigger console") } else { c.tr("Personal area network") };
+        let slaves = c.tr("{used} of {max} slaves").replace("{used}", `${own.used}`).replace("{max}", `${own.max}`);
+        #{ right, slave: false, title: Some(`${name}  ·  ${slaves}`), device: own.master, lines: [((STEM, 0.0), (STEM, if more { TITLE + ROW } else { middle }))] }
+    };
+    let slave = |device, right, more| #{
+        right, slave: true, title: None, device,
+        lines: [((STEM, 0.0), (STEM, if more { ROW } else { 10.0 })), ((STEM, 10.0), (SLAVE, 10.0))],
+    };
+    let rows = [];
+    let counts = networks.iter().map(|own| own.slaves.len()).collect::<Vec>();
+    if networks.len() == 2 {
+        let beside = counts[0].max(counts[1]);
+        let below = (counts[0] + 1) / 2 + (counts[1] + 1) / 2;
+        if ROW * beside as f64 <= TITLE + 2.0 * ROW + ROW * below as f64 {
+            let first = networks.iter().enumerate().map(|(i, own)| master(own, i == 1, counts[i] > 0)).collect::<Vec>();
+            first[0].lines.push(((STEM, 0.0), (far + STEM, 0.0)));
+            rows.push(first);
+            for k in 0..beside {
+                let row = [];
+                for (i, own) in networks.iter().enumerate() {
+                    if k < counts[i] {
+                        row.push(slave(own.slaves[k], i == 1, k + 1 < counts[i]));
+                    }
+                }
+                rows.push(row);
+            }
+            return rows_of(rows);
+        }
+    }
+    // The way from the persona goes down the middle.
+    let center = width + APART / 2.0;
+    for (i, own) in networks.iter().enumerate() {
+        let count = counts[i];
+        let half = (count + 1) / 2;
+        let first = master(own, false, half > 0);
+        let more = i + 1 < networks.len();
+        if networks.len() > 1 {
+            first.lines.push(((STEM, 0.0), (center, 0.0)));
+        } else {
+            // Nothing above it to hang on.
+            first.lines[0] = ((STEM, middle), first.lines[0].1);
+        }
+        if count > half {
+            // To the slaves at the right.
+            first.lines.push(((width + 2.0, middle), (far + STEM, middle)));
+            first.lines.push(((far + STEM, middle), (far + STEM, TITLE + ROW)));
+        }
+        if more {
+            // Behind the way to the right, if there is one.
+            let gap = if count > half { 4.0 } else { 0.0 };
+            first.lines.push(((center, 0.0), (center, middle - gap)));
+            first.lines.push(((center, middle + gap), (center, TITLE + ROW)));
+        }
+        rows.push([first]);
+        for k in 0..half {
+            let row = [slave(own.slaves[k], false, k + 1 < half)];
+            if half + k < count {
+                row.push(slave(own.slaves[half + k], true, half + k + 1 < count));
+            }
+            if more {
+                row[0].lines.push(((center, 0.0), (center, ROW)));
+            }
+            rows.push(row);
+        }
+    }
+    rows_of(rows)
+}
+
+fn rows_of(rows) {
+    rows.iter().map(|nodes| {
+        let e = words::entry("");
+        e.nodes = nodes;
+        e.show = linked;
+        e
+    }).collect::<Vec>()
+}
+
+// A row of the networks.
+fn linked(c, sheet, e, x, top, width, draw) {
+    let theme = sheet.themes.page;
+    let wide = (width - APART) / 2.0;
+    if draw {
+        let place = |node| x + if node.right { wide + APART } else { 0.0 };
+        // Lines first, so that all nodes lie on them.
+        for node in e.nodes {
+            let left = place(node);
+            for (from, to) in node.lines {
+                line(c, (left + from.0, top + from.1), (left + to.0, top + to.1), theme.accent, 1.2);
+            }
+        }
+        for node in e.nodes {
+            self::node(c, theme, node, e.elsewhere, place(node), top, wide);
+        }
+    }
+    ROW + if e.nodes[0].title.is_some() { TITLE } else { 0.0 }
+}
+
+// A device of a network, below its title if it is a master.
+fn node(c, theme, node, elsewhere, x, y, width) {
+    if let Some(title) = node.title {
+        c.text(x + 17.0, y + 12.0, title.to_uppercase(), tracked("condensed", 9.4, theme.accent, 0.5));
+        y += TITLE;
+    }
+    let device = node.device;
+    let all = values(device);
+    let at = (x + if node.slave { SLAVE } else { STEM }, y + 10.0);
+    c.polygon(hexagon(at, 9.0), if node.slave { #{ fill: theme.tint, stroke: theme.accent, width: 0.9 } } else { #{ fill: theme.accent } });
+    centered(c, at.0, at.1 + 3.7, all[0], letters("condensed", 10.4, if node.slave { theme.ink } else { theme.on_accent }));
+    let left = at.0 + 14.0;
+    let small = letters("regular", 7.4, theme.muted);
+    let end = boxes(c, theme, device, elsewhere, x + width, y + 1.8, y + 9.4);
+    c.text(left, y + 9.6, device.name, fitted(c, device.name, letters("bold", 8.8, theme.ink), end - left - 6.0));
+    let value = letters("bold", 8.2, theme.ink);
+    for (i, head) in heads(c).iter().enumerate() {
+        left += c.text(left, y + 21.0, head, small) + 3.0;
+        left += c.text(left, y + 21.0, all[i + 1], value) + 9.0;
+    }
+}
+
+// The monitor that ends at `x`, or where it is instead, as a text on `line`; returns where it begins.
+fn boxes(c, theme, device, elsewhere, x, y, line) {
+    // Already drawn with the network that it is the master of.
+    let above = !(device.monitor is i64);
+    if device.persona || above {
+        let small = letters("regular", 7.4, theme.muted);
+        let elsewhere = if above { c.tr("Monitor: see above") } else { elsewhere };
+        right(c, x, line, elsewhere, small);
+        return x - c.measure(elsewhere, small);
+    }
+    let from = x - boxes_width(device.monitor, COUNTED);
+    monitor(c, theme, theme.ink, device.monitor, from, y, device.monitor, COUNTED);
+    from
+}
+
+// Devices with the same values, which are said once above them.
+fn listed(c, sheet, e, x, top, width, draw) {
+    let theme = sheet.themes.page;
+    let all = values(e.devices[0]);
+    let half = (width - APART) / 2.0;
+    let rows = (e.devices.len() + 1) / 2;
+    let list = top + 33.0;
+    if draw {
+        let middle = top + 19.0;
+        c.polygon(hexagon((x + 10.0, middle), 10.0), #{ fill: theme.accent });
+        centered(c, x + 10.0, middle + 4.1, all[0], letters("condensed", 11.6, theme.on_accent));
+        let title = `${c.tr("Device Rating")} ${all[0]}`.to_uppercase();
+        let from = x + 37.0 + c.text(x + 27.0, middle + 3.8, title, tracked("condensed", 11.0, theme.ink, 0.8));
+        let label = letters("regular", 7.8, theme.ink);
+        let bold = letters("condensed", 11.0, theme.ink);
+        let at = x + width - 232.0;
+        line(c, (from, middle), (at - 6.0, middle), theme.accent, 0.9);
+        for (i, head) in heads(c).iter().enumerate() {
+            at += c.text(at, middle + 3.2, head, label) + 3.0;
+            let value = all[i + 1];
+            let wide = c.measure(value, bold) + 9.0;
+            // Dice stand on a plate, as everywhere.
+            if i > 0 {
+                let t = middle - 7.0;
+                let b = middle + 7.0;
+                c.polygon([(at, t), (at + wide, t), (at + wide, b - 4.0), (at + wide - 4.0, b), (at, b)], #{ fill: theme.tint });
+            }
+            centered(c, at + wide / 2.0, middle + 4.0, value, bold);
+            at += wide + 7.0;
+        }
+        let small = letters("regular", 7.4, theme.muted);
+        for (i, device) in e.devices.iter().enumerate() {
+            let l = x + (half + APART) * (i / rows) as f64;
+            let t = list + LISTED * (i % rows) as f64;
+            let from = boxes(c, theme, device, e.elsewhere, l + half, t + 2.4, t + 10.0);
+            let off = if device.wifi_off { c.tr("WiFi off") } else { "" };
+            let more = if off == "" { 0.0 } else { c.measure(off, small) + 6.0 };
+            let end = l + 4.0 + c.text(l + 4.0, t + 10.0, device.name, fitted(c, device.name, letters("bold", 8.8, theme.ink), from - l - 8.0 - more));
+            c.text(end + 6.0, t + 10.0, off, small);
+            line(c, (l, t + LISTED - 1.0), (l + half, t + LISTED - 1.0), theme.rule, 0.4);
+        }
+    }
+    list + LISTED * rows as f64 + 2.0 - top
+}
+
+// A path from host to host, some of them lit.
+fn traces(c, sheet, from, y) {
+    let chance = ::draw::chance(`${sheet.name}Matrix`);
+    let dark = sheet.themes.dark;
+    let at = |i| (from + 9.0 + 12.4 * i as f64, y + 10.0 + if i % 2 == 0 { -3.4 } else { 3.4 });
+    for i in 0..7 {
+        let center = at(i);
+        let lit = chance.draw();
+        let color = if lit < 0.3 { dark.ink } else { dark.accent };
+        c.faded(100 - 8 * i, || {
+            if i < 6 {
+                line(c, center, at(i + 1), color, 1.1);
+            }
+            let points = [(-4.6, 0.0), (-2.3, -4.0), (2.3, -4.0), (4.6, 0.0), (2.3, 4.0), (-2.3, 4.0)];
+            c.polygon(points.iter().map(|p| (center.0 + p.0, center.1 + p.1)).collect::<Vec>(), #{ fill: if lit < 0.6 { color } else { FRAME }, stroke: color, width: 1.1 });
+        });
+    }
+}

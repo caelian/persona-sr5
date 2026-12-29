@@ -19,12 +19,12 @@ pub fn table(heads) {
 
 // The same on a dark panel across the page, as the rule books list weapons.
 pub fn panel(heads) {
-    #{ top: 36.0, row: row, head: panel_head, paired: false, grouped: false, heads, again: STRIP, head_again: strip_again, theme: |sheet| sheet.themes.panel, striped: true, ground: panel_ground, deeper: 7.0 }
+    #{ top: 36.0, row: row, head: panel_head, paired: false, grouped: false, heads, again: STRIP, head_again: strip_again, theme: |sheet| sheet.themes.panel, striped: true, ground: |c, sheet, x, y, width, foot, opens| panel_ground(c, sheet, x, y, width, foot), deeper: 7.0 }
 }
 
 // A sheet of paper on a dark ground, in two columns, as the rule books show examples.
 pub fn paper() {
-    #{ top: 25.0, row: row, head: paper_head, paired: true, grouped: false, heads: [], again: STRIP, head_again: strip_again, theme: |sheet| sheet.themes.page, told: true, ground: paper_ground, deeper: 9.0 }
+    #{ top: 25.0, row: row, head: paper_head, paired: true, grouped: false, heads: [], again: STRIP, head_again: strip_again, theme: |sheet| sheet.themes.page, told: true, ground: |c, sheet, x, y, width, foot, opens| paper_ground(c, sheet, x, y, width, foot), deeper: 9.0 }
 }
 
 // Titles at the left, texts beside them.

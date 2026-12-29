@@ -25,7 +25,7 @@ pub fn draw(c, sheet) {
     let before = c.mark();
     let block = attributes::draw(c, sheet, form, top);
     // What needs little room stands beside the attributes, equally tall on both sides.
-    let sides = [fighting(c, form), derived(c, form)];
+    let sides = [fighting(c, sheet.own), derived(c, form)];
     let tall = natural(sides[0]).max(natural(sides[1]));
     let foot = top + 6.0 + tall;
     column(c, sheet.themes.panel, sides[0], place.left, top + 6.0, tall);
@@ -283,12 +283,25 @@ fn natural(rows) {
 }
 
 // Combat and movement.
-fn fighting(c, form) {
+fn fighting(c, own) {
+    let form = own.form;
     let short = |value| value.replace(" + ", "+");
     let rows = [row("cells", [(c.tr("Initiative"), short(form.initiative))], 36.0)];
     rows[0].title = Some(c.tr("Combat"));
     if let Some(astral) = words::shown(form, "astral_initiative") {
         rows.push(row("cells", [(c.tr("Astral Initiative"), short(astral))], 29.0));
+    }
+    // In AR it is the one above.
+    let online = [];
+    if let Some(matrix) = words::part(own, "matrix") {
+        for (id, title) in [("cold-sim", c.tr("Cold-sim")), ("hot-sim", c.tr("Hot-sim"))] {
+            if let Some(way) = matrix.ways.iter().find(|way| way.id == id) {
+                online.push((title, short(way.initiative)));
+            }
+        }
+    }
+    if !online.is_empty() {
+        rows.push(row("cells", online, 29.0));
     }
     let more = [(c.tr("Armor"), form.armor)];
     more.extend(form.combat_values.iter().map(|v| (v.label, v.value)));

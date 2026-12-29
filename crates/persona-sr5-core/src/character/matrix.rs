@@ -1,5 +1,6 @@
 use std::collections::BTreeSet;
 
+use super::network::matrix_monitor;
 use super::*;
 use crate::rules::Gear;
 
@@ -16,6 +17,13 @@ pub struct MatrixPersona<'a> {
 }
 
 impl<'a> MatrixPersona<'a> {
+    /// The boxes of its device; `None` for a living persona, whose Matrix damage is Stun damage
+    /// (Core p.228-229, GRW p.225-226).
+    pub fn monitor(&self) -> Option<i32> {
+        let rating = self.device_rating.into();
+        self.device.as_ref().map(|_| matrix_monitor(rating))
+    }
+
     /// With what the programs add.
     pub fn attribute(&self, rules: &'a Rules, attribute: MatrixAttribute) -> Option<Value<'a>> {
         let value = self.values[attribute as usize]?;
