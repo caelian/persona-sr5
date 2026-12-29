@@ -195,8 +195,9 @@ fn dice_pool_applies_effects() {
     let perception = PoolTarget::Skill(SkillRef::Id("skill/perception".into()));
     effects(&mut rules, "quality/low-light-vision").push(dice(perception, 1, None));
     let kyra = Character::from_toml(PRIORITY).unwrap();
-    let pool = |skill, detail| {
-        kyra.dice_pool(&rules, skill, detail)
+    let pool = |skill, detail: Option<&str>| {
+        let detail = detail.map(Picked::listed);
+        kyra.dice_pool(&rules, skill, detail.as_ref())
             .map(|p| (p.base(), p.modifier(), conditional(&p)))
     };
     let darkness = vec![("in-darkness".to_owned(), 3)];
@@ -206,7 +207,7 @@ fn dice_pool_applies_effects() {
     assert_eq!(pool("skill/gymnastics", None), Some((8, 1, vec![])));
     assert_eq!(pool("skill/archery", None), Some((5, 1, vec![])));
     assert_eq!(
-        pool("skill/exotic-ranged-weapon", Some("Grapple gun")),
+        pool("skill/exotic-ranged-weapon", Some("weapon/grapple-gun")),
         Some((7, 1, vec![]))
     );
     assert_eq!(pool("skill/exotic-ranged-weapon", Some("Bow")), None);
@@ -571,13 +572,16 @@ fn chosen_skill_qualities() {
     assert_eq!(above(&c), ["knowledge `Japanese`: above 6"]);
     let grapple = quality(
         "quality/aptitude",
-        "skill = \"skill/exotic-ranged-weapon\"\ndetail = \"Grapple gun\"",
+        "skill = \"skill/exotic-ranged-weapon\"\ndetail = \"weapon/grapple-gun\"",
     );
     let c = with(&[], &grapple);
     assert_eq!(c.check(&rules).texts(), Vec::<String>::new());
-    let exotic = |detail| SkillKey::Active("skill/exotic-ranged-weapon", Some(detail));
-    assert_eq!(c.skill_max(&rules, exotic("Grapple gun")), 7);
-    assert_eq!(c.skill_max(&rules, exotic("Net gun")), 6);
+    let max = |detail: Picked| {
+        let key = SkillKey::Active("skill/exotic-ranged-weapon", Some(&detail));
+        c.skill_max(&rules, key)
+    };
+    assert_eq!(max(Picked::listed("weapon/grapple-gun")), 7);
+    assert_eq!(max(Picked::custom("Grapple gun")), 6);
 
     // Loss of Confidence: -2 dice on the named skill, rated 4 or more.
     let plain = with(&[], "");
@@ -639,7 +643,7 @@ fn chosen_skill_qualities() {
         (
             quality(
                 "quality/aptitude",
-                "skill = \"skill/pistols\"\ndetail = \"Hold-outs\"",
+                "skill = \"skill/pistols\"\ndetail = { custom = \"Hold-outs\" }",
             ),
             "takes no detail",
         ),
@@ -1029,7 +1033,7 @@ fn mentor_adept_powers() {
     for (mentor, powers) in [
         (
             "mentor/dog",
-            r#"{ id = "adept-power/improved-sense", detail = "smell", mentor = true }, { id = "adept-power/improved-sense", detail = "hearing", mentor = true }"#,
+            r#"{ id = "adept-power/improved-sense", detail = { custom = "smell" }, mentor = true }, { id = "adept-power/improved-sense", detail = { custom = "hearing" }, mentor = true }"#,
         ),
         (
             "mentor/raven",
@@ -1123,7 +1127,7 @@ fn mentor_adept_powers() {
         (
             "magic-type/adept",
             "mentor/dog",
-            r#"{ id = "adept-power/improved-sense", detail = "smell", mentor = true }, { id = "adept-power/improved-sense", detail = "smell", mentor = true }"#,
+            r#"{ id = "adept-power/improved-sense", detail = { custom = "smell" }, mentor = true }, { id = "adept-power/improved-sense", detail = { custom = "smell" }, mentor = true }"#,
             "listed twice",
         ),
         // Bought once: nothing to stack.
@@ -1943,27 +1947,22 @@ fn improved_sense_adds_what_the_chosen_sense_gives() {
     let rules = rules();
     let with = |detail: &str| {
         Character::from_toml(&format!(
-            "{BRICK}\n[magic]\ntype = \"magic-type/adept\"\n\n[[magic.power]]\nid = \"adept-power/improved-sense\"\ndetail = \"{detail}\"\n"
+            "{BRICK}\n[magic]\ntype = \"magic-type/adept\"\n\n[[magic.power]]\nid = \"adept-power/improved-sense\"\ndetail = {detail}\n"
         ))
         .unwrap()
     };
     let bonus = |detail: &str, skill: &str| {
         let dice = |c: &Character| skill_dice(c, &rules, skill).total();
-        dice(&with(detail)) - dice(&with("Taste"))
+        dice(&with(detail)) - dice(&with("{ custom = \"Taste\" }"))
     };
-    assert_eq!(bonus("direction-sense", "skill/navigation"), 2);
-    assert_eq!(bonus("improved-tactile", "skill/navigation"), 0);
-    let touch = with("improved-tactile");
+    assert_eq!(bonus("\"direction-sense\"", "skill/navigation"), 2);
+    let own = "{ custom = \"Direction Sense\" }";
+    assert_eq!(bonus(own, "skill/navigation"), 0);
+    assert_eq!(bonus("\"improved-tactile\"", "skill/navigation"), 0);
+    let touch = with("\"improved-tactile\"");
     let dice = conditional(&skill_dice(&touch, &rules, "skill/perception"));
     let by_touch = ("condition/noticing-by-touch".to_owned(), 2);
     assert!(dice.contains(&by_touch), "{dice:?}");
-
-    let power = touch.magic.as_ref().unwrap().powers[0]
-        .power(&rules)
-        .unwrap();
-    let id = |typed| crate::names::power_detail(&rules, power, typed);
-    assert_eq!(id("direction sense"), "direction-sense");
-    assert_eq!(id("Taste"), "Taste");
 }
 
 #[test]

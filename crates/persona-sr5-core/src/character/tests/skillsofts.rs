@@ -51,7 +51,13 @@ fn problems(c: &Character, rules: &Rules) -> Vec<String> {
 #[test]
 fn the_skilljack_limits_what_runs() {
     let rules = rules();
-    let soft = |rating| pick("software/linguasoft", rating, "detail = \"Or'zet\"");
+    let soft = |rating| {
+        pick(
+            "software/linguasoft",
+            rating,
+            "detail = \"knowledge-skill/orzet\"",
+        )
+    };
     // Nothing to run it yet.
     let mut c = with(&rules, vec![soft(2)]);
     assert!(c.gear[0].stowed);
@@ -184,15 +190,16 @@ fn activesofts_replace_skills_with_skillwires() {
 fn exotic_activesofts_are_listed_with_their_detail() {
     let rules = rules();
     let mut whip = activesoft("skill/exotic-melee-weapon", 2);
-    whip.detail = Some("Whip".into());
+    let detail = Picked::listed("weapon/monofilament-whip");
+    whip.detail = Some(detail.clone());
     let c = wired(&rules, vec![whip]);
     let skill = rules
         .skills
         .iter()
         .find(|s| s.id == "skill/exotic-melee-weapon");
     let details = c.skill_details(&rules, skill.unwrap());
-    assert_eq!(details, [Some("Whip".to_owned())]);
-    let pool = c.dice_pool(&rules, "skill/exotic-melee-weapon", Some("Whip"));
+    assert_eq!(details, [Some(detail.clone())]);
+    let pool = c.dice_pool(&rules, "skill/exotic-melee-weapon", Some(&detail));
     assert_eq!(pool.unwrap().skillsoft(), Some(2));
     assert_eq!(soft_used(&c, &rules, "skill/exotic-melee-weapon"), None);
 }
@@ -242,9 +249,17 @@ fn knowledge_pools_use_the_attribute_of_the_kind() {
         &rules,
         vec![
             pick("cyber/skilljack", 4, ""),
-            pick("software/linguasoft", 2, "detail = \"Or'zet\""),
-            pick("software/knowsoft", 3, "detail = \"Law\""),
-            pick("software/knowsoft", 1, "detail = \"My own street\""),
+            pick(
+                "software/linguasoft",
+                2,
+                "detail = \"knowledge-skill/orzet\"",
+            ),
+            pick("software/knowsoft", 3, "detail = \"knowledge-skill/law\""),
+            pick(
+                "software/knowsoft",
+                1,
+                "detail = { custom = \"My own street\" }",
+            ),
         ],
     );
     c.attributes.insert(Attribute::Logic, 5);

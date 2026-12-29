@@ -64,6 +64,7 @@ mod choices;
 mod contacts;
 mod creation;
 mod creation_choices;
+mod details;
 mod drake;
 mod drugs;
 mod gear;

@@ -168,11 +168,11 @@ impl Character {
     }
 
     /// Group ratings count for members that are not listed.
-    pub fn skill_rating(&self, rules: &Rules, id: &str, detail: Option<&str>) -> u8 {
+    pub fn skill_rating(&self, rules: &Rules, id: &str, detail: Option<&Picked>) -> u8 {
         if let Some(pick) = self
             .skills
             .iter()
-            .find(|p| p.id == id && p.detail.as_deref() == detail)
+            .find(|p| p.id == id && p.detail.as_ref() == detail)
         {
             return pick.rating;
         }
@@ -186,7 +186,7 @@ impl Character {
 
     /// What the character has the skill for, `None` where it needs no detail; learned or by
     /// an activesoft.
-    pub fn skill_details(&self, rules: &Rules, skill: &Skill) -> Vec<Option<String>> {
+    pub fn skill_details(&self, rules: &Rules, skill: &Skill) -> Vec<Option<Picked>> {
         let picked = self.skills.iter().filter(|p| p.id == skill.id);
         let picked = picked.map(|p| &p.detail);
         let softs = self.activesofts(rules).into_iter();

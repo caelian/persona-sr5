@@ -73,7 +73,9 @@ pub(super) fn identities(rules: &Rules, character: &Character) -> Vec<Identity> 
                 .flatten()
                 .collect::<Vec<_>>()
                 .join(": "),
-            name: pick.detail.clone().unwrap_or_default(),
+            name: pick.detail.as_ref().map_or(String::new(), |d| {
+                detail_name(rules, ("qualities", sinner), d)
+            }),
             rating: None,
             licenses: Vec::new(),
         }
@@ -160,10 +162,10 @@ mod tests {
     #[test]
     fn identities_have_their_licenses() {
         let (rules, mut character) = with_gear(
-            r#"gear = [{ id = "identity/fake-sin", rating = 4, detail = "Jane Doe", with = [
-                { id = "identity/fake-license", rating = 3, detail = "Possession of firearms" }] }]"#,
+            r#"gear = [{ id = "identity/fake-sin", rating = 4, detail = { custom = "Jane Doe" }, with = [
+                { id = "identity/fake-license", rating = 3, detail = "firearms" }] }]"#,
         );
-        let sinner = "id = \"quality/sinner-layered\"\ndetail = \"UCAS\"\nparts.sin = \"criminal\"";
+        let sinner = "id = \"quality/sinner-layered\"\ndetail = { custom = \"UCAS\" }\nparts.sin = \"criminal\"";
         character.qualities = vec![toml::from_str(sinner).unwrap()];
         let [real, fake] = &identities(&rules, &character)[..] else {
             panic!("not two")

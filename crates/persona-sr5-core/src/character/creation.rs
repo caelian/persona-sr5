@@ -217,7 +217,7 @@ impl Character {
             }
         }
         for pick in &self.skills {
-            let max = self.skill_max(rules, SkillKey::Active(&pick.id, pick.detail.as_deref()));
+            let max = self.skill_max(rules, SkillKey::Active(&pick.id, pick.detail.as_ref()));
             if pick.rating > max {
                 errors.add(
                     Area::Skills,

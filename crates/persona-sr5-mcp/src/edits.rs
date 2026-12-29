@@ -9,7 +9,7 @@ use persona_sr5_core::character::{
     Career, Character, ComplexFormPick, Contact, Creation, CreationMethod, DrugPhase, Formula,
     GearPick, Grip, InPlay, Initiation, KnowledgeKind, Level, Loaded, MENTOR_SPIRIT, MagicalGroup,
     MentorSide, Picked, PowerPick, Priority, QualityPick, RitualPick, Side, SkillPick, SpritePick,
-    Stricture, WeaponModification, is_way,
+    Stricture, WeaponModification, is_way, unknown_detail,
 };
 use persona_sr5_core::edit::{self, gear, qualities};
 use persona_sr5_core::names::listed_specialization;
@@ -252,8 +252,9 @@ pub enum Edit {
     /// Rating 0 without a specialization removes the skill.
     SetSkill {
         id: String,
-        /// What a "(specific)" skill is for, e.g. the exotic weapon.
-        detail: Option<String>,
+        /// What a "(specific)" skill is for, e.g. the id of the exotic weapon, or of the quality
+        /// that is a natural one.
+        detail: Option<Picked>,
         rating: Option<u8>,
         /// How many of the ranks points pay for.
         points: Option<u8>,
@@ -529,7 +530,7 @@ pub enum Edit {
     /// the character's exotic skill an exotic weapon is used with.
     NameGear {
         place: gear::Place,
-        detail: String,
+        detail: Picked,
     },
     /// Gives a weapon the Special Modifications the quality of that name allows, in place of
     /// those it has: `damage` takes 2 points, each other one 1; repeated ones add up.
@@ -715,6 +716,15 @@ fn known(rules: &Rules, category: &str, id: &str) -> Result<(), String> {
     let text = rules.text(category, id);
     text.map(|_| ())
         .ok_or_else(|| format!("no `{id}` in {category}"))
+}
+
+/// Refuses the detail that is `unknown`.
+fn is_listed(unknown: Option<&str>) -> Result<(), String> {
+    unknown.map_or(Ok(()), |id| {
+        Err(format!(
+            "no detail `{id}` to choose there: own text is `{{ \"custom\": \"...\" }}`"
+        ))
+    })
 }
 
 fn within(what: &str, value: u8, range: RangeInclusive<u8>) -> Result<(), String> {
@@ -1133,6 +1143,7 @@ fn make(
             magic::of(c)?;
             let power = pick.power(rules);
             let power = power.ok_or_else(|| format!("no `{}` in adept-powers", pick.id))?;
+            is_listed(pick.unknown_detail(rules))?;
             let per_level = power.per_level.is_some();
             let listed = c.magic.iter().flat_map(|m| &m.powers).count();
             edit::add_power(rules, c, pick.clone(), per_level);
@@ -1157,6 +1168,7 @@ fn make(
                 return Err("the item holds no power".into());
             }
             known(rules, "adept-powers", &power.id)?;
+            is_listed(power.unknown_detail(rules))?;
             gear::edit_at(c, place, |p| gear::set_power(rules, p, power.clone()));
         }
         Edit::SetGearRating { place, rating, .. } => {
@@ -1323,10 +1335,11 @@ fn make(
             } else if !pick.names_detail(rules) {
                 return Err("the item takes no detail".into());
             }
-            if detail.trim().is_empty() {
+            if detail.stored().trim().is_empty() {
                 return Err("the detail is empty".into());
             }
             gear::edit_at(c, place, |p| p.detail = Some(detail.clone()));
+            is_listed(gear_at(c, place)?.unknown_detail(rules))?;
         }
         Edit::ModifyWeapon {
             place,
@@ -1400,12 +1413,13 @@ fn set_skill(rules: &Rules, c: &mut Character, edit: &Edit) -> Result<(), String
     };
     let skill = rules.skills.iter().find(|s| s.id == *id);
     let skill = skill.ok_or_else(|| format!("no `{id}` in skills"))?;
-    let detail = detail.as_deref();
+    let detail = detail.as_ref();
     match (skill.specific, detail) {
         (true, None) => return Err(format!("skill `{id}` needs a detail")),
         (false, Some(_)) => return Err(format!("skill `{id}` takes no detail")),
         _ => {}
     }
+    is_listed(unknown_detail(&rules.exotic_uses(id), detail))?;
     let mut ids = specializations.iter().flatten();
     if let Some(id) = ids.find(|id| !skill.specializations.contains(id)) {
         return Err(format!("no specialization `{id}` in skill `{}`", skill.id));
@@ -1432,7 +1446,7 @@ fn set_skill(rules: &Rules, c: &mut Character, edit: &Edit) -> Result<(), String
     }
     if let Some(points) = *specialization_points {
         let mut picks = c.skills.iter();
-        let pick = picks.find(|p| p.id == *id && p.detail.as_deref() == detail);
+        let pick = picks.find(|p| p.id == *id && p.detail.as_ref() == detail);
         let count = pick.map_or(0, SkillPick::specialization_count);
         within("specialization points", points, 0..=count as u8)?;
         edit::edit_skill(rules, c, id, detail, floor, |p| {
@@ -1524,6 +1538,7 @@ fn plain_quality<'a>(rules: &'a Rules, pick: &QualityPick) -> Result<&'a Quality
     let id = &pick.id;
     let quality = rules.qualities.iter().find(|q| q.id == *id);
     let quality = quality.ok_or_else(|| format!("no `{id}` in qualities"))?;
+    is_listed(pick.unknown_detail(rules))?;
     let own_edit = if is_way(rules, pick) {
         Some("set-way")
     } else if quality.mentor.is_some() {
@@ -1557,6 +1572,7 @@ fn buy_gear(
 ) -> Result<(), String> {
     let gear = pick.gear(rules);
     let gear = gear.ok_or_else(|| format!("no `{}` in gear", pick.id))?;
+    is_listed(pick.unknown_detail(rules))?;
     if pick.side.is_none() && gear.limb.is_some_and(|l| l.place.is_sided()) {
         return Err(format!("gear `{}` needs a side", pick.id));
     }

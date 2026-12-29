@@ -368,7 +368,7 @@ pub struct PowerPick {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub element: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub detail: Option<String>,
+    pub detail: Option<Picked>,
     /// Free from the mentor's adept advantage or the tradition: costs no Power Points, stacks
     /// with bought levels (ruling Q8).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
@@ -457,7 +457,7 @@ pub struct SkillPick {
     pub id: String,
     /// What a "(specific)" skill applies to, e.g. the exotic weapon.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub detail: Option<String>,
+    pub detail: Option<Picked>,
     pub rating: u8,
     #[serde(default, skip_serializing_if = "is_zero")]
     pub points: u8,
@@ -624,7 +624,7 @@ pub struct GearPick {
     /// E.g. the name on a fake SIN, or the weapon of an exotic skill. Of an exotic weapon the
     /// detail of the skill it is used with; absent = the skill called like the weapon.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub detail: Option<String>,
+    pub detail: Option<Picked>,
     /// The spells a focus is made for.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub spells: Option<SpellCategory>,
@@ -922,11 +922,10 @@ pub struct QualityPick {
         skip_serializing_if = "BTreeMap::is_empty"
     )]
     pub drake_powers: BTreeMap<String, u8>,
-    /// Free text for picks the data does not type yet, e.g. an allergen; for an addiction
-    /// the id of the drug, BTL or other addictive item, or of an entry in `addictions`, or
-    /// free text for anything else.
+    /// What the data does not type yet, e.g. an allergen; for an addiction the id of the drug,
+    /// BTL or other addictive item, or of an entry in `addictions`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub detail: Option<String>,
+    pub detail: Option<Picked>,
     /// Of Ambidextrous with a second pair of arms: which hand becomes another main hand.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub hand: Option<Side>,
@@ -958,7 +957,7 @@ pub enum MentorSide {
 /// An active skill with its exotic detail, or a knowledge or language skill by name.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum SkillKey<'a> {
-    Active(&'a str, Option<&'a str>),
+    Active(&'a str, Option<&'a Picked>),
     Knowledge(&'a Picked),
 }
 
@@ -966,7 +965,7 @@ impl QualityPick {
     /// The skill the pick names, if any.
     pub fn skill_key(&self) -> Option<SkillKey<'_>> {
         match (&self.skill, &self.knowledge) {
-            (Some(id), _) => Some(SkillKey::Active(id, self.detail.as_deref())),
+            (Some(id), _) => Some(SkillKey::Active(id, self.detail.as_ref())),
             (None, Some(name)) => Some(SkillKey::Knowledge(name)),
             (None, None) => None,
         }
@@ -976,7 +975,13 @@ impl QualityPick {
 impl SkillPick {
     pub(super) fn label(&self) -> String {
         match &self.detail {
-            Some(detail) => tr!("skill `{id}` ({detail})", id = self.id, detail),
+            Some(detail) => {
+                tr!(
+                    "skill `{id}` ({detail})",
+                    id = self.id,
+                    detail = detail.stored()
+                )
+            }
             None => tr!("skill `{id}`", id = self.id),
         }
     }

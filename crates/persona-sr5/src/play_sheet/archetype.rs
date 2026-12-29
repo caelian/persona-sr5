@@ -53,7 +53,7 @@ pub(super) fn archetype(rules: &Rules, character: &Character) -> &'static str {
             let details = character.skill_details(rules, s).into_iter();
             details.map(move |detail| (s, detail))
         });
-        let ratings = details.map(|(s, d)| character.skill_rating(rules, &s.id, d.as_deref()));
+        let ratings = details.map(|(s, d)| character.skill_rating(rules, &s.id, d.as_ref()));
         ratings.map(usize::from).sum()
     };
     let named = |ids: &[&str]| ratings(&|s| ids.contains(&&*s.id));

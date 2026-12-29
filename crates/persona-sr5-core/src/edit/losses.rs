@@ -95,6 +95,7 @@ pub(crate) fn found_losses(rules: &Rules, before: &Character, after: &Character)
                 lost.push(tr!("{quality}: magician advantage", quality).into());
             }
             if let Some(detail) = old.detail.as_ref().filter(|_| new.detail.is_none()) {
+                let detail = detail_name(rules, ("qualities", &old.id), detail);
                 lost.push(format!("{quality}: {detail}").into());
             }
         }

@@ -67,7 +67,7 @@ fn karma_priority_fixture() {
     );
 
     let addicted = PRIORITY.replace(
-        "id = \"quality/allergy\"\ndetail = \"Pollen\"\n\n[quality.parts]\nprevalence = \"common\"\nseverity = \"mild\"",
+        "id = \"quality/allergy\"\n\n[quality.parts]\nprevalence = \"common\"\nseverity = \"mild\"\n\n[quality.detail]\ncustom = \"Pollen\"",
         "id = \"quality/addiction\"\nparts = { severity = \"burnout\" }",
     );
     let addicted = Character::from_toml(&addicted).unwrap();

@@ -54,7 +54,7 @@ pub(super) fn knowledge(rules: &Rules, character: &Character, cx: &mut Context<P
     }
     for soft in softs {
         let skill = soft.skill.as_ref();
-        let name = skill.map(|id| skill_label(rules, id, &soft.detail));
+        let name = skill.map(|id| skill_label(rules, id, soft.detail.as_ref()));
         let name = name.or(gear_detail(rules, soft)).unwrap_or_default();
         let gear = display_name(rules, "gear", &soft.id);
         // Centered like the ratings between the buttons above.

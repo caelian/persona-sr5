@@ -3,7 +3,7 @@ use std::net::TcpStream;
 use std::sync::MutexGuard;
 
 use persona_sr5_core::character::{
-    CreationMethod, KnowledgeKind, Level, LifestylePick, Profile, SkillPick,
+    CreationMethod, KnowledgeKind, Level, LifestylePick, Picked, Profile, SkillPick,
 };
 use persona_sr5_core::profiles::Profiles;
 use rmcp::model::{CallToolRequestParams, CallToolResult};
@@ -359,14 +359,16 @@ fn edits_out_of_range_are_refused() {
 fn agents_choose_the_skill_of_an_exotic_weapon() {
     let server = started();
     let edits = json!([
-        { "edit": "set-skill", "id": "skill/exotic-melee-weapon", "detail": "Whip", "rating": 1 },
+        { "edit": "set-skill", "id": "skill/exotic-melee-weapon", "detail": "weapon/monofilament-whip", "rating": 1 },
         { "edit": "buy-gear", "pick": { "id": "weapon/monofilament-whip" } },
     ]);
     edit(&server, edits, false).unwrap();
-    let name = |detail: &str| json!([{ "edit": "name-gear", "place": [0], "detail": detail }]);
-    assert!(edit(&server, name("Lasso"), false).is_err());
-    edit(&server, name("Whip"), false).unwrap();
-    assert_eq!(only(&server.desk()).gear[0].detail.as_deref(), Some("Whip"));
+    let name = |detail: Value| json!([{ "edit": "name-gear", "place": [0], "detail": detail }]);
+    let lasso = json!({ "custom": "Lasso" });
+    assert!(edit(&server, name(lasso), false).is_err());
+    edit(&server, name(json!("weapon/monofilament-whip")), false).unwrap();
+    let named = only(&server.desk()).gear[0].detail.clone();
+    assert_eq!(named, Some(Picked::listed("weapon/monofilament-whip")));
 }
 
 #[test]
@@ -377,16 +379,16 @@ fn agents_modify_weapons_and_name_what_comes_with_a_quality() {
         { "edit": "add-quality", "pick": { "id": "quality/special-modifications", "rating": 1 } },
         { "edit": "add-quality", "pick": { "id": "quality/dead-sin" } },
         { "edit": "modify-weapon", "place": [0], "modifications": ["reach", "accuracy"] },
-        { "edit": "name-gear", "place": [1, 0], "detail": "Firearms" },
+        { "edit": "name-gear", "place": [1, 0], "detail": "firearms" },
     ]);
     edit(&server, edits, false).unwrap();
     let c = only(&server.desk());
     assert_eq!(c.gear[0].modifications.len(), 2);
-    assert_eq!(c.gear[1].with[0].detail.as_deref(), Some("Firearms"));
+    assert_eq!(c.gear[1].with[0].detail, Some(Picked::listed("firearms")));
     for bad in [
         json!({ "edit": "modify-weapon", "place": [0], "modifications": ["damage", "reach"] }),
         json!({ "edit": "modify-weapon", "place": [0], "modifications": ["ammunition"] }),
-        json!({ "edit": "name-gear", "place": [0], "detail": "Excalibur" }),
+        json!({ "edit": "name-gear", "place": [0], "detail": { "custom": "Excalibur" } }),
         json!({ "edit": "remove-gear", "place": [1] }),
     ] {
         assert!(edit(&server, json!([bad]), false).is_err(), "{bad}");
@@ -398,13 +400,13 @@ fn agents_modify_weapons_and_name_what_comes_with_a_quality() {
 #[test]
 fn skillsofts_run_on_a_skilljack() {
     let server = started();
-    let soft = |id: &str, rating: u8, key: &str, name: &str| json!({ "edit": "buy-gear", "pick": { "id": id, "rating": rating, key: name } });
+    let soft = |id: &str, rating: u8, key: &str, name: Value| json!({ "edit": "buy-gear", "pick": { "id": id, "rating": rating, key: name } });
     let edits = json!([
         { "edit": "buy-gear", "pick": { "id": "cyber/skilljack", "rating": 2 } },
         { "edit": "buy-gear", "pick": { "id": "cyber/skillwires", "rating": 2 } },
-        soft("software/activesoft", 2, "skill", "skill/pistols"),
-        soft("software/knowsoft", 2, "detail", "Law"),
-        soft("software/knowsoft", 2, "detail", "Clubs"),
+        soft("software/activesoft", 2, "skill", json!("skill/pistols")),
+        soft("software/knowsoft", 2, "detail", json!("knowledge-skill/law")),
+        soft("software/knowsoft", 2, "detail", json!({ "custom": "Clubs" })),
         { "edit": "switch-wifi", "place": [0], "on": false },
         { "edit": "switch-gear", "place": [4], "on": false },
     ]);
@@ -676,9 +678,9 @@ fn skills_and_gear() {
         { "edit": "set-knowledge", "name": { "custom": "Bars" }, "new-name": { "custom": "Clubs" } },
         { "edit": "set-knowledge", "name": "knowledge-skill/biology",
           "specializations": ["parazoology"], "custom-specializations": ["Whales"] },
-        { "edit": "buy-gear", "pick": { "id": "identity/fake-sin", "rating": 2, "detail": "Ann Smith" } },
+        { "edit": "buy-gear", "pick": { "id": "identity/fake-sin", "rating": 2, "detail": { "custom": "Ann Smith" } } },
         { "edit": "buy-gear", "into": [0],
-          "pick": { "id": "identity/fake-license", "rating": 2, "detail": "Pistol" } },
+          "pick": { "id": "identity/fake-license", "rating": 2, "detail": { "custom": "Pistol" } } },
         { "edit": "set-gear-rating", "place": [0], "rating": 3 },
         { "edit": "buy-gear", "pick": { "id": "cyber/obvious-full-arm", "side": "left" } },
         { "edit": "buy-gear", "into": [1], "pick": { "id": "cyber/limb-agility", "rating": 2 } },
@@ -957,7 +959,7 @@ fn absurd_documents_are_answered() {
     let letters = json!({
         "metatype": "A", "attributes": "A", "magic": "A", "skills": "A", "resources": "A",
     });
-    let gear = json!({ "id": "identity/fake-sin", "rating": 4, "quantity": 255, "detail": "x",
+    let gear = json!({ "id": "identity/fake-sin", "rating": 4, "quantity": 255, "detail": { "custom": "x" },
         "price": u32::MAX, "with": [{ "id": "identity/fake-license", "rating": 255, "quantity": 255 }] });
     let absurd = json!({
         "name": "", "metatype": "metatype/human",
@@ -1212,7 +1214,7 @@ fn edits_of_spells_forms_and_powers() {
 fn edits_of_qualities_and_drakes() {
     let server = started();
     let addiction = |detail: &str| {
-        json!({ "id": "quality/addiction", "detail": detail, "dependency": "physiological",
+        json!({ "id": "quality/addiction", "detail": { "custom": detail }, "dependency": "physiological",
             "parts": { "severity": "mild" } })
     };
     let pain = |rating: u8| json!({ "id": "quality/high-pain-tolerance", "rating": rating });
@@ -1247,7 +1249,7 @@ fn edits_of_qualities_and_drakes() {
     edit(&server, edits, false).unwrap();
     let c = only(&server.desk());
     assert_eq!(c.qualities[0].rating, Some(3));
-    assert_eq!(c.qualities[1].detail.as_deref(), Some("b"));
+    assert_eq!(c.qualities[1].detail, Some(Picked::custom("b")));
     let drake = c.qualities.last().unwrap();
     assert_eq!(drake.owed, 5);
     assert_eq!(json!(drake.drake_powers), json!({ "drake-power/fangs": 1 }));
@@ -1864,8 +1866,8 @@ fn items_are_read_with_rating_amount_and_parts() {
     let count = only(&server.desk()).gear.len();
     let gear = json!([
         { "edit": "buy-gear", "pick": { "id": "device/stealth-tags", "quantity": 2 } },
-        { "edit": "buy-gear", "pick": { "id": "identity/fake-sin", "rating": 2, "detail": "Jane Doe",
-            "with": [{ "id": "identity/fake-license", "rating": 1, "detail": "Pistols" }] } },
+        { "edit": "buy-gear", "pick": { "id": "identity/fake-sin", "rating": 2, "detail": { "custom": "Jane Doe" },
+            "with": [{ "id": "identity/fake-license", "rating": 1, "detail": { "custom": "Pistols" } }] } },
         { "edit": "buy-gear", "pick": { "id": "medical/stim-patch", "rating": 3 } },
         { "edit": "buy-gear", "pick": { "id": "device/erika-mcd-1" } },
     ]);
@@ -1886,4 +1888,27 @@ fn items_are_read_with_rating_amount_and_parts() {
     assert_eq!(items[2], value("Stim patch", json!(3), 1, true));
     let module = json!([{ "item": "Sim module with hot-sim", "rating": null }]);
     assert_eq!(items[3]["built-in"], module);
+}
+
+#[test]
+fn an_unknown_detail_is_refused_and_own_text_is_marked() {
+    let server = started();
+    let with = |detail: Value| {
+        [
+            json!({ "edit": "set-skill", "id": "skill/exotic-melee-weapon", "detail": detail,
+                "rating": 1 }),
+            json!({ "edit": "buy-gear", "pick": { "id": "identity/fake-sin", "rating": 1,
+                "detail": { "custom": "Ann" },
+                "with": [{ "id": "identity/fake-license", "rating": 1, "detail": detail }] } }),
+            json!({ "edit": "add-quality", "pick": { "id": "quality/allergy", "detail": detail,
+                "parts": { "prevalence": "common", "severity": "mild" } } }),
+        ]
+    };
+    for bad in with(json!("Falconry")) {
+        let error = edit(&server, json!([bad]), false).unwrap_err();
+        assert!(error.contains("no detail `Falconry`"), "{error}");
+    }
+    for good in with(json!({ "custom": "Falconry" })) {
+        edit(&server, json!([good]), false).unwrap();
+    }
 }

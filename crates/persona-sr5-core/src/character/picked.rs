@@ -105,13 +105,14 @@ impl Advance {
                 {
                     *name = Picked::custom(text.as_str());
                 }
+                self.update_details(rules);
             }
             Advance::Quality { before, after } => {
                 for pick in before.iter_mut().chain(after) {
                     pick.update_choices(rules);
                 }
             }
-            _ => {}
+            _ => self.update_details(rules),
         }
     }
 }
@@ -121,6 +122,7 @@ impl QualityPick {
         if let Some(knowledge) = &mut self.knowledge {
             update_knowledge(rules, knowledge);
         }
+        self.update_details(rules);
     }
 }
 
@@ -135,6 +137,7 @@ impl Character {
         for pick in &mut self.qualities {
             pick.update_choices(rules);
         }
+        self.update_details(rules);
         if let Some(career) = &mut self.career {
             career.created.update_choices(rules);
             let advances = career.log.iter_mut().filter_map(|e| e.advance.as_mut());

@@ -74,7 +74,7 @@ pub enum Advance {
     Skill {
         id: String,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        detail: Option<String>,
+        detail: Option<Picked>,
         rating: u8,
     },
     SkillGroup {
@@ -88,7 +88,7 @@ pub enum Advance {
     Specialization {
         skill: String,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        detail: Option<String>,
+        detail: Option<Picked>,
         name: Picked,
     },
     KnowledgeSpecialization {
@@ -434,8 +434,7 @@ impl Character {
             let picks = picks.filter(|p| p.id == skill.id && p.detail.is_some());
             let details: BTreeSet<_> = picks.map(|p| p.detail.as_ref()).collect();
             for detail in details.into_iter().chain([None]) {
-                let rating =
-                    |c: &Character| c.skill_rating(rules, &skill.id, detail.map(String::as_str));
+                let rating = |c: &Character| c.skill_rating(rules, &skill.id, detail);
                 let [created, from, to] = [&*career.created, before, self].map(rating);
                 let special = |c: &Character| -> Vec<Picked> {
                     let mut picks = c.skills.iter();
@@ -598,10 +597,9 @@ impl Character {
         let plain = rules.skills.iter().map(|s| (&s.id, None));
         let detailed = created.skills.iter().filter(|p| p.detail.is_some());
         for (id, detail) in plain.chain(detailed.map(|p| (&p.id, p.detail.as_ref()))) {
-            let [was, now] =
-                [&**created, self].map(|c| c.skill_rating(rules, id, detail.map(String::as_str)));
+            let [was, now] = [&**created, self].map(|c| c.skill_rating(rules, id, detail));
             if now < was {
-                let what = skill_label(rules, id, &detail.cloned());
+                let what = skill_label(rules, id, detail);
                 errors.add(Area::Skills, below(what, was));
             }
         }

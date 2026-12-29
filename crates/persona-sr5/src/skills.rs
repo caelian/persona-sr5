@@ -1,3 +1,4 @@
+use super::details::*;
 use super::*;
 
 const CATEGORIES: [SkillCategory; 7] = [
@@ -213,7 +214,7 @@ fn skill_list(
                 picks().next().is_some()
                     || details
                         .iter()
-                        .any(|d| is_trained(rules, character, id, d.as_deref()))
+                        .any(|d| is_trained(rules, character, id, d.as_ref()))
             };
             if !(available || picks().next().is_some())
                 || (view.trained_only && !trained() && !picked)
@@ -227,7 +228,7 @@ fn skill_list(
                 rows.push(skill_row(rules, character, skill, detail, view, cx));
             }
             if skill.specific && !view.trained_only {
-                rows.push(add_specific_row(rules, skill, view, cx));
+                rows.push(add_specific_row(rules, character, skill, view, cx));
             }
         }
         if rows.len() > title {
@@ -266,7 +267,7 @@ fn skill_list(
 /// A skill the character can roll, untrained ones included.
 pub(super) struct SkillPool<'a> {
     pub(super) skill: &'a Skill,
-    pub(super) detail: Option<String>,
+    pub(super) detail: Option<Picked>,
     pub(super) name: String,
     pub(super) pool: DicePool<'a>,
     pub(super) trained: bool,
@@ -279,12 +280,12 @@ pub(super) fn skill_pools<'a>(
     rules.skills.iter().flat_map(move |skill| {
         let details = character.skill_details(rules, skill).into_iter();
         details.filter_map(move |detail| {
-            let pool = character.dice_pool(rules, &skill.id, detail.as_deref())?;
+            let pool = character.dice_pool(rules, &skill.id, detail.as_ref())?;
             Some(SkillPool {
                 skill,
-                name: skill_label(rules, &skill.id, &detail),
+                name: skill_label(rules, &skill.id, detail.as_ref()),
                 pool,
-                trained: is_trained(rules, character, &skill.id, detail.as_deref()),
+                trained: is_trained(rules, character, &skill.id, detail.as_ref()),
                 detail,
             })
         })
@@ -296,7 +297,7 @@ pub(super) fn is_trained(
     rules: &Rules,
     character: &Character,
     id: &str,
-    detail: Option<&str>,
+    detail: Option<&Picked>,
 ) -> bool {
     let pool = || character.dice_pool(rules, id, detail);
     character.skill_rating(rules, id, detail) > 0 || pool().is_some_and(|p| p.skillsoft().is_some())
@@ -361,36 +362,31 @@ pub(super) fn abbreviation(attribute: Attribute) -> String {
 /// Adds a pick of an exotic "(specific)" skill.
 fn add_specific_row(
     rules: &Rules,
+    character: &Character,
     skill: &Skill,
     view: &SkillsView,
     cx: &mut Context<Persona>,
 ) -> AnyElement {
     let name = display_name(rules, "skills", &skill.id);
-    let title = SharedString::from(tr!("Add {name}", name));
     let id = skill.id.clone();
+    let uses = rules.exotic_uses(&id);
+    let mut options = detail_options(rules, character, ("skills", &id), &uses);
+    let had = character.skills.iter().filter(|p| p.id == id);
+    options.retain(|(_, of)| !had.clone().any(|p| p.detail == Some(Picked::listed(&**of))));
+    let set = {
+        let id = id.clone();
+        move |r: &Rules, c: &mut Character, detail: Picked| {
+            // An existing detail is reused, never listed twice.
+            edit_skill(r, c, &id, Some(&detail), 0, |p| p.rating = p.rating.max(1))
+        }
+    };
+    let items = detail_items(tr!("Add {name}", name), options, set);
+    let add = detail_button(format!("{id}-add"), tr!("Add…").into(), items, cx);
     table_row(format!("{id}-add"), skill.group.as_deref(), view, cx)
         .gap_2()
         .px_2()
         .child(name_cell(name, abbreviation(skill.attribute), true, cx))
-        .child(
-            Button::new(SharedString::from(format!("{id}-add")))
-                .label(tr!("Add…"))
-                .small()
-                .compact()
-                .on_click(cx.listener(move |_, _, window, cx| {
-                    let id = id.clone();
-                    ask_text(
-                        title.clone(),
-                        tr!("Add"),
-                        window,
-                        cx,
-                        move |r, c, detail| {
-                            // An existing detail is reused, never listed twice.
-                            edit_skill(r, c, &id, Some(&detail), 0, |p| p.rating = p.rating.max(1))
-                        },
-                    );
-                })),
-        )
+        .child(add)
         .into_any_element()
 }
 
@@ -399,13 +395,13 @@ fn skill_row(
     rules: &Rules,
     character: &Character,
     skill: &Skill,
-    detail: Option<String>,
+    detail: Option<Picked>,
     view: &SkillsView,
     cx: &mut Context<Persona>,
 ) -> AnyElement {
     let with_points = has_points(character);
     let id = &skill.id;
-    let range = skill_range(rules, character, skill, detail.as_deref());
+    let range = skill_range(rules, character, skill, detail.as_ref());
     let max = *range.end();
     let spec_name = |s: &String| specialization_name(rules, id, s);
     let free = character.free_skill_rating(rules, id);
@@ -421,16 +417,16 @@ fn skill_row(
         .skills
         .iter()
         .find(|p| &p.id == id && p.detail == detail);
-    let rating = character.skill_rating(rules, id, detail.as_deref());
+    let rating = character.skill_rating(rules, id, detail.as_ref());
     let rating = rating.max(floor);
     let specs = pick.map_or(0, SkillPick::specialization_count) as u8;
     let set = |f: fn(&mut SkillPick, u8)| {
         let (id, detail) = (id.clone(), detail.clone());
         move |r: &Rules, c: &mut Character, value: u8| {
-            edit_skill(r, c, &id, detail.as_deref(), floor, |p| f(p, value))
+            edit_skill(r, c, &id, detail.as_ref(), floor, |p| f(p, value))
         }
     };
-    let key = format!("{id}-{}", detail.as_deref().unwrap_or_default());
+    let key = format!("{id}-{}", detail.as_ref().map_or("", Picked::stored));
     let mut about = abbreviation(skill.attribute);
     if free > 0 {
         about += &tr!(" · free {free}", free);
@@ -438,20 +434,20 @@ fn skill_row(
     if group > 0 && rating == group {
         about += tr!(" · from group");
     }
-    let pool = character.dice_pool(rules, id, detail.as_deref());
+    let pool = character.dice_pool(rules, id, detail.as_ref());
     let soft = pool.as_ref().and_then(DicePool::skillsoft);
     if let Some(soft) = soft {
         about += &tr!(" · activesoft {soft}", soft);
     }
     let picked = skill.group.is_some() && skill.group == view.group;
     let name = name_cell(
-        skill_label(rules, id, &detail),
+        skill_label(rules, id, detail.as_ref()),
         about,
         rating == 0 && soft.is_none() && !picked,
         cx,
     );
     let dice = pool.map(|p| {
-        let title = skill_label(rules, id, &detail);
+        let title = skill_label(rules, id, detail.as_ref());
         Breakdown::pool(rules, title, &p).button(format!("{key}-dice"), cx)
     });
     let mut row = table_row(key.clone(), skill.group.as_deref(), view, cx)
@@ -488,7 +484,7 @@ fn skill_row(
             let (id, detail) = (id.clone(), detail.clone());
             move |r: &Rules, c: &mut Character, choice: Specialty| {
                 let several = c.career.is_some();
-                edit_skill(r, c, &id, detail.as_deref(), floor, |p| {
+                edit_skill(r, c, &id, detail.as_ref(), floor, |p| {
                     let lists = [&mut p.specializations, &mut p.custom_specializations];
                     choice.apply(lists, several)
                 })
@@ -685,7 +681,7 @@ pub(super) fn skill_options(
     rules: &Rules,
     character: &Character,
     fits: impl Fn(&Skill) -> bool,
-) -> Vec<(String, Option<String>)> {
+) -> Vec<(String, Option<Picked>)> {
     let mut options: Vec<_> = rules
         .skills
         .iter()
@@ -704,7 +700,7 @@ pub(super) fn skill_options(
             details.into_iter().map(|detail| (s.id.clone(), detail))
         })
         .collect();
-    options.sort_by_cached_key(|(id, detail)| sort_key(&skill_label(rules, id, detail)));
+    options.sort_by_cached_key(|(id, detail)| sort_key(&skill_label(rules, id, detail.as_ref())));
     options
 }
 

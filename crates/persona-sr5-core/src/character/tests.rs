@@ -112,7 +112,7 @@ specialization-points = 1
 
 [[skill]]
 id = "skill/exotic-ranged-weapon"
-detail = "Grapple gun"
+detail = "weapon/grapple-gun"
 rating = 1
 points = 1
 
@@ -174,11 +174,13 @@ loyalty = 2
 
 [[quality]]
 id = "quality/allergy"
-detail = "Pollen"
 
 [quality.parts]
 prevalence = "common"
 severity = "mild"
+
+[quality.detail]
+custom = "Pollen"
 
 [[quality]]
 id = "quality/exceptional-attribute"
@@ -193,7 +195,9 @@ id = "device/erika-elite"
 [[gear]]
 id = "identity/fake-sin"
 rating = 3
-detail = "Kira Moss"
+
+[gear.detail]
+custom = "Kira Moss"
 "#;
 
 const POINT_BUY: &str = r#"name = "Brick"
@@ -381,10 +385,15 @@ fn rule_choices_round_trip() {
 fn skill_rating_counts_groups() {
     let rules = rules();
     let character = Character::from_toml(PRIORITY).unwrap();
-    let rating = |id, detail| character.skill_rating(&rules, id, detail);
+    let rating = |id, detail: Option<&str>| {
+        character.skill_rating(&rules, id, detail.map(Picked::listed).as_ref())
+    };
     assert_eq!(rating("skill/pistols", None), 6);
     assert_eq!(rating("skill/gymnastics", None), 2);
-    assert_eq!(rating("skill/exotic-ranged-weapon", Some("Grapple gun")), 1);
+    assert_eq!(
+        rating("skill/exotic-ranged-weapon", Some("weapon/grapple-gun")),
+        1
+    );
     assert_eq!(rating("skill/exotic-ranged-weapon", Some("Bow")), 0);
     assert_eq!(rating("skill/hacking", None), 0);
 }

@@ -203,7 +203,7 @@ impl Character {
         &'a self,
         rules: &'a Rules,
         skill: &str,
-        detail: Option<&str>,
+        detail: Option<&Picked>,
     ) -> Option<DicePool<'a>> {
         let s = rules.skills.iter().find(|s| s.id == skill)?;
         self.skill_pool(rules, s, detail, s.attribute, None)
@@ -215,7 +215,7 @@ impl Character {
         &'a self,
         rules: &'a Rules,
         skill: &str,
-        detail: Option<&str>,
+        detail: Option<&Picked>,
         specializations: &[String],
     ) -> Option<DicePool<'a>> {
         let s = rules.skills.iter().find(|s| s.id == skill)?;
@@ -229,7 +229,7 @@ impl Character {
         &'a self,
         rules: &'a Rules,
         skill: &str,
-        detail: Option<&str>,
+        detail: Option<&Picked>,
         specializations: &[String],
     ) -> Option<DicePool<'a>> {
         let s = rules.skills.iter().find(|s| s.id == skill)?;
@@ -361,7 +361,7 @@ impl Character {
         &'a self,
         rules: &'a Rules,
         s: &'a Skill,
-        detail: Option<&str>,
+        detail: Option<&Picked>,
         attribute: Attribute,
         against: Option<Against>,
     ) -> Option<DicePool<'a>> {
@@ -426,7 +426,7 @@ impl Character {
         };
         let mut learned = learned.map(|base| self.pool(rules, base, scope));
         let mut picks = self.skills.iter();
-        let pick = picks.find(|p| p.id == s.id && p.detail.as_deref() == detail && p.rating > 0);
+        let pick = picks.find(|p| p.id == s.id && p.detail.as_ref() == detail && p.rating > 0);
         let special = pick.map_or_else(Vec::new, |p| specialized(p, against));
         let source = Source::entry("skills", &s.id);
         if let Some(pool) = &mut learned {
@@ -505,8 +505,8 @@ impl Character {
         rules: &'a Rules,
         soft: &'a GearPick,
     ) -> Option<DicePool<'a>> {
-        let name = rules.knowledge_meant(soft.detail.as_deref()?);
-        let own = self.knowledge.iter().find(|k| k.name == name);
+        let name = soft.detail.as_ref()?;
+        let own = self.knowledge.iter().find(|k| k.name == *name);
         let kind = match soft.gear(rules)?.choice? {
             GearChoice::Language => KnowledgeKind::Language,
             GearChoice::Knowledge => {
@@ -516,7 +516,7 @@ impl Character {
             _ => return None,
         };
         let rating = (BasePart::Skillsoft, soft.rating.unwrap_or(0).into());
-        Some(self.knowledge_dice(rules, &name, kind, rating))
+        Some(self.knowledge_dice(rules, name, kind, rating))
     }
 
     fn knowledge_dice<'a>(
@@ -1534,11 +1534,11 @@ impl<'a> Source<'a> {
         match self {
             Source::Granted { .. } => None,
             Source::Gear { pick: p, .. } => {
-                Some(SkillKey::Active(p.skill.as_deref()?, p.detail.as_deref()))
+                Some(SkillKey::Active(p.skill.as_deref()?, p.detail.as_ref()))
             }
             Source::Quality(p) | Source::Mentor(p) => p.skill_key(),
             Source::Power(ActivePower { pick: p, .. }) => {
-                Some(SkillKey::Active(p.skill.as_deref()?, p.detail.as_deref()))
+                Some(SkillKey::Active(p.skill.as_deref()?, p.detail.as_ref()))
             }
         }
     }
@@ -1613,10 +1613,10 @@ fn amount(by: &Amount, source: Source) -> i32 {
     match source {
         Source::Quality(p) | Source::Mentor(p) => by.at(p.rating, &p.parts),
         Source::Power(p) => {
-            let detail = p.pick.detail.iter();
+            let detail = p.pick.detail.iter().filter_map(Picked::id);
             by.at(
                 p.level,
-                &detail.map(|d| ("detail".into(), d.clone())).collect(),
+                &detail.map(|d| ("detail".into(), d.into())).collect(),
             )
         }
         Source::Gear { pick: p, .. } => by.at(p.rating, &NO_PARTS),

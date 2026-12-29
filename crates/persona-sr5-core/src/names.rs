@@ -8,8 +8,8 @@ use crate::character::{
 };
 use crate::language::filled;
 use crate::rules::{
-    AdeptPower, Attribute, Book, GearChoice, Limit, MatrixAttribute, QualityKind, RAW, Rules,
-    Sense, SkillCategory, SpellAttack, SpellCategory, Test,
+    Attribute, Book, Limit, MatrixAttribute, QualityKind, RAW, Rules, Sense, SkillCategory,
+    SpellAttack, SpellCategory, Test,
 };
 use crate::tr;
 
@@ -94,29 +94,45 @@ pub fn counted(count: u16, one: &str, many: &str) -> String {
 }
 
 /// A skill's name, with the exotic skill's detail.
-pub fn skill_label(rules: &Rules, id: &str, detail: &Option<String>) -> String {
+pub fn skill_label(rules: &Rules, id: &str, detail: Option<&Picked>) -> String {
     let name = display_name(rules, "skills", id);
     match detail {
-        // An exotic skill is mostly for a weapon.
-        Some(d) => format!("{name} ({})", display_name(rules, "gear", d)),
+        Some(d) => format!("{name} ({})", detail_name(rules, ("skills", id), d)),
         None => name,
     }
 }
 
+/// The name of a detail of the entry `of`, by category and id: one of its own choices or an entry
+/// of another list, else the player's own text.
+pub fn detail_name(rules: &Rules, of: (&str, &str), detail: &Picked) -> String {
+    let Picked::Listed(id) = detail else {
+        return detail.stored().to_owned();
+    };
+    match detail_list(rules, id) {
+        Some(list) => display_name(rules, list, id),
+        None => choice_name(rules, of.0, of.1, id),
+    }
+}
+
+/// The category a listed detail is an entry of; `None` for a choice of the entry that has it.
+pub fn detail_list(rules: &Rules, id: &str) -> Option<&'static str> {
+    let mut lists = DETAIL_LISTS.into_iter();
+    lists.find(|list| rules.text(list, id).is_some())
+}
+
+/// The categories whose entries can be a detail.
+pub(crate) const DETAIL_LISTS: [&str; 5] = [
+    "gear",
+    "qualities",
+    "knowledge-skills",
+    "spells",
+    "addictions",
+];
+
 /// What the item is for or called, where the player says so.
 pub fn gear_detail(rules: &Rules, pick: &GearPick) -> Option<String> {
-    let detail = pick.detail.as_deref()?;
-    Some(match pick.gear(rules).and_then(|g| g.choice) {
-        Some(GearChoice::Knowledge | GearChoice::Language) => {
-            display_name(rules, "knowledge-skills", detail)
-        }
-        Some(GearChoice::Spell(_)) => display_name(rules, "spells", detail),
-        _ => {
-            // Agents may give the id of a usual one, as the data lists those.
-            let usual = rules.part_named("gear", &pick.id, detail).unwrap_or(detail);
-            choice_name(rules, "gear", &pick.id, usual)
-        }
-    })
+    let detail = pick.detail.as_ref()?;
+    Some(detail_name(rules, ("gear", &pick.id), detail))
 }
 
 /// The name of a specialization listed for the knowledge skill: one of its own, or a usual
@@ -210,23 +226,14 @@ pub fn power_label(rules: &Rules, pick: &PowerPick) -> String {
         .or(pick
             .skill
             .as_deref()
-            .map(|s| skill_label(rules, s, &pick.detail)))
+            .map(|s| skill_label(rules, s, pick.detail.as_ref())))
         .or(pick.limit.map(|l| limit_name(l).to_owned()))
         .or(pick.element.as_deref().map(|e| name("elements", e)))
         .or(pick
             .detail
-            .as_deref()
-            .map(|d| choice_name(rules, "adept-powers", &pick.id, d)));
+            .as_ref()
+            .map(|d| detail_name(rules, ("adept-powers", &pick.id), d)));
     with_choice(name("adept-powers", &pick.id), &choice.unwrap_or_default())
-}
-
-/// The id of a detail the power offers under the name `typed`; any other is one itself.
-pub fn power_detail(rules: &Rules, power: &AdeptPower, typed: &str) -> String {
-    let mut details = power.details.iter();
-    let named = details.find(|d| {
-        choice_name(rules, "adept-powers", &power.id, d).to_lowercase() == typed.to_lowercase()
-    });
-    named.map_or(typed, |d| d).to_owned()
 }
 
 /// "Improved Ability (Pistols)", or the name alone without a choice. Book names like
@@ -290,7 +297,7 @@ pub fn entry_label(rules: &Rules, entry: &Entry) -> String {
             format!("{} {rating}", attribute_name(*attribute))
         }
         Advance::Skill { id, detail, rating } => {
-            format!("{} {rating}", skill_label(rules, id, detail))
+            format!("{} {rating}", skill_label(rules, id, detail.as_ref()))
         }
         Advance::SkillGroup { id, rating } => {
             format!("{} {rating}", display_name(rules, "skill-groups", id))
@@ -303,7 +310,10 @@ pub fn entry_label(rules: &Rules, entry: &Entry) -> String {
             skill,
             detail,
             name,
-        } => special(skill_label(rules, skill, detail), specialty(skill, name)),
+        } => special(
+            skill_label(rules, skill, detail.as_ref()),
+            specialty(skill, name),
+        ),
         Advance::KnowledgeSpecialization { knowledge, name } => {
             let name = specialty(knowledge.stored(), name);
             special(picked_name(rules, "knowledge-skills", knowledge), name)
@@ -840,10 +850,10 @@ pub fn source_label(rules: &Rules, source: Source) -> String {
             // One can have several addictions.
             match pick
                 .detail
-                .as_deref()
+                .as_ref()
                 .filter(|_| pick.depends(rules).is_some())
             {
-                Some(of) => with_choice(label, &habit_name(rules, of)),
+                Some(of) => with_choice(label, &detail_name(rules, ("qualities", &pick.id), of)),
                 None => label,
             }
         }
@@ -914,20 +924,18 @@ mod tests {
     use crate::language::Language;
 
     #[test]
-    fn what_is_stored_by_name_follows_the_language() {
+    fn listed_choices_follow_the_language() {
         let rules = Rules::load(concat!(env!("CARGO_MANIFEST_DIR"), "/../../data").as_ref());
         let rules = rules.unwrap();
-        let named = |id: &str, detail: &str| -> GearPick {
-            toml::from_str(&format!("id = \"{id}\"\ndetail = \"{detail}\"")).unwrap()
+        let named = |id: &str, detail: &Picked| {
+            let pick: GearPick = toml::from_str(&format!("id = \"{id}\"")).unwrap();
+            let detail = Some(detail.clone());
+            GearPick { detail, ..pick }
         };
         let in_both = |shown: &dyn Fn() -> String| Language::ALL.map(|l| l.during(shown));
-        for stored in ["Law", "law", "Jura"] {
-            let shown = in_both(&|| display_name(&rules, "knowledge-skills", stored));
-            assert_eq!(shown, ["Law", "Jura"]);
-            let soft = named("software/knowsoft", stored);
-            let shown = in_both(&|| gear_detail(&rules, &soft).unwrap());
-            assert_eq!(shown, ["Law", "Jura"]);
-        }
+        let detail = |pick: GearPick| in_both(&|| gear_detail(&rules, &pick).unwrap());
+        let soft = named("software/knowsoft", &Picked::listed("knowledge-skill/law"));
+        assert_eq!(detail(soft), ["Law", "Jura"]);
         let special = |skill: &str, id: &str| {
             let skill = format!("knowledge-skill/{skill}");
             in_both(&|| specialization_name(&rules, &skill, id))
@@ -935,16 +943,14 @@ mod tests {
         assert_eq!(special("law", "criminal"), ["Criminal", "Strafrecht"]);
         // From the skill that answers its "[Corporation]".
         assert_eq!(special("mr-johnsons", "aztechnology"), ["Aztechnology"; 2]);
-        let license = |detail| named("identity/fake-license", detail);
-        let shown = in_both(&|| gear_detail(&rules, &license("Concealed carry")).unwrap());
-        assert_eq!(shown, ["Concealed carry", "Verborgenes Tragen"]);
-        let by_id = in_both(&|| gear_detail(&rules, &license("concealed-carry")).unwrap());
-        assert_eq!(by_id, shown);
-        // The player's own stays.
-        let own = in_both(&|| gear_detail(&rules, &license("Falconry")).unwrap());
-        assert_eq!(own, ["Falconry"; 2]);
-        let whip = Some("Monofilament whip".into());
-        let shown = in_both(&|| skill_label(&rules, "skill/exotic-melee-weapon", &whip));
+        let license = |of: Picked| detail(named("identity/fake-license", &of));
+        let listed = license(Picked::listed("concealed-carry"));
+        assert_eq!(listed, ["Concealed carry", "Verborgenes Tragen"]);
+        // The player's own stays, also when it is the name of a listed one.
+        let own = license(Picked::custom("Concealed carry"));
+        assert_eq!(own, ["Concealed carry"; 2]);
+        let whip = Picked::listed("weapon/monofilament-whip");
+        let shown = in_both(&|| skill_label(&rules, "skill/exotic-melee-weapon", Some(&whip)));
         assert!(shown[0].ends_with("(Monofilament whip)"), "{shown:?}");
         assert!(shown[1].ends_with("(Monofilamentpeitsche)"), "{shown:?}");
         let page = in_both(&|| {
