@@ -1,0 +1,685 @@
+//! What qualities, mentor spirits, powers and gear do, in words made from their effects.
+
+use crate::character::{
+    BonusTo, Character, FreePower, MentorSide, QualityPick, SkillKey, Source, SourceBonus,
+};
+use crate::language::{decimal, in_sentence, nuyen};
+use crate::names::*;
+use crate::rules::{
+    ANY_SPIRIT, AttributeKind, AttributeRef, Dependency, Effect, LimitRef, MentorSpirit,
+    MentorTest, PoolTarget, Rules, SkillRef, SkillSet, Stat, Trained,
+};
+use crate::tr;
+
+/// What an effect does.
+#[derive(Debug, PartialEq)]
+struct Told {
+    /// The condition it needs, or what about `to` it changes, such as the cost of learning.
+    when: Option<String>,
+    /// What it goes to; absent where the condition names it.
+    to: Option<String>,
+    /// How much, empty where the rest says it all.
+    by: String,
+}
+
+impl Told {
+    fn new(to: impl Into<String>, by: impl Into<String>) -> Self {
+        Told {
+            when: None,
+            to: Some(to.into()),
+            by: by.into(),
+        }
+    }
+
+    fn about(what: &str, to: String, by: impl Into<String>) -> Self {
+        Told {
+            when: Some(what.into()),
+            ..Told::new(to, by)
+        }
+    }
+
+    /// "Noticing by sight" and "+2 dice"
+    fn line(self) -> (String, String) {
+        let label = match (self.when, self.to) {
+            (Some(when), Some(to)) => format!("{when}: {to}"),
+            (when, to) => when.or(to).unwrap_or_default(),
+        };
+        (label, self.by)
+    }
+
+    /// "Noticing by sight +2 dice"
+    fn text(self) -> String {
+        let (label, by) = self.line();
+        format!("{label} {by}").trim_end().to_owned()
+    }
+}
+
+/// What the bonus goes to, or its condition, and how much it is.
+pub fn bonus_text(rules: &Rules, bonus: &SourceBonus) -> (String, String) {
+    told_bonus(rules, bonus, None).line()
+}
+
+/// "Reaction +1", "Noticing by sight +2 dice"
+pub fn bonus_texts(rules: &Rules, bonuses: &[SourceBonus]) -> Vec<String> {
+    let bonuses = bonuses.iter();
+    bonuses.map(|b| told_bonus(rules, b, None).text()).collect()
+}
+
+fn told_bonus(rules: &Rules, bonus: &SourceBonus, source: Option<Source>) -> Told {
+    let by = match bonus.to {
+        // There is no amount to it.
+        BonusTo::Stat(
+            Stat::NoWoundModifiers
+            | Stat::UnarmedPhysical
+            | Stat::UnarmedEither
+            | Stat::SecondArms
+            | Stat::ReducedToOne(_),
+        ) => String::new(),
+        BonusTo::Stat(Stat::LifestyleCost | Stat::ClothingCost) => format!("{:+}%", bonus.by),
+        BonusTo::Stat(Stat::Upkeep) => format!("+{}", nuyen(bonus.by.unsigned_abs())),
+        _ => by_text(bonus.kind, bonus.by),
+    };
+    let condition = |id: &str| {
+        let condition = rules.conditions.iter().find(|c| c.id == id);
+        (
+            display_name(rules, "conditions", id),
+            condition.is_some_and(|c| c.tests_open),
+        )
+    };
+    let when = bonus.when.map(condition);
+    let named = when.as_ref().is_some_and(|(_, open)| !open);
+    let to = (!named).then(|| match &bonus.to {
+        BonusTo::Attribute(a) => attribute_name(*a).into(),
+        BonusTo::Limit(l) => tr!("{limit} limit", limit = limit_name(*l)),
+        BonusTo::Stat(stat) => match stat {
+            Stat::InitiativeDice => tr!("Initiative dice").into(),
+            Stat::ConditionMonitors => tr!("Both condition monitors").into(),
+            Stat::ReducedToOne(a) => tr!(
+                "{attribute} is reduced to 1",
+                attribute = attribute_name(*a)
+            ),
+            Stat::AllLimits => tr!("All limits").into(),
+            Stat::HighPainTolerance => {
+                tr!("Ignored for wound modifiers (High Pain Tolerance)").into()
+            }
+            Stat::WoundBoxesIgnored => tr!("Ignored for wound modifiers").into(),
+            Stat::WoundBoxesShared => tr!("Ignored for wound modifiers, on either monitor").into(),
+            Stat::FreeSpells => tr!("Free spells").into(),
+            Stat::NoWoundModifiers => tr!("No wound modifiers").into(),
+            Stat::BowStrength => tr!("Strength for the Rating of a bow").into(),
+            Stat::ThrowingRange => tr!("Strength for throwing range").into(),
+            Stat::UnarmedAp => tr!("Unarmed AP").into(),
+            Stat::UnarmedDamage => tr!("Unarmed damage").into(),
+            Stat::UnarmedPhysical => tr!("Unarmed attacks do Physical damage").into(),
+            Stat::UnarmedEither => tr!("Unarmed attacks do Physical or Stun damage").into(),
+            Stat::SpiritServices(spirit) => match chosen_spirit(rules, spirit, source) {
+                Some(spirit) => tr!("Services of each spirit ({spirit})", spirit),
+                None => tr!("Services of each spirit").into(),
+            },
+            Stat::FocusAddiction => tr!("Magic against focus addiction").into(),
+            Stat::WeaponModifications => tr!("Points to modify one weapon").into(),
+            Stat::ToxinPower => tr!("Power of toxins").into(),
+            Stat::HiddenItems => tr!("Concealability of hidden items").into(),
+            Stat::LifestyleCost => tr!("Lifestyle cost").into(),
+            Stat::Stigma => tr!("Social stigma, every third is -1 Social limit").into(),
+            Stat::Upkeep => tr!("Monthly upkeep below a High lifestyle").into(),
+            Stat::Matrix(a) => matrix_attribute_name(*a).into(),
+            Stat::ProgramSlots => tr!("Programs at the same time").into(),
+            Stat::Armor => tr!("Armor").into(),
+            Stat::HardenedArmor => tr!("Hardened armor").into(),
+            Stat::HardenedMysticArmor => tr!("Hardened mystic armor").into(),
+            Stat::BiofeedbackFiltering => tr!("Biofeedback filtering").into(),
+            Stat::Reach => tr!("Reach").into(),
+            Stat::Notoriety => tr!("Notoriety").into(),
+            Stat::Overflow => tr!("Overflow").into(),
+            Stat::PhysicalMonitor => tr!("Physical monitor").into(),
+            Stat::WalkRate => tr!("Walk rate").into(),
+            Stat::RunRate => tr!("Run rate").into(),
+            Stat::SprintPerHit => tr!("Sprint, per hit").into(),
+            Stat::ClothingCost => tr!("Cost of clothing and armor").into(),
+            Stat::SecondArms => tr!("A second pair of arms").into(),
+            Stat::KickDamage => tr!("Kick damage").into(),
+            Stat::AttributeMax(a) => {
+                let chosen = source.and_then(|s| s.attribute());
+                let attribute = match a {
+                    AttributeRef::Fixed(a) => Some(*a),
+                    AttributeRef::Chosen => chosen,
+                };
+                match attribute.map(attribute_name) {
+                    Some(attribute) => tr!("Maximum of {attribute}", attribute),
+                    None => tr!("Maximum of the chosen attribute").into(),
+                }
+            }
+            Stat::SkillMax(skill) => match (skill, source.and_then(|s| s.skill_key())) {
+                (SkillRef::Id(id), _) => {
+                    tr!(
+                        "Maximum of {skill}",
+                        skill = display_name(rules, "skills", id)
+                    )
+                }
+                (_, Some(key)) => tr!("Maximum of {skill}", skill = skill_name(rules, &key)),
+                _ => tr!("Maximum of the chosen skill").into(),
+            },
+            Stat::SustainFree => {
+                tr!("Force or level of a spell or complex form sustained without penalty").into()
+            }
+            Stat::NativeLanguages => tr!("Native languages").into(),
+            Stat::LifestyleLevel => tr!("Levels a lifestyle is paid above its own").into(),
+            Stat::WoundInterval => tr!("Boxes of damage for each wound modifier").into(),
+            Stat::Limit(LimitRef::Chosen) => tr!("The chosen limit").into(),
+            stat => format!("{stat:?}"),
+        },
+        BonusTo::Skill(key) => skill_name(rules, key),
+        BonusTo::Pool(pool) => pool_name(rules, pool, source),
+        // Without tests of its own it is for all.
+        BonusTo::Situation if when.is_some() => tr!("All tests").into(),
+        BonusTo::Situation => tr!("Situational").into(),
+    });
+    Told {
+        when: when.map(|(name, _)| name),
+        to,
+        by,
+    }
+}
+
+/// The tests of a pool other than one skill's.
+fn pool_name(rules: &Rules, pool: &PoolTarget, source: Option<Source>) -> String {
+    let spirits = |id: &str| display_name(rules, "spirits", id);
+    match pool {
+        PoolTarget::Test(test) => test_name(*test).into(),
+        PoolTarget::All => tr!("All tests").into(),
+        PoolTarget::Actions => tr!("All actions").into(),
+        PoolTarget::Attributes(kind) => match kind {
+            AttributeKind::Physical => tr!("Tests with a Physical attribute").into(),
+            AttributeKind::Mental => tr!("Tests with a Mental attribute").into(),
+        },
+        PoolTarget::Dependency => {
+            let kind = match source {
+                Some(Source::Quality(pick)) => pick.depends(rules),
+                _ => None,
+            };
+            match kind {
+                Some(Dependency::Psychological) => tr!("Tests with a Mental attribute").into(),
+                Some(Dependency::Physiological) => tr!("Tests with a Physical attribute").into(),
+                Some(Dependency::Both) => tr!("Tests with a Mental or Physical attribute").into(),
+                None => tr!("Tests withdrawal affects").into(),
+            }
+        }
+        PoolTarget::Attribute(a) => tr!("Tests with {attribute}", attribute = attribute_name(*a)),
+        PoolTarget::Knowledge => tr!("Knowledge skills").into(),
+        PoolTarget::Language => tr!("Languages").into(),
+        PoolTarget::Category(category) => skills_name(*category).into(),
+        PoolTarget::SpellCategory(category) => spells_name(*category).into(),
+        PoolTarget::ChosenSpells(skill) => {
+            tr!(
+                "{skill} (chosen spells)",
+                skill = display_name(rules, "skills", skill)
+            )
+        }
+        PoolTarget::Spirit {
+            skill,
+            spirit,
+            except,
+        } => {
+            let skill = display_name(rules, "skills", skill);
+            match spirit {
+                Some(SkillRef::Id(id)) => format!("{skill} ({})", spirits(id)),
+                Some(chosen) => match chosen_spirit(rules, chosen, source) {
+                    Some(spirit) => format!("{skill} ({spirit})"),
+                    None => tr!("{skill} (chosen spirit)", skill),
+                },
+                None => {
+                    let except: Vec<_> = except.iter().map(|id| spirits(id)).collect();
+                    tr!(
+                        "{skill} (all but {spirits})",
+                        skill,
+                        spirits = except.join(", ")
+                    )
+                }
+            }
+        }
+        PoolTarget::MatrixAction(SkillRef::Id(id)) => display_name(rules, "matrix-actions", id),
+        PoolTarget::MatrixAction(SkillRef::Chosen) => {
+            match source.and_then(|s| s.matrix_action()) {
+                Some(id) => display_name(rules, "matrix-actions", id),
+                None => tr!("The chosen Matrix action").into(),
+            }
+        }
+        PoolTarget::Skill(SkillRef::Chosen) => tr!("The chosen skill").into(),
+        PoolTarget::Skill(SkillRef::Id(id)) => display_name(rules, "skills", id),
+    }
+}
+
+fn skill_name(rules: &Rules, key: &SkillKey) -> String {
+    match key {
+        SkillKey::Active(id, detail) => skill_label(rules, id, *detail),
+        SkillKey::Knowledge(name) => picked_name(rules, "knowledge-skills", name),
+    }
+}
+
+/// The type of spirit meant; `None` for every one and while it is not chosen.
+fn chosen_spirit(rules: &Rules, spirit: &SkillRef, source: Option<Source>) -> Option<String> {
+    let id = match spirit {
+        SkillRef::Id(id) if id == ANY_SPIRIT => None,
+        SkillRef::Id(id) => Some(id.as_str()),
+        SkillRef::Chosen => source.and_then(|s| s.spirit()),
+    };
+    id.map(|id| display_name(rules, "spirits", id))
+}
+
+/// "Engineering group".
+pub fn group_name(rules: &Rules, id: &str) -> String {
+    tr!(
+        "{group} group",
+        group = display_name(rules, "skill-groups", id)
+    )
+}
+
+/// "Artisan or Engineering group".
+pub fn skills_text(rules: &Rules, sets: &[SkillSet]) -> String {
+    let names: Vec<_> = sets
+        .iter()
+        .map(|set| match set {
+            SkillSet::Skill(id) => display_name(rules, "skills", id),
+            SkillSet::Group(SkillRef::Id(id)) => group_name(rules, id),
+            SkillSet::Category(category) => skills_name(*category).to_owned(),
+            SkillSet::Group(SkillRef::Chosen) => tr!("The chosen skill group").into(),
+            SkillSet::Knowledge(kinds) => {
+                let kinds: Vec<_> = kinds.iter().map(|k| knowledge_kind_name(*k)).collect();
+                tr!("Knowledge skills ({kinds})", kinds = kinds.join(", "))
+            }
+        })
+        .collect();
+    names.join(tr!(" or "))
+}
+
+/// What the effects of `source` add and grant. `skills` are those a skill still to be
+/// chosen may be.
+fn told(rules: &Rules, effects: &[Effect], source: Source, skills: &[SkillSet]) -> Vec<Told> {
+    let all = effects.iter();
+    all.flat_map(|effect| told_effect(rules, effect, source, skills))
+        .collect()
+}
+
+fn told_effect(rules: &Rules, effect: &Effect, source: Source, skills: &[SkillSet]) -> Vec<Told> {
+    let set = |set: &SkillSet| match (set, source.group()) {
+        (SkillSet::Group(SkillRef::Chosen), Some(id)) => group_name(rules, id),
+        _ => skills_text(rules, std::slice::from_ref(set)),
+    };
+    let one = match effect {
+        Effect::Grant {
+            quality,
+            detail,
+            parts,
+        } => {
+            let parts = detail.iter().chain(parts.values());
+            let parts: Vec<_> = parts
+                .map(|p| in_sentence(&choice_name(rules, "qualities", quality, p)))
+                .collect();
+            let name = display_name(rules, "qualities", quality);
+            Told::new(with_choice(name, &parts.join(", ")), tr!("granted"))
+        }
+        Effect::Choose { then, .. } => return told(rules, then, source, skills),
+        Effect::Modify {
+            stat: Stat::Limit(LimitRef::Chosen),
+            by,
+        } if !source.limits().is_empty() => {
+            let limits = source.limits().iter().map(|(limit, levels)| {
+                let by = by.at(None, &Default::default()) * i32::from(*levels);
+                Told::new(
+                    tr!("{limit} limit", limit = limit_name(*limit)),
+                    format!("{by:+}"),
+                )
+            });
+            return limits.collect();
+        }
+        Effect::CyberwareEssence(factor) => {
+            Told::new(tr!("Essence cost of cyberware"), format!("×{factor}"))
+        }
+        Effect::NoBioware => Told::new(tr!("The body rejects bioware"), ""),
+        Effect::NoOffHand => Told::new(tr!("No penalty for using the off hand"), ""),
+        Effect::Unaware(skills) => Told::about(tr!("Can't be used untrained"), set(skills), ""),
+        Effect::ForbidSkills(skills) => Told::about(tr!("Can't be learned"), set(skills), ""),
+        Effect::ForbidGroups(skills) => {
+            Told::about(tr!("Can't be learned as a group"), set(skills), "")
+        }
+        Effect::Cost { skills, factor, .. } => {
+            Told::about(tr!("Cost of learning"), set(skills), format!("×{factor}"))
+        }
+        Effect::Training { of, percent } => {
+            let of = match of {
+                Trained::Ratings => tr!("Attributes and skills").to_owned(),
+                Trained::Attributes(AttributeKind::Physical) => tr!("Physical attributes").into(),
+                Trained::Attributes(AttributeKind::Mental) => tr!("Mental attributes").into(),
+                Trained::Group(id) => group_name(rules, id),
+                Trained::Magic => tr!("Magic, magical skills and spells").into(),
+            };
+            Told::about(tr!("Training time"), of, format!("{percent:+}%"))
+        }
+        _ => {
+            let Some(bonus) = SourceBonus::of(effect, source) else {
+                return Vec::new();
+            };
+            let mut told = told_bonus(rules, &bonus, Some(source));
+            let open = BonusTo::Pool(&PoolTarget::Skill(SkillRef::Chosen));
+            if bonus.to == open && told.to.is_some() && !skills.is_empty() {
+                told.to = Some(skills_text(rules, skills));
+            }
+            told
+        }
+    };
+    vec![one]
+}
+
+/// What the effects of `source` go to and how much they are; see `told`.
+pub fn effect_lines(
+    rules: &Rules,
+    effects: &[Effect],
+    source: Source,
+    skills: &[SkillSet],
+) -> Vec<(String, String)> {
+    let lines = told(rules, effects, source, skills).into_iter();
+    let mut lines: Vec<_> = lines.map(Told::line).collect();
+    // One condition may cover several skills.
+    lines.dedup();
+    lines
+}
+
+/// The same in one text each, "Running, Gymnastics +2 dice" for what gets the same.
+fn effect_texts(
+    rules: &Rules,
+    effects: &[Effect],
+    source: Source,
+    skills: &[SkillSet],
+) -> Vec<String> {
+    let mut texts: Vec<Told> = Vec::new();
+    for next in told(rules, effects, source, skills) {
+        match texts.last_mut() {
+            Some(last)
+                if last.when == next.when
+                    && last.by == next.by
+                    && (next.when.is_some() || !next.by.is_empty()) =>
+            {
+                if let (Some(to), Some(more)) = (&mut last.to, next.to) {
+                    *to = format!("{to}, {more}");
+                }
+            }
+            _ => texts.push(next),
+        }
+    }
+    texts.into_iter().map(Told::text).collect()
+}
+
+/// "Mentor Spirit (Raven)", "Exceptional Attribute (Agility)": the quality with what was chosen.
+pub fn quality_label(rules: &Rules, pick: &QualityPick) -> String {
+    let mentor = pick.mentor.as_ref();
+    let mentor = mentor.map(|id| display_name(rules, "mentor-spirits", id));
+    // Its advantage names the skill chosen for it.
+    let choice = mentor.or_else(|| chosen(rules, pick)).unwrap_or_default();
+    with_choice(source_label(rules, Source::Quality(pick)), &choice)
+}
+
+/// What the quality does with the choices made for it; that of its mentor is in `mentor_texts`.
+pub fn quality_texts(rules: &Rules, pick: &QualityPick) -> Vec<String> {
+    let quality = rules.qualities.iter().find(|q| q.id == pick.id);
+    let effects = quality.map_or(&[][..], |q| &q.effects);
+    let mut texts = effect_texts(rules, effects, Source::Quality(pick), &[]);
+    if let Some(text) = rules.text("qualities", &pick.id) {
+        let chosen = pick.parts.values();
+        let chosen = chosen.filter_map(|option| text.choice_notes.get(option));
+        texts.extend(chosen.chain([&text.notes]).flatten().cloned());
+    }
+    texts
+}
+
+impl Character {
+    /// What the mentor of the pick does for this character.
+    pub fn mentor_texts(&self, rules: &Rules, pick: &QualityPick) -> Vec<String> {
+        let Some(mentor) = self.mentor(rules, pick) else {
+            return Vec::new();
+        };
+        let powers = self.mentor_gifts(rules, pick);
+        mentor_texts(rules, mentor, pick, self.mentor_sides(rules, pick), &powers)
+    }
+}
+
+/// The advantages of the `sides`, and the disadvantage; `powers` are those of adepts.
+pub fn mentor_texts(
+    rules: &Rules,
+    mentor: &MentorSpirit,
+    pick: &QualityPick,
+    sides: &[MentorSide],
+    powers: &[FreePower],
+) -> Vec<String> {
+    let lines = |effects| {
+        let source = Source::Mentor(pick);
+        effect_texts(rules, effects, source, &mentor.skill_choice).join("; ")
+    };
+    let mut parts = vec![(tr!("Advantage"), lines(&mentor.all))];
+    if sides.contains(&MentorSide::Magician) {
+        parts.push((tr!("As magician"), lines(&mentor.magician)));
+        let choices = &mentor.magician_choice;
+        let taken = pick.advantage.as_ref().and_then(|id| choices.get(id));
+        match taken {
+            Some(effects) => parts.push((tr!("As magician"), lines(effects))),
+            None => {
+                let open: Vec<_> = choices.values().map(|effects| lines(effects)).collect();
+                parts.push((tr!("As magician, one of"), open.join(tr!(" or "))));
+            }
+        }
+    }
+    if sides.contains(&MentorSide::Adept) {
+        let powers = powers.iter().map(|free| {
+            let (power, amount) = free_power(rules, free);
+            format!("{power} ({amount})")
+        });
+        parts.push((tr!("As adept"), powers.collect::<Vec<_>>().join("; ")));
+    }
+    parts.push((tr!("Disadvantage"), lines(&mentor.disadvantage)));
+    parts.retain(|(_, text)| !text.is_empty());
+    let parts = parts
+        .into_iter()
+        .map(|(title, text)| format!("{title}: {text}"));
+    // The test once, then all that calls for it.
+    let test = mentor.test.iter().map(|test| {
+        let when = test.when.iter();
+        let when = when.map(|id| display_name(rules, "conditions", id));
+        let when = when.collect::<Vec<_>>().join(" · ");
+        let (title, what) = (tr!("Disadvantage"), mentor_test_text(test));
+        format!("{title}, {what}: {when}")
+    });
+    let notes = notes(rules, "mentor-spirits", &mentor.id).iter().cloned();
+    parts.chain(test).chain(notes).collect()
+}
+
+/// What the mentor does for followers of either side.
+pub fn mentor_overview(rules: &Rules, id: &str) -> Vec<String> {
+    let Some(mentor) = rules.mentor_spirits.iter().find(|m| m.id == id) else {
+        return Vec::new();
+    };
+    let gifts = mentor.adept.iter();
+    let gifts: Vec<_> = gifts
+        .map(|gift| FreePower::new(&gift.power, gift))
+        .collect();
+    let sides = [MentorSide::Magician, MentorSide::Adept];
+    mentor_texts(rules, mentor, &QualityPick::default(), &sides, &gifts)
+}
+
+/// A free adept power and "free, level 2".
+pub fn free_power(rules: &Rules, free: &FreePower) -> (String, String) {
+    let entry = free.entry;
+    let names = free.powers.iter();
+    let names: Vec<_> = names
+        .map(|id| display_name(rules, "adept-powers", id))
+        .collect();
+    let attribute = entry.attribute.map(|a| attribute_name(a).to_owned());
+    let choice = attribute.unwrap_or_else(|| skills_text(rules, &entry.skills));
+    let amount = match (entry.points, entry.level) {
+        (Some(points), _) => tr!("free for {points} PP", points = decimal(points)),
+        (None, Some(level)) => tr!("free, level {level}", level),
+        (None, None) => tr!("free").into(),
+    };
+    (with_choice(names.join(tr!(" or ")), &choice), amount)
+}
+
+/// "Charisma + Willpower (3) test"
+pub fn mentor_test_text(test: &MentorTest) -> String {
+    let [a, b] = test.attributes;
+    let threshold = test.threshold.map_or(String::new(), |n| format!(" ({n})"));
+    tr!(
+        "{a} + {b}{threshold} test",
+        a = attribute_name(a),
+        b = attribute_name(b),
+        threshold
+    )
+}
+
+/// The pick's typed choice, by name.
+pub fn chosen(rules: &Rules, pick: &QualityPick) -> Option<String> {
+    let name = |category: &str, id: &Option<String>| {
+        let id = id.as_ref()?;
+        Some(display_name(rules, category, id))
+    };
+    let skill = pick.skill.as_ref();
+    pick.attribute
+        .map(|a| attribute_name(a).to_owned())
+        .or_else(|| {
+            let limits = pick.limits.keys().map(|l| limit_name(*l));
+            let limits = limits.collect::<Vec<_>>().join(", ");
+            (!limits.is_empty()).then_some(limits)
+        })
+        .or_else(|| skill.map(|id| skill_label(rules, id, pick.detail.as_ref())))
+        .or_else(|| {
+            let knowledge = pick.knowledge.as_ref()?;
+            Some(picked_name(rules, "knowledge-skills", knowledge))
+        })
+        .or_else(|| name("skill-groups", &pick.group))
+        .or_else(|| name("matrix-actions", &pick.matrix_action))
+        .or_else(|| name("spirits", &pick.spirit))
+        .or_else(|| pick.hand.map(|hand| capitalized(hand.name())))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::edit::rules_and_human;
+    use crate::language::Language;
+
+    fn quality(text: &str) -> QualityPick {
+        toml::from_str(text).unwrap()
+    }
+
+    #[test]
+    fn choices_are_named_and_told() {
+        let (rules, _) = rules_and_human();
+        for (pick, label, texts) in [
+            (
+                "id = \"quality/exceptional-attribute\"\nattribute = \"agility\"",
+                "Exceptional Attribute (Agility)",
+                &["Maximum of Agility +1"][..],
+            ),
+            (
+                "id = \"quality/spirit-affinity\"\nspirit = \"spirit/fire\"",
+                "Spirit Affinity (Spirits of Fire)",
+                &[
+                    "Binding (Spirits of Fire) +1 die",
+                    "Services of each spirit (Spirits of Fire) +1",
+                ],
+            ),
+            (
+                "id = \"quality/indomitable\"\nrating = 3\nlimits = { mental = 1, social = 2 }",
+                "Indomitable 3 (Mental, Social)",
+                &["Mental limit +1", "Social limit +2"],
+            ),
+            (
+                "id = \"quality/natural-athlete\"",
+                "Natural Athlete",
+                &["Running, Gymnastics +2 dice"],
+            ),
+            (
+                "id = \"quality/dedicated-spellslinger\"",
+                "Dedicated Spellslinger",
+                &["Can't be learned: Summoning, Binding"],
+            ),
+            // The condition doesn't say for which tests.
+            (
+                "id = \"quality/allergy\"\nparts = { prevalence = \"common\", severity = \"severe\" }",
+                "Allergy",
+                &[
+                    "While exposed to the allergen: All tests -4 dice",
+                    "Resistance tests against an attack with the allergen -3 dice",
+                ],
+            ),
+        ] {
+            let pick = quality(pick);
+            assert_eq!(quality_label(&rules, &pick), label);
+            assert_eq!(quality_texts(&rules, &pick), texts);
+        }
+    }
+
+    #[test]
+    fn only_the_own_severity_is_told() {
+        let (rules, _) = rules_and_human();
+        let addicted = |severity: &str| {
+            let pick =
+                "id = \"quality/addiction\"\ndependency = \"physiological\"\nparts.severity = ";
+            quality_texts(&rules, &quality(&format!("{pick}\"{severity}\""))).join("\n")
+        };
+        let mild = addicted("mild");
+        assert!(mild.contains("In withdrawal: Tests with a Physical attribute -2 dice"));
+        assert!(mild.contains("once a month") && !mild.contains("every"));
+        assert!(!mild.contains("Social"));
+        assert!(addicted("burnout").contains("every day"));
+        let sinner = quality("id = \"quality/sinner-layered\"\nparts.sin = \"corporate\"");
+        let texts = quality_texts(&rules, &sinner);
+        assert_eq!(texts[0], "Taxes: 10% of the gross income");
+    }
+
+    #[test]
+    fn a_mentor_tells_the_side_of_the_character() {
+        let (rules, mut character) = rules_and_human();
+        let pick = quality("id = \"quality/mentor-spirit\"\nmentor = \"mentor/raven\"");
+        assert_eq!(quality_label(&rules, &pick), "Mentor Spirit (Raven)");
+        let cat =
+            "id = \"quality/mentor-spirit\"\nmentor = \"mentor/cat\"\nskill = \"skill/gymnastics\"";
+        let cat = quality(cat);
+        assert_eq!(quality_label(&rules, &cat), "Mentor Spirit (Cat)");
+        assert_eq!(
+            character.mentor_texts(&rules, &cat)[0],
+            "Advantage: Gymnastics +2 dice"
+        );
+        let mut told = |kind: &str| {
+            let magic = format!("type = \"magic-type/{kind}\"");
+            character.magic = Some(toml::from_str(&magic).unwrap());
+            character.mentor_texts(&rules, &pick)
+        };
+        let test = "Disadvantage, Charisma + Willpower (3) test: Not exploiting someone's \
+            misfortune or pulling a clever trick or prank";
+        let magician = "As magician: Manipulation spells +2 dice";
+        assert_eq!(told("magician"), ["Advantage: Con +2 dice", magician, test]);
+        let adept = "As adept: Traceless Walk or Voice Control (free)";
+        assert_eq!(told("adept"), ["Advantage: Con +2 dice", adept, test]);
+    }
+
+    #[test]
+    fn no_text_shows_code() {
+        let (rules, _) = rules_and_human();
+        for language in Language::ALL {
+            language.during(|| {
+                let qualities = rules.qualities.iter().map(|q| {
+                    let mut pick = quality(&format!("id = \"{}\"", q.id));
+                    pick.rating = (!q.ratings.is_empty()).then_some(1);
+                    (&q.id, quality_texts(&rules, &pick))
+                });
+                let mentors = rules.mentor_spirits.iter();
+                let mentors = mentors.map(|m| (&m.id, mentor_overview(&rules, &m.id)));
+                for (id, texts) in qualities.chain(mentors) {
+                    for text in &texts {
+                        let code = ["\"", "{", "}", "Chosen", "Id(", "::", "condition/"];
+                        assert!(!code.iter().any(|c| text.contains(c)), "{id}: {text}");
+                    }
+                }
+            });
+        }
+    }
+}

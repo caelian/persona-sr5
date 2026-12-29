@@ -663,6 +663,9 @@ pub struct ContactRole {
 #[serde(deny_unknown_fields)]
 pub struct Condition {
     pub id: String,
+    /// Its wording says only when, not for which tests.
+    #[serde(default, rename = "tests-open")]
+    pub tests_open: bool,
 }
 
 /// Core p.237, GRW p.234.
@@ -1380,6 +1383,13 @@ pub struct Text {
     /// Rules of the entry that no value shows, one per line.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub notes: Vec<String>,
+    /// Choice id to the rules that hold only for it, one per line.
+    #[serde(
+        default,
+        rename = "choice-notes",
+        skip_serializing_if = "BTreeMap::is_empty"
+    )]
+    pub choice_notes: BTreeMap<String, Vec<String>>,
     /// What a focus does, with `{dice}`, `{force}` and `{of}` for what the pick has.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub does: Option<String>,

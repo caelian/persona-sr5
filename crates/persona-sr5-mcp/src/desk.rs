@@ -5,14 +5,15 @@ use std::sync::Arc;
 
 use persona_sr5_core::character::{
     self, AttackValues, Bonus, BonusKind, Character, DeviceDefense, DicePool, Essence, GUNNERY,
-    GearPick, Habit, Initiative, NATURAL, SkillKey, ToxinValues, Unarmed,
+    GearPick, Habit, Initiative, NATURAL, QualityPick, SkillKey, ToxinValues, Unarmed,
 };
+use persona_sr5_core::described::{quality_label, quality_texts};
 use persona_sr5_core::edit::{attribute_range, attribute_start, losses, new_character};
 use persona_sr5_core::files::replace_file;
 use persona_sr5_core::names::{
     base_text, bonus_condition, bonus_source, display_name, feature_names, focus_text, gear_detail,
-    gear_label, initiative_text, lifestyle_label, picked_name, rule_changes, skill_label, sum_text,
-    test_name,
+    gear_label, initiative_text, lifestyle_label, picked_name, rule_changes, skill_label,
+    source_label, sum_text, test_name,
 };
 use persona_sr5_core::profiles::Profiles;
 use persona_sr5_core::rules::{
@@ -864,6 +865,20 @@ fn values(rules: &Rules, c: &Character) -> Value {
         "risks-addiction": c.risks_focus_addiction(rules),
         "foci": foci.collect::<Vec<_>>(),
     });
+    // With `from` it comes with something else.
+    let quality = |pick: &QualityPick, from: Option<String>| {
+        json!({
+            "quality": quality_label(rules, pick),
+            "id": pick.id,
+            "from": from,
+            "does": quality_texts(rules, pick),
+            "mentor": c.mentor_texts(rules, pick),
+        })
+    };
+    let granted = c.granted_qualities(rules).into_iter();
+    let granted = granted.map(|g| quality(&g.as_pick(), Some(source_label(rules, g.by))));
+    let qualities = c.qualities.iter().map(|pick| quality(pick, None));
+    let qualities: Vec<_> = qualities.chain(granted).collect();
     let habits = c.habits(rules);
     let console = c.console(rules).map(|console| {
         let sharing = console.sharing(rules);
@@ -1034,6 +1049,7 @@ fn values(rules: &Rules, c: &Character) -> Value {
         "drugs": drugs.collect::<Vec<_>>(),
         "addictions": habits.iter().map(|h| habit(rules, c, h)).collect::<Vec<_>>(),
         "vehicles": vehicles.collect::<Vec<_>>(),
+        "qualities": qualities,
         "foci": foci,
         "rigger-console": console,
         "matrix": matrix,

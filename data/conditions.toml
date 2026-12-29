@@ -18,6 +18,7 @@ id = "condition/allergen-attack"
 
 [[condition]]
 id = "condition/allergen-exposure"
+tests-open = true
 
 [[condition]]
 id = "condition/analysing-clues"
@@ -27,6 +28,7 @@ id = "condition/anchored-ritual"
 
 [[condition]]
 id = "condition/at-night-or-in-the-shade"
+tests-open = true
 
 [[condition]]
 id = "condition/attacking-after-a-block"
@@ -39,6 +41,7 @@ id = "condition/attacking-the-surprised"
 
 [[condition]]
 id = "condition/attuned-area-in-trouble"
+tests-open = true
 
 [[condition]]
 id = "condition/balancing-climbing-jumping"
@@ -78,6 +81,7 @@ id = "condition/chasing-on-home-ground"
 
 [[condition]]
 id = "condition/chosen-mentor-advantage"
+tests-open = true
 
 [[condition]]
 id = "condition/cleansing"
@@ -99,6 +103,7 @@ id = "condition/cooped-up"
 
 [[condition]]
 id = "condition/current-tide"
+tests-open = true
 
 [[condition]]
 id = "condition/deceiving-others"
@@ -126,6 +131,7 @@ id = "condition/evading-on-home-ground"
 
 [[condition]]
 id = "condition/face-not-hidden"
+tests-open = true
 
 [[condition]]
 id = "condition/face-sculpted"
@@ -207,9 +213,11 @@ id = "condition/imitating-voices"
 
 [[condition]]
 id = "condition/in-combat"
+tests-open = true
 
 [[condition]]
 id = "condition/in-daylight-hours"
+tests-open = true
 
 [[condition]]
 id = "condition/in-home-ground-host"
@@ -219,6 +227,7 @@ id = "condition/in-scent-range"
 
 [[condition]]
 id = "condition/in-the-attuned-area"
+tests-open = true
 
 [[condition]]
 id = "condition/in-the-bat-cave"
@@ -252,6 +261,7 @@ id = "condition/in-tight-spaces"
 
 [[condition]]
 id = "condition/in-withdrawal"
+tests-open = true
 
 [[condition]]
 id = "condition/influencing-a-crowd"
@@ -348,9 +358,11 @@ id = "condition/opposed-social-test"
 
 [[condition]]
 id = "condition/outside-in-daylight"
+tests-open = true
 
 [[condition]]
 id = "condition/outside-urban-areas"
+tests-open = true
 
 [[condition]]
 id = "condition/parrying-slow-projectiles"
@@ -396,12 +408,14 @@ id = "condition/requiring-precision"
 
 [[condition]]
 id = "condition/residents-of-the-attuned-area"
+tests-open = true
 
 [[condition]]
 id = "condition/resisting-a-vice"
 
 [[condition]]
 id = "condition/resisting-attunement"
+tests-open = true
 
 [[condition]]
 id = "condition/resisting-cold"
@@ -510,6 +524,7 @@ id = "condition/shooting-a-bow"
 
 [[condition]]
 id = "condition/sitting-on-the-tail"
+tests-open = true
 
 [[condition]]
 id = "condition/skating"
@@ -573,6 +588,7 @@ id = "condition/unresisted-spells"
 
 [[condition]]
 id = "condition/unsteady-hands-episode"
+tests-open = true
 
 [[condition]]
 id = "condition/using-a-medkit"

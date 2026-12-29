@@ -92,67 +92,6 @@ pub(super) fn notes_block(title: impl Into<SharedString>, notes: &[String], cx: 
         .children(lines)
 }
 
-/// What the effects of `source` add and grant. `skills` are those a skill still to be
-/// chosen may be.
-pub(super) fn effect_lines(
-    rules: &Rules,
-    effects: &[Effect],
-    source: Source,
-    skills: &[SkillSet],
-) -> Vec<(String, String)> {
-    let mut lines: Vec<_> = effects
-        .iter()
-        .filter_map(|effect| {
-            if let Effect::Grant {
-                quality,
-                detail,
-                parts,
-            } = effect
-            {
-                let parts = detail.iter().chain(parts.values());
-                let parts: Vec<_> = parts
-                    .map(|p| in_sentence(&choice_name(rules, "qualities", quality, p)))
-                    .collect();
-                let name = display_name(rules, "qualities", quality);
-                return Some((with_choice(name, &parts.join(", ")), tr!("granted").into()));
-            }
-            let bonus = SourceBonus::of(effect, source)?;
-            let (label, by) = bonus_text(rules, &bonus);
-            let open = BonusTo::Pool(&PoolTarget::Skill(SkillRef::Chosen));
-            let label = match bonus.to == open {
-                true => skills_text(rules, skills),
-                false => label,
-            };
-            Some((label, by))
-        })
-        .collect();
-    // One condition may cover several skills.
-    lines.dedup();
-    lines
-}
-
-/// "Engineering group".
-pub(super) fn group_name(rules: &Rules, id: &str) -> String {
-    tr!(
-        "{group} group",
-        group = display_name(rules, "skill-groups", id)
-    )
-}
-
-/// "Artisan or Engineering group".
-pub(super) fn skills_text(rules: &Rules, sets: &[SkillSet]) -> String {
-    let names: Vec<_> = sets
-        .iter()
-        .map(|set| match set {
-            SkillSet::Skill(id) => display_name(rules, "skills", id),
-            SkillSet::Group(SkillRef::Id(id)) => group_name(rules, id),
-            SkillSet::Category(category) => skills_name(*category).to_owned(),
-            set => format!("{set:?}"),
-        })
-        .collect();
-    names.join(tr!(" or "))
-}
-
 /// The section's lines as "label: value".
 #[cfg(test)]
 pub(super) fn lines(entry: &Entry, title: &str) -> Vec<String> {

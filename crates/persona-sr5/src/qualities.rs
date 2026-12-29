@@ -562,27 +562,6 @@ fn limit_levels(pick: &QualityPick) -> u8 {
         .fold(0, |sum, n| sum.saturating_add(*n))
 }
 
-/// The pick's typed choice, by name; of several limits the first.
-fn chosen(rules: &Rules, pick: &QualityPick) -> Option<String> {
-    let name = |category: &str, id: &Option<String>| {
-        let id = id.as_ref()?;
-        Some(display_name(rules, category, id))
-    };
-    let skill = pick.skill.as_ref();
-    pick.attribute
-        .map(|a| attribute_name(a).to_owned())
-        .or_else(|| pick.limits.keys().next().map(|l| limit_name(*l).to_owned()))
-        .or_else(|| skill.map(|id| skill_label(rules, id, pick.detail.as_ref())))
-        .or_else(|| {
-            let knowledge = pick.knowledge.as_ref()?;
-            Some(picked_name(rules, "knowledge-skills", knowledge))
-        })
-        .or_else(|| name("skill-groups", &pick.group))
-        .or_else(|| name("matrix-actions", &pick.matrix_action))
-        .or_else(|| name("spirits", &pick.spirit))
-        .or_else(|| pick.hand.map(side_title))
-}
-
 /// `base` once per value the quality's typed choice may have for the character;
 /// `None` for a quality without one.
 fn typed_picks(
@@ -886,13 +865,19 @@ fn quality_details(
     let habit = character.addiction(rules, draft);
     let about = habit.as_ref().and_then(habit_text);
     body = body.children(about.map(|text| muted(text, cx).py_1()));
-    body = body.children(notes_or_flag(
-        rules,
-        "qualities",
-        &quality.id,
-        quality.unmodelled,
-        cx,
-    ));
+    let does = quality_texts(rules, draft);
+    let does = (!does.is_empty()).then(|| notes_block(tr!("What it does"), &does, cx).pt_2());
+    body = body.children(does);
+    if notes(rules, "qualities", &quality.id).is_empty() {
+        let id = &quality.id;
+        body = body.children(notes_or_flag(
+            rules,
+            "qualities",
+            id,
+            quality.unmodelled,
+            cx,
+        ));
+    }
     let mut after = character.clone();
     after
         .qualities

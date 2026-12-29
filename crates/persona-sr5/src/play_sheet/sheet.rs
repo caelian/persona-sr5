@@ -8,7 +8,6 @@ use super::profile::{Home, Identity, Reputation};
 use super::rule_cards::RuleCards;
 use super::spirits::Spirits;
 use super::*;
-use crate::gear::bonus_texts;
 use persona_sr5_core::character::{
     BasePart, Defending, DefenseWay, Formula as CharacterFormula, Unarmed,
 };
@@ -552,18 +551,6 @@ pub(super) fn listed(rules: &Rules, category: &str, id: &str) -> Listed {
     }
 }
 
-/// The mentor with what calls for its test, and what follows from that.
-fn mentor(rules: &Rules, mentor: &MentorSpirit) -> Listed {
-    let mut listed = listed(rules, "mentor-spirits", &mentor.id);
-    if let Some(test) = &mentor.test {
-        let what = mentor_test_text(test);
-        let when = test.when.iter();
-        let when = when.map(|id| format!("{what}: {}", display_name(rules, "conditions", id)));
-        listed.remarks.extend(when);
-    }
-    listed
-}
-
 pub(super) fn dice(rules: &Rules, pool: &DicePool) -> Dice {
     dice_beside(rules, pool, &[])
 }
@@ -709,8 +696,13 @@ impl Sheet {
                 character.limit(rules, limit).total().to_string()
             }),
         });
-        let mentors = character.qualities.iter();
-        let mentors = mentors.filter_map(|pick| character.mentor(rules, pick));
+        let mentors = character.qualities.iter().filter_map(|pick| {
+            let id = &character.mentor(rules, pick)?.id;
+            Some(Listed {
+                remarks: character.mentor_texts(rules, pick),
+                ..listed(rules, "mentor-spirits", id)
+            })
+        });
         let (spent, budget) = character.karma_budget(rules);
         let contacts = character.contacts.iter().map(|contact| {
             let role = contact.role.as_ref();
@@ -754,7 +746,7 @@ impl Sheet {
                 }
             }),
             spirits: Spirits::of(rules, character),
-            mentors: by_name(mentors.map(|m| mentor(rules, m)), |one| &one.name),
+            mentors: by_name(mentors, |one| &one.name),
             spells: formulae("skill/spellcasting", magic.map(|m| &m.spells)),
             preparations: formulae("skill/alchemy", magic.map(|m| &m.preparations)),
             casting_terms: casting_terms(rules, &cast),
@@ -1244,31 +1236,36 @@ fn powers(rules: &Rules, character: &Character) -> Vec<Power> {
     by_name(powers, |power| &power.listed.name)
 }
 
-/// The choices made for each come before its rules.
+/// The choices made for each that its name doesn't tell come before what it does.
 fn qualities(rules: &Rules, character: &Character, kind: QualityKind) -> Vec<Quality> {
-    let picked = character.qualities.iter().map(|pick| {
+    let told = |pick: &QualityPick, by: Option<Source>| {
         let habit = character.addiction(rules, pick);
         let parts = pick.parts.values();
         let parts = parts.map(|option| choice_name(rules, "qualities", &pick.id, option));
         let parts = parts.collect::<Vec<_>>().join(", ");
-        // The name says what an addiction is to.
-        let detail = pick.detail.iter().filter(|_| habit.is_none());
-        let skill = pick.skill.iter().map(|s| display_name(rules, "skills", s));
-        let choices = (!parts.is_empty()).then_some(parts).into_iter();
-        let detail = detail.map(|d| detail_name(rules, ("qualities", &pick.id), d));
-        let choices = choices.chain(detail).chain(skill);
-        let choices = choices.chain(
-            pick.knowledge
-                .iter()
-                .map(|name| picked_name(rules, "knowledge-skills", name)),
-        );
-        let choices = choices
-            .chain(habit.as_ref().and_then(habit_text))
-            .collect::<Vec<_>>();
-        let label = source_label(rules, Source::Quality(pick));
-        (pick.id.as_str(), label, false, choices)
+        // The name says what an addiction is to, and which exotic skill.
+        let detail = pick.detail.iter();
+        let detail = detail.filter(|_| habit.is_none() && pick.skill.is_none());
+        let mut remarks: Vec<_> = (!parts.is_empty()).then_some(parts).into_iter().collect();
+        remarks.extend(detail.map(|d| detail_name(rules, ("qualities", &pick.id), d)));
+        remarks.extend(by.map(|by| tr!("From {source}", source = source_label(rules, by))));
+        remarks.extend(habit.as_ref().and_then(habit_text));
+        remarks.extend(quality_texts(rules, pick));
+        remarks.extend(character.mentor_texts(rules, pick));
+        Listed {
+            name: quality_label(rules, pick),
+            remarks,
+            ..listed(rules, "qualities", &pick.id)
+        }
+    };
+    let is_kind = |id: &str| rules.qualities.iter().any(|q| q.id == id && q.kind == kind);
+    let picked = character.qualities.iter().filter(|pick| is_kind(&pick.id));
+    let picked = picked.map(|pick| Quality {
+        listed: told(pick, None),
+        metatype: false,
     });
-    let granted = character.granted_qualities(rules).into_iter().map(|g| {
+    let granted = character.granted_qualities(rules).into_iter();
+    let granted = granted.filter(|g| is_kind(g.id)).map(|g| {
         let metatype = matches!(
             g.by,
             Source::Granted {
@@ -1276,25 +1273,12 @@ fn qualities(rules: &Rules, character: &Character, kind: QualityKind) -> Vec<Qua
                 ..
             }
         );
-        let by = (!metatype).then(|| tr!("From {source}", source = source_label(rules, g.by)));
-        let name = display_name(rules, "qualities", g.id);
-        let detail = g.detail.map(|d| choice_name(rules, "qualities", g.id, d));
-        (g.id, name, metatype, detail.into_iter().chain(by).collect())
-    });
-    let is_kind = |id: &str| rules.qualities.iter().any(|q| q.id == id && q.kind == kind);
-    let all = picked.chain(granted).filter(|(id, ..)| is_kind(id));
-    let all = all.map(|(id, name, metatype, mut remarks)| {
-        let known = listed(rules, "qualities", id);
-        remarks.extend(known.remarks);
         Quality {
-            listed: Listed {
-                name,
-                source: known.source,
-                remarks,
-            },
+            listed: told(&g.as_pick(), (!metatype).then_some(g.by)),
             metatype,
         }
     });
+    let all = picked.chain(granted);
     by_name(all, |quality| &quality.listed.name)
 }
 

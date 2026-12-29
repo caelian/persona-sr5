@@ -268,6 +268,22 @@ impl Character {
             .fold(0, |sum, p| sum.saturating_add(p.level.unwrap_or(0)))
     }
 
+    /// The free powers of the mentor's adept advantage, none where it doesn't apply.
+    pub fn mentor_gifts<'a>(&self, rules: &'a Rules, pick: &QualityPick) -> Vec<FreePower<'a>> {
+        if !self.mentor_sides(rules, pick).contains(&MentorSide::Adept) {
+            return Vec::new();
+        }
+        // On a Way with a mentor, adepts get every alternative (SG-DE p.208 errata).
+        let every = is_way(rules, pick) && self.magic.as_ref().is_some_and(|m| m.kind == ADEPT);
+        let gifts = self.mentor(rules, pick).map_or(&[][..], |m| &m.adept);
+        let gifts = gifts.iter().flat_map(|gift| {
+            let size = if every { 1 } else { gift.power.len().max(1) };
+            let powers = gift.power.chunks(size);
+            powers.map(move |powers| FreePower::new(powers, gift))
+        });
+        gifts.collect()
+    }
+
     /// `mentor` power picks neither the mentor's adept advantage nor the tradition
     /// grants, and the free powers no pick takes.
     // shortcut: matches greedily, exact while a mentor's entries overlap only as
@@ -276,25 +292,9 @@ impl Character {
         &'a self,
         rules: &'a Rules,
     ) -> (Vec<&'a PowerPick>, Vec<FreePower<'a>>) {
-        // On a Way with a mentor, adepts get every alternative (SG-DE p.208 errata).
         let pure = self.magic.as_ref().is_some_and(|m| m.kind == ADEPT);
-        let mut free: Vec<FreePower> = self
-            .qualities
-            .iter()
-            .filter(|p| self.mentor_sides(rules, p).contains(&MentorSide::Adept))
-            .filter_map(|p| Some((self.mentor(rules, p)?, is_way(rules, p))))
-            .flat_map(|(m, both)| {
-                m.adept.iter().flat_map(move |free| {
-                    let size = if both && pure {
-                        1
-                    } else {
-                        free.power.len().max(1)
-                    };
-                    let chunks = free.power.chunks(size);
-                    chunks.map(move |powers| FreePower::new(powers, free))
-                })
-            })
-            .collect();
+        let picks = self.qualities.iter();
+        let mut free: Vec<_> = picks.flat_map(|p| self.mentor_gifts(rules, p)).collect();
         for entry in self.tradition(rules).iter().flat_map(|t| &t.adept) {
             // The mentor may give the same power; it is only taken once.
             if pure && !free.iter().any(|f| f.powers == entry.power) {
@@ -622,7 +622,7 @@ pub struct FreePower<'a> {
 }
 
 impl<'a> FreePower<'a> {
-    fn new(powers: &'a [String], entry: &'a MentorPower) -> Self {
+    pub fn new(powers: &'a [String], entry: &'a MentorPower) -> Self {
         FreePower {
             powers,
             entry,

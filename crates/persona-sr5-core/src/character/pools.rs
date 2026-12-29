@@ -1221,6 +1221,18 @@ pub struct GrantedQuality<'a> {
     pub by: Source<'a>,
 }
 
+impl GrantedQuality<'_> {
+    /// The same as a pick of the character's own.
+    pub fn as_pick(&self) -> QualityPick {
+        QualityPick {
+            id: self.id.into(),
+            detail: self.detail.map(|d| Picked::Listed(d.into())),
+            parts: self.parts.clone(),
+            ..Default::default()
+        }
+    }
+}
+
 /// A test's dice and where they come from.
 #[derive(Debug, PartialEq)]
 pub struct DicePool<'a> {
@@ -1530,7 +1542,7 @@ impl<'a> Source<'a> {
         }
     }
 
-    pub(super) fn skill_key(self) -> Option<SkillKey<'a>> {
+    pub(crate) fn skill_key(self) -> Option<SkillKey<'a>> {
         match self {
             Source::Granted { .. } => None,
             Source::Gear { pick: p, .. } => {
@@ -1543,11 +1555,20 @@ impl<'a> Source<'a> {
         }
     }
 
-    pub(super) fn attribute(self) -> Option<Attribute> {
+    pub(crate) fn attribute(self) -> Option<Attribute> {
         match self {
             Source::Granted { .. } | Source::Gear { .. } => None,
             Source::Quality(p) | Source::Mentor(p) => p.attribute,
             Source::Power(p) => p.pick.attribute,
+        }
+    }
+
+    /// Levels per limit of a quality's `chosen` limit effect.
+    pub(crate) fn limits(self) -> &'a BTreeMap<Limit, u8> {
+        static NONE: BTreeMap<Limit, u8> = BTreeMap::new();
+        match self {
+            Source::Quality(p) | Source::Mentor(p) => &p.limits,
+            Source::Granted { .. } | Source::Gear { .. } | Source::Power(_) => &NONE,
         }
     }
 
@@ -1560,7 +1581,7 @@ impl<'a> Source<'a> {
         }
     }
 
-    fn matrix_action(self) -> Option<&'a str> {
+    pub(crate) fn matrix_action(self) -> Option<&'a str> {
         match self {
             Source::Quality(p) | Source::Mentor(p) => p.matrix_action.as_deref(),
             Source::Granted { .. } | Source::Power(_) | Source::Gear { .. } => None,
@@ -1576,7 +1597,7 @@ impl<'a> Source<'a> {
         kind.is_some_and(|kind| attributes.iter().any(|a| kind.affects(*a)))
     }
 
-    fn spirit(self) -> Option<&'a str> {
+    pub(crate) fn spirit(self) -> Option<&'a str> {
         match self {
             Source::Quality(p) | Source::Mentor(p) => p.spirit.as_deref(),
             Source::Gear { pick: p, .. } => p.spirit.as_deref(),
@@ -1592,7 +1613,7 @@ impl<'a> Source<'a> {
         }
     }
 
-    pub(super) fn group(self) -> Option<&'a str> {
+    pub(crate) fn group(self) -> Option<&'a str> {
         match self {
             Source::Quality(p) | Source::Mentor(p) => p.group.as_deref(),
             Source::Granted { .. } | Source::Power(_) | Source::Gear { .. } => None,

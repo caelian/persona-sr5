@@ -838,14 +838,11 @@ TAKES_DETAIL = {id for id, names in CHOICES.items() if any(name[0] == "detail" f
 
 # What no value shows, in our own words; line by line the same in German.
 NOTES = {
-    "addiction": ["Craving: mild once a month, moderate every two weeks, severe every week, burnout every day; without a fix a Withdrawal Test, and withdrawal if it fails",
-                  "A fix: 1 dose or hour when mild or moderate, 2 when severe, at least 3 at burnout",
-                  "A failed Addiction Test raises the severity by a step; at burnout it lowers Body or Willpower, the higher one, and its maximum by 1 for good",
-                  "To buy it off: stay clean for as many weeks as the Addiction Rating, then pass an Addiction Test"],
+    "addiction": ["To buy it off: stay clean for as many weeks as the Addiction Rating, then pass an Addiction Test"],
     "dead-sin": ["Counts as dead; a scanner exposes this SIN on a tie too", "Once it is exposed, the quality has to be bought off at once, with Karma debt if need be"],
     "special-modifications": ["They work only for the owner; another weapon of the same model can replace a lost one after a month of work and its lifestyle costs"],
     "sensitive-system": ["Magic users and technomancers: if a Body + Willpower (4) test before Drain or Fading fails, its value rises by 2"],
-    "sinner-layered": ["Has a real SIN and has to broadcast it by law", "Taxes on the gross income: National and Criminal 15%, Corporate limited 20%, Corporate 10%"],
+    "sinner-layered": ["Has a real SIN and has to broadcast it by law"],
     "distinctive-style": ["Others get +2 dice to identify, trace or find the character or to learn about them by legwork", "Memory tests about the character have a threshold 1 lower, at least 1"],
     "nocturnal": ["In daylight hours the Mental attributes are 1 lower: this also lowers Initiative by 1 and the Mental and Social limits that go by them"],
     "poor-self-control-vindictive": ["Pays back every slight at once unless a Composure (2) test succeeds; even then the offender goes on the hit list"],
@@ -858,14 +855,11 @@ NOTES = {
     "volks-sin": ["A real national SIN, valid only in Berlin and recognized by the ADL", "Taxes: 10% of the gross income", "Comes with a free VolksKOMM"],
 }
 NOTES_DE = {
-    "addiction": ["Verlangen: leicht einmal im Monat, mittel alle zwei Wochen, schwer jede Woche, ausgebrannt jeden Tag; ohne Schuss eine Entzugsprobe, misslingt sie, Entzug",
-                  "Ein Schuss: leicht und mittel 1 Dosis oder Stunde, schwer 2, ausgebrannt mindestens 3",
-                  "Eine misslungene Abhängigkeitsprobe erhöht die Schwere um eine Stufe; ausgebrannt senkt sie Konstitution oder Willenskraft, den höheren Wert, und sein Maximum dauerhaft um 1",
-                  "Zum Abkaufen: so viele Wochen clean bleiben wie der Abhängigkeitswert, dann eine Abhängigkeitsprobe bestehen"],
+    "addiction": ["Zum Abkaufen: so viele Wochen clean bleiben wie der Abhängigkeitswert, dann eine Abhängigkeitsprobe bestehen"],
     "dead-sin": ["Gilt als tot; ein Scanner entlarvt diese SIN auch bei Gleichstand", "Sobald sie auffliegt, muss der Nachteil sofort abgekauft werden, notfalls mit Karmaschulden"],
     "special-modifications": ["Wirken nur beim Besitzer; eine verlorene Waffe ersetzt eine baugleiche nach einem Monat Arbeit und den Lebensstilkosten"],
     "sensitive-system": ["Magieanwender und Technomancer: misslingt vor Entzug oder Schwund eine Probe auf Konstitution + Willenskraft (4), steigt dessen Wert um 2"],
-    "sinner-layered": ["Hat eine echte SIN und muss sie von Gesetzes wegen senden", "Steuern auf das Bruttoeinkommen: Staatlich und Kriminell 15 %, Eingeschränkte Konzern-SIN 20 %, Konzernbürger 10 %"],
+    "sinner-layered": ["Hat eine echte SIN und muss sie von Gesetzes wegen senden"],
     "distinctive-style": ["Andere erhalten +2 Würfel, um den Charakter zu identifizieren, zu verfolgen, zu finden oder etwas über ihn zu erfahren", "Erinnerungsproben zum Charakter haben einen um 1 niedrigeren Schwellenwert, mindestens 1"],
     "nocturnal": ["Während der Tagesstunden sind die Geistigen Attribute um 1 niedriger: das senkt auch die Initiative um 1 und das Geistige und Soziale Limit, die von ihnen abhängen"],
     "poor-self-control-vindictive": ["Vergilt jede Kränkung sofort, wenn keine Selbstbeherrschungsprobe (2) gelingt; selbst dann kommt der Übeltäter auf die Abschussliste"],
@@ -878,6 +872,32 @@ NOTES_DE = {
     "volks-sin": ["Eine echte staatliche SIN, gültig nur in Berlin und von der ADL anerkannt", "Steuern: 10 % des Bruttoeinkommens", "Dazu gibt es ein kostenloses VolksKOMM"],
 }
 assert set(NOTES) <= {e[0] for e in Q}
+
+# The same for what holds only with one of the choices.
+def by_severity(craving, worse, often, fixes, steps):
+    return {level: [craving.format(o, f), worse.format(s)]
+            for level, o, f, s in zip(("mild", "moderate", "severe", "burnout"), often, fixes, steps)}
+def by_sin(taxes):
+    return {sin: [taxes.format(n)] for sin, n in {"national": 15, "criminal": 15, "corporate-limited": 20, "corporate": 10}.items()}
+CHOICE_NOTES = {
+    "addiction": by_severity(
+        "Craving {}: takes {}, else a Withdrawal Test; if that fails, withdrawal", "A failed Addiction Test {}",
+        ("once a month", "every two weeks", "every week", "every day"),
+        ("1 dose or hour", "1 dose or hour", "2 doses or hours", "at least 3 doses or hours"),
+        ("makes it moderate", "makes it severe", "brings burnout",
+         "lowers Body or Willpower, the higher one, and its maximum by 1 for good")),
+    "sinner-layered": by_sin("Taxes: {}% of the gross income"),
+}
+CHOICE_NOTES_DE = {
+    "addiction": by_severity(
+        "Verlangen {}: braucht {}, sonst eine Entzugsprobe; misslingt sie, Entzug", "Eine misslungene Abhängigkeitsprobe {}",
+        ("einmal im Monat", "alle zwei Wochen", "jede Woche", "jeden Tag"),
+        ("1 Dosis oder Stunde", "1 Dosis oder Stunde", "2 Dosen oder Stunden", "mindestens 3 Dosen oder Stunden"),
+        ("macht sie mittel", "macht sie schwer", "führt zu Ausgebrannt",
+         "senkt Konstitution oder Willenskraft, den höheren Wert, und sein Maximum dauerhaft um 1")),
+    "sinner-layered": by_sin("Steuern: {} % des Bruttoeinkommens"),
+}
+assert set(CHOICE_NOTES) <= {e[0] for e in Q}
 
 # Lines that precede an entry (rulings, notes) are kept in source order.
 src = pathlib.Path(__file__).read_text(encoding="utf-8").splitlines()
@@ -906,8 +926,8 @@ for id, kind, cost, requires, extra, note, en, de in Q:
 write("data/qualities.toml", "\n".join(rules))
 
 named = [*TRAITS, *((e[0], e[6], e[7]) for e in Q)]
-write("data/lang/en/qualities.toml", texts(named, 1, "sr5", CHOICES, NOTES, kind="quality"))
-write("data/lang/de/qualities.toml", texts(named, 2, "sr5-de", CHOICES, NOTES_DE, kind="quality"))
+write("data/lang/en/qualities.toml", texts(named, 1, "sr5", CHOICES, NOTES, kind="quality", choice_notes=CHOICE_NOTES))
+write("data/lang/de/qualities.toml", texts(named, 2, "sr5-de", CHOICES, NOTES_DE, kind="quality", choice_notes=CHOICE_NOTES_DE))
 
 # Rule options: readings of Uncouth/Uneducated that leave a cost undoubled (RAW doubles
 # every cost, GRW p.94 errata "(Karma-)Kosten").

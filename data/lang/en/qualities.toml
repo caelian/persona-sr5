@@ -168,9 +168,6 @@ source = { book = "book/sr5", page = 77 }
 name = "Addiction"
 source = { book = "book/sr5", page = 77 }
 notes = [
-    "Craving: mild once a month, moderate every two weeks, severe every week, burnout every day; without a fix a Withdrawal Test, and withdrawal if it fails",
-    "A fix: 1 dose or hour when mild or moderate, 2 when severe, at least 3 at burnout",
-    "A failed Addiction Test raises the severity by a step; at burnout it lowers Body or Willpower, the higher one, and its maximum by 1 for good",
     "To buy it off: stay clean for as many weeks as the Addiction Rating, then pass an Addiction Test",
 ]
 
@@ -181,6 +178,24 @@ moderate = "Moderate"
 severe = "Severe"
 burnout = "Burnout"
 detail = "Addicted to"
+
+["quality/addiction".choice-notes]
+mild = [
+    "Craving once a month: takes 1 dose or hour, else a Withdrawal Test; if that fails, withdrawal",
+    "A failed Addiction Test makes it moderate",
+]
+moderate = [
+    "Craving every two weeks: takes 1 dose or hour, else a Withdrawal Test; if that fails, withdrawal",
+    "A failed Addiction Test makes it severe",
+]
+severe = [
+    "Craving every week: takes 2 doses or hours, else a Withdrawal Test; if that fails, withdrawal",
+    "A failed Addiction Test brings burnout",
+]
+burnout = [
+    "Craving every day: takes at least 3 doses or hours, else a Withdrawal Test; if that fails, withdrawal",
+    "A failed Addiction Test lowers Body or Willpower, the higher one, and its maximum by 1 for good",
+]
 
 ["quality/allergy"]
 name = "Allergy"
@@ -314,7 +329,6 @@ name = "SINner (Layered)"
 source = { book = "book/sr5", page = 84 }
 notes = [
     "Has a real SIN and has to broadcast it by law",
-    "Taxes on the gross income: National and Criminal 15%, Corporate limited 20%, Corporate 10%",
 ]
 
 ["quality/sinner-layered".choices]
@@ -324,6 +338,20 @@ criminal = "Criminal"
 corporate-limited = "Corporate limited"
 corporate = "Corporate"
 detail = "Issuer"
+
+["quality/sinner-layered".choice-notes]
+national = [
+    "Taxes: 15% of the gross income",
+]
+criminal = [
+    "Taxes: 15% of the gross income",
+]
+corporate-limited = [
+    "Taxes: 20% of the gross income",
+]
+corporate = [
+    "Taxes: 10% of the gross income",
+]
 
 ["quality/social-stress"]
 name = "Social Stress"

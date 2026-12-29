@@ -784,8 +784,13 @@ fn notes_match_in_every_language() {
     for (lang, texts) in &rules.texts {
         for (category, entries) in &rules.texts["en"] {
             for (id, en) in entries {
-                let count = texts[category].get(id).map(|t| t.notes.len());
-                assert_eq!(count, Some(en.notes.len()), "{lang}: {category} {id}");
+                let count = |t: &Text| {
+                    let chosen = t.choice_notes.iter();
+                    let chosen = chosen.map(|(id, notes)| (id.clone(), notes.len()));
+                    (t.notes.len(), chosen.collect::<Vec<_>>())
+                };
+                let other = texts[category].get(id).map(count);
+                assert_eq!(other, Some(count(en)), "{lang}: {category} {id}");
             }
         }
     }

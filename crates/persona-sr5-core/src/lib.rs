@@ -2,6 +2,7 @@
 
 pub mod changes;
 pub mod character;
+pub mod described;
 pub mod edit;
 pub mod files;
 pub mod language;
