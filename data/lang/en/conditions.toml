@@ -763,7 +763,7 @@ name = "Being disrespected; on a failure demand satisfaction"
 source = { book = "book/fa", page = 99 }
 
 ["condition/unresisted-spells"]
-name = "Against a spell that is usually not resisted, wanted or not; each hit takes one off the caster's"
+name = "Against a spell that is usually not resisted, wanted or not (each hit takes one off the caster's)"
 source = { book = "book/rf", page = 112 }
 
 ["condition/unsteady-hands-episode"]

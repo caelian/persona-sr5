@@ -568,14 +568,23 @@ notes = [
 ["quality/artisans-way"]
 name = "Der Weg des Handwerkers"
 source = { book = "book/sg-de", page = 208 }
+notes = [
+    "Adeptenzentrierung verringert auch Würfelpoolabzüge bei Proben mit Fahrzeug- und Technischen Fertigkeiten",
+]
 
 ["quality/artists-way"]
 name = "Der Weg des Künstlers"
 source = { book = "book/sg-de", page = 209 }
+notes = [
+    "Adeptenzentrierung verringert auch Würfelpoolabzüge bei künstlerischen Vorführungen und beim Schaffen eines Kunstwerks mit Handwerk",
+]
 
 ["quality/athletes-way"]
 name = "Der Weg des Athleten"
 source = { book = "book/sg-de", page = 207 }
+notes = [
+    "Adeptenzentrierung für Fertigkeiten der Fertigkeitsgruppe Athletik: der Initiatengrad gilt als um 1 höher",
+]
 
 ["quality/beasts-way"]
 name = "Der Weg des Tiers"
@@ -584,6 +593,11 @@ source = { book = "book/sg-de", page = 209 }
 ["quality/burnouts-way"]
 name = "Der Weg des Ausgebrannten"
 source = { book = "book/sg-de", page = 207 }
+notes = [
+    "Nur für Implantate, die nach dem Ausbrennen dazukommen, und nur für die Essenz, nicht für den Preis",
+    "Geht verloren, sobald die Magie um 2 Punkte gesteigert wurde; die Essenzkosten der Implantate bleiben, wie sie sind",
+    "Für den Erwerb im Spiel müssen Implantate mindestens 2 Punkte Magie gekostet haben",
+]
 
 ["quality/invisible-way"]
 name = "Der Unsichtbare Weg"
@@ -592,10 +606,16 @@ source = { book = "book/sg-de", page = 209 }
 ["quality/magicians-way"]
 name = "Der Weg des Zauberers"
 source = { book = "book/sg-de", page = 209 }
+notes = [
+    "Zugang zu allen metamagischen Fähigkeiten, deren Voraussetzungen erfüllt sind, auch denen für Nicht-Adepten",
+]
 
 ["quality/speakers-way"]
 name = "Der Weg des Sprechers"
 source = { book = "book/sg-de", page = 209 }
+notes = [
+    "+1 Würfel bei den metamagischen Fähigkeiten Flexible Signatur und Maskierung",
+]
 
 ["quality/spiritual-way"]
 name = "Der Geisterweg"
@@ -608,10 +628,17 @@ source = { book = "book/sg-de", page = 208 }
 ["quality/spirit-champion"]
 name = "Held der Geisterwelt"
 source = { book = "book/sg-de", page = 231 }
+notes = [
+    "Binden braucht nur Kraftstufe × 20 Dram Reagenzien",
+]
 
 ["quality/spirit-pariah"]
 name = "Ausgestoßener der Geisterwelt"
 source = { book = "book/sg-de", page = 230 }
+notes = [
+    "Herbeirufen braucht Kraftstufe × 5 Dram Reagenzien, zusätzlich zu denen für das Limit; ohne sie misslingt es",
+    "Binden braucht Kraftstufe × 30 Dram Reagenzien",
+]
 
 ["quality/adept-healer"]
 name = "Heiladept"
@@ -826,10 +853,16 @@ source = { book = "book/vk", page = 43 }
 ["quality/barrens-rat"]
 name = "Slumratte"
 source = { book = "book/hz", page = 184 }
+notes = [
+    "Für Gegenstände, die am Körper oder unter der Kleidung versteckt sind, höchstens Geschicklichkeit / 2 (aufgerundet) gleichzeitig",
+]
 
 ["quality/elemental-focus"]
 name = "Konzentriertes Element"
 source = { book = "book/hz", page = 184 }
+notes = [
+    "Der Entzug dieser Zauber ist Schaden durch das Element und kann dessen Nebenwirkungen haben",
+]
 
 ["quality/elemental-focus".choices]
 detail = "Element"
@@ -841,6 +874,9 @@ source = { book = "book/hz", page = 184 }
 ["quality/practice-practice-practice"]
 name = "Übung, Übung, Übung"
 source = { book = "book/hz", page = 184 }
+notes = [
+    "Limit +1 beim Einsatz der Fertigkeit, die keine Kampffertigkeit sein darf",
+]
 
 ["quality/practice-practice-practice".choices]
 detail = "Fertigkeit"
@@ -848,6 +884,9 @@ detail = "Fertigkeit"
 ["quality/code-of-honor-avenging-angel"]
 name = "Ehrenkodex: Racheengel"
 source = { book = "book/hz", page = 184 }
+notes = [
+    "Tötet nur absichtlich und nimmt nur Mordaufträge an, wenn das Ziel es nach Meinung des Charakters verdient hat",
+]
 
 ["quality/faceless"]
 name = "Gesichtslos"
@@ -856,6 +895,9 @@ source = { book = "book/hz", page = 184 }
 ["quality/impassive"]
 name = "Mitleidlos"
 source = { book = "book/hz", page = 184 }
+notes = [
+    "Soziales Limit -1, außer mit Einschüchtern",
+]
 
 ["quality/social-chameleon"]
 name = "Gern gesehen"
@@ -864,18 +906,32 @@ source = { book = "book/sh", page = 144 }
 ["quality/hair-trigger"]
 name = "Virtuellkinetischer Blitz"
 source = { book = "book/sh", page = 167 }
+notes = [
+    "Wechselt mit einer Freien Handlung auf heißes Sim, oder auf kaltes Sim mit dem passenden Echo",
+    "Mit einer Riggerkonsole, als Implantat oder Echo: springt mit einer Einfachen Handlung in eine Drohne, als wäre er bereits in der VR",
+]
 
 ["quality/hi-rez"]
 name = "Hochauflösend"
 source = { book = "book/sh", page = 166 }
+notes = [
+    "Einmal pro Kampfrunde: Matrixwahrnehmung als Freie Handlung, um versteckte Icons zu entdecken",
+]
 
 ["quality/instinctive-hack"]
 name = "Instinktives Hacking"
 source = { book = "book/sh", page = 167 }
+notes = [
+    "Wenn nicht überrascht, eine Handlung vor der ersten Initiative eines Kampfes, in der Matrix oder außerhalb: Brute Force, Datenspike, Eiliges Hacken oder Matrixwahrnehmung",
+    "Haben mehrere Charaktere diesen Vorteil, entscheiden Edge, dann Reaktion, dann Intuition, dann ein Münzwurf, wer zuerst handelt",
+]
 
 ["quality/prototype-materials"]
 name = "Prototypenteile"
 source = { book = "book/sh", page = 167 }
+notes = [
+    "Erlaubt Spezialmodifikationen auf Stufe 3",
+]
 
 ["quality/rabble-rouser"]
 name = "Aufrührer"
@@ -884,6 +940,10 @@ source = { book = "book/sh", page = 166 }
 ["quality/shoot-first"]
 name = "Erst schießen, dann nicht fragen"
 source = { book = "book/sh", page = 166 }
+notes = [
+    "Nach einer gelungenen Überraschungsprobe: ihre Nettoerfolge erhöhen das Initiativeergebnis, nur für die erste Kampfrunde",
+    "Eine spätere Überraschungsprobe im selben Kampf gilt ab dem nächsten Initiativedurchgang",
+]
 
 ["quality/special-modifications"]
 name = "Spezialmodifikationen"
@@ -895,19 +955,32 @@ notes = [
 ["quality/elemental-attunement"]
 name = "Elementare Einstimmung"
 source = { book = "book/sh", page = 167 }
+notes = [
+    "Elementarer Körper: zu Beginn der Kampfrunde nach der Aktivierung 1 Kästchen Entzugsschaden ohne Widerstandsprobe, statt des üblichen Entzugs; jedes Mal nach Wahl Körperlich oder Geistig",
+]
 
 ["quality/resonant-discordance"]
 name = "Resonante Diskordanz"
 source = { book = "book/sh", page = 168 }
+notes = [
+    "Kann die Matrix mit kaltem Sim nutzen und behält dort die +2 Würfel auf Matrixhandlungen",
+    "Mit heißem Sim +2 Würfel auf Kompilieren, Dekompilieren und das Weben Komplexer Formen",
+]
 
 ["quality/quadriplegic"]
 name = "Schwere Querschnittslähmung"
 source = { book = "book/sh", page = 145 }
+notes = [
+    "Alle Körperlichen Attribute außer Konstitution sind 0, und nichts kann sie verbessern",
+    "Bewegt sich nicht, außer mit einem Gerät oder Fahrzeug, mit dessen Bewegungsrate",
+    "Braucht bei den einfachsten Verrichtungen Hilfe",
+]
 
 ["quality/dead-sin"]
 name = "Tote SIN"
 source = { book = "book/sh", page = 168 }
 notes = [
+    "Dazu gehören eine gefälschte SIN und vier gefälschte Lizenzen, alle auf Stufe 3",
     "Gilt als tot; ein Scanner entlarvt diese SIN auch bei Gleichstand",
     "Sobald sie auffliegt, muss der Nachteil sofort abgekauft werden, notfalls mit Karmaschulden",
 ]
@@ -919,6 +992,10 @@ source = { book = "book/sh", page = 168 }
 ["quality/arcology-fever"]
 name = "Arkologiekoller"
 source = { book = "book/sota-adl", page = 147 }
+notes = [
+    "Misslingt die Probe und der Charakter bleibt dort: Selbstbeherrschungsprobe (2); misslingt sie, greift er Personen oder Dinge in der Nähe oder sich selbst an",
+    "Beide Proben können sich wiederholen, wenn es länger dauert oder bald wieder vorkommt",
+]
 
 ["quality/volks-sin"]
 name = "VolksSIN"
@@ -937,14 +1014,28 @@ criminal = "Kriminell"
 ["quality/drake"]
 name = "Drake"
 source = { book = "book/ck", page = 159 }
+notes = [
+    "Kann sich in eine Dracoform verwandeln und hat mindestens Magie 1; sinkt die Magie je auf 0, geht all das verloren",
+    "Jede Dracoform hat Elementarer Angriff (Feuer), Verstärkter Panzer 2 und Verstärkter Mystischer Panzer 2, dazu mehr je nach Drakeart",
+    "Ein Teil des Karmas kann bei der Erschaffung offenbleiben, aber bis es bezahlt ist, keine Verwandlung",
+]
 
 ["quality/latent-dracomorphosis"]
 name = "Latente Dracomorphose"
 source = { book = "book/ck", page = 160 }
+notes = [
+    "Der Spielleiter entscheidet, wann der Charakter zum Drake wird, und zu welcher Drakeart",
+    "Dann steigt die Magie auf mindestens 1, die Resonanz geht verloren, und 140 Karma werden fällig, notfalls aus späteren Belohnungen",
+    "Mit weniger als 1 Essenz in diesem Moment ist die Chance vertan",
+]
 
 ["quality/wanted"]
 name = "Gesucht"
 source = { book = "book/sl-de", page = 133 }
+notes = [
+    "Auf den Charakter ist ein Kopfgeld von mindestens 25.000 ¥ ausgesetzt, und er hat oft mit Kopfgeldjägern und Erpressern zu tun",
+    "Gilt das Kopfgeld nicht mehr, muss der Nachteil abgekauft werden",
+]
 
 ["quality/wanted".choices]
 detail = "Grund"
@@ -953,10 +1044,16 @@ drake = "Drake zu sein"
 ["quality/arcane-arrester-1"]
 name = "Arkaner Blitzableiter (1)"
 source = { book = "book/sl-de", page = 89 }
+notes = [
+    "Auch gegen Zauber, die der Charakter auf sich selbst wirkt",
+]
 
 ["quality/arcane-arrester-2"]
 name = "Arkaner Blitzableiter (2)"
 source = { book = "book/sl-de", page = 89 }
+notes = [
+    "Auch gegen Zauber, die der Charakter auf sich selbst wirkt",
+]
 
 ["quality/bark-skin"]
 name = "Hautveränderung (Rindenhaut)"
@@ -969,6 +1066,9 @@ source = { book = "book/sl-de", page = 95 }
 ["quality/elongated-limbs"]
 name = "Verlängerte Gliedmaßen"
 source = { book = "book/sl-de", page = 96 }
+notes = [
+    "Panzerung, die nicht für diesen Körperbau gemacht ist, verliert 10 % ihres Werts (aufgerundet)",
+]
 
 ["quality/fangs"]
 name = "Fangzähne"
@@ -977,6 +1077,9 @@ source = { book = "book/sl-de", page = 91 }
 ["quality/glamour"]
 name = "Feenglanz"
 source = { book = "book/sl-de", page = 91 }
+notes = [
+    "Vernunftbegabte Wesen reagieren mit Staunen, Ehrerbietung und Freundlichkeit, solange der Charakter ihnen nicht feindlich begegnet",
+]
 
 ["quality/goring-horns"]
 name = "Spitze Hörner"
@@ -993,10 +1096,16 @@ source = { book = "book/sl-de", page = 89 }
 ["quality/ogre-stomach"]
 name = "Ogermagen"
 source = { book = "book/sl-de", page = 94 }
+notes = [
+    "Verdaut, was andere nicht vertragen, etwa rohes Fleisch und Gras",
+]
 
 ["quality/photometabolism"]
 name = "Photometabolismus"
 source = { book = "book/sl-de", page = 94 }
+notes = [
+    "Sonnenlicht ersetzt einen Teil der Nahrung, nie die ganze",
+]
 
 ["quality/prehensile-tail"]
 name = "Funktionaler Schwanz (Greifschwanz)"
@@ -1013,6 +1122,10 @@ source = { book = "book/sl-de", page = 94 }
 ["quality/shiva-arms"]
 name = "Shiva-Arme"
 source = { book = "book/sl-de", page = 95 }
+notes = [
+    "Hält und trägt doppelt so viele Gegenstände, hat aber weiterhin nur eine Haupthand; mehr mit Beidhändigkeit, je einmal pro Hand",
+    "Die zusätzlichen Hände können an Mehrfachangriffen teilnehmen, mit wie üblich aufgeteiltem Würfelpool",
+]
 
 ["quality/underwater-vision"]
 name = "Unterwassersicht"
@@ -1032,6 +1145,9 @@ source = { book = "book/sl-de", page = 100 }
 ["quality/neoteny"]
 name = "Neotenie"
 source = { book = "book/sl-de", page = 98 }
+notes = [
+    "Wird leicht für ein Kind gehalten, was Soziale Proben leichter oder schwerer machen kann",
+]
 
 ["quality/nocturnal"]
 name = "Nachtaktiv"

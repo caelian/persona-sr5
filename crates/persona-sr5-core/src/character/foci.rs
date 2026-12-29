@@ -2,7 +2,7 @@ use super::*;
 use crate::rules::Gear;
 
 /// Off the Karma to bond a focus that the character's Way favors (SG p.178, SG-DE p.208).
-const WAY_DISCOUNT: u32 = 2;
+pub(crate) const WAY_DISCOUNT: u32 = 2;
 
 /// Force of a qi focus for each Power Point its power costs (Core p.319, GRW p.318).
 const FORCE_PER_POWER_POINT: f64 = 4.0;

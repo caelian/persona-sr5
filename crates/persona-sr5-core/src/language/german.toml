@@ -1343,7 +1343,7 @@
 "Power of toxins" = "Kraft von Toxinen"
 "Concealability of hidden items" = "Tarnbarkeit versteckter Gegenstände"
 "Lifestyle cost" = "Lebensstilkosten"
-"Social stigma, every third is -1 Social limit" = "Soziales Stigma, je drei ergeben -1 auf das Soziale Limit"
+"Counts as 1 social stigma; every 3 lower the Social limit by 1" = "Zählt als 1 soziales Stigma; je 3 senken das Soziale Limit um 1"
 "Monthly upkeep below a High lifestyle" = "Monatlicher Unterhalt unter Lebensstil Oberschicht"
 "Programs at the same time" = "Programme zur selben Zeit"
 "Hardened armor" = "Gehärtete Panzerung"
@@ -1749,6 +1749,9 @@
 "Brings a mentor spirit" = "Bringt einen Schutzgeist mit"
 "Brings an animal mentor spirit" = "Bringt einen tierischen Schutzgeist mit"
 "Standard implants cost the Essence of alphaware" = "Standardimplantate kosten die Essenz von Alphaware"
+"Cost of bonding: {focus} -{karma} Karma" = "Bindungskosten: {focus} -{karma} Karma"
+"{focus} with {power}" = "{focus} mit {power}"
+"Halves the cost of one level of a power, one per 2 Magic: {list}" = "Halbiert die Kosten einer Stufe einer Kraft, eine pro 2 Magie: {list}"
 
 # Resonance
 
@@ -1777,8 +1780,8 @@
 "Attributes in dracoform" = "Attribute in Dracoform"
 "Can buy in play, unlike some types" = "Im Spiel käuflich, anders als bei manchen Arten"
 "STR + {damage}" = "STR + {damage}"
-", Reach +{reach}" = ", Reichweite +{reach}"
-"{damage}P, AP {ap}{reach}" = "{damage}K, DK {ap}{reach}"
+"{damage}P" = "{damage}K"
+"Natural weapon: {attack} ({skill})" = "Natürliche Waffe: {attack} ({skill})"
 " ({karma} Karma)" = " ({karma} Karma)"
 "Karma owed (of {price})" = "Karmaschuld (von {price})"
 "Elemental Attack" = "Elementarer Angriff"
@@ -2071,7 +2074,7 @@
 "Essence cost of cyberware" = "Essenzkosten von Cyberware"
 "Force or level of a spell or complex form sustained without penalty" = "Kraftstufe oder Stufe eines Zaubers oder einer Komplexen Form, die ohne Abzug aufrechterhalten wird"
 "Knowledge skills ({kinds})" = "Wissensfertigkeiten ({kinds})"
-"Levels a lifestyle is paid above its own" = "Stufen, die ein Lebensstil mehr kostet als die eigene"
+"Lifestyle costs as much as the next higher one" = "Der Lebensstil kostet so viel wie der nächsthöhere"
 "Magic, magical skills and spells" = "Magie, magische Fertigkeiten und Zauber"
 "Maximum of the chosen attribute" = "Maximum des gewählten Attributs"
 "Maximum of the chosen skill" = "Maximum der gewählten Fertigkeit"

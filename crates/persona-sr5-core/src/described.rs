@@ -1,13 +1,15 @@
 //! What qualities, mentor spirits, powers and gear do, in words made from their effects.
 
 use crate::character::{
-    BonusTo, Character, FreePower, MentorSide, Picked, QualityPick, SkillKey, Source, SourceBonus,
+    BonusTo, Character, FreePower, IMPROVED_ABILITY, MentorSide, Picked, QualityPick, SkillKey,
+    Source, SourceBonus, WAY_DISCOUNT,
 };
 use crate::language::{decimal, in_sentence, nuyen};
 use crate::names::*;
 use crate::rules::{
-    ANY_SPIRIT, AttributeKind, AttributeRef, Dependency, Effect, LimitRef, MentorSpirit,
-    MentorTest, PoolTarget, Rules, SkillRef, SkillSet, Stat, Trained,
+    ANY_SPIRIT, AttributeKind, AttributeRef, DamageBase, Dependency, Effect, LimitRef, MentorKind,
+    MentorSpirit, MentorTest, PoolTarget, Quality, Rules, SkillRef, SkillSet, Stat, Trained, Way,
+    Weapon,
 };
 use crate::tr;
 
@@ -73,7 +75,10 @@ fn told_bonus(rules: &Rules, bonus: &SourceBonus, source: Option<Source>) -> Tol
             | Stat::UnarmedPhysical
             | Stat::UnarmedEither
             | Stat::SecondArms
-            | Stat::ReducedToOne(_),
+            | Stat::ReducedToOne(_)
+            // Always by 1, which their texts say.
+            | Stat::Stigma
+            | Stat::LifestyleLevel,
         ) => String::new(),
         BonusTo::Stat(Stat::LifestyleCost | Stat::ClothingCost) => format!("{:+}%", bonus.by),
         BonusTo::Stat(Stat::Upkeep) => format!("+{}", nuyen(bonus.by.unsigned_abs())),
@@ -126,7 +131,9 @@ fn told_bonus(rules: &Rules, bonus: &SourceBonus, source: Option<Source>) -> Tol
             Stat::ToxinPower => tr!("Power of toxins").into(),
             Stat::HiddenItems => tr!("Concealability of hidden items").into(),
             Stat::LifestyleCost => tr!("Lifestyle cost").into(),
-            Stat::Stigma => tr!("Social stigma, every third is -1 Social limit").into(),
+            Stat::Stigma => {
+                tr!("Counts as 1 social stigma; every 3 lower the Social limit by 1").into()
+            }
             Stat::Upkeep => tr!("Monthly upkeep below a High lifestyle").into(),
             Stat::Matrix(a) => matrix_attribute_name(*a).into(),
             Stat::ProgramSlots => tr!("Programs at the same time").into(),
@@ -169,7 +176,7 @@ fn told_bonus(rules: &Rules, bonus: &SourceBonus, source: Option<Source>) -> Tol
                 tr!("Force or level of a spell or complex form sustained without penalty").into()
             }
             Stat::NativeLanguages => tr!("Native languages").into(),
-            Stat::LifestyleLevel => tr!("Levels a lifestyle is paid above its own").into(),
+            Stat::LifestyleLevel => tr!("Lifestyle costs as much as the next higher one").into(),
             Stat::WoundInterval => tr!("Boxes of damage for each wound modifier").into(),
             Stat::Limit(LimitRef::Chosen) => tr!("The chosen limit").into(),
             stat => format!("{stat:?}"),
@@ -429,6 +436,23 @@ pub fn quality_texts(rules: &Rules, pick: &QualityPick) -> Vec<String> {
     let quality = rules.qualities.iter().find(|q| q.id == pick.id);
     let effects = quality.map_or(&[][..], |q| &q.effects);
     let mut texts = effect_texts(rules, effects, Source::Quality(pick), &[]);
+    if let Some(quality) = quality {
+        texts.extend(way_texts(rules, quality));
+        let powers = quality.way.iter().map(|way| way_powers(rules, way));
+        let powers = powers.filter(|powers| !powers.is_empty());
+        texts.extend(powers.map(|powers| {
+            tr!(
+                "Halves the cost of one level of a power, one per 2 Magic: {list}",
+                list = powers.join(", ")
+            )
+        }));
+        texts.extend(
+            quality
+                .weapon
+                .iter()
+                .filter_map(|w| natural_weapon(rules, w)),
+        );
+    }
     if let Some(text) = rules.text("qualities", &pick.id) {
         let detail = match &pick.detail {
             Some(Picked::Listed(id)) => Some(id),
@@ -439,6 +463,75 @@ pub fn quality_texts(rules: &Rules, pick: &QualityPick) -> Vec<String> {
         texts.extend(chosen.chain([&text.notes]).flatten().cloned());
     }
     texts
+}
+
+/// What a Way does besides its effects and the powers it can discount.
+pub fn way_texts(rules: &Rules, quality: &Quality) -> Vec<String> {
+    let Some(way) = &quality.way else {
+        return Vec::new();
+    };
+    let mentor = quality.mentor.map(|kind| match kind {
+        MentorKind::Any => tr!("Brings a mentor spirit").to_owned(),
+        MentorKind::Animal => tr!("Brings an animal mentor spirit").to_owned(),
+    });
+    let alphaware = way
+        .standard_as_alphaware
+        .then(|| tr!("Standard implants cost the Essence of alphaware").to_owned());
+    let foci = way.foci.iter().map(|id| display_name(rules, "gear", id));
+    let qi = (!way.qi_foci.is_empty()).then(|| {
+        let ability = display_name(rules, "adept-powers", IMPROVED_ABILITY);
+        tr!(
+            "{focus} with {power}",
+            focus = display_name(rules, "gear", "focus/qi"),
+            power = with_choice(ability, &skills_text(rules, &way.qi_foci))
+        )
+    });
+    let bonding = foci.chain(qi).map(|focus| {
+        tr!(
+            "Cost of bonding: {focus} -{karma} Karma",
+            focus,
+            karma = WAY_DISCOUNT
+        )
+    });
+    mentor.into_iter().chain(alphaware).chain(bonding).collect()
+}
+
+/// The powers a Way can discount.
+pub fn way_powers(rules: &Rules, way: &Way) -> Vec<String> {
+    let power = |id: &str| display_name(rules, "adept-powers", id);
+    let listed = way.powers.iter().map(|p| {
+        let limits = p.limits.iter();
+        let limits = limits.map(|l| tr!("{limit} limit", limit = limit_name(*l)));
+        let limits = limits.collect::<Vec<_>>().join(tr!(" or "));
+        with_choice(power(&p.id), &(skills_text(rules, &p.skills) + &limits))
+    });
+    let except: Vec<_> = way.except.iter().map(|id| power(id)).collect();
+    let except =
+        (!except.is_empty()).then(|| tr!("Every power but {list}", list = except.join(", ")));
+    let other = way
+        .other_way
+        .then(|| tr!("One power from another Way's list").to_owned());
+    listed.chain(except).chain(other).collect()
+}
+
+/// "Natural weapon: STR + 1P, Reach -1 (Unarmed Combat)"
+fn natural_weapon(rules: &Rules, weapon: &Weapon) -> Option<String> {
+    let damage = weapon.damage.as_ref()?;
+    let value = match damage.plus {
+        Some(DamageBase::Strength) => tr!("STR + {damage}", damage = damage.value),
+        _ => damage.value.to_string(),
+    };
+    let attack = attack_text(&value, weapon.ap.into(), weapon.reach.into());
+    let skill = display_name(rules, "skills", &weapon.skill);
+    Some(tr!("Natural weapon: {attack} ({skill})", attack, skill))
+}
+
+/// "5P, AP -1, Reach +1", of a natural weapon.
+pub fn attack_text(damage: &str, ap: i16, reach: i16) -> String {
+    let ap = (ap != 0).then(|| tr!("AP {ap}", ap));
+    let reach = (reach != 0).then(|| tr!("Reach {reach}", reach = format!("{reach:+}")));
+    let parts = [Some(tr!("{damage}P", damage)), ap, reach];
+    parts.into_iter().flatten().collect::<Vec<_>>().join(", ")
 }
 
 impl Character {
@@ -686,7 +779,37 @@ mod tests {
     }
 
     #[test]
-    fn every_core_quality_tells_what_it_does() {
+    fn ways_weapons_and_drawbacks_are_told() {
+        let (rules, _) = rules_and_human();
+        let told = |id: &str| quality_texts(&rules, &quality(&format!("id = \"quality/{id}\"")));
+        let warrior = told("warriors-way");
+        assert_eq!(warrior[0], "Cost of bonding: Weapon focus -2 Karma");
+        assert!(
+            warrior[1].starts_with("Halves the cost of one level of a power, one per 2 Magic: ")
+        );
+        assert!(
+            warrior[1]
+                .contains("Improved Ability (Combat skills), Improved Potential (Physical limit)")
+        );
+        let speaker = "Cost of bonding: Qi focus with Improved Ability (Social skills) -2 Karma";
+        assert_eq!(told("speakers-way")[0], speaker);
+        assert!(
+            !told("burnouts-way")
+                .iter()
+                .any(|t| t.contains("per 2 Magic"))
+        );
+        let fangs = "Natural weapon: STR + 1P, Reach -1 (Unarmed Combat)";
+        assert_eq!(told("fangs"), [fangs]);
+        let horns = "Natural weapon: STR + 2P, AP -1 (Exotic Melee Weapon)";
+        assert_eq!(told("goring-horns"), [horns]);
+        let costs = "Lifestyle costs as much as the next higher one";
+        assert_eq!(told("hard-luck"), [costs]);
+        let stigma = "Counts as 1 social stigma; every 3 lower the Social limit by 1";
+        assert!(told("satyr-legs").iter().any(|t| t == stigma));
+    }
+
+    #[test]
+    fn every_quality_tells_what_it_does() {
         let (rules, _) = rules_and_human();
         for quality in &rules.qualities {
             let source = rules
@@ -694,7 +817,8 @@ mod tests {
                 .unwrap()
                 .source
                 .as_ref();
-            if source.is_none_or(|s| s.book != "book/sr5") {
+            // shortcut: Forbidden Arcana's have no texts yet, drop this once they do.
+            if source.is_none_or(|s| s.book == "book/fa") {
                 continue;
             }
             // One pick for each option, as some are told by option alone.

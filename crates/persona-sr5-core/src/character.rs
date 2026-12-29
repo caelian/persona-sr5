@@ -65,6 +65,7 @@ pub use defending::{Defending, DefenseWay};
 pub use details::unknown_detail;
 pub use essence::{ESSENCE_MAX, Essence};
 pub use foci::Foci;
+pub(crate) use foci::WAY_DISCOUNT;
 pub use foci::focus_force;
 pub use gear::{Availability, WornArmor};
 pub use karma::*;
@@ -86,6 +87,7 @@ pub use vehicles::FactoryPart;
 pub use virtual_reality::{SimMode, VirtualReality};
 pub use weapons::{AttackValues, Control, Mounted, Striking, Unarmed, UnarmedKind};
 
+pub(crate) use magic::IMPROVED_ABILITY;
 use magic::*;
 pub use magic::{
     ADEPT, ActivePower, Attack, FreePower, LATENT_DRACOMORPHOSIS, MENTOR_SPIRIT, MYSTIC_ADEPT,

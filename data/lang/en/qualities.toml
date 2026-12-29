@@ -568,14 +568,23 @@ notes = [
 ["quality/artisans-way"]
 name = "The Artisan's Way"
 source = { book = "book/sg", page = 176 }
+notes = [
+    "Adept Centering also offsets dice pool penalties on tests with Vehicle and Technical skills",
+]
 
 ["quality/artists-way"]
 name = "The Artist's Way"
 source = { book = "book/sg", page = 176 }
+notes = [
+    "Adept Centering also offsets dice pool penalties on tests for an artistic performance or to create a work of art with Artisan",
+]
 
 ["quality/athletes-way"]
 name = "The Athlete's Way"
 source = { book = "book/sg", page = 176 }
+notes = [
+    "Adept Centering for skills of the Athletics group: the initiate grade counts as 1 higher",
+]
 
 ["quality/beasts-way"]
 name = "The Beast's Way"
@@ -584,6 +593,11 @@ source = { book = "book/sg", page = 176 }
 ["quality/burnouts-way"]
 name = "The Burnout's Way"
 source = { book = "book/sg", page = 177 }
+notes = [
+    "Only for implants the adept got after burning out, and only their Essence cost, not their price",
+    "Lost once Magic has been raised by 2 points; the implants keep the Essence they cost",
+    "To take it in play, implants must have cost at least 2 points of Magic",
+]
 
 ["quality/invisible-way"]
 name = "The Invisible Way"
@@ -592,10 +606,16 @@ source = { book = "book/sg", page = 177 }
 ["quality/magicians-way"]
 name = "The Magician's Way"
 source = { book = "book/sg", page = 178 }
+notes = [
+    "Open to every metamagic whose requirements are met, even those not meant for adepts",
+]
 
 ["quality/speakers-way"]
 name = "The Speaker's Way"
 source = { book = "book/sg", page = 178 }
+notes = [
+    "+1 die when using the metamagics Flexible Signature and Masking",
+]
 
 ["quality/spiritual-way"]
 name = "The Spiritual Way"
@@ -608,10 +628,17 @@ source = { book = "book/sg", page = 178 }
 ["quality/spirit-champion"]
 name = "Spirit Champion"
 source = { book = "book/sg", page = 199 }
+notes = [
+    "Binding takes only Force × 20 drams of reagents",
+]
 
 ["quality/spirit-pariah"]
 name = "Spirit Pariah"
 source = { book = "book/sg", page = 199 }
+notes = [
+    "Summoning takes Force × 5 drams of reagents, besides those for the limit; without them it fails",
+    "Binding takes Force × 30 drams of reagents",
+]
 
 ["quality/adept-healer"]
 name = "Adept Healer"
@@ -826,10 +853,16 @@ source = { book = "book/fa", page = 42 }
 ["quality/barrens-rat"]
 name = "Barrens Rat"
 source = { book = "book/ht", page = 191 }
+notes = [
+    "For items hidden on the body or under clothing, at most Agility / 2 (rounded up) at the same time",
+]
 
 ["quality/elemental-focus"]
 name = "Elemental Focus"
 source = { book = "book/ht", page = 191 }
+notes = [
+    "Drain from these spells is damage of the element and may bring its secondary effects",
+]
 
 ["quality/elemental-focus".choices]
 detail = "Element"
@@ -841,6 +874,9 @@ source = { book = "book/ht", page = 191 }
 ["quality/practice-practice-practice"]
 name = "Practice, Practice, Practice"
 source = { book = "book/ht", page = 191 }
+notes = [
+    "Limit +1 when using the skill, which can't be a Combat skill",
+]
 
 ["quality/practice-practice-practice".choices]
 detail = "Skill"
@@ -848,6 +884,9 @@ detail = "Skill"
 ["quality/code-of-honor-avenging-angel"]
 name = "Code of Honor: Avenging Angel"
 source = { book = "book/ht", page = 191 }
+notes = [
+    "Kills on purpose, and takes contracts to kill, only where the character thinks the target deserves it",
+]
 
 ["quality/faceless"]
 name = "Faceless"
@@ -856,6 +895,9 @@ source = { book = "book/ht", page = 191 }
 ["quality/impassive"]
 name = "Impassive"
 source = { book = "book/ht", page = 191 }
+notes = [
+    "Social limit -1, except with Intimidation",
+]
 
 ["quality/social-chameleon"]
 name = "Social Chameleon"
@@ -864,18 +906,32 @@ source = { book = "book/btb", page = 139 }
 ["quality/hair-trigger"]
 name = "Hair Trigger"
 source = { book = "book/btb", page = 160 }
+notes = [
+    "Switches to hot-sim as a Free Action, or to cold-sim with the echo for it",
+    "With a control rig, as an implant or echo: jumps into a drone as a Simple Action, as if already in VR",
+]
 
 ["quality/hi-rez"]
 name = "Hi-Rez"
 source = { book = "book/btb", page = 160 }
+notes = [
+    "Once per Combat Turn: Matrix Perception as a Free Action to look for hidden icons",
+]
 
 ["quality/instinctive-hack"]
 name = "Instinctive Hack"
 source = { book = "book/btb", page = 160 }
+notes = [
+    "Unless surprised, one action before the first Initiative of a fight, in the Matrix or outside: Brute Force, Data Spike, Hack on the Fly or Matrix Perception",
+    "If several characters have this quality, the highest Edge goes first, then Reaction, then Intuition, then a coin toss",
+]
 
 ["quality/prototype-materials"]
 name = "Prototype Materials"
 source = { book = "book/btb", page = 160 }
+notes = [
+    "Allows Special Modifications at level 3",
+]
 
 ["quality/rabble-rouser"]
 name = "Rabble Rouser"
@@ -884,6 +940,10 @@ source = { book = "book/btb", page = 161 }
 ["quality/shoot-first"]
 name = "Shoot First, Don't Ask Questions"
 source = { book = "book/btb", page = 161 }
+notes = [
+    "After a successful Surprise test: its net hits are added to the Initiative Score, only for the first Combat Turn",
+    "A later Surprise test in the same fight counts from the next Initiative Pass on",
+]
 
 ["quality/special-modifications"]
 name = "Special Modifications"
@@ -895,19 +955,32 @@ notes = [
 ["quality/elemental-attunement"]
 name = "Elemental Attunement"
 source = { book = "book/btb", page = 161 }
+notes = [
+    "Elemental Body: at the start of the Combat Turn after it is activated 1 box of Drain, not resisted, in place of the usual Drain; Physical or Stun, as the adept likes each time",
+]
 
 ["quality/resonant-discordance"]
 name = "Resonant Discordance"
 source = { book = "book/btb", page = 161 }
+notes = [
+    "Can use the Matrix in cold-sim and keeps the +2 dice on Matrix actions there",
+    "In hot-sim +2 dice to compile, decompile and thread complex forms",
+]
 
 ["quality/quadriplegic"]
 name = "Quadriplegic"
 source = { book = "book/btb", page = 139 }
+notes = [
+    "Every Physical attribute but Body is 0, and nothing can improve it",
+    "Doesn't move, except with a device or vehicle, at its speed",
+    "Needs help with the simplest tasks",
+]
 
 ["quality/dead-sin"]
 name = "Dead SIN"
 source = { book = "book/btb", page = 162 }
 notes = [
+    "Comes with a fake SIN and four fake licenses, all with Rating 3",
     "Counts as dead; a scanner exposes this SIN on a tie too",
     "Once it is exposed, the quality has to be bought off at once, with Karma debt if need be",
 ]
@@ -919,6 +992,10 @@ source = { book = "book/btb", page = 162 }
 ["quality/arcology-fever"]
 name = "Arcology Fever"
 source = { book = "book/sota-adl", page = 147 }
+notes = [
+    "If the test fails and the character stays there: Composure (2) test; on a failure attacks people or things nearby or their own body",
+    "Both tests may come up again if it lasts longer or happens again soon",
+]
 
 ["quality/volks-sin"]
 name = "VolksSIN"
@@ -937,14 +1014,28 @@ criminal = "Criminal"
 ["quality/drake"]
 name = "Drake"
 source = { book = "book/hs", page = 163 }
+notes = [
+    "Can shift into a dracoform and has at least Magic 1; if Magic ever falls to 0, all of this is lost",
+    "Every dracoform has Elemental Attack (Fire), Hardened Armor 2 and Hardened Mystic Armor 2, and more by its type",
+    "Part of the Karma may be owed at creation, but no shifting until it is paid",
+]
 
 ["quality/latent-dracomorphosis"]
 name = "Latent Dracomorphosis"
 source = { book = "book/hs", page = 164 }
+notes = [
+    "The gamemaster decides when the character becomes a drake, and which kind",
+    "Magic then rises to at least 1, Resonance is lost and 140 Karma is due, if need be out of later rewards",
+    "With less than 1 Essence at that moment the chance is gone",
+]
 
 ["quality/wanted"]
 name = "Wanted"
 source = { book = "book/rf", page = 159 }
+notes = [
+    "There is a bounty of at least 25,000¥ on the character, who often meets bounty hunters and blackmailers",
+    "Once the bounty no longer holds, the quality has to be bought off",
+]
 
 ["quality/wanted".choices]
 detail = "Reason"
@@ -953,10 +1044,16 @@ drake = "Being a drake"
 ["quality/arcane-arrester-1"]
 name = "Arcane Arrester (1)"
 source = { book = "book/rf", page = 111 }
+notes = [
+    "Also against spells the character casts on themself",
+]
 
 ["quality/arcane-arrester-2"]
 name = "Arcane Arrester (2)"
 source = { book = "book/rf", page = 111 }
+notes = [
+    "Also against spells the character casts on themself",
+]
 
 ["quality/bark-skin"]
 name = "Dermal Alteration (Bark Skin)"
@@ -969,6 +1066,9 @@ source = { book = "book/rf", page = 113 }
 ["quality/elongated-limbs"]
 name = "Elongated Limbs"
 source = { book = "book/rf", page = 114 }
+notes = [
+    "Armor not made for this body loses 10% of its rating (rounded up)",
+]
 
 ["quality/fangs"]
 name = "Fangs"
@@ -977,6 +1077,9 @@ source = { book = "book/rf", page = 115 }
 ["quality/glamour"]
 name = "Glamour"
 source = { book = "book/rf", page = 115 }
+notes = [
+    "Intelligent beings react with wonder, respect and friendliness, as long as the character isn't hostile to them",
+]
 
 ["quality/goring-horns"]
 name = "Goring Horns"
@@ -993,10 +1096,16 @@ source = { book = "book/rf", page = 116 }
 ["quality/ogre-stomach"]
 name = "Ogre Stomach"
 source = { book = "book/rf", page = 117 }
+notes = [
+    "Digests what others can't, such as raw meat and grass",
+]
 
 ["quality/photometabolism"]
 name = "Photometabolism"
 source = { book = "book/rf", page = 117 }
+notes = [
+    "Sunlight replaces part of the food, never all of it",
+]
 
 ["quality/prehensile-tail"]
 name = "Functional Tail (Prehensile)"
@@ -1013,6 +1122,10 @@ source = { book = "book/rf", page = 118 }
 ["quality/shiva-arms"]
 name = "Shiva Arms"
 source = { book = "book/rf", page = 118 }
+notes = [
+    "Holds and carries twice as many items, but still has only one main hand; more with Ambidextrous, taken again for each",
+    "The extra hands can join in Multiple Attacks, with the dice pool split as usual",
+]
 
 ["quality/underwater-vision"]
 name = "Underwater Vision"
@@ -1032,6 +1145,9 @@ source = { book = "book/rf", page = 120 }
 ["quality/neoteny"]
 name = "Neoteny"
 source = { book = "book/rf", page = 121 }
+notes = [
+    "Is easily taken for a child, which may make Social tests easier or harder",
+]
 
 ["quality/nocturnal"]
 name = "Nocturnal"

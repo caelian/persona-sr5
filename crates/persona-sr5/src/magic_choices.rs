@@ -197,33 +197,8 @@ fn way_karma(rules: &Rules, character: &Character, way: &Quality) -> u32 {
 fn way_entry<'a>(rules: &'a Rules, character: &Character, id: &str) -> Option<Entry<'a>> {
     let quality = rules.qualities.iter().find(|q| q.id == id)?;
     let way = quality.way.as_ref()?;
-    let power = |id: &str| display_name(rules, "adept-powers", id);
-    let mut discounts: Vec<_> = way
-        .powers
-        .iter()
-        .map(|p| {
-            let limits: Vec<_> = p
-                .limits
-                .iter()
-                .map(|l| tr!("{limit} limit", limit = limit_name(*l)))
-                .collect();
-            let only = [skills_text(rules, &p.skills), limits.join(tr!(" or "))].concat();
-            (with_choice(power(&p.id), &only), String::new())
-        })
-        .collect();
-    if !way.except.is_empty() {
-        let except: Vec<_> = way.except.iter().map(|id| power(id)).collect();
-        discounts.push((
-            tr!("Every power but {list}", list = except.join(", ")),
-            String::new(),
-        ));
-    }
-    if way.other_way {
-        discounts.push((
-            tr!("One power from another Way's list").into(),
-            String::new(),
-        ));
-    }
+    let powers = way_powers(rules, way).into_iter();
+    let mut discounts: Vec<_> = powers.map(|power| (power, String::new())).collect();
     if !discounts.is_empty() {
         let max = character.way_discount_max(rules).to_string();
         discounts.insert(0, (tr!("Most at once, one per 2 Magic").into(), max));
@@ -233,15 +208,8 @@ fn way_entry<'a>(rules: &'a Rules, character: &Character, id: &str) -> Option<En
         ..Default::default()
     };
     let mut effects = effect_lines(rules, &quality.effects, Source::Quality(&pick), &[]);
-    let mentor = quality.mentor.map(|kind| match kind {
-        MentorKind::Any => tr!("Brings a mentor spirit"),
-        MentorKind::Animal => tr!("Brings an animal mentor spirit"),
-    });
-    let alphaware = way
-        .standard_as_alphaware
-        .then_some(tr!("Standard implants cost the Essence of alphaware"));
-    let texts = mentor.into_iter().chain(alphaware);
-    effects.extend(texts.map(|text| (text.to_owned(), String::new())));
+    let texts = way_texts(rules, quality).into_iter();
+    effects.extend(texts.map(|text| (text, String::new())));
     let karma = way_karma(rules, character, quality).to_string();
     Some(Entry {
         category: "qualities",
