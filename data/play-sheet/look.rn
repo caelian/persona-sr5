@@ -20,6 +20,7 @@ pub fn trade(c, name) {
         "mage" => (c.tr("Mage"), (0x5b2c91, 0xe4daf1), (0xb58af5, 0x33204f), "magic", c.tr("The laws of nature are open to debate."), art::stars),
         "shaman" => (c.tr("Shaman"), (0x86431f, 0xf0dccf), (0xec8a56, 0x482413), "magic", c.tr("The city has spirits. Some owe me."), art::totem),
         "adept" => (c.tr("Adept"), (0x8f5f00, 0xf4e6c4), (0xf0b93a, 0x45340c), "magic", c.tr("My body is the only gear I need."), art::breath),
+        "mystic-adept" => (c.tr("Mystic Adept"), (0x34399c, 0xdcddf5), (0x979cff, 0x21244f), "magic", c.tr("Some learn magic. Some live it. I do both."), art::halo),
         "technomancer" => (c.tr("Technomancer"), (0x0b6660, 0xd0e8e4), (0x3fd0bb, 0x0f443f), "resonance", c.tr("I don't log in. I listen."), art::web),
         _ => panic!("no trade is called {name}"),
     };

@@ -343,6 +343,20 @@ pub fn breath(c, chance, block, color) {
     }
 }
 
+// The breath of an adept around the star of a mage.
+pub fn halo(c, chance, block, color) {
+    c.faded(55, || breath(c, chance, block, color));
+    let center = block.center();
+    for (ring, radius) in [178.0, 245.0, 330.0].iter().enumerate() {
+        let corner = |k, more| polar(center, radius + more, TAU * (k as f64 + 0.5 * (ring % 2) as f64) / 8.0);
+        for k in 0..8 {
+            for skip in [2, 3] { line(c, corner(k, 0.0), corner(k + skip, 0.0), color, 0.9); }
+            diamond(c, corner(k, 0.0), 9.0, #{ stroke: color, width: 0.8 });
+            diamond(c, corner(k, 0.0), 5.5, #{ fill: color });
+        }
+    }
+}
+
 // A net spun around the block, some of its facets lit.
 pub fn web(c, chance, block, color) {
     let count = 44;
