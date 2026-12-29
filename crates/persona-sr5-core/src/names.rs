@@ -13,12 +13,10 @@ use crate::rules::{
 };
 use crate::tr;
 
-/// The name of the entry with this id, or else with this name in any language; anything else
-/// names itself.
+/// The name of the entry with this id; anything else names itself.
 pub fn display_name(rules: &Rules, category: &str, id: &str) -> String {
     rules
         .text(category, id)
-        .or_else(|| rules.text_named(category, id))
         .map_or(id.to_string(), |t| t.name.clone())
 }
 
