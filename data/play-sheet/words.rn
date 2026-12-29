@@ -75,7 +75,7 @@ pub fn dice(value) {
     }
 }
 
-const NOTES = ["remarks", "bonuses", "notes", "limits", "item", "toxin", "by_itself", "skills", "powers", "features"];
+const NOTES = ["remarks", "bonuses", "notes", "limits", "item", "toxin", "skills", "powers", "features"];
 
 // The entry of a thing of the sheet, with the cells of these keys.
 pub fn thing(c, value, keys) {
@@ -100,7 +100,7 @@ pub fn thing(c, value, keys) {
             about.push(state);
         }
     }
-    for key in ["keywords", "usage", "skill", "control", "on", "taken"] {
+    for key in ["usage", "skill", "control", "on", "taken"] {
         if let Some(own) = shown(value, key) {
             about.push(own);
         }

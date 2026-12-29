@@ -1624,21 +1624,24 @@ pub(super) fn duration_text(duration: SpellDuration) -> String {
     })
 }
 
+pub(super) fn spell_type(kind: SpellType) -> &'static str {
+    match kind {
+        SpellType::Physical => tr!("Physical spell"),
+        SpellType::Mana => tr!("Mana spell"),
+    }
+}
+
 /// What a spell is and does, by title; `drain` is added to the Force.
 fn spell_values(
     rules: &Rules,
     spell: &Spell,
     drain: i8,
 ) -> impl Iterator<Item = (&'static str, String)> {
-    let damage = spell_damage(spell, tr!("Force")).map(|d| (tr!("Damage"), d));
-    let ap = spell_ap(spell, tr!("Force")).map(|ap| (tr!("AP"), ap));
-    let kind = match spell.kind {
-        SpellType::Physical => tr!("Physical spell"),
-        SpellType::Mana => tr!("Mana spell"),
-    };
+    let damage = spell_damage(spell).map(|d| (tr!("Damage"), d));
+    let ap = spell_ap(spell).map(|ap| (tr!("AP"), ap));
     let keywords = keyword_text(rules, &spell.keywords, |rule| rule.applies_to(spell));
     [
-        (tr!("Type"), kind.into()),
+        (tr!("Type"), spell_type(spell.kind).into()),
         (tr!("Range"), range_text(spell.range).into()),
     ]
     .into_iter()
@@ -1664,11 +1667,10 @@ fn rule_lines(
     })
 }
 
-/// "Force + net hits P" of an indirect spell, "Net hits S" of a direct one. `force` is how the
-/// Force is written.
-pub(super) fn spell_damage(spell: &Spell, force: &str) -> Option<String> {
+/// "Force + net hits P" of an indirect spell, "Net hits S" of a direct one.
+pub(super) fn spell_damage(spell: &Spell) -> Option<String> {
     let value = if spell.is_indirect() {
-        let force = level_text(force, spell.dv_modifier);
+        let force = level_text(tr!("Force"), spell.dv_modifier);
         tr!("{force} + net hits", force)
     } else {
         tr!("Net hits").into()
@@ -1681,12 +1683,12 @@ pub(super) fn spell_damage(spell: &Spell, force: &str) -> Option<String> {
 }
 
 /// "-Force"; no armor helps against a direct spell.
-pub(super) fn spell_ap(spell: &Spell, force: &str) -> Option<String> {
+pub(super) fn spell_ap(spell: &Spell) -> Option<String> {
     (spell.damage.is_some() && spell.is_indirect()).then(|| {
         if spell.ignores_armor {
             tr!("No armor").into()
         } else {
-            level_text(&format!("-{force}"), spell.ap_modifier)
+            level_text(&format!("-{}", tr!("Force")), spell.ap_modifier)
         }
     })
 }

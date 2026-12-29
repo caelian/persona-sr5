@@ -1713,6 +1713,9 @@
 "LOS (A)" = "BF (F)"
 "Self" = "Selbst"
 "Self (A)" = "Selbst (F)"
+"Line of sight" = "Blickfeld"
+"Line of sight (Area)" = "Blickfeld (Fläche)"
+"Self (Area)" = "Selbst (Fläche)"
 "Duration" = "Dauer"
 "Instant" = "Sofort"
 "Sustained" = "Aufrechterhalten"
@@ -1798,28 +1801,18 @@
 "Focus" = "Fokus"
 "Free" = "Frei"
 "Unlisted" = "Nicht aufgeführt"
-"All spells" = "Alle Zauber"
 "Registered sprites" = "Registrierte Sprites"
 "Armor and clothing" = "Panzerung und Kleidung"
 "Career Karma" = "Gesamtkarma"
 
 # Column titles of the play sheet, as short as the columns are narrow
 
-# Codes of spells and complex forms (GRW p.280) and what they stand for
+# Codes of complex forms (GRW p.280) and what they stand for
 
-"P = Physical spell" = "P = Physischer Zauber"
-"M = Mana spell" = "M = Manazauber"
-"T = Touch" = "B = Berührung"
-"LOS = Line of sight" = "BF = Blickfeld"
-"(A) = Area" = "(F) = Fläche"
-"S = Self" = "S = Selbst"
 "I = Instant" = "S = Sofort"
 "S = Sustained" = "A = Aufrechterhalten"
 "P = Permanent" = "P = Permanent"
-"F = Force" = "KS = Kraftstufe"
 "L = Level" = "St = Stufe"
-"P = Physical" = "K = Körperlich"
-"S = Stun" = "G = Geistig"
 "{damage}, no armor" = "{damage}, ohne Panzerung"
 # With a no-break space.
 "{damage}, AP {ap}" = "{damage}, DK {ap}"
