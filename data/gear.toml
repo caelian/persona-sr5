@@ -1323,6 +1323,7 @@ cost = { per-rating = 50 }
 [[gear]]
 id = "armor/gas-mask-air-supply"
 category = "protective-gear"
+used-up = true
 features = ["feature/one-hour-air"]
 cost = 40
 
@@ -1372,6 +1373,7 @@ cost = 20
 [[gear]]
 id = "tool/plasteel-restraints"
 category = "security-devices"
+used-up = true
 features = ["feature/cut-to-open"]
 cost = 50
 avail = 6
@@ -1380,6 +1382,7 @@ legality = "restricted"
 [[gear]]
 id = "tool/plastic-restraints"
 category = "security-devices"
+used-up = true
 pack = 10
 cost = 5
 
@@ -1455,6 +1458,7 @@ avail = 2
 [[gear]]
 id = "tool/miniwelder-fuel"
 category = "burglary-tools"
+used-up = true
 cost = 80
 avail = 2
 
@@ -1472,6 +1476,7 @@ legality = "forbidden"
 [[gear]]
 id = "tool/glue-solvent"
 category = "industrial-chemicals"
+used-up = true
 features = ["feature/square-meter-solvent"]
 cost = 90
 avail = 2
@@ -1479,6 +1484,7 @@ avail = 2
 [[gear]]
 id = "tool/glue-sprayer"
 category = "industrial-chemicals"
+used-up = true
 features = ["feature/square-meter-glue"]
 cost = 150
 avail = 2
@@ -1486,6 +1492,7 @@ avail = 2
 [[gear]]
 id = "tool/thermite-burning-bar"
 category = "industrial-chemicals"
+used-up = true
 features = ["feature/burns-barriers"]
 wifi-features = ["wifi/remote-activation"]
 cost = 500

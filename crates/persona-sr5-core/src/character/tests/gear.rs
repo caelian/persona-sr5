@@ -617,6 +617,7 @@ fn some_items_are_used_up() {
         "drug/jazz",
         "medical/chem-patch",
         "magic/reagents",
+        "tool/miniwelder-fuel",
     ] {
         assert!(used_up(id), "{id}");
     }
@@ -625,6 +626,7 @@ fn some_items_are_used_up() {
         "weapon/bow",
         "explosive/flash-pak",
         "medical/medkit",
+        "tool/miniwelder",
         "tool/catalyst-stick",
         "magic/magical-lodge-materials",
     ] {
