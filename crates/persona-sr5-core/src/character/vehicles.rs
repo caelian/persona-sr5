@@ -39,6 +39,20 @@ impl Gear {
 }
 
 impl GearPick {
+    /// What is built into it, first what is sold by itself too; once bought that is among its
+    /// parts instead.
+    pub fn built_in<'a>(&self, rules: &'a Rules) -> impl Iterator<Item = FactoryPart<'a>> {
+        let gear = self.gear(rules);
+        let sold = gear.filter(|_| self.with.iter().all(|p| !p.factory));
+        let sold = sold.into_iter().flat_map(Gear::factory_parts);
+        let included = gear.map_or(&[][..], |g| &g.includes);
+        sold.chain(included.iter().map(|id| FactoryPart {
+            id,
+            rating: None,
+            model: None,
+        }))
+    }
+
     pub fn vehicle<'a>(&self, rules: &'a Rules) -> Option<&'a Vehicle> {
         self.gear(rules)?.vehicle.as_ref()
     }

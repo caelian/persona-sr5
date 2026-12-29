@@ -47,6 +47,9 @@ pub struct Gear {
     pub host_rated: bool,
     #[serde(default = "one")]
     pub pack: u8,
+    /// Gone once used, as ammunition is.
+    #[serde(default)]
+    pub used_up: bool,
     pub choice: Option<GearChoice>,
     /// Usual details to choose from, any other is allowed too; named in the texts.
     #[serde(default)]

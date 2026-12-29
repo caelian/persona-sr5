@@ -10,8 +10,8 @@ use persona_sr5_core::character::{
 use persona_sr5_core::edit::{attribute_range, attribute_start, losses, new_character};
 use persona_sr5_core::files::replace_file;
 use persona_sr5_core::names::{
-    base_text, bonus_condition, bonus_source, feature_names, focus_text, gear_label,
-    initiative_text, lifestyle_label, rule_changes, skill_label, sum_text, test_name,
+    base_text, bonus_condition, bonus_source, display_name, feature_names, focus_text, gear_detail,
+    gear_label, initiative_text, lifestyle_label, rule_changes, skill_label, sum_text, test_name,
 };
 use persona_sr5_core::profiles::Profiles;
 use persona_sr5_core::rules::{
@@ -564,6 +564,25 @@ fn autopilot(rules: &Rules, c: &Character, pick: &GearPick) -> Option<Value> {
     }))
 }
 
+/// An item and its parts, in the order of their places.
+fn item_value(rules: &Rules, pick: &GearPick) -> Value {
+    let detail = gear_detail(rules, pick).filter(|_| pick.names_detail(rules));
+    let built_in = pick
+        .built_in(rules)
+        .map(|part| json!({ "item": display_name(rules, "gear", part.id), "rating": part.rating }));
+    let parts = pick.with.iter().map(|part| item_value(rules, part));
+    json!({
+        "item": gear_label(rules, pick),
+        "detail": detail,
+        "rating": pick.rating,
+        // Those in packs counted one by one; of a part, how many are in one of its host.
+        "amount": pick.amount(rules),
+        "used-up": pick.gear(rules).is_some_and(|g| g.used_up),
+        "built-in": built_in.collect::<Vec<_>>(),
+        "parts": parts.collect::<Vec<_>>(),
+    })
+}
+
 /// What the picks lead to.
 fn toxin(rules: &Rules, values: &ToxinValues) -> Value {
     let effects = feature_names(rules, &values.gear.features);
@@ -1005,6 +1024,7 @@ fn values(rules: &Rules, c: &Character) -> Value {
         "hidden-items": c.hiding(rules).map(|(by, items)| {
             json!({ "concealability": by, "items": items })
         }),
+        "gear": c.gear.iter().map(|p| item_value(rules, p)).collect::<Vec<_>>(),
         "weapons": weapons.collect::<Vec<_>>(),
         "toxins": toxins.collect::<Vec<_>>(),
         "drugs": drugs.collect::<Vec<_>>(),
