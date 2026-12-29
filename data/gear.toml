@@ -34,6 +34,7 @@
 # autosoft it is sold with. `toxin`: `penetration` is like AP, `speed` in Combat Turns unless it says `minutes`, `damage`: does its
 # Power as damage; `vectors`: how it gets into a body; `doses`: holds one of a substance with any of these
 # vectors, `dose-avail`: whose availability adds to its own. `weapon-mount`: the kind of mount a modification is; `size`: how large a weapon for one is.
+# `neural-interface`: connects the brain to devices, for VR.
 # `drug`: `duration`: `hours` less Body, `tens-of-minutes` = 10 x 1D6 minutes; `effects` last that long, `afterwards`
 # as long again; `crash`: unresisted Stun damage in between. `addiction`: how hard it is to give up,
 # without `kind` where the books print none.
@@ -477,6 +478,7 @@ cost = 200
 [[gear]]
 id = "device/trodes"
 category = "accessories"
+neural-interface = true
 fits = { kind = "headgear" }
 sold-alone = true
 slots = 2
@@ -2181,6 +2183,7 @@ legality = "forbidden"
 id = "cyber/cyberdeck"
 category = "headware"
 essence = 40
+neural-interface = true
 around = "cyberdeck"
 slots = 4
 fits = { kind = "cyberlimb" }
@@ -2193,6 +2196,7 @@ legality = "restricted"
 id = "cyber/commlink"
 category = "headware"
 essence = 20
+neural-interface = true
 around = "commlink"
 includes = ["device/sim-module"]
 slots = 2
@@ -2204,6 +2208,7 @@ cost = 2000
 id = "cyber/datajack"
 category = "headware"
 essence = 10
+neural-interface = true
 features = ["feature/retractable-data-cable", "feature/data-storage"]
 wifi-features = ["wifi/noise-reduction"]
 cost = 1000
@@ -2232,6 +2237,7 @@ id = "cyber/control-rig"
 category = "headware"
 essence = { per-rating = 100 }
 ratings = [1, 3]
+neural-interface = true
 includes = ["device/sim-module"]
 features = ["feature/universal-data-connector", "feature/retractable-data-cable"]
 effects = [{ dice = { pool = { category = "vehicle" }, by = { per-level = 1 }, when = "condition/jumped-in" } }, { limit = { pool = { category = "vehicle" }, by = { per-level = 1 }, when = "condition/jumped-in" } }, { threshold = { pool = { category = "vehicle" }, by = { per-level = -1 }, when = "condition/jumped-in" } }]

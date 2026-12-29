@@ -49,6 +49,7 @@ mod skillsofts;
 mod sprites;
 mod toxins;
 mod vehicles;
+mod virtual_reality;
 mod weapons;
 
 pub use addiction::Habit;
@@ -74,6 +75,7 @@ pub use problem::{Area, Problem};
 pub use programs::Agent;
 pub use toxins::ToxinValues;
 pub use vehicles::FactoryPart;
+pub use virtual_reality::{SimMode, VirtualReality};
 pub use weapons::{AttackValues, Control, Mounted, Striking, Unarmed, UnarmedKind};
 
 use magic::*;

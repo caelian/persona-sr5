@@ -169,6 +169,9 @@ pub struct Gear {
     /// An implant switched on only for a while, so it is bought switched off.
     #[serde(default)]
     pub on_demand: bool,
+    /// Connects the brain to devices, for VR.
+    #[serde(default)]
+    pub neural_interface: bool,
     /// Built in: covered by its cost and availability, so never picked with it.
     #[serde(default)]
     pub includes: Vec<String>,
