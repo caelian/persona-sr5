@@ -704,7 +704,13 @@ mod tests {
             (
                 "id = \"quality/dedicated-spellslinger\"",
                 "Dedicated Spellslinger",
-                &["Can't be learned: Summoning, Binding"],
+                &[
+                    "Can't be learned: Summoning, Binding",
+                    "Learning a new spell costs 1 Karma less",
+                    "Each time Spellcasting is raised: a new spell for free; a new specialization \
+                     brings one too, which has to fit it",
+                    "Ranks bought in these skills before stay as Knowledge skills",
+                ],
             ),
             (
                 "id = \"quality/high-pain-tolerance\"\nrating = 2",
@@ -812,15 +818,6 @@ mod tests {
     fn every_quality_tells_what_it_does() {
         let (rules, _) = rules_and_human();
         for quality in &rules.qualities {
-            let source = rules
-                .text("qualities", &quality.id)
-                .unwrap()
-                .source
-                .as_ref();
-            // shortcut: Forbidden Arcana's have no texts yet, drop this once they do.
-            if source.is_none_or(|s| s.book == "book/fa") {
-                continue;
-            }
             // One pick for each option, as some are told by option alone.
             let options = quality.karma_parts.iter().flat_map(|(part, options)| {
                 let options = options.iter();
