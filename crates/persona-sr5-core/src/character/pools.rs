@@ -620,7 +620,7 @@ impl Character {
         }
     }
 
-    fn pool<'a>(
+    pub(super) fn pool<'a>(
         &'a self,
         rules: &'a Rules,
         base: Vec<(BasePart, i32)>,

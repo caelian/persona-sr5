@@ -705,6 +705,8 @@ fn values(rules: &Rules, c: &Character) -> Value {
         let pool = attack.pool.as_ref();
         pool.map(|pool| pool_beside(rules, pool, AttackValues::COUNTED))
     };
+    // Its place, as several may be called the same.
+    let item = |pick: &GearPick| c.gear.iter().position(|p| std::ptr::eq(p, pick));
     let weapons = c.weapons(rules).flat_map(|(pick, gear, host)| {
         gear.weapons.iter().map(move |weapon| {
             let attack = c.attack(rules, pick, host, weapon);
@@ -726,6 +728,7 @@ fn values(rules: &Rules, c: &Character) -> Value {
             json!({
                 "weapon": gear_label(rules, pick),
                 "vehicle": carrier.map(|v| gear_label(rules, v)),
+                "vehicle-item": carrier.and_then(item),
                 "skill": mounted.map_or(&*weapon.skill, |_| GUNNERY),
                 "skill-detail": attack.detail,
                 "dice-by-hand": by_hand.and_then(|a| a.pool).map(|pool| pool_value(rules, &pool)),
@@ -785,11 +788,16 @@ fn values(rules: &Rules, c: &Character) -> Value {
         let pool = c.vehicle_pool(rules, pick);
         let mounts = pick.weapon_mounts(rules);
         json!({
+            "item": item(pick),
             "vehicle": gear_label(rules, pick),
             "quantity": pick.quantity,
             "drone": vehicle.is_drone(),
             "skill": vehicle.skill,
             "dice": pool.as_ref().map(|pool| pool_value(rules, pool)),
+            // Against attacks on it, with its Handling as the limit.
+            "driver-defense": pool_value(rules, &c.driver_defense(rules, pick)),
+            // More dice for that, not against ramming: an Interrupt Action, Initiative -10.
+            "evasive-driving": c.evasive_driving(rules),
             "handling": vehicle.handling[0],
             "handling-off-road": vehicle.handling[1],
             "handling-limit": vehicle.handling.map(|n| c.gear_limit(rules, n)),

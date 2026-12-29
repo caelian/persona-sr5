@@ -1532,6 +1532,8 @@
 "Sensor {sensor}" = "Sensor {sensor}"
 "Seats {n}" = "Sitze {n}"
 "Handling" = "Handling"
+"Evasive driving +{dice} · Interrupt Action · Initiative -10 · Not against ramming" = "Ausweichmanöver +{dice} · Unterbrechungshandlung · Initiative -10 · Nicht gegen Rammen"
+"Weapons: {names}" = "Waffen: {names}"
 "Speed" = "Geschwindigkeit"
 "Acceleration {acceleration}" = "Beschleunigung {acceleration}"
 "{name} {printed} (limit {own})" = "{name} {printed} (Limit {own})"

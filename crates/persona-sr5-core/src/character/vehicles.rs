@@ -1,6 +1,12 @@
 use super::*;
-use crate::rules::{Fits, Gear, PartKind, Vehicle, WeaponSize};
+use crate::rules::{Fits, Gear, PartKind, SkillCategory, Vehicle, WeaponSize};
 
+/// What helps or hinders only on foot.
+const ON_FOOT: [&str; 3] = [
+    "condition/dodging",
+    "condition/parrying-slow-projectiles",
+    "condition/rooted",
+];
 const SENSOR_ARRAY: &str = "sensor/array";
 const RIGGER_INTERFACE: &str = "vehicle-mod/rigger-interface";
 const TARGETING: &str = "software/targeting-autosoft";
@@ -133,6 +139,42 @@ impl Character {
         let mount = host?;
         let mut vehicles = self.gear.iter().filter(|p| p.vehicle(rules).is_some());
         vehicles.find(|v| v.with.iter().any(|p| std::ptr::eq(p, mount)))
+    }
+
+    /// The weapons that the vehicle `carrier` has, with the mounts they are in.
+    pub fn mounted_weapons<'a>(
+        &'a self,
+        rules: &'a Rules,
+        carrier: &'a GearPick,
+    ) -> impl Iterator<Item = (&'a GearPick, &'a Gear, Option<&'a GearPick>)> {
+        self.weapons(rules).filter(move |(pick, _, host)| {
+            let on = self.carrier(rules, pick, *host);
+            on.is_some_and(|v| std::ptr::eq(v, carrier))
+        })
+    }
+
+    /// The driver's dice when the vehicle is attacked (Core p.205, GRW p.204). Its Handling limits
+    /// them, not only against ramming (ruling, user 2026-12-29), so what changes that is there too.
+    pub fn driver_defense<'a>(&'a self, rules: &'a Rules, vehicle: &GearPick) -> DicePool<'a> {
+        let mut pool = self.test_pool(rules, Test::Defense);
+        let driving = |target: &PoolTarget, _| {
+            let all = matches!(target, PoolTarget::Category(SkillCategory::Vehicle));
+            all.then_some(Scope::All)
+        };
+        let limits = self.pool(rules, Vec::new(), driving).bonuses.into_iter();
+        pool.bonuses
+            .extend(limits.filter(|b| b.kind == BonusKind::Limit));
+        pool.bonuses
+            .retain(|b| b.when.is_none_or(|w| !ON_FOOT.contains(&w)));
+        if !vehicle.is_rigged(rules) {
+            pool.leave_out_jumping_in();
+        }
+        self.with_other_limit(rules, pool)
+    }
+
+    /// The dice evasive driving adds to that (Core p.205, GRW p.204).
+    pub fn evasive_driving(&self, rules: &Rules) -> u8 {
+        self.attribute(rules, Attribute::Intuition)
     }
 
     /// The dice to drive, steer or fly it (Core p.199, GRW p.198); `None` like `dice_pool`.

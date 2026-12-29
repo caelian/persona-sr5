@@ -354,11 +354,21 @@ fn vehicles(rules: &Rules, character: &Character, cx: &mut Context<Persona>) -> 
             1 => gear_label(rules, pick),
             n => format!("{} × {n}", gear_label(rules, pick)),
         };
-        let values = vehicle_text(rules, character, pick);
-        let values =
-            values.map(|text| attack_row(rules, format!("overview-vehicle-{i}"), text, cx));
+        let values = vehicle_text(rules, character, pick).into_iter();
+        let values = values.chain(driver_defense_text(rules, character, pick));
+        let values = values
+            .enumerate()
+            .map(|(n, text)| attack_row(rules, format!("overview-vehicle-{i}-{n}"), text, cx));
+        let weapons = character.mounted_weapons(rules, pick);
+        // Its own ones are not in a mount.
+        let weapons = weapons.filter(|(weapon, ..)| !std::ptr::eq(*weapon, *pick));
+        let weapons: Vec<_> = weapons.map(|(w, ..)| gear_label(rules, w)).collect();
+        let weapons = (!weapons.is_empty())
+            .then(|| note(tr!("Weapons: {names}", names = weapons.join(", ")), cx));
         let row = div().v_flex().flex_1().min_w_0().child(name);
-        ruled_row(cx).py_1().child(row.children(values))
+        ruled_row(cx)
+            .py_1()
+            .child(row.children(values).children(weapons))
     });
     let rows: Vec<_> = rows.collect();
     let section = section(
