@@ -280,6 +280,19 @@ fn qualities_cost_twice_their_karma() {
 }
 
 #[test]
+fn mastery_qualities_cost_their_listed_karma() {
+    let (rules, _) = rules_and_human();
+    let mut c = started(&rules);
+    let illusionist = quality("quality/illusionist", Some(1));
+    assert_eq!(
+        edited(&rules, &mut c, |c| c.qualities.push(illusionist)),
+        -10
+    );
+    let raise = |c: &mut Character| c.qualities[0].rating = Some(3);
+    assert_eq!(edited(&rules, &mut c, raise), -20);
+}
+
+#[test]
 fn a_quality_of_creation_is_bought_off_and_a_choice_is_free() {
     let (rules, _) = rules_and_human();
     let mut c = started(&rules);

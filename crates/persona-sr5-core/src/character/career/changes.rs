@@ -201,7 +201,7 @@ impl Character {
     /// What it costs in play that `old`, a quality of `before`, became `new`, one of this
     /// character; `None` for one that came or went. Twice the listed Karma for what is better
     /// than before (Core p.106 / GRW p.106; the difference between two levels: ruling, user
-    /// 2026-12-27).
+    /// 2026-12-27). Mastery qualities never cost more than listed (FA p.30 / VK p.33).
     pub fn quality_price(
         &self,
         before: &Character,
@@ -209,18 +209,17 @@ impl Character {
         old: Option<&QualityPick>,
         new: Option<&QualityPick>,
     ) -> u32 {
+        let mastery = new.is_some_and(|pick| is_mastery(rules, pick));
         // A tradition gives one mastery quality: none more once that is taken.
         let taken = |pick: &QualityPick| {
-            old.is_none()
-                && listed(rules, pick).is_some_and(|q| q.mastery.is_some())
-                && before.free_mastery(rules).is_some()
+            old.is_none() && is_mastery(rules, pick) && before.free_mastery(rules).is_some()
         };
         let worth = |c: &Character, pick: Option<&QualityPick>| {
             let paid = pick.filter(|p| !c.quality_is_free(rules, p) || taken(p));
             paid.map_or(0, |p| c.quality_worth(rules, p))
         };
         let (was, is) = (worth(before, old), worth(self, new));
-        let mut price = 2 * (is - was).max(0);
+        let mut price = if mastery { 1 } else { 2 } * (is - was).max(0);
         if let (Some(old), Some(new)) = (old, new) {
             if new.id == MENTOR_SPIRIT && old.mentor != new.mentor {
                 // Bought off like a negative quality, and bought anew (Core p.76 / GRW p.86).
