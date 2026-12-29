@@ -13,6 +13,9 @@ const TIP = 130.0;
 const PITCH = 46.0;
 const TALL = 43.0;
 const SMALL = 32.0;
+// The size of the values: parentheses, the tallest, stay clear of the edges of a row.
+const VALUE = 27.0;
+const SMALL_VALUE = 17.5;
 // The part of a row that belongs to its text.
 const CLEAR = 0.7;
 const INK = 0x141417;
@@ -228,8 +231,8 @@ pub fn draw(c, sheet, form, top) {
     for a in form.attributes { widest = widest.max(c.measure(a.short, name(INK))); }
     // One size for every value, natural and augmented, so that the widest fits: 12 (16).
     let room = JOINT - ROOT - 8.0 - widest - 4.0;
-    let size = 33.0;
-    for a in form.attributes { size = size.min(c.fit(words::value_of(a), letters("condensed", 33.0, INK), room)); }
+    let size = VALUE;
+    for a in form.attributes { size = size.min(c.fit(words::value_of(a), letters("condensed", VALUE, INK), room)); }
 
     // Cyberware costs Essence; Magic and Resonance belong to the other side.
     let special = form.special_attributes.iter().find(|a| a.short != "EDG");
@@ -245,7 +248,7 @@ pub fn draw(c, sheet, form, top) {
             let shown = Some((a.short, words::value_of(a), size));
             rows.push(Row { middle, side, root: ROOT, y: start + PITCH * i as f64, tall: TALL, rise, joint: JOINT, tip: TIP, shown });
         }
-        let shown = below[wing].map(|(label, value)| (label, value, size.min(21.0)));
+        let shown = below[wing].map(|(label, value)| (label, value, size.min(SMALL_VALUE)));
         rows.push(Row { middle, side, root: ROOT, y: start + PITCH * 4.0, tall: SMALL, rise: 7.0, joint: JOINT - 12.0, tip: TIP - 13.0, shown });
         // From below, so that each lies over the next.
         for row in rows.iter().rev() {
