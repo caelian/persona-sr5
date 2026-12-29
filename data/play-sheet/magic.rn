@@ -2,7 +2,7 @@
 // A sign ties the spells of a category to the spirits that help with them.
 
 use crate::cards::{crystal, stone};
-use crate::pen::{board, centered, display, fitted, letters, line, note, noted, right, tracked};
+use crate::pen::{board, centered, column, display, fitted, letters, line, note, noted, plate, right, tracked};
 use crate::{cards, flow, rules, tables, words};
 
 pub fn chapter(c, sheet) {
@@ -182,15 +182,7 @@ fn heart(c, sheet, section, number, x, top, width, draw) {
         }
         line(c, (x, y + 4.5), (x + room, y + 4.5), theme.accent, 0.9);
     };
-    let told = |notes, x, y| {
-        for line in noted(c, notes, plain, room) {
-            if draw {
-                note(c, x, y + 7.0, line, plain, theme.accent);
-            }
-            y += 9.8;
-        }
-        y
-    };
+    let told = |notes, x, y| column(c, theme, notes, x, y, room, plain, draw);
 
     let mark = if draw { c.mark() } else { 0 };
     let y = top + 30.0;
@@ -198,8 +190,7 @@ fn heart(c, sheet, section, number, x, top, width, draw) {
         title(e.name, e.source.unwrap_or(""), left, top + 19.0, false);
         let at = left;
         if let Some(dice) = e.dice {
-            c.polygon([(left, y), (left + 28.0, y), (left + 28.0, y + 15.0), (left + 21.0, y + 22.0), (left, y + 22.0)], #{ fill: theme.accent });
-            centered(c, left + 14.0, y + 16.8, dice, letters("condensed", 16.0, theme.on_accent));
+            plate(c, theme, dice, left, y, false);
             at += 35.0;
         }
         c.text(at, y + 9.2, c.tr("Resist Drain"), letters("bold", 9.0, theme.ink));
@@ -250,7 +241,7 @@ fn heart(c, sheet, section, number, x, top, width, draw) {
 }
 
 // The flat sign of a category within a circle.
-fn sign(c, name, x, y, r, color) {
+pub fn sign(c, name, x, y, r, color) {
     let shape = |points, paint| c.polygon(points.iter().map(|p| (x + p.0 * r, y + p.1 * r)).collect::<Vec>(), paint);
     let solid = #{ fill: color };
     let thin = #{ stroke: color, width: (r * 0.17).max(0.8) };
@@ -286,7 +277,7 @@ fn sign(c, name, x, y, r, color) {
 }
 
 // As lines in a square of 1.
-const RUNES = [
+pub const RUNES = [
     [[(0.0, 1.0), (0.0, 0.0), (1.0, 0.3)], [(0.0, 0.35), (1.0, 0.65)]],
     [[(0.0, 1.0), (0.0, 0.0), (1.0, 0.35), (1.0, 1.0)]],
     [[(0.0, 0.0), (0.0, 1.0)], [(0.0, 0.2), (1.0, 0.5), (0.0, 0.8)]],

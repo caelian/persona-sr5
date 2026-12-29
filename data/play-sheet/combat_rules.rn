@@ -163,7 +163,7 @@ fn turn(c, sheet, section, number, x, top, width, draw) {
         let tall = 0.0;
         for i in 0..columns {
             let part = rows.iter().skip(i * each).take(each).collect::<Vec>();
-            tall = tables::numbers(c, theme, heads, part, left + space / 2.0 + (needs + space) * i as f64, y, draw).max(tall);
+            tall = tables::numbers(c, theme, heads, part, "", left + space / 2.0 + (needs + space) * i as f64, y, draw).max(tall);
         }
         y = in_two(c, theme, notes, left, y + tall + 5.0, wide, plain, draw) + 8.0;
     }
@@ -183,7 +183,7 @@ fn conditions(c, sheet, section, number, x, top, width, draw) {
     }
     let (rows, notes) = rules::parted(e);
     let y = top + 4.0;
-    y += tables::numbers(c, theme, section.kind.heads, rows, x + 7.0, y, draw) + 5.0;
+    y += tables::numbers(c, theme, section.kind.heads, rows, "", x + 7.0, y, draw) + 5.0;
     y = in_two(c, theme, notes, x + 7.0, y, width - 14.0, letters("regular", 7.8, theme.ink), draw) + 5.0;
     if draw {
         cards::ground(c, theme, mark, x, top, x + width, y);

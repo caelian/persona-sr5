@@ -1,0 +1,369 @@
+// What can be summoned, for looking up, and cards for the pen for those that serve.
+
+use crate::cards::{crystal, stone, titled};
+use crate::pen::{board, boxes_in, centered, column, fitted, headline, in_two, letters, line, monitor, mix, monitor_height, plate, polar, right, tracked};
+use crate::{cards, flow, magic, rules, tables, words};
+
+const TAU = 6.283185307179586;
+// Between the dice for summoning and for binding.
+const MIDDLE = 124.0;
+// The radius of the circle there, and the space above and below it.
+const CIRCLE = 50.0;
+const CLEAR = 8.0;
+// Where boxes begin beside their titles.
+const TITLES = 48.0;
+// Empty cards: three rows of them.
+const BLANKS = 6;
+
+pub fn chapter(c, sheet) {
+    let sections = [];
+    if let Some(spirits) = words::part(sheet.own, "spirits") {
+        let sort = flow::half(c.tr("Spirits by Force"), kind(card), spirits.types.iter().map(|one| of_type(c, spirits, one)).collect::<Vec>());
+        sections = [flow::whole(c.tr("Conjuring"), flow::bare(panel), [conjuring(c, sheet.own.rules.conjuring, spirits)]), sort];
+    }
+    #{ title: c.tr("Spirits"), about: c.tr("conjuring · values by Force"), sections, ornament: |c, sheet, from, y| stones(c, sheet, "Spirits", from, y) }
+}
+
+// Those summoned at the table, and bound ones, of which the app knows none.
+pub fn service(c, sheet) {
+    let sections = [];
+    let about = c.tr("summoned in play");
+    if let Some(spirits) = words::part(sheet.own, "spirits") {
+        let title = c.tr("Summoned");
+        if words::part(spirits, "binding").is_some() {
+            title = c.tr("Bound and summoned");
+            about = c.tr("bound · summoned in play");
+        }
+        let blank = words::entry("");
+        blank.tracks = [(c.tr("Services"), 10, 5), (c.tr("Physical"), spirits.physical_boxes, 3), (c.tr("Stun"), spirits.stun_boxes, 3)];
+        let services = words::entry("");
+        services.blocks = rules::entries(c, sheet.own.rules.spirit_services, #{}).iter().map(|e| (e.name, told(e))).collect::<Vec>();
+        sections = [
+            flow::whole(c.tr("Services"), flow::bare(services_panel), [services]),
+            flow::half(title, kind(empty), (0..BLANKS).iter().map(|_| blank.clone()).collect::<Vec>()),
+        ];
+    }
+    #{ title: c.tr("Spirits in service"), about, sections, ornament: |c, sheet, from, y| stones(c, sheet, "Spirits in service", from, y) }
+}
+
+// Stones within stones, that come out of nothing.
+fn stones(c, sheet, title, from, y) {
+    let chance = ::draw::chance(`${sheet.name}${title}`);
+    let dark = sheet.themes.dark;
+    for i in 0..6 {
+        let at = from + 12.0 + 15.6 * i as f64;
+        let color = if chance.draw() < 0.3 { dark.ink } else { dark.accent };
+        c.faded(100 - 11 * i, || {
+            for r in [7.8, 5.0] {
+                c.polygon(stone(at, y + 10.0, r), #{ stroke: color, width: 0.9 });
+            }
+            c.polygon(stone(at, y + 10.0, 2.4), #{ fill: color });
+        });
+    }
+}
+
+fn kind(row) {
+    #{ top: 23.0, row, head: titled, paired: false, grouped: false }
+}
+
+// The rows of a card of rules as notes.
+fn told(e) {
+    let notes = e.cells.iter().map(|row| `${row.0}: ${row.1}`).collect::<Vec>();
+    notes.extend(e.notes.clone());
+    notes
+}
+
+// `blocks`: (name, dice, notes) of the summoner; the notes and the `rows` below hold for all types.
+fn conjuring(c, all, spirits) {
+    let e = words::entry("");
+    e.highest = `${spirits.highest}`;
+    e.lit = `${spirits.magic}`;
+    e.blocks = [];
+    let binds = words::part(spirits, "binding");
+    for one in rules::entries(c, all, #{}) {
+        let skill = match one.sign { "summoning" => Some(spirits.summoning), "binding" => binds, _ => None };
+        if one.sign == "all-spirits" {
+            e.name = one.name;
+            e.notes = told(one);
+        } else {
+            let notes = told(one);
+            e.blocks.push(match skill {
+                Some(skill) => { notes.extend(skill.remarks.clone()); (skill.name, `${skill.dice}`, notes) }
+                None => (one.name, "", notes),
+            });
+        }
+    }
+    e.heads = [
+        (c.tr("Force"), 44.0), (c.tr("Astral Initiative"), 92.0), (c.tr("Stun monitor"), 82.0), (c.tr("Hardened Armor"), 88.0),
+        (c.tr("Optional powers"), 88.0), (c.tr("Drain"), 60.0),
+    ];
+    if binds.is_some() {
+        e.heads.push((c.tr("To bind it"), 79.0));
+    }
+    let cost = c.tr("{hours} h, {drams} drams");
+    let (physical, stun) = (c.tr("Physical"), c.tr("Stun"));
+    e.rows = spirits.forces.iter().map(|one| [
+        `${one.force}`, one.astral_initiative, `${one.stun}`, `${one.armor}`, `${one.optional_powers}`,
+        if one.physical_drain { physical } else { stun },
+        cost.replace("{hours}", `${one.force}`).replace("{drams}", `${one.reagents}`),
+    ]).collect::<Vec>();
+    e
+}
+
+fn of_type(c, spirits, one) {
+    let e = words::entry(one.name);
+    e.source = words::shown(one, "source");
+    e.helps = one.helps;
+    // One that a metamagic gave has a sign too.
+    if e.helps.is_empty() {
+        e.helps = [""];
+        e.sub = c.tr("From a metamagic");
+    } else {
+        e.sub = c.tr("Helps with {spells} spells once bound").replace("{spells}", words::joined(e.helps, c.tr(" and ")));
+    }
+    e.notes = one.remarks.clone();
+    for (title, key) in [(c.tr("Skills"), "skills"), (c.tr("Powers"), "powers"), (c.tr("Optional"), "optional")] {
+        if let Some(all) = words::shown(one, key) {
+            e.notes.push(`${title}: ${all}`);
+        }
+    }
+    e.notes.extend(one.notes.clone());
+    e.lit = `${spirits.magic}`;
+    e.heads = [(c.tr("Force"), 26.0)];
+    e.heads.extend(attributes(c));
+    e.heads.extend([(c.tr("Initiative"), 43.0), (c.tr("Phys"), 21.0), (c.tr("Unarmed"), 33.0)]);
+    e.rows = one.forces.iter().map(|values| {
+        let row = [`${values.force}`];
+        row.extend(values.attributes.iter().map(|n| `${n}`).collect::<Vec>());
+        row.extend([values.initiative, `${values.physical}`, `${values.unarmed}`]);
+        row
+    }).collect::<Vec>();
+    e
+}
+
+fn attributes(c) {
+    [c.tr("BOD"), c.tr("AGI"), c.tr("REA"), c.tr("STR"), c.tr("WIL"), c.tr("LOG"), c.tr("INT"), c.tr("CHA")].iter().map(|short| (short, 16.0)).collect::<Vec>()
+}
+
+fn wide(heads) {
+    heads.iter().fold(0.0, |all, head| all + head.1)
+}
+
+// The dice of the summoner beside the circle, and below them what all spirits have.
+fn panel(c, sheet, section, number, x, top, width, draw) {
+    let theme = sheet.themes.panel;
+    let e = section.entries[number];
+    let left = x + 4.0;
+    let across = width - 8.0;
+    let room = (across - MIDDLE) / 2.0;
+    let plain = letters("regular", 7.8, theme.ink);
+    let mark = if draw { c.mark() } else { 0 };
+    let foot = top + 2.0 * CLEAR + 2.0 * CIRCLE - 24.5;
+    for (i, (name, dice, notes)) in e.blocks.iter().enumerate() {
+        let at = left + (room + MIDDLE) * i as f64;
+        let y = top + 19.0;
+        // The one at the right mirrors the one at the left; only its notes read on from the left.
+        let mirrored = i == 1;
+        let beside = if dice == "" { 0.0 } else { 35.0 };
+        if draw {
+            headline(c, theme, name, at, y, room, mirrored);
+            if dice != "" {
+                let key = c.tr("Dice [Force]");
+                let small = letters("regular", 7.4, theme.muted);
+                if mirrored { c.text(at, y, key, small); } else { right(c, at + room, y, key, small); }
+                plate(c, theme, dice, if mirrored { at + room } else { at }, y + 10.0, mirrored);
+            }
+        }
+        foot = foot.max(column(c, theme, notes, if mirrored { at } else { at + beside }, y + 9.0, room - beside, plain, draw));
+    }
+    let y = foot + 20.0;
+    if draw {
+        headline(c, theme, e.name, left, y, across, false);
+        circle(c, theme, (x + width / 2.0, y + 4.5 - CLEAR - CIRCLE), e.highest);
+    }
+    y += 9.0;
+    let lit = theme.clone();
+    lit.tint = theme.stripe;
+    y += tables::numbers(c, lit, e.heads, e.rows, e.lit, left + (across - wide(e.heads)) / 2.0, y, draw) + 5.0;
+    y = in_two(c, theme, e.notes, left, y, across, plain, draw) + 8.0;
+    if draw {
+        board(c, theme, mark, x, top, width, y);
+    }
+    y - top + 1.0
+}
+
+// A summoning circle from above, with the highest Force in its middle.
+fn circle(c, theme, at, force) {
+    let ring = |r, corners| (0..corners).iter().map(|i| polar(at, r, TAU * i as f64 / corners as f64)).collect::<Vec>();
+    // It glows from the middle.
+    for (r, strength) in [(37.0, 0.07), (32.0, 0.13), (27.0, 0.2)] {
+        c.polygon(ring(r, 60), #{ fill: mix(theme.ground, theme.accent, strength) });
+    }
+    for (r, width) in [(CIRCLE, 1.4), (CIRCLE - 2.8, 0.6), (37.0, 1.0)] {
+        c.polygon(ring(r, 60), #{ stroke: theme.accent, width });
+    }
+    // Two stars of seven points each in one line, the finer one between the corners of the other.
+    let corners = ring(37.0, 7);
+    for (step, width) in [(3, 0.9), (2, 0.5)] {
+        c.polygon((0..7).iter().map(|i| corners[i * step % 7]).collect::<Vec>(), #{ stroke: theme.accent, width });
+    }
+    let runes = 21;
+    for i in 0..runes {
+        let angle = TAU * (i as f64 + 0.5) / runes as f64;
+        for path in magic::RUNES[i * 3 % magic::RUNES.len()] {
+            // Upright towards the rim.
+            c.path(path.iter().map(|p| {
+                let across = (p.0 - 0.5) * 3.8;
+                let foot = polar(at, 42.1 - (p.1 - 0.5) * 5.8, angle);
+                (foot.0 + across * angle.cos(), foot.1 + across * angle.sin())
+            }).collect::<Vec>(), #{ stroke: theme.accent, width: 0.8 });
+        }
+    }
+    // Stones where the star meets the ring.
+    for corner in corners {
+        c.polygon(stone(corner.0, corner.1, 3.6), #{ fill: theme.accent, stroke: theme.ground, width: 0.9 });
+    }
+    crystal(c, theme, at.0, at.1, 32.0, false);
+    let small = tracked("condensed", 7.4, theme.accent, 0.3);
+    centered(c, at.0, at.1 - 9.3, c.tr("up to").to_uppercase(), small);
+    centered(c, at.0, at.1 + 6.2, force, fitted(c, force, letters("condensed", 19.0, theme.ink), 24.0));
+    centered(c, at.0, at.1 + 14.6, c.tr("Force").to_uppercase(), small);
+}
+
+// What a service buys.
+fn services_panel(c, sheet, section, number, x, top, width, draw) {
+    let theme = sheet.themes.panel;
+    let e = section.entries[number];
+    let left = x + 4.0;
+    let across = width - 8.0;
+    let plain = letters("regular", 7.8, theme.ink);
+    let mark = if draw { c.mark() } else { 0 };
+    let y = top + 19.0;
+    // Without Binding the services have the whole width.
+    let alone = e.blocks.len() == 1;
+    let room = if alone { across } else { (across - 20.0) / 2.0 };
+    let foot = y;
+    for (i, (name, notes)) in e.blocks.iter().enumerate() {
+        let at = left + (room + 20.0) * i as f64;
+        if draw {
+            headline(c, theme, name, at, y, room, i == 1);
+        }
+        let told = if alone { in_two } else { column };
+        foot = foot.max(told(c, theme, notes, at, y + 9.0, room, plain, draw));
+    }
+    foot += 8.0;
+    if draw {
+        board(c, theme, mark, x, top, width, foot);
+    }
+    foot - top + 1.0
+}
+
+// A type of spirits: led by the signs of the spells it helps with.
+fn card(c, sheet, section, number, x, top, width, draw) {
+    let theme = sheet.themes.page;
+    let e = section.entries[number];
+    let small = letters("regular", 7.4, theme.muted);
+    let mark = if draw { c.mark() } else { 0 };
+    if draw {
+        for (i, spells) in e.helps.iter().enumerate() {
+            let at = x + 15.0 + 22.0 * i as f64;
+            c.polygon(stone(at, top + 14.5, 10.5), #{ fill: theme.accent });
+            magic::sign(c, spells, at, top + 14.5, 5.2, theme.on_accent);
+        }
+        let left = x + 10.0 + 22.0 * e.helps.len() as f64;
+        c.text(left, top + 12.0, e.name, letters("bold", 9.4, theme.ink));
+        c.text(left, top + 22.0, e.sub, fitted(c, e.sub, letters("regular", 8.0, theme.ink), x + width - left - 5.0));
+        right(c, x + width - 5.0, top + 11.8, e.source.unwrap_or(""), small);
+    }
+    let y = top + 28.5;
+    y += tables::numbers(c, theme, e.heads, e.rows, e.lit, x + (width - wide(e.heads)) / 2.0, y, draw) + 3.0;
+    y = column(c, theme, e.notes, x + 7.0, y, width - 12.0, small, draw) + 4.0;
+    if draw {
+        cards::ground(c, theme, mark, x, top, x + width, y);
+    }
+    y + 8.0 - top
+}
+
+// An empty card: a crystal for the Force, then what it owes, what it can take and what it rolls.
+fn empty(c, sheet, section, number, x, top, width, draw) {
+    let theme = sheet.themes.page;
+    let e = section.entries[number];
+    let mark = if draw { c.mark() } else { 0 };
+    let left = x + 8.0;
+    let r = x + width - 8.0;
+    let title = tracked("condensed", 8.4, theme.muted, 0.4);
+    if draw {
+        // Its face is light, as the card.
+        let light = theme.clone();
+        light.ground = theme.inner;
+        crystal(c, light, x + 19.0, top + 20.0, 16.0, false);
+        for (name, y) in [(c.tr("Type"), top + 16.0), (c.tr("Optional"), top + 34.0)] {
+            c.text(x + 40.0, y, name.to_uppercase(), fitted(c, name.to_uppercase(), title, 38.0));
+            line(c, (x + 80.0, y + 1.5), (r, y + 1.5), theme.rule, 0.7);
+        }
+    }
+    let y = top + 41.0;
+    // A penalty for every three boxes of damage.
+    for (name, count, by) in e.tracks {
+        let in_row = boxes_in(r - left - TITLES, by);
+        if draw {
+            c.text(left, y + 8.4, name.to_uppercase(), fitted(c, name.to_uppercase(), title, TITLES - 3.0));
+            monitor(c, theme, theme.ink, count, left + TITLES, y, in_row, by);
+        }
+        y += monitor_height(count, in_row) + 3.0;
+    }
+    y += 2.0;
+    y += to_fill(c, theme, left, y, r, draw) + 4.0;
+    if draw {
+        cards::ground(c, theme, mark, x, top, x + width, y);
+    }
+    y + 8.0 - top
+}
+
+// Boxes for the pen: the attributes, then the dice with what they are made of; returns the height.
+fn to_fill(c, theme, left, top, r, draw) {
+    let tall = 16.0;
+    // From the attributes to the dice, and from one row of these to the next.
+    let dice = 33.0;
+    let row = 21.0;
+    let made_of = [
+        (c.tr("Material"), [(c.tr("Defense"), c.tr("REA + INT")), (c.tr("Soak"), c.tr("BOD + Armor")), (c.tr("Unarmed"), c.tr("AGI + Force"))]),
+        (c.tr("Astral"), [(c.tr("Defense"), c.tr("INT + LOG")), (c.tr("Soak"), c.tr("WIL")), (c.tr("Combat"), c.tr("WIL + Force"))]),
+        (c.tr("Skills"), [(c.tr("Assensing"), c.tr("INT + Force")), (c.tr("Perception"), c.tr("INT + Force")), ("", "")]),
+    ];
+    if draw {
+        let heads = attributes(c);
+        heads.extend([(c.tr("Armor"), 32.0), (c.tr("Initiative"), 44.0), (c.tr("Astral"), 44.0)]);
+        let small = tracked("condensed", 8.0, theme.muted, 0.3);
+        let scale = (r - left) / wide(heads);
+        let x = left;
+        for (head, share) in heads {
+            let own = share * scale;
+            centered(c, x + own / 2.0, top + 8.0, head.to_uppercase(), fitted(c, head.to_uppercase(), small, own));
+            boxed(c, theme, x + 1.0, top + 10.4, own - 2.0, tall);
+            x += own;
+        }
+        let own = (r - left - TITLES) / 3.0;
+        for (i, (who, tests)) in made_of.iter().enumerate() {
+            let y = top + dice + row * i as f64;
+            c.text(left, y + 10.8, who.to_uppercase(), fitted(c, who.to_uppercase(), tracked("condensed", 8.4, theme.muted, 0.4), TITLES - 3.0));
+            for (k, (name, parts)) in tests.iter().enumerate() {
+                let x = left + TITLES + own * k as f64;
+                boxed(c, theme, x, y, 21.0, tall);
+                if name == "" {
+                    line(c, (x + 24.0, y + tall), (r, y + tall), theme.rule, 0.7);
+                }
+                c.text(x + 24.0, y + 7.2, name, fitted(c, name, letters("condensed", 8.4, theme.ink), own - 26.0));
+                c.text(x + 24.0, y + 15.4, parts, fitted(c, parts, letters("condensed", 8.0, theme.muted), own - 26.0));
+            }
+        }
+    }
+    dice + row * made_of.len() as f64
+}
+
+// To write in, light by night too.
+fn boxed(c, theme, x, y, width, height) {
+    let r = x + width;
+    let b = y + height;
+    c.polygon([(x, y), (r, y), (r, b - 4.5), (r - 4.5, b), (x, b)], #{ fill: theme.outer, stroke: theme.accent, width: 0.8 });
+}

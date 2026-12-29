@@ -1,10 +1,16 @@
 ["spirit/air"]
 name = "Spirits of Air"
 source = { book = "book/sr5", page = 303 }
+notes = [
+    "+10 meters per hit when sprinting",
+]
 
 ["spirit/beasts"]
 name = "Spirits of Beasts"
 source = { book = "book/sr5", page = 303 }
+
+["spirit/beasts".choices]
+natural-weapon = "DV Force P"
 
 ["spirit/earth"]
 name = "Spirits of Earth"
@@ -13,18 +19,32 @@ source = { book = "book/sr5", page = 303 }
 ["spirit/fire"]
 name = "Spirits of Fire"
 source = { book = "book/sr5", page = 303 }
+notes = [
+    "Allergy (Water, Severe)",
+    "+5 meters per hit when sprinting",
+]
 
 ["spirit/man"]
 name = "Spirits of Man"
 source = { book = "book/sr5", page = 304 }
 
+["spirit/man".choices]
+innate-spell = "one the summoner knows, Force up to its Magic"
+
 ["spirit/water"]
 name = "Spirits of Water"
 source = { book = "book/sr5", page = 304 }
+notes = [
+    "Allergy (Fire, Severe)",
+    "Twice as fast in water",
+]
 
 ["spirit/guardian"]
 name = "Guardian Spirits"
 source = { book = "book/sg", page = 193 }
+
+["spirit/guardian".choices]
+natural-weapon = "DV Force + 2"
 
 ["spirit/guidance"]
 name = "Guidance Spirits"

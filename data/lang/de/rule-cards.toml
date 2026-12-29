@@ -556,3 +556,60 @@ damage = "Schaden: CHA: {charisma}, plus 1 je Nettoerfolg. Geistig oder Körperl
 weapon-focus = "Waffenfokus: Wenn aktiv: Seine Präzision ist das Limit, und sein eigener Schaden, mit CHA statt STR"
 defense = "Verteidigung: INT + LOG: {astral-defense} Würfel"
 with-a-body = "Mit Körper: Solange du nur wahrnimmst, bekämpfst du Gegner mit einem Körper mit deinen üblichen Fertigkeiten und Attributen"
+
+["rule-card/summoning"]
+name = "Herbeirufen"
+source = { book = "book/sr5-de", page = 299 }
+
+["rule-card/summoning".choices]
+test = "Probe: Eine Komplexe Handlung, gegen die Kraftstufe"
+services = "Dienste: Einer je Nettoerfolg, bis zum nächsten Sonnenauf- oder -untergang"
+range = "Reichweite: Sie gehorchen im Umkreis von {spirit-range} Metern; weiter weg ist es ein Ferndienst"
+drain = "Entzug: Das Doppelte seiner Erfolge, mindestens 2"
+
+["rule-card/binding"]
+name = "Binden"
+source = { book = "book/sr5-de", page = 300 }
+
+["rule-card/binding".choices]
+test = "Probe: Gegen das Doppelte der Kraftstufe"
+services = "Dienste: Einer mehr je Nettoerfolg nach dem ersten"
+drain = "Entzug bei beidem: Das Doppelte seiner Erfolge, mindestens 2"
+at-a-time = "Zugleich: Bis zu {charisma} gebunden (Charisma); eine Einfache Handlung ruft oder entlässt einen"
+
+["rule-card/command"]
+name = "Befehlen"
+source = { book = "book/sr5-de", page = 301 }
+
+["rule-card/command".choices]
+range = "Reichweite: Sie gehorchen im Umkreis von {spirit-range} Metern; weiter weg ist es ein Ferndienst"
+
+["rule-card/all-spirits"]
+name = "Alle Geister"
+source = { book = "book/sr5-de", page = 300 }
+
+["rule-card/all-spirits".choices]
+armor = "Panzerung: Zählt, sobald er materialisiert ist, aber nicht gegen Magie"
+powers = "Kräfte: {spirit-powers}"
+monitors = "Monitore: Ist einer der beiden voll, ist er fort mit allem, was er noch schuldet"
+skills = "Fertigkeiten, mit seiner Kraftstufe als Stufe: {spirit-skills}"
+edge = "Edge: Du kannst dein eigenes für ihre Proben einsetzen"
+
+["rule-card/services-of-any-spirit"]
+name = "Dienste jedes Geistes"
+source = { book = "book/sr5-de", page = 301 }
+
+["rule-card/services-of-any-spirit".choices]
+combat = "Kampf: Ein ganzer Kampf"
+power = "Kraft: Eine seiner Kräfte, solange er sie aufrechterhält; in einem Kampf ohne weitere Kosten"
+task = "Aufgabe: Etwas in der physischen Welt"
+remote = "Ferndienst: Etwas außer Reichweite; ein Geist, der nicht gebunden ist, geht danach"
+
+["rule-card/bound-spirits-also"]
+name = "Gebundene Geister auch"
+source = { book = "book/sr5-de", page = 301 }
+
+["rule-card/bound-spirits-also".choices]
+aid = "Hilfe: Seine Kraftstufe in Würfeln für einen Zauber, ein Präparat oder Ritual seiner Art oder das Lernen eines solchen Zaubers"
+sustain = "Aufrechterhalten: Einen Zauber für dich, so viele Kampfrunden wie seine Kraftstufe"
+bind = "Zauber binden: Erhält ihn ohne Ende aufrecht, verliert aber jeden Tag für immer 1 Kraftstufe"

@@ -1,0 +1,86 @@
+# Powers of critters and spirits, by name only yet (Core p.394-401, GRW p.395-402; SG p.193-199,
+# SG-DE p.223-230).
+
+[[critter-power]]
+id = "critter-power/accident"
+
+[[critter-power]]
+id = "critter-power/animal-control"
+
+[[critter-power]]
+id = "critter-power/astral-form"
+
+[[critter-power]]
+id = "critter-power/binding"
+
+[[critter-power]]
+id = "critter-power/concealment"
+
+[[critter-power]]
+id = "critter-power/confusion"
+
+[[critter-power]]
+id = "critter-power/divining"
+
+[[critter-power]]
+id = "critter-power/elemental-attack"
+
+[[critter-power]]
+id = "critter-power/energy-aura"
+
+[[critter-power]]
+id = "critter-power/engulf"
+
+[[critter-power]]
+id = "critter-power/enhanced-senses"
+
+[[critter-power]]
+id = "critter-power/fear"
+
+[[critter-power]]
+id = "critter-power/guard"
+
+[[critter-power]]
+id = "critter-power/influence"
+
+[[critter-power]]
+id = "critter-power/innate-spell"
+
+[[critter-power]]
+id = "critter-power/magical-guard"
+
+[[critter-power]]
+id = "critter-power/materialization"
+
+[[critter-power]]
+id = "critter-power/movement"
+
+[[critter-power]]
+id = "critter-power/natural-weapon"
+
+[[critter-power]]
+id = "critter-power/noxious-breath"
+
+[[critter-power]]
+id = "critter-power/psychokinesis"
+
+[[critter-power]]
+id = "critter-power/sapience"
+
+[[critter-power]]
+id = "critter-power/search"
+
+[[critter-power]]
+id = "critter-power/shadow-cloak"
+
+[[critter-power]]
+id = "critter-power/silence"
+
+[[critter-power]]
+id = "critter-power/skill"
+
+[[critter-power]]
+id = "critter-power/venom"
+
+[[critter-power]]
+id = "critter-power/weather-control"

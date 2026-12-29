@@ -1,10 +1,16 @@
 ["spirit/air"]
 name = "Luftgeist"
 source = { book = "book/sr5-de", page = 303 }
+notes = [
+    "+10 Meter pro Erfolg beim Sprinten",
+]
 
 ["spirit/beasts"]
 name = "Geist des Tieres"
 source = { book = "book/sr5-de", page = 303 }
+
+["spirit/beasts".choices]
+natural-weapon = "Schaden KS K"
 
 ["spirit/earth"]
 name = "Erdgeist"
@@ -13,19 +19,32 @@ source = { book = "book/sr5-de", page = 302 }
 ["spirit/fire"]
 name = "Feuergeist"
 source = { book = "book/sr5-de", page = 302 }
+notes = [
+    "Allergie (Wasser, Schwer)",
+    "+5 Meter pro Erfolg beim Sprinten",
+]
 
 ["spirit/man"]
 name = "Geist des Menschen"
 source = { book = "book/sr5-de", page = 303 }
 
-# GRW errata (printings 1-5) p.303: the first printing headed this block "Geist des Menschen".
+["spirit/man".choices]
+innate-spell = "einer, den der Beschwörer kennt, Kraftstufe bis zu seiner Magie"
+
 ["spirit/water"]
 name = "Wassergeist"
 source = { book = "book/sr5-de", page = 303 }
+notes = [
+    "Allergie (Feuer, Schwer)",
+    "Im Wasser doppelt so schnell",
+]
 
 ["spirit/guardian"]
 name = "Beschützergeist"
 source = { book = "book/sg-de", page = 223 }
+
+["spirit/guardian".choices]
+natural-weapon = "Schaden KS + 2"
 
 ["spirit/guidance"]
 name = "Ratgebergeist"

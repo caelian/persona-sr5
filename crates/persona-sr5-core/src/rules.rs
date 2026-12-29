@@ -51,6 +51,7 @@ pub struct Rules {
     pub sprites: Vec<Sprite>,
     pub sprite_powers: Vec<SpritePower>,
     pub adept_powers: Vec<AdeptPower>,
+    pub critter_powers: Vec<CritterPower>,
     pub spirits: Vec<Spirit>,
     pub elements: Vec<Element>,
     pub drake_types: Vec<DrakeType>,

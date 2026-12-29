@@ -4,6 +4,7 @@
 use super::archetype::archetype;
 use super::drugs::{drug_notes, habit_text, taken_title};
 use super::rule_cards::RuleCards;
+use super::spirits::Spirits;
 use super::*;
 use persona_sr5_core::character::{
     BasePart, Defending, DefenseWay, Formula as CharacterFormula, Unarmed,
@@ -34,6 +35,7 @@ pub(super) struct Sheet {
     /// Knowledge and languages.
     knowledge: Vec<Group<Knowledge>>,
     tradition: Option<Tradition>,
+    spirits: Option<Spirits>,
     mentors: Vec<Listed>,
     spells: Vec<Group<SpellFormula>>,
     preparations: Vec<Group<SpellFormula>>,
@@ -822,6 +824,7 @@ impl Sheet {
                     lines: lines.map(|(label, value)| line(label, value)).collect(),
                 }
             }),
+            spirits: Spirits::of(rules, character),
             mentors: mentors.map(|m| mentor(rules, m)).collect(),
             spells: formulae("skill/spellcasting", magic.map(|m| &m.spells)),
             preparations: formulae("skill/alchemy", magic.map(|m| &m.preparations)),

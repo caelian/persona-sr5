@@ -597,6 +597,45 @@ fn ids_start_with_their_kind() {
 }
 
 #[test]
+fn spirits_name_known_skills_and_powers() {
+    let known = [
+        r#""skill/running""#,
+        r#""critter-power/fear""#,
+        r#""critter-power/guard""#,
+    ];
+    let categories = ["skills", "critter-powers", "critter-powers"];
+    for (wrong, category) in categories.into_iter().enumerate() {
+        let mut ids = known;
+        ids[wrong] = "\"nope\"";
+        let [skill, power, optional] = ids;
+        let stats = format!(
+            "[[spirit]]\nid = \"spirit/x\"\n[spirit.stats]\nattributes = {{}}\ninitiative = 0\n\
+             skills = [{skill}]\npowers = [{power}]\noptional = [{optional}]\n"
+        );
+        let mut files = data();
+        append(&mut files, "spirits.toml", &stats);
+        let message = format!("`nope` not found in {category}");
+        assert_error(files, "spirits.toml", Some("spirit/x"), &message);
+    }
+}
+
+#[test]
+fn spirits_tell_what_their_senses_and_skill_are() {
+    for (power, message) in [
+        ("enhanced-senses", "`senses` go with"),
+        ("skill", "`skill-of` goes with"),
+    ] {
+        let stats = format!(
+            "[[spirit]]\nid = \"spirit/x\"\n[spirit.stats]\nattributes = {{}}\ninitiative = 0\n\
+             skills = []\npowers = [\"critter-power/{power}\"]\noptional = []\n"
+        );
+        let mut files = data();
+        append(&mut files, "spirits.toml", &stats);
+        assert_error(files, "spirits.toml", Some("spirit/x"), message);
+    }
+}
+
+#[test]
 fn mastery_problems() {
     let check = |fields: &str, message: &str| {
         let mut files = data();

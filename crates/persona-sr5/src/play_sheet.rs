@@ -16,6 +16,7 @@ use std::fmt::Display;
 mod archetype;
 mod rule_cards;
 mod sheet;
+mod spirits;
 use sheet::Sheet;
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Serialize, Deserialize)]
@@ -389,11 +390,13 @@ mod tests {
         let gear = gear.map(|id| toml::from_str(&format!("id = \"{id}\"")).unwrap());
         character.gear = gear.into();
         character.rules = toml::from_str("books = [\"book/rg\"]").unwrap();
-        character.skills.push(SkillPick {
-            id: "skill/pistols".into(),
-            rating: 3,
-            ..Default::default()
-        });
+        for id in ["skill/pistols", "skill/summoning", "skill/binding"] {
+            character.skills.push(SkillPick {
+                id: id.into(),
+                rating: 3,
+                ..Default::default()
+            });
+        }
         let allergy =
             "id = \"quality/allergy\"\nparts = { prevalence = \"common\", severity = \"mild\" }";
         character.qualities = vec![toml::from_str(allergy).unwrap()];

@@ -1,0 +1,111 @@
+["critter-power/accident"]
+name = "Accident"
+source = { book = "book/sr5", page = 394 }
+
+["critter-power/animal-control"]
+name = "Animal Control"
+source = { book = "book/sr5", page = 394 }
+
+["critter-power/astral-form"]
+name = "Astral Form"
+source = { book = "book/sr5", page = 394 }
+
+["critter-power/binding"]
+name = "Binding"
+source = { book = "book/sr5", page = 395 }
+
+["critter-power/concealment"]
+name = "Concealment"
+source = { book = "book/sr5", page = 395 }
+
+["critter-power/confusion"]
+name = "Confusion"
+source = { book = "book/sr5", page = 395 }
+
+["critter-power/divining"]
+name = "Divining"
+source = { book = "book/sg", page = 194 }
+
+["critter-power/elemental-attack"]
+name = "Elemental Attack"
+source = { book = "book/sr5", page = 396 }
+
+["critter-power/energy-aura"]
+name = "Energy Aura"
+source = { book = "book/sr5", page = 396 }
+
+["critter-power/engulf"]
+name = "Engulf"
+source = { book = "book/sr5", page = 396 }
+
+["critter-power/enhanced-senses"]
+name = "Enhanced Senses"
+source = { book = "book/sr5", page = 396 }
+
+["critter-power/fear"]
+name = "Fear"
+source = { book = "book/sr5", page = 397 }
+
+["critter-power/guard"]
+name = "Guard"
+source = { book = "book/sr5", page = 397 }
+
+["critter-power/influence"]
+name = "Influence"
+source = { book = "book/sr5", page = 398 }
+
+["critter-power/innate-spell"]
+name = "Innate Spell"
+source = { book = "book/sr5", page = 398 }
+
+["critter-power/magical-guard"]
+name = "Magical Guard"
+source = { book = "book/sg", page = 196 }
+
+["critter-power/materialization"]
+name = "Materialization"
+source = { book = "book/sr5", page = 398 }
+
+["critter-power/movement"]
+name = "Movement"
+source = { book = "book/sr5", page = 399 }
+
+["critter-power/natural-weapon"]
+name = "Natural Weapon"
+source = { book = "book/sr5", page = 399 }
+
+["critter-power/noxious-breath"]
+name = "Noxious Breath"
+source = { book = "book/sr5", page = 399 }
+
+["critter-power/psychokinesis"]
+name = "Psychokinesis"
+source = { book = "book/sr5", page = 400 }
+
+["critter-power/sapience"]
+name = "Sapience"
+source = { book = "book/sr5", page = 400 }
+
+["critter-power/search"]
+name = "Search"
+source = { book = "book/sr5", page = 400 }
+
+["critter-power/shadow-cloak"]
+name = "Shadow Cloak"
+source = { book = "book/sg", page = 198 }
+
+["critter-power/silence"]
+name = "Silence"
+source = { book = "book/sg", page = 199 }
+
+["critter-power/skill"]
+name = "Skill"
+source = { book = "book/sg", page = 193 }
+
+["critter-power/venom"]
+name = "Venom"
+source = { book = "book/sr5", page = 401 }
+
+["critter-power/weather-control"]
+name = "Weather Control"
+source = { book = "book/sr5", page = 401 }

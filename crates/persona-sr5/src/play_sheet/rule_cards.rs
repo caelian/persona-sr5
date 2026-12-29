@@ -32,6 +32,8 @@ pub(super) struct RuleCards {
     body_effects: Vec<Card>,
     casting: Vec<Card>,
     astral_space: Vec<Card>,
+    conjuring: Vec<Card>,
+    spirit_services: Vec<Card>,
 }
 
 #[derive(Debug, Serialize)]
@@ -78,6 +80,8 @@ impl RuleCards {
             body_effects: cards(CardSection::BodyEffects),
             casting: cards(CardSection::Casting),
             astral_space: cards(CardSection::AstralSpace),
+            conjuring: cards(CardSection::Conjuring),
+            spirit_services: cards(CardSection::SpiritServices),
         }
     }
 }
@@ -239,6 +243,9 @@ fn values(rules: &Rules, character: &Character) -> BTreeMap<&'static str, String
         ("magic", magic.to_string()),
         ("twice-magic", (magic * 2).to_string()),
         ("manifest", (magic * 5).to_string()),
+        ("spirit-range", (magic * 100).to_string()),
+        ("spirit-skills", spirits::shared_skills(rules)),
+        ("spirit-powers", spirits::shared_powers(rules)),
         ("logic", logic.to_string()),
         ("intuition", intuition.to_string()),
         ("charisma", charisma.to_string()),

@@ -9,7 +9,7 @@ use crate::character::{
 use crate::language::filled;
 use crate::rules::{
     AdeptPower, Attribute, Book, GearChoice, Limit, MatrixAttribute, QualityKind, RAW, Rules,
-    SkillCategory, SpellAttack, SpellCategory, Test,
+    Sense, SkillCategory, SpellAttack, SpellCategory, Test,
 };
 use crate::tr;
 
@@ -508,6 +508,15 @@ pub fn stricture_name(s: Stricture) -> &'static str {
         Stricture::Obedience => tr!("Obedience"),
         Stricture::Secrecy => tr!("Secrecy"),
         Stricture::Service => tr!("Service to the group"),
+    }
+}
+
+pub fn sense_name(sense: Sense) -> &'static str {
+    match sense {
+        Sense::Hearing => tr!("Hearing"),
+        Sense::LowLightVision => tr!("Low-Light Vision"),
+        Sense::ThermographicVision => tr!("Thermographic Vision"),
+        Sense::Smell => tr!("Smell"),
     }
 }
 

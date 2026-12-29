@@ -2,7 +2,7 @@
 // the character, so that no two look the same.
 
 use crate::page;
-use crate::pen::{line, rect};
+use crate::pen::{line, polar, rect};
 
 const TAU = 6.283185307179586;
 const PI = 3.141592653589793;
@@ -123,10 +123,6 @@ pub fn rising(c, sheet, ground, feet) {
 
 fn pick(chance, count) {
     (chance.draw() * count as f64) as i64
-}
-
-fn polar(center, radius, angle) {
-    (center.0 + radius * angle.sin(), center.1 - radius * angle.cos())
 }
 
 fn diamond(c, at, r, paint) {
