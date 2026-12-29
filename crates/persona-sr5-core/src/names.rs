@@ -28,7 +28,7 @@ pub fn picked_name(rules: &Rules, category: &str, picked: &Picked) -> String {
     }
 }
 
-/// Orders names as a dictionary does, with umlauts beside their vowels.
+/// Orders names as a dictionary does, with umlauts beside their vowels, and numbers by their value.
 pub fn sort_key(name: &str) -> String {
     let plain = |c| match c {
         'ä' => 'a',
@@ -36,11 +36,22 @@ pub fn sort_key(name: &str) -> String {
         'ü' => 'u',
         _ => c,
     };
-    name.to_lowercase()
-        .replace('ß', "ss")
-        .chars()
-        .map(plain)
-        .collect()
+    let name = name.to_lowercase().replace('ß', "ss");
+    let mut key = String::new();
+    let mut number = String::new();
+    // The end stands for a letter after the last number.
+    for c in name.chars().map(plain).chain(['\0']) {
+        if c.is_ascii_digit() {
+            number.push(c);
+            continue;
+        }
+        if !number.is_empty() {
+            key += &format!("{number:0>8}");
+            number.clear();
+        }
+        key.push(c);
+    }
+    key
 }
 
 /// "SR5 p. 283", with what `book` tells of the book.
@@ -979,6 +990,12 @@ mod tests {
             "Zauber",
         ];
         assert_eq!(names, ordered);
+    }
+
+    #[test]
+    fn numbers_are_ordered_by_their_value() {
+        let ordered = ["Medkit", "Medkit 2", "Medkit 10", "Medkit 10 mini"];
+        assert!(ordered.is_sorted_by_key(|name| sort_key(name)));
     }
 
     #[test]
