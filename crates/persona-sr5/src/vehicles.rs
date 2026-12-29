@@ -49,7 +49,7 @@ pub(super) fn vehicle_text<'a>(
     Some(AttackText {
         title,
         lines: vec![driving.join(" · "), rest.join(" · ")],
-        pool: character.vehicle_pool(rules, vehicle),
+        pool: character.vehicle_pool(rules, pick),
         counted: &[],
     })
 }

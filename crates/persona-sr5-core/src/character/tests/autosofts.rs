@@ -336,8 +336,7 @@ fn a_gearhead_coaxes_vehicles() {
         id: "quality/gearhead".into(),
         ..Default::default()
     });
-    let vehicle = c.gear[0].vehicle(&rules).unwrap();
-    let pool = c.vehicle_pool(&rules, vehicle).unwrap();
+    let pool = c.vehicle_pool(&rules, &c.gear[0]).unwrap();
     let of = |when: &str| {
         let mut all = pool.bonuses.iter();
         let bonus = all.find(|b| b.when == Some(when)).unwrap();
