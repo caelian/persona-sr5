@@ -373,8 +373,14 @@ mod tests {
         }
         let magic = r#"
             type = "magic-type/mystic-adept"
+            tradition = "tradition/hermetic"
             spell = [{ id = "spell/manaball" }, { id = "spell/heal" }]
-            power = [{ id = "adept-power/critical-strike", skill = "skill/unarmed-combat" }]
+            preparation = [{ id = "spell/heal" }]
+            ritual = [{ id = "ritual/ward" }]
+            initiation = [{ metamagic = "metamagic/centering" },
+                { metamagic = "metamagic/spirit-expansion-umt-beasts" }]
+            power = [{ id = "adept-power/critical-strike", skill = "skill/unarmed-combat" },
+                { id = "adept-power/astral-perception" }]
             complex-form = [{ id = "complex-form/puppeteer" }]
             sprite = [{ id = "sprite/fault", tasks = 3 }]
         "#;
@@ -699,6 +705,46 @@ mod tests {
         }
         assert!(plain(row).contains("Cookie: Hacking + Level [Sleaze 8], 10 dice"));
         assert_eq!(row.matches("class=\"box").count(), 11);
+    }
+
+    #[test]
+    fn formulae_have_the_rules_of_their_keywords() {
+        let (rules, mut character) = rules_and_human();
+        let magic = r#"
+            type = "magic-type/mystic-adept"
+            spell = [{ id = "spell/fireball" }, { id = "spell/heal" }]
+            ritual = [{ id = "ritual/ward" }]
+            power = [{ id = "adept-power/combat-sense" }, { id = "adept-power/killing-hands" }]
+        "#;
+        character.magic = Some(toml::from_str(magic).unwrap());
+        let sheet = toml::Value::try_from(Sheet::of(&rules, &character)).unwrap();
+        let names = |told: &toml::Value| -> Vec<String> {
+            let told = told.as_array().unwrap().iter();
+            let names = told.map(|rule| rule.as_str().unwrap().split(':').next().unwrap().into());
+            names.collect()
+        };
+        let ball = &sheet["spells"][0]["entries"][0];
+        assert_eq!(
+            names(&ball["rules"]),
+            ["Indirect", "Indirect, area", "Elemental"]
+        );
+        // Its area is a term of all spells.
+        assert!(ball.get("other_keywords").is_none());
+        assert_eq!(
+            names(&sheet["casting_terms"]["remarks"]),
+            ["Mana", "Touch", "Area"]
+        );
+        assert_eq!(
+            ball["words"]["range"].as_str(),
+            Some("Line of sight (Area)")
+        );
+        assert_eq!(
+            ball["words"]["damage"].as_str(),
+            Some("Force + net hits P, AP -Force")
+        );
+        assert_eq!(names(&sheet["rituals"][0]["rules"]), ["Anchored"]);
+        let activated = [0, 1].map(|i| sheet["powers"][i]["activated"].as_bool().unwrap());
+        assert_eq!(activated, [false, true]);
     }
 
     #[test]

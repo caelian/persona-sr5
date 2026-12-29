@@ -1,6 +1,6 @@
 // The kinds of sections that are cards, each on a ground of its own below its group.
 
-use crate::pen::{centered, fitted, inline, letters, line, note, noted, right, tracked};
+use crate::pen::{centered, fitted, inline, letters, line, mix, note, noted, right, tracked};
 use crate::tables::{remarks_of, title};
 
 // From one line to the next.
@@ -44,6 +44,45 @@ pub fn stone(x, y, r) {
     let wide = r * 0.82;
     let shoulder = r * 0.48;
     [(x, y - r), (x + wide, y - shoulder), (x + wide, y + shoulder), (x, y + r), (x - wide, y + shoulder), (x - wide, y - shoulder)]
+}
+
+// A cut crystal with an even face in the middle, for a number; `shards` may grow at both sides.
+pub fn crystal(c, theme, x, y, r, shards) {
+    // The light comes from the upper left.
+    let light = |part| #{ fill: if part > 0.0 { mix(theme.accent, 0xffffff, part) } else { mix(theme.accent, 0, 0.0 - part) } };
+    // Shards grow from its foot, the outer ones shorter.
+    for (side, near, far) in if shards { [(-1.0, 0.35, -0.25), (1.0, -0.15, -0.55)] } else { [] } {
+        for (away, high, wide) in [(1.06, 0.12, 0.13), (0.86, -0.28, 0.16)] {
+            let foot = (x + side * r * 0.25, y + r * 0.68);
+            let top = (x + side * r * away, y + r * high);
+            // Along the shard, and across it.
+            let u = foot.0 - top.0;
+            let v = foot.1 - top.1;
+            let long = (u * u + v * v).sqrt();
+            u /= long;
+            v /= long;
+            let shoulder = |across| (top.0 + (u * 0.24 - v * across) * r, top.1 + (v * 0.24 + u * across) * r);
+            c.polygon([top, shoulder(wide), foot], light(near));
+            c.polygon([top, shoulder(0.0 - wide), foot], light(far));
+        }
+    }
+    // Slimmer than the small stones.
+    let cut = |r| {
+        let wide = r * 0.68;
+        let shoulder = r * 0.56;
+        [(x, y - r), (x + wide, y - shoulder), (x + wide, y + shoulder), (x, y + r), (x - wide, y + shoulder), (x - wide, y - shoulder)]
+    };
+    let around = cut(r);
+    let face = cut(r * 0.72);
+    c.polygon(around, #{ stroke: theme.ground, width: 3.0 });
+    for (i, part) in [0.3, -0.15, -0.5, -0.35, 0.1, 0.55].iter().enumerate() {
+        let k = (i + 1) % 6;
+        let paint = light(part);
+        paint.stroke = theme.ground;
+        paint.width = 0.7;
+        c.polygon([around[i], around[k], face[k], face[i]], paint);
+    }
+    c.polygon(face, #{ fill: theme.ground });
 }
 
 // What leads the cards of a category.

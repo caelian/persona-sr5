@@ -11,16 +11,19 @@
 [[adept-power]]
 id = "adept-power/adrenaline-boost"
 per-level = 0.25
+activated = true
 unmodelled = true
 
 [[adept-power]]
 id = "adept-power/astral-perception"
 cost = 1
+activated = true
 
 [[adept-power]]
 id = "adept-power/attribute-boost"
 per-level = 0.25
 choice = "attribute"
+activated = true
 unmodelled = true
 
 [[adept-power]]
@@ -109,6 +112,7 @@ effects = [
 id = "adept-power/killing-hands"
 cost = 0.5
 effects = [{ modify = { stat = "unarmed-either", by = 1 } }]
+activated = true
 
 [[adept-power]]
 id = "adept-power/kinesics"
@@ -125,6 +129,7 @@ effects = [{ dice = { pool = { skill = "skill/gymnastics" }, by = { per-level = 
 id = "adept-power/missile-parry"
 per-level = 0.25
 effects = [{ dice = { pool = { test = "defense" }, by = { per-level = 1 }, when = "condition/parrying-slow-projectiles" } }]
+activated = true
 
 [[adept-power]]
 id = "adept-power/mystic-armor"
@@ -155,6 +160,7 @@ effects = [{ dice = { by = { per-level = 1 }, when = "condition/healing" } }]
 [[adept-power]]
 id = "adept-power/wall-running"
 cost = 0.5
+activated = true
 unmodelled = true
 
 [[adept-power]]
@@ -194,6 +200,7 @@ effects = [{ dice = { pool = { category = "social" }, by = { per-level = 1 }, wh
 [[adept-power]]
 id = "adept-power/berserk"
 cost = 1
+activated = true
 unmodelled = true
 
 [[adept-power]]
@@ -202,6 +209,7 @@ id = "adept-power/berserkers-rage"
 # Turns and 9 - Magic (min 3 in both, SG-DE p.196); DE wins.
 cost = 1
 requires = { adept-power = "adept-power/berserk" }
+activated = true
 unmodelled = true
 
 [[adept-power]]
@@ -223,6 +231,7 @@ effects = [{ dice = { by = { per-level = 1 }, when = "condition/opposed-social-t
 id = "adept-power/counterstrike"
 per-level = 1
 effects = [{ dice = { by = { per-level = 1 }, when = "condition/attacking-after-a-block" } }]
+activated = true
 
 [[adept-power]]
 id = "adept-power/elemental-body"
@@ -231,6 +240,7 @@ id = "adept-power/elemental-body"
 cost = 1
 requires = { adept-power = "adept-power/elemental-strike" }
 choice = "element"
+activated = true
 unmodelled = true
 
 [[adept-power]]
@@ -239,6 +249,7 @@ id = "adept-power/elemental-strike"
 cost = 0.5
 requires = { adept-power = "adept-power/killing-hands" }
 choice = "element"
+activated = true
 unmodelled = true
 
 [[adept-power]]
@@ -247,17 +258,20 @@ id = "adept-power/elemental-weapon"
 cost = 0.5
 requires = { gear = "focus/weapon" }
 choice = "element"
+activated = true
 unmodelled = true
 
 [[adept-power]]
 id = "adept-power/empathic-healing"
 cost = 0.5
+activated = true
 unmodelled = true
 
 [[adept-power]]
 id = "adept-power/facial-sculpt"
 per-level = 0.25
 effects = [{ dice = { pool = { skill = "skill/disguise" }, by = { per-level = 1 }, when = "condition/face-sculpted" } }]
+activated = true
 
 [[adept-power]]
 id = "adept-power/flexibility"
@@ -277,11 +291,13 @@ unmodelled = true
 id = "adept-power/hang-time"
 per-level = 0.25
 effects = [{ dice = { pool = { skill = "skill/gymnastics" }, by = { per-level = 1 }, when = "condition/climbing" } }]
+activated = true
 
 [[adept-power]]
 id = "adept-power/inertia-strike"
 # EN adds to the Damage Value, DE to Strength (SG-DE p.206); DE wins.
 cost = 0.5
+activated = true
 unmodelled = true
 
 [[adept-power]]
@@ -302,6 +318,7 @@ unmodelled = true
 [[adept-power]]
 id = "adept-power/melanin-control"
 cost = 0.5
+activated = true
 
 [[adept-power]]
 id = "adept-power/metabolic-control"
@@ -352,6 +369,7 @@ effects = [{ modify = { stat = "unarmed-ap", by = { per-level = -1 } } }]
 id = "adept-power/plague-cloud"
 # Toxic adepts only (SG-DE p.205, EN silent; DE wins): not checked, no toxic adepts yet.
 cost = 0.5
+activated = true
 unmodelled = true
 
 [[adept-power]]
@@ -363,6 +381,7 @@ effects = [{ threshold = { pool = { category = "combat" }, by = -1, when = "cond
 id = "adept-power/riposte"
 per-level = 0.5
 effects = [{ dice = { by = { per-level = 1 }, when = "condition/attacking-after-a-parry" } }]
+activated = true
 
 [[adept-power]]
 id = "adept-power/skate"
@@ -377,11 +396,13 @@ unmodelled = true
 [[adept-power]]
 id = "adept-power/spirit-claw"
 cost = 0.25
+activated = true
 unmodelled = true
 
 [[adept-power]]
 id = "adept-power/spirit-ram"
 cost = 0.5
+activated = true
 unmodelled = true
 
 [[adept-power]]
@@ -403,6 +424,7 @@ effects = [{ dice = { by = { per-level = 1 }, when = "condition/resisting-extrem
 [[adept-power]]
 id = "adept-power/three-dimensional-memory"
 cost = 0.5
+activated = true
 unmodelled = true
 
 [[adept-power]]
@@ -413,6 +435,7 @@ cost = 0.5
 requires = { adept-power = "adept-power/killing-hands" }
 choice = "element"
 toxic-elements = true
+activated = true
 unmodelled = true
 
 [[adept-power]]
@@ -429,6 +452,7 @@ id = "adept-power/heightened-concentration"
 # EN costs 0.5 once and ignores a modifier up to Magic / 2 (SSP p.23), DE 0.5 per level,
 # up to the level (SG-DE p.198); DE wins.
 per-level = 0.5
+activated = true
 unmodelled = true
 
 [[adept-power]]
@@ -492,6 +516,7 @@ unmodelled = true
 [[adept-power]]
 id = "adept-power/memory-displacement"
 cost = 0.25
+activated = true
 
 [[adept-power]]
 id = "adept-power/piercing-senses"
@@ -510,6 +535,7 @@ effects = [
     { dice = { by = { per-level = 1 }, when = "condition/resisting-displacement" } },
     { dice = { pool = { test = "defense" }, by = -3, when = "condition/rooted" } },
 ]
+activated = true
 
 [[adept-power]]
 id = "adept-power/supernatural-toughness"
@@ -525,6 +551,7 @@ effects = [{ modify = { stat = "free-spells", by = 1 } }]
 [[adept-power]]
 id = "adept-power/adept-accident"
 cost = 0.5
+activated = true
 unmodelled = true
 
 [[adept-power]]
@@ -554,10 +581,12 @@ effects = [{ modify = { stat = "throwing-range", by = { per-level = 2 } } }]
 id = "adept-power/mystic-aptitude"
 per-level = 0.75
 max-level = 3
+activated = true
 unmodelled = true
 
 [[adept-power]]
 id = "adept-power/state-of-purity"
 cost = 1.5
 requires = { essence = 6 }
+activated = true
 unmodelled = true

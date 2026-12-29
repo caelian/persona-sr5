@@ -481,3 +481,78 @@ axle = "Axle: -6, DV 6: Speed becomes 1"
 antenna = "Antenna: -8, DV 2: no communication, no wireless"
 door-lock = "Door lock: -6, DV 0: the door does not open"
 window-motor = "Window motor: -4, DV 0: the window does not open"
+
+["rule-card/casting"]
+name = "Casting"
+source = { book = "book/sr5", page = 281 }
+
+["rule-card/casting".choices]
+force = "Force: up to {twice-magic}, and at least 2 Drain"
+drain = "Drain: Physical with more than {magic} hits on the spell"
+sustain = "Sustaining: -2 dice on all tests for each spell"
+
+["rule-card/astral-perception"]
+name = "Astral Perception"
+source = { book = "book/sr5", page = 312 }
+
+["rule-card/astral-perception".choices]
+start = "Start, end: A Simple Action. You see the astral plane over the physical one, even if blind"
+you-see = "You see: Auras of all that lives, spells, spirits, active foci. Lifeless things are grey shadows"
+physical-tasks = "Physical tasks: -2 dice while you perceive"
+beware = "Beware: You are present on both planes: what is astral can touch and attack you, and you it"
+
+["rule-card/reading-auras"]
+name = "Reading auras"
+source = { book = "book/sr5", page = 312 }
+
+["rule-card/reading-auras".choices]
+test = "Test: Assensing + INT [Astral]{assensing}"
+one = "1 hit: Health and mood in general; mundane or Awakened"
+two = "2 hits: Cyberware; the kind of magic; an aura you have seen before"
+three = "3 hits: Alphaware; Essence, Magic or Force higher, lower or equal to yours; illness in general; astral signatures"
+four = "4 hits: Bioware, betaware; exact Essence, Magic, Force; a signature's cause"
+five = "5 hits: Deltaware, genes, nanotech; the exact illness; technomancers"
+untrained = "Without Assensing: You see what kind of aura it is, such as a spell or a spirit. To learn more you need the skill"
+
+["rule-card/mana-barriers"]
+name = "Mana barriers"
+source = { book = "book/sr5", page = 316 }
+notes = [
+    "Wards, lodges and the like stop astral forms and active foci",
+]
+
+["rule-card/mana-barriers".choices]
+press-through = "Press through: MAG + CHA [Astral] against Force × 2: {press-through} dice [{astral-limit}]. Each net hit beyond the first takes one more along: a friend, a spirit, a focus, a spell"
+break = "Break: Armor and Structure equal its Force, and are whole again each Combat Turn. Its creator notices"
+
+["rule-card/astral-projection"]
+name = "Astral Projection"
+source = { book = "book/sr5", page = 313 }
+notes = [
+    "You leave your body, which lies as if in a coma. Damage to one of the two is felt by both",
+]
+
+["rule-card/astral-projection".choices]
+start = "Start: A Complex Action"
+time = "Time: At most {twice-magic} hours, MAG × 2. If you stay out longer, you die. The count starts anew only after as long a time in your body"
+initiative = "Initiative: {astral-initiative}"
+attributes = "Attributes: LOG {logic} stands in for AGI, WIL {willpower} for BOD, INT {intuition} for REA, CHA {charisma} for STR"
+movement = "Movement: Walk 100 meters, run 5 kilometers in a Combat Turn, through walls but not through the earth or astral barriers. Faster, across the globe in hours, you notice nothing on the way"
+spells = "Spells: Mana spells only, and only on what is on the astral plane. An aura alone is no target"
+manifest = "Manifest: A Complex Action: be seen and heard on the physical plane, but not by devices. At most {manifest} minutes each time you project, MAG × 5"
+
+["rule-card/astral-combat"]
+name = "Astral combat"
+source = { book = "book/sr5", page = 315 }
+notes = [
+    "Against what is only astral. No ranged weapon works there",
+]
+
+["rule-card/astral-combat".choices]
+attack = "Attack: Astral Combat + WIL [Astral]{astral-combat}"
+untrained = "Attack: Needs the skill Astral Combat, which you lack"
+spells = "Spells: Mana spells work without it"
+damage = "Damage: CHA: {charisma}, plus 1 for each net hit. Stun or Physical, as you choose"
+weapon-focus = "Weapon focus: If active: its Accuracy is the limit, and its own damage, with CHA in place of STR"
+defense = "Defense: INT + LOG: {astral-defense} dice"
+with-a-body = "With a body: While you only perceive, fight opponents who have a body with your usual skills and attributes"

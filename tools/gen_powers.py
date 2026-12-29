@@ -1,8 +1,7 @@
 # Generates data/adept-powers.toml and its en/de text files.
 # Usage: python -I tools/gen_powers.py .
 # Pages: heading pages, Core / GRW unless the entry names its books. Costs in Power Points.
-# Cost, choice, effects and unmodelled reach the data; activation and the notes of the
-# still flagged powers wait here for the play sheet. EN/DE differences (DE wins): attribute
+# Of the activation the data has whether there is one; what it takes is in the notes. EN/DE differences (DE wins): attribute
 # boost / improved physical attribute cap +4 from all sources (DE p.78, EN augmented
 # max); improved potential and kinesics +1 per level (DE); voice control Social limit.
 import sys, pathlib
@@ -288,6 +287,7 @@ assert set(COMMENTS) <= {x[0] for x in P}
 # What no effect says, in our own words, for the details in the app: each power with
 # `unmodelled` and those that are not a number at all; line by line the same in German.
 NOTES = {
+    "missile-parry": ["Interrupt Action, -5 Initiative"],
     "adrenaline-boost": ["Free Action: +2 to the Initiative Score per level for this Combat Turn", "Drain: the level"],
     "astral-perception": ["Simple Action: perceive the astral plane", "Needed to use Assensing"],
     "attribute-boost": ["Simple Action: roll Magic + level, each hit adds 1 to the attribute's dice pools", "Lasts 2 Combat Turns per hit; no change to limits, Initiative or condition monitor; +4 at most from all sources", "Drain: the level"],
@@ -307,7 +307,7 @@ NOTES = {
     "inertia-strike": ["Free Action: +Magic / 2 to Strength to find out if a melee hit knocks the target down", "Counts as a Called Shot"],
     "improved-reflexes": ["Does not add up with implants that raise Initiative or Reaction"],
     "improved-sense": ["Any sense that cyberware or bioware can give, unless it adds dice or needs WiFi", "Direction Sense, Perfect Pitch and Human Scale: a Perception + Intuition [Mental] (2) test tells the direction and height above sea level, a tone, or the weight of what the adept lifts"],
-    "killing-hands": ["Unarmed attacks are magical: they get past Immunity to Normal Weapons, and with Astral Perception work in astral combat"],
+    "killing-hands": ["Free Action: unarmed attacks are magical: they get past Immunity to Normal Weapons, and with Astral Perception work in astral combat"],
     "kinesics-mastery": ["Two adepts with the power talk in detail without a word"],
     "light-body": ["Jumping distance goes by Agility + level", "Falls count as one meter less per level"],
     "linguistics": ["After 12 - Magic hours (at least 1) of hearing a language, a Logic + Intuition (1-3) test teaches it at rating 1"],
@@ -358,6 +358,7 @@ NOTES = {
 assert {x[0] for x in P if x[5]} <= set(NOTES) <= {x[0] for x in P}
 
 NOTES_DE = {
+    "missile-parry": ["Unterbrechungshandlung, -5 Initiative"],
     "adrenaline-boost": ["Freie Handlung: +2 auf das Initiativeergebnis pro Stufe für diese Kampfrunde", "Entzug: die Stufe"],
     "astral-perception": ["Einfache Handlung: Wahrnehmung der Astralebene", "Nötig, um Askennen einzusetzen"],
     "attribute-boost": ["Einfache Handlung: Probe auf Magie + Stufe, jeder Erfolg gibt +1 auf die Würfelpools des Attributs", "Hält 2 Kampfrunden pro Erfolg; ohne Wirkung auf Limits, Initiative und Zustandsmonitor; höchstens +4 aus allen Quellen", "Entzug: die Stufe"],
@@ -377,7 +378,7 @@ NOTES_DE = {
     "inertia-strike": ["Freie Handlung: +Magie / 2 auf die Stärke, nur um zu ermitteln, ob ein Nahkampftreffer das Ziel niederschlägt", "Gilt als Angesagtes Ziel"],
     "improved-reflexes": ["Nicht zusammen mit Implantaten, die Initiative oder Reaktion erhöhen"],
     "improved-sense": ["Jeder Sinn, den Cyberware oder Bioware geben kann, außer er bringt Würfel oder braucht WiFi", "Richtungssinn, Absolutes Gehör und Menschliche Waage: eine Probe auf Wahrnehmung + Intuition [Geistig] (2) verrät Himmelsrichtung und Höhe zum Meeresspiegel, einen Ton oder das Gewicht dessen, was der Adept hebt"],
-    "killing-hands": ["Waffenlose Angriffe sind magisch: sie umgehen Immunität gegen Normale Waffen und wirken mit Astraler Wahrnehmung im Astralkampf"],
+    "killing-hands": ["Freie Handlung: waffenlose Angriffe sind magisch: sie umgehen Immunität gegen Normale Waffen und wirken mit Astraler Wahrnehmung im Astralkampf"],
     "kinesics-mastery": ["Zwei Adepten mit der Kraft verständigen sich ohne ein Wort in allen Einzelheiten"],
     "light-body": ["Die Sprungweite richtet sich nach Geschicklichkeit + Stufe", "Stürze zählen pro Stufe als einen Meter weniger tief"],
     "linguistics": ["Nach 12 - Magie Stunden (mindestens 1), in denen der Adept eine Sprache hört, lernt er sie mit einer Probe auf Logik + Intuition (1-3) auf Stufe 1"],
@@ -460,6 +461,8 @@ for x in P:
         lines.append("effects = [\n" + "".join(f"    {e},\n" for e in effects) + "]")
     if x[0] in WEAPONS:
         lines.append(f"weapon = {WEAPONS[x[0]]}")
+    if x[6]:
+        lines.append("activated = true")
     if x[5]:
         lines.append("unmodelled = true")
     powers.append("\n".join(lines))

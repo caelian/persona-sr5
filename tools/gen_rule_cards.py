@@ -2,7 +2,7 @@
 # Usage: python -I tools/gen_rule_cards.py .
 # Rules of the play sheet, worded for someone new to the game. A row is "title: text"; what stands
 # in braces is a value of the character, or "page:" with the section that a pointer leads to, see
-# play_sheet/rule_cards.rs. Core p.44-57, 158-196, 205-209 / GRW p.46-59, 163-196, 204-207;
+# play_sheet/rule_cards.rs. Core p.44-57, 158-196, 205-209, 281-282, 312-316 / GRW p.46-59, 163-196, 204-207, 279-280, 312-315;
 # RG p.111-126 / KF p.110-126 with its errata. In a table " | " parts the columns; a row without
 # it is a note below the table.
 # EN/DE differences (DE wins): Dead Man's Trigger allows any action but no movement, only one use
@@ -517,7 +517,85 @@ effect("vehicles", "Vehicles", "Fahrzeuge", [
 ], [("The numbers are the dice and the most DV. Only if the vehicle takes damage",
      "Die Zahlen sind die Würfel und der Maximalschaden. Nur, wenn das Fahrzeug Schaden nimmt")], page=115)
 
-cards = ["# Rules in a few words, as cards of the play sheet (Core p.44-57, 158-196, 205-209, RG p.111-126,\n# GRW p.46-59, 163-196, 204-207, KF p.110-126).\n"
+CASTING, ASTRAL = "casting", "astral-space"
+# Core p.281-282, GRW p.279-280.
+card(CASTING, "casting", ("Casting", 281), ("Zaubern", 279), [
+    ("force", "Force: up to {twice-magic}, and at least 2 Drain", "Kraftstufe: bis zu {twice-magic}, und mindestens 2 Entzug", when(q("magic"))),
+    ("drain", "Drain: Physical with more than {magic} hits on the spell", "Entzug: Körperlich bei mehr als {magic} Erfolgen für den Zauber", when(q("magic"))),
+    ("sustain", "Sustaining: -2 dice on all tests for each spell", "Aufrechterhalten: -2 Würfel auf alle Proben für jeden Zauber", when(q("magic"))),
+])
+
+# Every kind of magician sees the astral plane, others only with the adept power (Core p.69);
+# who has lost all Magic no more. Core p.312-316, GRW p.312-315.
+SEES, PROJECTS = (q("magic"), PERCEIVES), (q("magic"), MAGICIAN)
+def astral(id, en, de, rows, notes=(), sees=SEES):
+    """`rows` as those of `card`, with a list of further facts and one that must not hold."""
+    def row(id, en, de, facts=(), unless=None):
+        return (id, en, de, when(*sees, *facts)) + ((f"unless = {unless}",) if unless else ())
+    card(ASTRAL, id, en, de, [row(*r) for r in rows], notes)
+ASSENSING, FIGHTS = trained("assensing"), trained("astral-combat")
+astral("astral-perception", ("Astral Perception", 312), ("Astrale Wahrnehmung", 312), [
+    ("start", "Start, end: A Simple Action. You see the astral plane over the physical one, even if blind",
+     "Beginn, Ende: Eine Einfache Handlung. Du siehst die Astralebene über der physischen, selbst wenn du blind bist"),
+    ("you-see", "You see: Auras of all that lives, spells, spirits, active foci. Lifeless things are grey shadows",
+     "Du siehst: Auren von allem, was lebt, Zauber, Geister, aktive Foki. Lebloses ist ein grauer Schatten"),
+    ("physical-tasks", "Physical tasks: -2 dice while you perceive", "Physische Aufgaben: -2 Würfel, solange du wahrnimmst"),
+    ("beware", "Beware: You are present on both planes: what is astral can touch and attack you, and you it",
+     "Vorsicht: Du bist auf beiden Ebenen präsent: Astrales kann dich berühren und angreifen, und du es"),
+])
+astral("reading-auras", ("Reading auras", 312), ("Auren lesen", 312), [
+    ("test", "Test: Assensing + INT [Astral]{assensing}", "Probe: Askennen + INT [Astral]{assensing}", [ASSENSING]),
+    ("one", "1 hit: Health and mood in general; mundane or Awakened",
+     "1 Erfolg: Gesundheit und Stimmung allgemein; mundan oder Erwacht", [ASSENSING]),
+    ("two", "2 hits: Cyberware; the kind of magic; an aura you have seen before",
+     "2 Erfolge: Cyberware; die Art der Magie; eine Aura, die du schon einmal gesehen hast", [ASSENSING]),
+    ("three", "3 hits: Alphaware; Essence, Magic or Force higher, lower or equal to yours; illness in general; astral signatures",
+     "3 Erfolge: Alphaware; Essenz, Magie oder Kraftstufe höher, niedriger oder gleich deiner; Krankheiten allgemein; astrale Signaturen", [ASSENSING]),
+    ("four", "4 hits: Bioware, betaware; exact Essence, Magic, Force; a signature's cause",
+     "4 Erfolge: Bioware, Betaware; Essenz, Magie, Kraftstufe genau; die Ursache einer Signatur", [ASSENSING]),
+    ("five", "5 hits: Deltaware, genes, nanotech; the exact illness; technomancers",
+     "5 Erfolge: Deltaware, Gene, Nanotech; die genaue Krankheit; Technomancer", [ASSENSING]),
+    ("untrained", "Without Assensing: You see what kind of aura it is, such as a spell or a spirit. To learn more you need the skill",
+     "Ohne Askennen: Du siehst, was für eine Aura es ist, etwa ein Zauber oder ein Geist. Um mehr zu erfahren, brauchst du die Fertigkeit", [], ASSENSING),
+])
+# DE: the first net hit is for getting through. The barriers third, so that on most sheets both
+# columns end about level.
+astral("mana-barriers", ("Mana barriers", 316), ("Manabarrieren", 315), [
+    ("press-through", "Press through: MAG + CHA [Astral] against Force × 2: {press-through} dice [{astral-limit}]. Each net hit beyond the first takes one more along: a friend, a spirit, a focus, a spell",
+     "Durchdrücken: MAG + CHA [Astral] gegen Kraftstufe × 2: {press-through} Würfel [{astral-limit}]. Jeder Nettoerfolg nach dem ersten nimmt noch jemanden oder etwas mit: einen Freund, einen Geist, einen Fokus, einen Zauber"),
+    ("break", "Break: Armor and Structure equal its Force, and are whole again each Combat Turn. Its creator notices",
+     "Durchbrechen: Panzerung und Struktur sind gleich ihrer Kraftstufe und jede Kampfrunde wieder ganz. Ihr Erschaffer merkt es"),
+], [("Wards, lodges and the like stop astral forms and active foci",
+     "Hüter, Refugien und Ähnliches halten astrale Gestalten und aktive Foki auf")])
+astral("astral-projection", ("Astral Projection", 313), ("Astrale Projektion", 313), [
+    ("start", "Start: A Complex Action", "Beginn: Eine Komplexe Handlung"),
+    ("time", "Time: At most {twice-magic} hours, MAG × 2. If you stay out longer, you die. The count starts anew only after as long a time in your body",
+     "Zeit: Höchstens {twice-magic} Stunden, MAG × 2. Bleibst du länger draußen, stirbst du. Die Zählung beginnt erst neu, wenn du ebenso lange in deinem Körper warst"),
+    ("initiative", "Initiative: {astral-initiative}", "Initiative: {astral-initiative}"),
+    ("attributes", "Attributes: LOG {logic} stands in for AGI, WIL {willpower} for BOD, INT {intuition} for REA, CHA {charisma} for STR",
+     "Attribute: LOG {logic} ersetzt GES, WIL {willpower} KON, INT {intuition} REA, CHA {charisma} STR"),
+    ("movement", "Movement: Walk 100 meters, run 5 kilometers in a Combat Turn, through walls but not through the earth or astral barriers. Faster, across the globe in hours, you notice nothing on the way",
+     "Bewegung: Gehen 100 Meter, Laufen 5 Kilometer je Kampfrunde, durch Wände, aber nicht durch die Erde oder astrale Barrieren. Schneller, in Stunden um die Welt, bemerkst du unterwegs nichts"),
+    ("spells", "Spells: Mana spells only, and only on what is on the astral plane. An aura alone is no target",
+     "Zauber: Nur Manazauber, und nur auf das, was auf der Astralebene ist. Eine Aura allein ist kein Ziel"),
+    ("manifest", "Manifest: A Complex Action: be seen and heard on the physical plane, but not by devices. At most {manifest} minutes each time you project, MAG × 5",
+     "Manifestieren: Eine Komplexe Handlung: auf der physischen Ebene zu sehen und zu hören sein, aber nicht für Geräte. Höchstens {manifest} Minuten je Projektion, MAG × 5"),
+], [("You leave your body, which lies as if in a coma. Damage to one of the two is felt by both",
+     "Du verlässt deinen Körper, der wie im Koma liegt. Schaden an einem der beiden trifft auch den anderen")], sees=PROJECTS)
+astral("astral-combat", ("Astral combat", 315), ("Astralkampf", 314), [
+    ("attack", "Attack: Astral Combat + WIL [Astral]{astral-combat}", "Angriff: Astralkampf + WIL [Astral]{astral-combat}", [FIGHTS]),
+    ("untrained", "Attack: Needs the skill Astral Combat, which you lack", "Angriff: Braucht die Fertigkeit Astralkampf, die dir fehlt", [], FIGHTS),
+    ("spells", "Spells: Mana spells work without it", "Zauber: Manazauber wirken auch ohne sie", [q("spells")], FIGHTS),
+    ("damage", "Damage: CHA: {charisma}, plus 1 for each net hit. Stun or Physical, as you choose",
+     "Schaden: CHA: {charisma}, plus 1 je Nettoerfolg. Geistig oder Körperlich, wie du willst", [FIGHTS]),
+    ("weapon-focus", "Weapon focus: If active: its Accuracy is the limit, and its own damage, with CHA in place of STR",
+     "Waffenfokus: Wenn aktiv: Seine Präzision ist das Limit, und sein eigener Schaden, mit CHA statt STR", [FIGHTS, fact("gear", "focus/weapon")]),
+    ("defense", "Defense: INT + LOG: {astral-defense} dice", "Verteidigung: INT + LOG: {astral-defense} Würfel"),
+    ("with-a-body", "With a body: While you only perceive, fight opponents who have a body with your usual skills and attributes",
+     "Mit Körper: Solange du nur wahrnimmst, bekämpfst du Gegner mit einem Körper mit deinen üblichen Fertigkeiten und Attributen"),
+], [("Against what is only astral. No ranged weapon works there", "Gegen das, was nur astral ist. Dort wirkt keine Fernkampfwaffe")])
+
+cards = ["# Rules in a few words, as cards of the play sheet (Core p.44-57, 158-196, 205-209, 281-282,\n# 312-316, RG p.111-126, GRW p.46-59, 163-196, 204-207, 279-280, 312-315, KF p.110-126).\n"
          "# Their texts are in lang."]
 for id, _, _, section in CARDS:
     rows = [f"    {{ id = {q(row[0])}{''.join(', ' + when for when in row[3:])} }},\n" for row in ROWS[id]]

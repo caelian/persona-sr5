@@ -1,39 +1,252 @@
-// Spells and what else comes from Magic. A sign ties the spells of a category together.
+// What comes from Magic: the tradition in the middle, spells, powers, grades and the astral plane.
+// A sign ties the spells of a category to the spirits that help with them.
 
-use crate::{cards, flow, words};
+use crate::cards::{crystal, stone};
+use crate::pen::{board, centered, display, fitted, letters, line, note, noted, right, tracked};
+use crate::{cards, flow, rules, tables, words};
 
 pub fn chapter(c, sheet) {
     let own = sheet.own;
     let plain = cards::plain(sign, "");
     let spell = cards::plain(sign, c.tr("Dice [Force]"));
+    let grades = cards::plain(sign, c.tr("Grade"));
+    grades.row = grade;
     let things = |key| words::things(c, own, key, []);
+    let tradition = words::part(own, "tradition").map(|tradition| [middle(c, own, tradition)]).unwrap_or([]);
+    // It stands beside the tradition.
+    let mentors = if tradition.is_empty() { things("mentors") } else { [] };
+    let astral = flow::half(c.tr("Astral space"), cards::rows(rules::sign), rules::entries(c, own.rules.astral_space, #{}));
+    astral.apart = true;
     #{
         title: c.tr("Magic"),
-        about: c.tr("spells · powers"),
+        about: c.tr("tradition · spells · powers · initiation · astral space"),
         sections: [
+            flow::whole(c.tr("Tradition and mentor"), flow::bare(heart), tradition),
+            flow::whole(c.tr("Mentor"), tables::legend(), mentors),
             flow::half(c.tr("Spells"), spell, spells(c, own, "spells")),
             flow::half(c.tr("Preparations"), spell, spells(c, own, "preparations")),
+            flow::half(c.tr("Rituals"), spell, words::list(own, "rituals").iter().map(|ritual| formula(c, ritual)).collect::<Vec>()),
             flow::half(c.tr("Enchantments"), plain, things("enchantments")),
-            flow::half(c.tr("Adept powers"), plain, things("powers")),
+            flow::half(c.tr("Adept powers"), plain, powers(c, own)),
             flow::half(c.tr("Enhancements"), plain, things("enhancements")),
+            flow::half(c.tr("Initiation"), grades, initiations(c, own)),
             flow::half(c.tr("Magical groups"), plain, things("groups")),
+            astral,
         ],
         ornament: runes,
     }
 }
 
+// A spell or ritual with what its keywords mean.
+fn formula(c, value) {
+    let e = words::thing(c, value, []);
+    e.sub = words::text(value, "other_keywords");
+    e.notes.extend(value.rules.clone());
+    e
+}
+
 fn spells(c, own, key) {
     let all = [];
     for group in words::list(own, key) {
+        // What is the same for all of them stands above them.
+        let first = group.entries[0].rules;
+        let common = if group.entries.len() > 1 { first.iter().filter(|rule| group.entries.iter().all(|spell| has(spell.rules, rule))).collect::<Vec>() } else { [] };
         let entries = group.entries.iter().map(|spell| {
-            let e = words::thing(c, spell, [("damage", c.tr("Damage"))]);
-            e.about = words::joined(["type", "range", "duration"].iter().map(|key| words::text(spell, key)).collect::<Vec>(), "  ·  ");
-            e.cost = Some((c.tr("Drain"), words::text(spell, "drain")));
+            let e = formula(c, spell);
+            e.notes = e.notes.iter().filter(|rule| !has(common, rule)).collect::<Vec>();
+            let told = spell.words;
+            e.cells = words::cells(told, [("damage", c.tr("Damage"))]);
+            e.about = words::joined([told.type, told.range, told.duration], "  ·  ");
+            e.cost = Some((c.tr("Drain"), told.drain));
             e
-        });
-        all.extend(words::under(group.title, entries.collect::<Vec>()));
+        }).collect::<Vec>();
+        entries[0].common = common;
+        all.extend(words::under(group.title, entries));
     }
     all
+}
+
+fn has(all, wanted) {
+    all.iter().any(|one| one == wanted)
+}
+
+// Those that have to be used first.
+fn powers(c, own) {
+    let activated = [];
+    let always = [];
+    for power in words::list(own, "powers") {
+        let e = words::thing(c, power, []);
+        // Of no use at the table, so it stands with the source.
+        if let Some(cost) = words::shown(power, "cost") {
+            let paid = f64::parse(cost.replace(",", ".")).is_ok();
+            let cost = if paid { c.tr("{cost} PP").replace("{cost}", cost) } else { cost };
+            e.source = Some(match e.source { Some(source) => `${cost}  ·  ${source}`, None => cost });
+        }
+        if power.activated { activated.push(e); } else { always.push(e); }
+    }
+    let all = words::under(c.tr("Activated"), activated);
+    all.extend(words::under(c.tr("Always on"), always));
+    all
+}
+
+// "1: Centering"
+fn initiations(c, own) {
+    words::things(c, own, "initiations", []).iter().map(|e| {
+        if let Some((number, name)) = e.name.split_once(": ") {
+            e.figure = Some(number);
+            e.name = name;
+        }
+        e
+    }).collect::<Vec>()
+}
+
+// Grades hang on one line that goes up through their stones.
+fn grade(c, sheet, section, number, x, top, width, draw) {
+    let theme = sheet.themes.page;
+    let e = section.entries[number];
+    let left = x + 34.0;
+    let middle = (x + 13.0, top + 13.0);
+    let small = letters("regular", 7.4, theme.muted);
+    let y = top + 20.5;
+    for line in noted(c, e.notes, small, x + width - left - 4.0) {
+        if draw {
+            note(c, left, y + 5.5, line, small, theme.accent);
+        }
+        y += 9.0;
+    }
+    y = (y + 4.0).max(top + 30.0);
+    if draw {
+        line(c, (middle.0, top), (middle.0, y), theme.accent, 1.6);
+        c.polygon(stone(middle.0, middle.1, 13.0), #{ fill: theme.accent });
+        centered(c, middle.0, middle.1 + 5.0, e.figure.unwrap_or(""), letters("condensed", 14.0, theme.on_accent));
+        line(c, (middle.0 + 13.0, middle.1), (left - 3.0, middle.1), theme.accent, 1.0);
+        c.text(left, top + 16.2, e.name, letters("bold", 9.4, theme.ink));
+        right(c, x + width - 5.0, top + 16.0, e.source.unwrap_or(""), small);
+    }
+    y - top
+}
+
+// The tradition with all that belongs to it: `magic`, `dice` and `drain` to resist it, `helped`
+// (category, spirits, whether they are further ones) and the blocks beside the stone, `left` and
+// `right`: (name, source, notes).
+fn middle(c, own, tradition) {
+    let e = words::thing(c, tradition, []);
+    let magic = words::list(own.form, "special_attributes").iter().find(|a| a.short == c.tr("MAG"));
+    e.magic = magic.map(|a| `${a.value}`).unwrap_or("–");
+    let drain = words::list(own.form, "combat_tests").iter().find(|test| test.label == c.tr("Drain"));
+    e.dice = drain.map(|test| `${test.dice.total}`);
+    e.notes.extend(drain.map(|test| test.dice.remarks).unwrap_or([]));
+    e.drain = "";
+    e.helped = [];
+    for one in tradition.lines {
+        if one.label == c.tr("Drain") {
+            e.drain = one.value;
+        } else if one.label == c.tr("Further spirits") {
+            // Each with a stone of its own.
+            e.helped.extend(one.value.split(", ").map(|spirit| (one.label, spirit, true)).collect::<Vec>());
+        } else {
+            e.helped.push((one.label, one.value, false));
+        }
+    }
+    let block = |e| (e.name, e.source.unwrap_or(""), e.notes);
+    e.right = words::things(c, own, "mentors", []).iter().map(|e| block(e)).collect::<Vec>();
+    if !words::list(own, "spells").is_empty() || !words::list(own, "preparations").is_empty() {
+        for card in rules::entries(c, own.rules.casting, #{}) {
+            card.notes.extend(card.cells.iter().map(|row| `${row.0}: ${row.1}`).collect::<Vec>());
+            e.right.push(block(card));
+        }
+    }
+    e.left = words::part(own, "casting_terms").map(|terms| [block(words::thing(c, terms, []))]).unwrap_or([]);
+    e
+}
+
+fn heart(c, sheet, section, number, x, top, width, draw) {
+    let e = section.entries[number];
+    let theme = sheet.themes.panel;
+    let middle = x + width / 2.0;
+    let left = x + 4.0;
+    let other = middle + 62.0;
+    let room = middle - 62.0 - left;
+    let plain = letters("regular", 7.8, theme.ink);
+    let small = letters("regular", 7.4, theme.muted);
+    // Titles stand at the outer edges.
+    let title = |name, source, x, y, mirrored| {
+        let name = name.to_uppercase();
+        let style = fitted(c, name, display(c, name, 12.0, theme.accent, 0.0), room - 50.0);
+        if mirrored {
+            right(c, x + room, y, name, style);
+            c.text(x, y, source, small);
+        } else {
+            c.text(x, y, name, style);
+            right(c, x + room, y, source, small);
+        }
+        line(c, (x, y + 4.5), (x + room, y + 4.5), theme.accent, 0.9);
+    };
+    let told = |notes, x, y| {
+        for line in noted(c, notes, plain, room) {
+            if draw {
+                note(c, x, y + 7.0, line, plain, theme.accent);
+            }
+            y += 9.8;
+        }
+        y
+    };
+
+    let mark = if draw { c.mark() } else { 0 };
+    let y = top + 30.0;
+    if draw {
+        title(e.name, e.source.unwrap_or(""), left, top + 19.0, false);
+        let at = left;
+        if let Some(dice) = e.dice {
+            c.polygon([(left, y), (left + 28.0, y), (left + 28.0, y + 15.0), (left + 21.0, y + 22.0), (left, y + 22.0)], #{ fill: theme.accent });
+            centered(c, left + 14.0, y + 16.8, dice, letters("condensed", 16.0, theme.on_accent));
+            at += 35.0;
+        }
+        c.text(at, y + 9.2, c.tr("Resist Drain"), letters("bold", 9.0, theme.ink));
+        c.text(at, y + 19.2, e.drain, plain);
+    }
+    let ends = [told(e.notes, left, y + 27.0) + 16.0, top + 19.0];
+    for (side, x, blocks) in [(0, left, e.left), (1, other, e.right)] {
+        for (name, source, notes) in blocks {
+            if draw {
+                title(name, source, x, ends[side], side == 1);
+            }
+            ends[side] = told(notes, x, ends[side] + 8.0) + 16.0;
+        }
+    }
+    let below = (ends[0] - 16.0).max(ends[1] - 16.0).max(top + 94.0) + 15.0;
+    let foot = below + if e.helped.is_empty() { 0.0 } else { 55.0 };
+    if draw {
+        let heart = (top + below) / 2.0 - 2.0;
+        let wide = width / e.helped.len().max(1) as f64;
+        let at = |i| x + wide * (i as f64 + 0.5);
+        let level = below + 17.0;
+        c.beneath(mark, || {
+            // From the stone down to all categories; to further spirits on from the one before.
+            let turn = below - 5.0;
+            for (i, (_, _, further)) in e.helped.iter().enumerate() {
+                if further {
+                    c.path([(at((i - 1).max(0)), turn), (at(i), turn), (at(i), level)], #{ stroke: theme.accent, width: 1.1, dash: (3.0, 2.2) });
+                } else {
+                    c.path([(middle, heart), (middle, turn), (at(i), turn), (at(i), level)], #{ stroke: theme.accent, width: 1.1 });
+                }
+            }
+        });
+        board(c, theme, mark, x, top, width, foot);
+        crystal(c, theme, middle, heart, 48.0, true);
+        centered(c, middle, heart + 7.0, e.magic, letters("condensed", 32.0, theme.ink));
+        centered(c, middle, heart + 17.5, c.tr("Magic").to_uppercase(), tracked("condensed", 9.0, theme.accent, 0.8));
+        for (i, (category, spirits, further)) in e.helped.iter().enumerate() {
+            let x = at(i);
+            let around = #{ fill: theme.ground, stroke: theme.accent, width: 1.2 };
+            if further { around.dash = (3.0, 2.2); }
+            c.polygon(stone(x, level, 14.0), around);
+            sign(c, category, x, level, 6.4, theme.accent);
+            centered(c, x, level + 23.5, category.to_uppercase(), tracked("condensed", 9.0, theme.accent, 0.6));
+            centered(c, x, level + 33.5, spirits, fitted(c, spirits, letters("bold", 8.4, theme.ink), wide - 4.0));
+        }
+    }
+    foot - top + 1.0
 }
 
 // The flat sign of a category within a circle.
@@ -59,6 +272,11 @@ fn sign(c, name, x, y, r, color) {
         shape([(-0.28, -0.28), (0.28, -0.28), (0.28, 0.28), (-0.28, 0.28)], solid);
         for (u, v) in [(0.0, -1.0), (1.0, 0.0), (0.0, 1.0), (-1.0, 0.0)] {
             shape([(u, v), (u * 0.55 - v * 0.38, v * 0.55 + u * 0.38), (u * 0.55 + v * 0.38, v * 0.55 - u * 0.38)], solid);
+        }
+    } else if name == c.tr("Activated") {
+        // Starts at a sign.
+        for u in [-0.75, 0.05] {
+            shape([(u, -0.65), (u + 0.75, 0.0), (u, 0.65)], solid);
         }
     } else {
         // Stones within stones.

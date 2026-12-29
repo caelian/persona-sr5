@@ -840,6 +840,9 @@ pub enum CardSection {
     AttackModifiers,
     BodyParts,
     BodyEffects,
+    /// Forces and Drain of spells.
+    Casting,
+    AstralSpace,
 }
 
 #[derive(Debug, Deserialize)]
@@ -1196,6 +1199,9 @@ pub struct AdeptPower {
     pub effects: Vec<Effect>,
     /// An attack the adept can make with whatever is at hand.
     pub weapon: Option<Weapon>,
+    /// Takes an action or some time to use; others always work.
+    #[serde(default)]
+    pub activated: bool,
     /// Has rules effects the data does not express yet.
     #[serde(default)]
     pub unmodelled: bool,

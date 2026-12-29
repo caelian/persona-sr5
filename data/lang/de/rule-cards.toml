@@ -481,3 +481,78 @@ axle = "Achse: -6, Schaden 6: Geschwindigkeit wird 1"
 antenna = "Antenne: -8, Schaden 2: keine Kommunikation, kein WiFi"
 door-lock = "Türschloss: -6, Schaden 0: Die Tür geht nicht auf"
 window-motor = "Fensterheber: -4, Schaden 0: Das Fenster geht nicht auf"
+
+["rule-card/casting"]
+name = "Zaubern"
+source = { book = "book/sr5-de", page = 279 }
+
+["rule-card/casting".choices]
+force = "Kraftstufe: bis zu {twice-magic}, und mindestens 2 Entzug"
+drain = "Entzug: Körperlich bei mehr als {magic} Erfolgen für den Zauber"
+sustain = "Aufrechterhalten: -2 Würfel auf alle Proben für jeden Zauber"
+
+["rule-card/astral-perception"]
+name = "Astrale Wahrnehmung"
+source = { book = "book/sr5-de", page = 312 }
+
+["rule-card/astral-perception".choices]
+start = "Beginn, Ende: Eine Einfache Handlung. Du siehst die Astralebene über der physischen, selbst wenn du blind bist"
+you-see = "Du siehst: Auren von allem, was lebt, Zauber, Geister, aktive Foki. Lebloses ist ein grauer Schatten"
+physical-tasks = "Physische Aufgaben: -2 Würfel, solange du wahrnimmst"
+beware = "Vorsicht: Du bist auf beiden Ebenen präsent: Astrales kann dich berühren und angreifen, und du es"
+
+["rule-card/reading-auras"]
+name = "Auren lesen"
+source = { book = "book/sr5-de", page = 312 }
+
+["rule-card/reading-auras".choices]
+test = "Probe: Askennen + INT [Astral]{assensing}"
+one = "1 Erfolg: Gesundheit und Stimmung allgemein; mundan oder Erwacht"
+two = "2 Erfolge: Cyberware; die Art der Magie; eine Aura, die du schon einmal gesehen hast"
+three = "3 Erfolge: Alphaware; Essenz, Magie oder Kraftstufe höher, niedriger oder gleich deiner; Krankheiten allgemein; astrale Signaturen"
+four = "4 Erfolge: Bioware, Betaware; Essenz, Magie, Kraftstufe genau; die Ursache einer Signatur"
+five = "5 Erfolge: Deltaware, Gene, Nanotech; die genaue Krankheit; Technomancer"
+untrained = "Ohne Askennen: Du siehst, was für eine Aura es ist, etwa ein Zauber oder ein Geist. Um mehr zu erfahren, brauchst du die Fertigkeit"
+
+["rule-card/mana-barriers"]
+name = "Manabarrieren"
+source = { book = "book/sr5-de", page = 315 }
+notes = [
+    "Hüter, Refugien und Ähnliches halten astrale Gestalten und aktive Foki auf",
+]
+
+["rule-card/mana-barriers".choices]
+press-through = "Durchdrücken: MAG + CHA [Astral] gegen Kraftstufe × 2: {press-through} Würfel [{astral-limit}]. Jeder Nettoerfolg nach dem ersten nimmt noch jemanden oder etwas mit: einen Freund, einen Geist, einen Fokus, einen Zauber"
+break = "Durchbrechen: Panzerung und Struktur sind gleich ihrer Kraftstufe und jede Kampfrunde wieder ganz. Ihr Erschaffer merkt es"
+
+["rule-card/astral-projection"]
+name = "Astrale Projektion"
+source = { book = "book/sr5-de", page = 313 }
+notes = [
+    "Du verlässt deinen Körper, der wie im Koma liegt. Schaden an einem der beiden trifft auch den anderen",
+]
+
+["rule-card/astral-projection".choices]
+start = "Beginn: Eine Komplexe Handlung"
+time = "Zeit: Höchstens {twice-magic} Stunden, MAG × 2. Bleibst du länger draußen, stirbst du. Die Zählung beginnt erst neu, wenn du ebenso lange in deinem Körper warst"
+initiative = "Initiative: {astral-initiative}"
+attributes = "Attribute: LOG {logic} ersetzt GES, WIL {willpower} KON, INT {intuition} REA, CHA {charisma} STR"
+movement = "Bewegung: Gehen 100 Meter, Laufen 5 Kilometer je Kampfrunde, durch Wände, aber nicht durch die Erde oder astrale Barrieren. Schneller, in Stunden um die Welt, bemerkst du unterwegs nichts"
+spells = "Zauber: Nur Manazauber, und nur auf das, was auf der Astralebene ist. Eine Aura allein ist kein Ziel"
+manifest = "Manifestieren: Eine Komplexe Handlung: auf der physischen Ebene zu sehen und zu hören sein, aber nicht für Geräte. Höchstens {manifest} Minuten je Projektion, MAG × 5"
+
+["rule-card/astral-combat"]
+name = "Astralkampf"
+source = { book = "book/sr5-de", page = 314 }
+notes = [
+    "Gegen das, was nur astral ist. Dort wirkt keine Fernkampfwaffe",
+]
+
+["rule-card/astral-combat".choices]
+attack = "Angriff: Astralkampf + WIL [Astral]{astral-combat}"
+untrained = "Angriff: Braucht die Fertigkeit Astralkampf, die dir fehlt"
+spells = "Zauber: Manazauber wirken auch ohne sie"
+damage = "Schaden: CHA: {charisma}, plus 1 je Nettoerfolg. Geistig oder Körperlich, wie du willst"
+weapon-focus = "Waffenfokus: Wenn aktiv: Seine Präzision ist das Limit, und sein eigener Schaden, mit CHA statt STR"
+defense = "Verteidigung: INT + LOG: {astral-defense} Würfel"
+with-a-body = "Mit Körper: Solange du nur wahrnimmst, bekämpfst du Gegner mit einem Körper mit deinen üblichen Fertigkeiten und Attributen"
