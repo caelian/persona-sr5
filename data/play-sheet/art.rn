@@ -10,6 +10,8 @@ const PI = 3.141592653589793;
 const FAR = 330.0;
 // The steps in which it gives way to what is in a block.
 const VEILS = 24;
+// Between two sections, what is lower than this stays empty.
+const GAP = 80.0;
 
 // A box with its corners cut off, and the rings of the same shape around it. Parts of the way
 // around are measured on one of these, so that the same part lies outwards on the next.
@@ -103,18 +105,28 @@ pub fn emblem(c, sheet, block) {
     (sheet.trade.artwork)(c, chance, block, color)
 }
 
-// On the other pages it rises from the foot where they are empty: `feet` is where their columns end.
+// On the other pages it rises from the foot and shows wherever they are empty: `filled` has, for each
+// of the two columns, from where to where its sections go, from the top down.
 // None of it is under text, as even a trace there costs contrast.
-pub fn rising(c, sheet, ground, feet) {
+pub fn rising(c, sheet, ground, filled) {
     let place = sheet.place;
     let x = place.width / 2.0;
     let foot = place.foot;
     let source = block(x - 60.0, foot - 24.0, x + 60.0, foot + 60.0, 18.0);
     // Each column by itself: beside a short one the artwork stands higher.
-    let shapes = [
-        block(-100.0, -100.0, x, feet[0] + 12.0, 0.0).veil(60.0),
-        block(x, -100.0, place.width + 100.0, feet[1] + 12.0, 0.0).veil(60.0),
-    ];
+    let shapes = [];
+    for (spans, left, right) in [(filled[0], -100.0, x), (filled[1], x, place.width + 100.0)] {
+        let from = -100.0;
+        let to = place.top;
+        for (top, end) in spans {
+            if top - to > GAP {
+                shapes.push(block(left, from, right, to + 12.0, 0.0).veil(60.0));
+                from = top - 12.0;
+            }
+            to = to.max(end);
+        }
+        shapes.push(block(left, from, right, to + 12.0, 0.0).veil(60.0));
+    }
     let open = sheet.themes.art.0 * sheet.trade.quieter;
     let between = [(0.0, page::HEAD), (place.width, page::HEAD), (place.width, foot), (0.0, foot)];
     let grown = || c.moved(-0.8 * x, -0.8 * foot, || c.scaled(1.8, 1.8, || c.faded(open, || emblem(c, sheet, source))));

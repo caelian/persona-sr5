@@ -275,39 +275,39 @@ pub fn draw(c, sheet, chapters) {
             }
         }
     }
-    // Of the page that is open, and where its columns end.
+    // Of the page that is open, and what its two columns are filled with.
     let ground = None;
-    let feet = [0.0, 0.0];
+    let filled = [[], []];
     for step in best(c, sheet, chapters(found)) {
         match step.step {
             "page" => {
-                close(c, sheet, ground, feet);
+                close(c, sheet, ground, filled);
                 ground = Some(page::open(c, sheet));
-                feet = [sheet.place.top, sheet.place.top];
+                filled = [[], []];
             }
             "bar" => page::bar(c, sheet, step.chapter, step.number, step.y, step.continued),
-            _ => columns(c, sheet, step, feet),
+            _ => columns(c, sheet, step, filled),
         }
     }
-    close(c, sheet, ground, feet);
+    close(c, sheet, ground, filled);
 }
 
-fn close(c, sheet, ground, feet) {
+fn close(c, sheet, ground, filled) {
     if let Some(ground) = ground {
-        art::rising(c, sheet, ground, feet);
+        art::rising(c, sheet, ground, filled);
         page::close(c, sheet);
     }
 }
 
-// Notes in `feet` where they end.
-fn columns(c, sheet, step, feet) {
+// Notes in `filled` from where to where they go.
+fn columns(c, sheet, step, filled) {
     let kind = step.kind;
     let ground = kind.get("ground");
     let all = c.mark();
     for part in step.parts {
         let mark = c.mark();
         let foot = column(c, sheet, part, step.y, step.width);
-        feet[part.column] = foot;
+        filled[part.column].push((step.y, foot));
         if ground.is_some() && !kind.paired {
             let ground = ground.unwrap();
             let opens = part.pieces[0].number == 0;
@@ -316,8 +316,8 @@ fn columns(c, sheet, step, feet) {
     }
     // Across the page.
     if step.width == sheet.place.wide || kind.paired {
-        feet[0] = step.foot;
-        feet[1] = step.foot;
+        filled[0].push((step.y, step.foot));
+        filled[1].push((step.y, step.foot));
     }
     if ground.is_some() && kind.paired {
         let ground = ground.unwrap();
