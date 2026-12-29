@@ -245,6 +245,17 @@ pub fn power_label(rules: &Rules, pick: &PowerPick) -> String {
     with_choice(name("adept-powers", &pick.id), &choice.unwrap_or_default())
 }
 
+/// "Old Quill (Fixer)", or the one of the two there is.
+pub fn contact_label(rules: &Rules, contact: &Contact) -> String {
+    let role = contact.role.as_ref();
+    let role = role.map(|role| picked_name(rules, "contact-roles", role));
+    match (contact.name.as_str(), role) {
+        (name, None) => name.to_owned(),
+        ("", Some(role)) => role,
+        (name, Some(role)) => format!("{name} ({role})"),
+    }
+}
+
 /// "Improved Ability (Pistols)", or the name alone without a choice. Book names like
 /// "Improved Ability (Skill)" name the choice, which takes its place.
 pub fn with_choice(name: String, choice: &str) -> String {
@@ -353,7 +364,9 @@ pub fn entry_label(rules: &Rules, entry: &Entry) -> String {
                 tr!("Magical group {name} left", name)
             }
         },
-        Advance::Contact { before, after } => contact_change(before.as_ref(), after.as_ref()),
+        Advance::Contact { before, after } => {
+            contact_change(rules, before.as_ref(), after.as_ref())
+        }
         Advance::Gear { before, after } => {
             gear_change(rules, before.as_deref(), after.as_deref(), entry.nuyen)
         }
@@ -419,9 +432,9 @@ fn quality_change(
 }
 
 /// "Contact Fixer: Connection 4, Loyalty 2 → 3" or "Contact Fixer lost".
-fn contact_change(before: Option<&Contact>, after: Option<&Contact>) -> String {
+fn contact_change(rules: &Rules, before: Option<&Contact>, after: Option<&Contact>) -> String {
     let Some(contact) = after else {
-        let name = before.map_or("", |c| c.name.as_str());
+        let name = before.map_or(String::new(), |c| contact_label(rules, c));
         return tr!("Contact {name} lost", name);
     };
     let rating = |of: fn(&Contact) -> u8| match before.map(of) {
@@ -430,7 +443,7 @@ fn contact_change(before: Option<&Contact>, after: Option<&Contact>) -> String {
     };
     tr!(
         "Contact {name}: Connection {connection}, Loyalty {loyalty}",
-        name = contact.name,
+        name = contact_label(rules, contact),
         connection = rating(|c| c.connection),
         loyalty = rating(|c| c.loyalty)
     )

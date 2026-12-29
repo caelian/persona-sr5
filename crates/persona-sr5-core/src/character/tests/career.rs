@@ -347,6 +347,7 @@ fn contacts_are_paid_when_new_and_free_after() {
         name: name.into(),
         connection: 3,
         loyalty: 2,
+        role: None,
     };
     let add = |name: &str| {
         let contact = contact(name);
@@ -362,6 +363,17 @@ fn contacts_are_paid_when_new_and_free_after() {
         "Contact Fixer: Connection 3, Loyalty 2 → 3",
     ];
     assert_eq!(log(&rules, &c), texts);
+    // The same for the role.
+    let mut quill = c.clone();
+    let role = |c: &mut Character| {
+        c.contacts[0].name = "Quill".into();
+        c.contacts[0].role = Some(Picked::listed("contact-role/fixer"));
+    };
+    assert_eq!(edited(&rules, &mut quill, role), 0);
+    assert_eq!(
+        log(&rules, &quill),
+        texts.map(|t| t.replace("Fixer", "Quill (Fixer)"))
+    );
 
     c.change_in_play(&rules, InPlay::Given, add("Doc"));
     let mut lost = c.clone();

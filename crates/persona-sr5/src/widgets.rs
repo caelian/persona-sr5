@@ -61,7 +61,7 @@ pub(super) fn ask_in(
 ) {
     ask_fields(
         title,
-        [("", present)],
+        (|_| None, [("", present)]),
         [button],
         move |[text]| read(text),
         window,
@@ -70,12 +70,15 @@ pub(super) fn ask_in(
     );
 }
 
-/// Dialog with a text input for each of `fields`, a label and the present text, that shows below
+/// Dialog with what else there is to choose `above`, a text input for each of `fields`, a label and the present text, that shows below
 /// how the texts are `read`, or why they aren't accepted; each of `buttons` hands its place and the
 /// trimmed texts to `set`, Enter those of the first.
 pub(super) fn ask_fields<const N: usize, const M: usize>(
     title: impl Into<SharedString>,
-    fields: [(&'static str, &str); N],
+    (above, fields): (
+        impl Fn(&mut App) -> Option<AnyElement> + 'static,
+        [(&'static str, &str); N],
+    ),
     buttons: [&'static str; M],
     read: impl Fn(&[String; N]) -> Option<Result<String, String>> + 'static,
     window: &mut Window,
@@ -102,6 +105,7 @@ pub(super) fn ask_fields<const N: usize, const M: usize>(
             }
         });
         let rows: Vec<_> = rows.collect();
+        let above = above(cx);
         let texts = inputs.each_ref();
         let texts = texts.map(|(_, input)| input.read(cx).value().trim().to_string());
         let read = read(&texts);
@@ -136,7 +140,7 @@ pub(super) fn ask_fields<const N: usize, const M: usize>(
         });
         dialog
             .title(title.clone())
-            .child(div().v_flex().gap_2().children(rows))
+            .child(div().v_flex().gap_2().children(above).children(rows))
             .children(read)
             .footer(DialogFooter::new().child(cancel).children(takes))
             // Enter in the text box goes to the dialog, not to the button.
@@ -282,6 +286,8 @@ pub(super) fn list_head(
 
 /// The width of a `stepper`'s column.
 pub(super) const STEPPER: f32 = 84.0;
+/// The same for the role of a contact.
+pub(super) const ROLE: f32 = 240.0;
 /// The same for a `remove_button`.
 pub(super) const REMOVE: f32 = 80.0;
 

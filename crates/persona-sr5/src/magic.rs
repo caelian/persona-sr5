@@ -477,7 +477,10 @@ fn ask_group(this: &Persona, place: Option<usize>, window: &mut Window, cx: &mut
     let present = group.clone();
     ask_fields(
         title,
-        [(tr!("Name"), &present.name), (tr!("Dues in nuyen"), &dues)],
+        (
+            |_| None,
+            [(tr!("Name"), &present.name), (tr!("Dues in nuyen"), &dues)],
+        ),
         buttons.map(|(label, _)| label),
         move |[name, dues]| {
             let problem = character.magical_group_problem(&rules, name, place);

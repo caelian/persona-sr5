@@ -132,11 +132,14 @@ pub(super) fn nuyen_change(amount: i64) -> String {
 fn ask_reward(window: &mut Window, cx: &mut Context<Persona>) {
     ask_fields(
         tr!("Add reward"),
-        [
-            (tr!("Karma"), ""),
-            (tr!("Nuyen"), ""),
-            (tr!("What for"), ""),
-        ],
+        (
+            |_| None,
+            [
+                (tr!("Karma"), ""),
+                (tr!("Nuyen"), ""),
+                (tr!("What for"), ""),
+            ],
+        ),
         [tr!("Add")],
         |texts| Some(read_reward(texts).map(|(_, text)| text)),
         window,
@@ -418,6 +421,7 @@ mod tests {
             name: "Fixer".into(),
             connection: 1,
             loyalty: 1,
+            role: None,
         }];
         let lost = |_: &Rules, c: &mut Character| c.contacts.clear();
         assert_eq!(ways(&c, true, &lost), [(InPlay::Edited, 0)]);

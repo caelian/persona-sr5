@@ -1,6 +1,7 @@
 //! What of a career comes and goes as a whole: qualities, contacts and bonded foci.
 
 use super::*;
+use crate::names::contact_label;
 
 /// How a change in play came about, where the edit alone doesn't say.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Deserialize, Serialize, JsonSchema)]
@@ -244,15 +245,17 @@ impl Character {
     /// Rulings (user 2026-12-27): a contact met in play costs Connection + Loyalty or nothing
     /// (RF p.177 / SL-DE p.181), what changes later costs nothing.
     pub(super) fn log_contacts(&self, before: &Character, career: &mut Career, how: InPlay) {
-        // Without one more or less, it is the same one under a new name.
+        // Without one more or less, it is the same one under a new name or role.
         let as_many = before.contacts.len() == self.contacts.len();
-        let same = |old: &Contact, new: &Contact| as_many || old.name == new.name;
+        let same = |old: &Contact, new: &Contact| {
+            as_many || (&old.role, &old.name) == (&new.role, &new.name)
+        };
         for (old, new) in changed(&before.contacts, &self.contacts, same) {
             let ratings = |c: &Contact| (c.connection, c.loyalty);
             if let (Some(old), Some(new)) = (old, new)
                 && ratings(old) == ratings(new)
             {
-                career.rename_contact(old, &new.name);
+                career.rename_contact(old, new);
                 continue;
             }
             let karma = new.filter(|_| old.is_none()).map_or(0, Contact::karma);
@@ -369,7 +372,7 @@ impl Character {
                 if rating > max {
                     let problem = tr!(
                         "contact `{name}`: {what} {rating}, at most {max}",
-                        name = c.name,
+                        name = contact_label(rules, c),
                         what,
                         rating,
                         max
@@ -429,17 +432,21 @@ impl Career {
         }
     }
 
-    /// Its entries, from the newest back to when it came, are about the new name.
-    fn rename_contact(&mut self, old: &Contact, name: &str) {
+    /// Its entries, from the newest back to when it came, are about the new name and role.
+    fn rename_contact(&mut self, old: &Contact, new: &Contact) {
         let mut now = old.clone();
+        let rename = |c: &mut Contact| {
+            c.name.clone_from(&new.name);
+            c.role.clone_from(&new.role);
+        };
         for entry in self.log.iter_mut().rev() {
             if let Some(Advance::Contact { before, after }) = &mut entry.advance
                 && let Some(after) = after.as_mut().filter(|c| **c == now)
             {
-                name.clone_into(&mut after.name);
+                rename(after);
                 let Some(before) = before else { return };
                 now = before.clone();
-                name.clone_into(&mut before.name);
+                rename(before);
             }
         }
     }

@@ -87,6 +87,23 @@ fn update_knowledge(rules: &Rules, name: &mut Picked) {
     }
 }
 
+impl Contact {
+    /// The role used to stand in the name: "Fixer", "Fixer – Old Quill". Only a listed one is
+    /// taken out of it, so that no name is torn apart.
+    fn update_role(&mut self, rules: &Rules) {
+        if self.role.is_some() {
+            return;
+        }
+        let apart = [" – ", " — ", " - ", ": "];
+        let apart = apart.iter().find_map(|sign| self.name.split_once(sign));
+        let (front, rest) = apart.unwrap_or((&self.name, ""));
+        if let Some(id) = rules.contact_role_named(front) {
+            self.role = Some(Picked::listed(id));
+            self.name = rest.trim().to_owned();
+        }
+    }
+}
+
 impl Advance {
     fn update_choices(&mut self, rules: &Rules) {
         match self {
@@ -106,6 +123,11 @@ impl Advance {
                     *name = Picked::custom(text.as_str());
                 }
                 self.update_details(rules);
+            }
+            Advance::Contact { before, after } => {
+                for contact in before.iter_mut().chain(after) {
+                    contact.update_role(rules);
+                }
             }
             Advance::Quality { before, after } => {
                 for pick in before.iter_mut().chain(after) {
@@ -136,6 +158,9 @@ impl Character {
         }
         for pick in &mut self.qualities {
             pick.update_choices(rules);
+        }
+        for contact in &mut self.contacts {
+            contact.update_role(rules);
         }
         self.update_details(rules);
         if let Some(career) = &mut self.career {
@@ -195,7 +220,7 @@ mod tests {
                 "\"quality\", after = { id = \"quality/aptitude\", knowledge = \"Jura\" }",
             ]),
         );
-        let new = character(
+        let mut new = character(
             &knowledge(
                 "name = \"knowledge-skill/law\"\nspecializations = [\"criminal\"]\ncustom-specializations = [\"UCAS\"]",
                 "name = \"knowledge-skill/mr-johnsons\"\nspecializations = [\"aztechnology\", \"syndicates\"]",
@@ -211,6 +236,41 @@ mod tests {
                 "\"quality\", after = { id = \"quality/aptitude\", knowledge = \"knowledge-skill/law\" }",
             ]),
         );
+        let contact = |role: Option<&str>, name: &str| Contact {
+            role: role.map(|role| Picked::listed(format!("contact-role/{role}"))),
+            name: name.into(),
+            connection: 1,
+            loyalty: 1,
+        };
+        let names = [
+            "Fixer",
+            "schieber – Old Quill",
+            "Street doc - Dr. Who",
+            "Mr. Johnson",
+            "Anna – Fixer",
+            "Tir-Fixer",
+        ];
+        old.contacts = names.map(|name| contact(None, name)).into();
+        new.contacts = vec![
+            contact(Some("fixer"), ""),
+            contact(Some("fixer"), "Old Quill"),
+            contact(Some("street-doc"), "Dr. Who"),
+            contact(Some("mr-johnson"), ""),
+            contact(None, "Anna – Fixer"),
+            contact(None, "Tir-Fixer"),
+        ];
+        for c in [&mut old, &mut new] {
+            let met = c.contacts[1].clone();
+            let career = c.career.as_mut().unwrap();
+            career.created.contacts.clone_from(&c.contacts);
+            career.log.push(Entry {
+                advance: Some(Advance::Contact {
+                    before: None,
+                    after: Some(met),
+                }),
+                ..Entry::default()
+            });
+        }
         old.update_choices(&rules);
         assert_eq!(old, new);
         // Once more changes nothing, not even own text that is a listed name.
