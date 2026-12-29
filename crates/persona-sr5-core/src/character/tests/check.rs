@@ -388,19 +388,31 @@ fn check_quality_picks() {
         "id = \"quality/allergy\"\nattribute = \"body\"",
         "allergy`: takes no attribute",
     );
+    // What is not named leaves the budgets as they are.
+    let unnamed = |from: &str, to: &str| {
+        let character = Character::from_toml(&PRIORITY.replacen(from, to, 1)).unwrap();
+        assert_eq!(character.check(&rules).texts(), Vec::<String>::new());
+        let errors = character.creation_report(&rules).errors.texts();
+        let missing = errors.into_iter().filter(|e| e.ends_with(" missing"));
+        missing.collect::<Vec<_>>()
+    };
     for detail in ["", "[quality.detail]\ncustom = \" \"\n"] {
         let named = "[quality.detail]\ncustom = \"Pollen\"\n";
-        assert_check(&rules, named, detail, "allergy`: needs a detail");
+        assert_eq!(
+            unnamed(named, detail),
+            ["quality `quality/allergy`: Allergen missing"]
+        );
     }
     // Of the codes only the protected group has a name.
     let honor = |more: &str| {
         let code = format!("[[quality]]\nid = \"quality/code-of-honor\"\n{more}\n\n{allergy}");
-        let character = Character::from_toml(&PRIORITY.replacen(allergy, &code, 1)).unwrap();
-        character.check(&rules).texts()
+        unnamed(allergy, &code)
     };
     let group = "parts = { code = \"protected-group\" }";
-    let unnamed = ["quality `quality/code-of-honor`: needs a detail"];
-    assert_eq!(honor(group), unnamed);
+    assert_eq!(
+        honor(group),
+        ["quality `quality/code-of-honor`: Group missing"]
+    );
     let children = format!("{group}\ndetail = {{ custom = \"Children\" }}");
     assert_eq!(honor(&children), Vec::<String>::new());
     let creed = "parts = { code = \"assassins-creed\" }";

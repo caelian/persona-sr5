@@ -476,6 +476,7 @@
 "{name}: the mentor offers no knowledge skill" = "{name}: der Schutzgeist bietet keine Wissensfertigkeit an"
 "power `{id}`: not a free power of the mentor or tradition" = "Kraft `{id}`: keine freie Kraft des Schutzgeists oder der Tradition"
 "skill group `{id}`: below its free rating {free}" = "Fertigkeitsgruppe `{id}`: unter der freien Stufe {free}"
+"quality `{id}`: {what} missing" = "Vor-/Nachteil `{id}`: {what} fehlt"
 "quality `{id}`: `{item}` that comes with it is missing" = "Vor-/Nachteil `{id}`: `{item}` gehört dazu und fehlt"
 
 "takes no choice" = "braucht keine Auswahl"
