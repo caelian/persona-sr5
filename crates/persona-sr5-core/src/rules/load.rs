@@ -46,6 +46,9 @@ pub(super) const POINT_BUY: &str = "build/point-buy.toml";
 pub(super) const CREATION: &str = "build/creation.toml";
 pub(super) const PRIORITY: &str = "build/priority.toml";
 
+/// Categories that only suggest what the player may also write freely: they cite no book.
+const SUGGESTIONS: [&str; 2] = ["addictions", "knowledge-skills"];
+
 const CATEGORIES: [&str; 36] = [
     "metatypes",
     "magic-types",
@@ -380,16 +383,17 @@ impl Rules {
         }
     }
 
-    /// Whether any language's text for the entry cites Core or a book `allows`
+    /// Whether any language's text for the entry cites no book, Core or a book `allows`
     /// accepts (asked by original id; a translation counts as its original).
     pub fn entry_allowed(&self, category: &str, id: &str, allows: impl Fn(&str) -> bool) -> bool {
+        let allowed = |source: &Source| {
+            let book = self.original_book(&source.book);
+            book == CORE_BOOK || allows(book)
+        };
         self.texts
             .values()
             .filter_map(|texts| texts.get(category)?.get(id))
-            .any(|text| {
-                let book = self.original_book(&text.source.book);
-                book == CORE_BOOK || allows(book)
-            })
+            .any(|text| text.source.as_ref().is_none_or(allowed))
     }
 
     /// The original edition of `book`; itself unless it is a translation.
@@ -1204,7 +1208,14 @@ impl Rules {
                             problems.push(format!("no book `{}` in `{lang}`", further.book));
                         }
                     }
-                    let book = &text.source.book;
+                    let Some(source) = &text.source else {
+                        if !SUGGESTIONS.contains(&category.as_str()) {
+                            problems.push("missing source".to_owned());
+                        }
+                        report(errors, &file, id, problems);
+                        continue;
+                    };
+                    let book = &source.book;
                     match self.books.iter().find(|b| b.id == *book) {
                         None => problems.push(format!("unknown book `{book}`")),
                         // English is required, so an entry printed only in another
@@ -1216,7 +1227,8 @@ impl Rules {
                                         .texts
                                         .get(&b.language)
                                         .and_then(|t| t.get(category)?.get(id))
-                                        .is_some_and(|t| t.source.book == *book)) =>
+                                        .and_then(|t| t.source.as_ref())
+                                        .is_some_and(|s| s.book == *book)) =>
                         {
                             problems.push(format!("book `{book}` is in `{}`", b.language));
                         }

@@ -28,9 +28,9 @@ def fits_item(id):
 def write(rel, text):
     (root / rel).write_bytes(text.encode("utf-8"))
 
-def texts(entries, col, book, choices={}, notes={}, does={}, kind=None, further={}):
+def texts(entries, col, book=None, choices={}, notes={}, does={}, kind=None, further={}):
     """One `[id]` table per entry with `name` and `source`. `entry[col]` is (name, page)
-    in `book`, or (name, page, book) for an entry from another book. `choices`: entry id ->
+    in `book`, or (name, page, book) for an entry from another book, or (name,) for what cites none. `choices`: entry id ->
     its named choices, each with its name in the same `col`. `notes`: entry id -> the rules
     no value shows, one per line. `does`: entry id -> what it does, in the same `col`.
     `kind`: of the ids, where they don't have it. `further`: entry id -> (page, book) with
@@ -49,7 +49,8 @@ def texts(entries, col, book, choices={}, notes={}, does={}, kind=None, further=
     def more(id):
         return f"\nfurther = {cited(*further[id])}" if id in further else ""
     return "\n\n".join(
-        f"[{full(x[0])}]\nname = {q(x[col][0])}\nsource = {cited(x[col][1], x[col][2] if len(x[col]) > 2 else book)}"
+        f"[{full(x[0])}]\nname = {q(x[col][0])}"
+        + (f"\nsource = {cited(x[col][1], x[col][2] if len(x[col]) > 2 else book)}" if len(x[col]) > 1 else "")
         + more(x[0]) + doing(x[0]) + noted(x[0]) + named(x[0])
         for x in entries
     ) + "\n"

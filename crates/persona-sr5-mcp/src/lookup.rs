@@ -73,7 +73,9 @@ pub fn search(
         }
         let mut row = json!({ "id": id, "name": name });
         if let Some(text) = texts.get("en") {
-            row["source"] = text["source"].clone();
+            if let Some(source) = text.get("source") {
+                row["source"] = source.clone();
+            }
             if let Some(character) = character {
                 let allowed = allowed(rules, character, category, &id);
                 if search.only_allowed && !allowed {

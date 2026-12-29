@@ -1357,7 +1357,9 @@ impl MatrixAttribute {
 #[serde(deny_unknown_fields)]
 pub struct Text {
     pub name: String,
-    pub source: Source,
+    /// None for what only suggests, such as knowledge skills.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub source: Option<Source>,
     /// Where there is more of it, for those who use that book.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub further: Option<Source>,

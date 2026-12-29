@@ -72,23 +72,23 @@ def addiction(kind, rating, threshold):
 
 # What else is addictive and no item with a price: Core p.414 / GRW p.416.
 ADDICTIONS = [
-    ("alcohol", ("Alcohol", 414), ("Alkohol", 416), addiction(None, 3, 2)),
+    ("alcohol", ("Alcohol",), ("Alkohol",), addiction(None, 3, 2)),
     # The living persona helps to resist it (Core p.251, GRW p.249).
-    ("hot-sim", ("Hot sim", 414), ("Heißes Sim", 416), addiction(None, 3, 1), "resonance = true"),
-    ("simsense", ("Legal simsense", 414), ("Legales SimSinn", 416), addiction(None, 2, 1)),
-    ("soykaf", ("Soykaf", 414), ("Soykaf", 416), addiction(None, 1, 2)),
+    ("hot-sim", ("Hot sim",), ("Heißes Sim",), addiction(None, 3, 1), "resonance = true"),
+    ("simsense", ("Legal simsense",), ("Legales SimSinn",), addiction(None, 2, 1)),
+    ("soykaf", ("Soykaf",), ("Soykaf",), addiction(None, 1, 2)),
     # "psychisch und spirituell" (GRW p.319), "mental and spiritual" (Core p.319).
-    ("foci", ("Foci", 414), ("Foki", 416), addiction(PSYCHE, None, 2), "foci = true"),
+    ("foci", ("Foci",), ("Foki",), addiction(PSYCHE, None, 2), "foci = true"),
     # Rating: the critter's Magic. Kind: Core p.397, GRW p.396.
-    ("essence-drain", ("Essence Drain", 414), ("Essenzentzug", 416), addiction(PSYCHE, None, 2)),
+    ("essence-drain", ("Essence Drain",), ("Essenzentzug",), addiction(PSYCHE, None, 2)),
 ]
 write("data/addictions.toml", """# Addictive things that are no items; drugs, BTLs and the like say it in gear.toml.
 # `addiction` as there, its `rating` absent where it depends: with `foci` the Force of all in use.
 # `resonance`: technomancers add theirs to the Addiction Test.
 
 """ + "\n\n".join("\n".join([f"[[addiction]]\nid = {q('addiction/' + id)}", *lines]) for id, _, _, *lines in ADDICTIONS) + "\n")
-write("data/lang/en/addictions.toml", texts(ADDICTIONS, 1, "sr5", kind="addiction"))
-write("data/lang/de/addictions.toml", texts(ADDICTIONS, 2, "sr5-de", kind="addiction"))
+write("data/lang/en/addictions.toml", texts(ADDICTIONS, 1, kind="addiction"))
+write("data/lang/de/addictions.toml", texts(ADDICTIONS, 2, kind="addiction"))
 
 GAS = ("contact", "inhalation")
 

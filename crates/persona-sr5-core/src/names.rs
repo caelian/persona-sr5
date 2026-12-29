@@ -61,7 +61,7 @@ pub fn page_reference(
     id: &str,
     book: impl Fn(&Book) -> &str,
 ) -> Option<String> {
-    source_reference(rules, &rules.text(category, id)?.source, book)
+    source_reference(rules, rules.text(category, id)?.source.as_ref()?, book)
 }
 
 /// The same for a source by itself.
