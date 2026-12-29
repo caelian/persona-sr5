@@ -305,13 +305,16 @@ def concealability(id, category):
         return [f"concealability = {used}", f"concealability-compact = {smallest}"]
     return [f"concealability = {value}"]
 
-# Gone once used, at the table (ruling, user 2026-12-29); throwing weapons are picked up again.
+# Gone once used, at the table: clear consumables that nothing recharges (ruling, user 2026-12-29);
+# throwing weapons are picked up again.
 USED_UP = {
     "ammunition", "grenades", "rockets-and-missiles", "explosives", "toxins", "drugs", "btls",
     "weapon/arrow", "weapon/injection-arrow", "weapon/bolt", "weapon/injection-bolt",
     *(f"medical/{kind}-patch" for kind in ("antidote", "chem", "stim", "tranq", "trauma")),
     "medical/disposable-syringe", "medical/medkit-supplies", "magic/reagents", "tool/light-stick",
-    "tool/magnesium-torch",
+    "tool/magnesium-torch", "tool/miniwelder-fuel", "tool/glue-solvent", "tool/glue-sprayer",
+    "tool/thermite-burning-bar", "armor/gas-mask-air-supply",
+    "tool/plastic-restraints", "tool/plasteel-restraints",
 }
 # No grenade as such: its charges come back (Core p.435 / GRW p.438).
 RECHARGED = {"explosive/flash-pak"}
