@@ -2,7 +2,7 @@
 
 use super::sheet::known_gear;
 use super::*;
-use persona_sr5_core::character::ADEPT;
+use persona_sr5_core::character::{ADEPT, MYSTIC_ADEPT};
 use persona_sr5_core::rules::SkillCategory;
 
 const STEALTH: [&str; 6] = [
@@ -33,7 +33,7 @@ const MATRIX: [&str; 6] = [
 const TOOL: usize = 12;
 
 /// All of them, as the layouts know them and as they are shown.
-pub(super) fn names() -> [(&'static str, &'static str); 9] {
+pub(super) fn names() -> [(&'static str, &'static str); 10] {
     [
         ("samurai", tr!("Street Samurai")),
         ("infiltrator", tr!("Infiltrator")),
@@ -43,6 +43,7 @@ pub(super) fn names() -> [(&'static str, &'static str); 9] {
         ("mage", tr!("Mage")),
         ("shaman", tr!("Shaman")),
         ("adept", tr!("Adept")),
+        ("mystic-adept", tr!("Mystic Adept")),
         ("technomancer", tr!("Technomancer")),
     ]
 }
@@ -50,6 +51,9 @@ pub(super) fn names() -> [(&'static str, &'static str); 9] {
 /// A guess: being awakened or emerged decides, and else what most ratings are in.
 pub(super) fn archetype(rules: &Rules, character: &Character) -> &'static str {
     let magic = character.magic.as_ref();
+    if magic.is_some_and(|m| m.kind == MYSTIC_ADEPT) {
+        return "mystic-adept";
+    }
     if magic.is_some_and(|m| m.kind == ADEPT || !m.powers.is_empty()) {
         return "adept";
     }
@@ -136,6 +140,7 @@ mod tests {
                 "shaman",
             ),
             (magic("adept\""), "adept"),
+            (magic("mystic-adept\""), "mystic-adept"),
             (magic("technomancer\""), "technomancer"),
         ] {
             assert_eq!(of(&more), archetype, "{more}");
