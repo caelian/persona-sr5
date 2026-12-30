@@ -1,13 +1,5 @@
 use super::*;
 
-pub(super) const KINDS: [KnowledgeKind; 5] = [
-    KnowledgeKind::Street,
-    KnowledgeKind::Academic,
-    KnowledgeKind::Professional,
-    KnowledgeKind::Interest,
-    KnowledgeKind::Language,
-];
-
 /// The name column at its narrowest.
 const NAME: f32 = 126.0;
 
@@ -38,9 +30,9 @@ pub(super) fn knowledge(rules: &Rules, character: &Character, cx: &mut Context<P
     let native_left = native_left(rules, character);
     let (middle, paid) = paid_columns(character);
     let mut rows = Vec::new();
-    for kind in KINDS {
-        let mut shown: Vec<_> = picks().filter(|(_, k)| k.kind == kind).collect();
-        shown.sort_by_cached_key(|(_, k)| sort_key(&skill_name(rules, k)));
+    for kind in KnowledgeKind::ALL {
+        let shown = picks().filter(|(_, k)| k.kind == kind);
+        let shown = by_name(shown, |(_, k)| skill_name(rules, k));
         if !shown.is_empty() {
             rows.push(list_title(knowledge_kind_name(kind), cx));
         }
@@ -52,10 +44,8 @@ pub(super) fn knowledge(rules: &Rules, character: &Character, cx: &mut Context<P
     if !softs.is_empty() {
         rows.push(list_title(tr!("Skillsofts"), cx));
     }
-    for soft in softs {
-        let skill = soft.skill.as_ref();
-        let name = skill.map(|id| skill_label(rules, id, soft.detail.as_ref()));
-        let name = name.or(gear_detail(rules, soft)).unwrap_or_default();
+    for soft in by_name(softs, |soft| knowledge_soft_name(rules, soft)) {
+        let name = knowledge_soft_name(rules, soft);
         let gear = display_name(rules, "gear", &soft.id);
         // Centered like the ratings between the buttons above.
         let rating = cell(STEPPER).flex_none().pr_1().text_center();
@@ -109,7 +99,7 @@ pub(super) fn add_knowledge_buttons(
         offers(rules, character),
         cx,
     );
-    let custom = KINDS.map(|kind| {
+    let custom = KnowledgeKind::ALL.map(|kind| {
         let title = match kind {
             KnowledgeKind::Street => tr!("Add street knowledge"),
             KnowledgeKind::Academic => tr!("Add academic knowledge"),
@@ -236,7 +226,9 @@ fn edit_menu(key: &str, i: usize, k: &KnowledgePick, cx: &mut Context<Persona>) 
         };
         ask_in(title, &name, tr!("Rename"), |_| None, window, cx, set)
     });
-    let others = KINDS.into_iter().filter(|kind| *kind != k.kind);
+    let others = KnowledgeKind::ALL
+        .into_iter()
+        .filter(|kind| *kind != k.kind);
     let kinds = others.map(|kind| {
         let set = rules_action(move |r, c| edit_knowledge(r, c, i, |k| k.kind = kind));
         Node::Item(knowledge_kind_name(kind).into(), set)

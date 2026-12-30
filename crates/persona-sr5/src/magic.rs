@@ -916,11 +916,9 @@ fn power_list(
         // Runs on above the Remove buttons, which have no title.
         header = header.child(cell(DISCOUNT).whitespace_nowrap().child(title));
     }
-    let mut rows = Vec::new();
+    let mut named = Vec::new();
     let active = character.active_powers(rules);
-    if !active.is_empty() {
-        rows.push(header.child(cell(REMOVE)));
-    }
+    let header = (!active.is_empty()).then(|| header.child(cell(REMOVE)));
     for (i, pick) in picks.iter().enumerate() {
         let level = match pick.level {
             // Free levels are fixed by their source; bought ones stack on a separate pick.
@@ -946,15 +944,11 @@ fn power_list(
         } else {
             power_cost(rules, pick).map_or(String::new(), decimal)
         };
+        let name = power_label(rules, pick);
         let mut row = ruled_row(cx)
             .gap_2p5()
             .pl_2()
-            .child(name_cell(
-                power_label(rules, pick),
-                String::new(),
-                false,
-                cx,
-            ))
+            .child(name_cell(name.clone(), String::new(), false, cx))
             .child(level)
             .child(muted(cost, cx).w(px(COST)));
         if discounted {
@@ -977,27 +971,24 @@ fn power_list(
         let remove = remove_magic(format!("power-{i}"), cx, move |m| {
             m.powers.remove(i);
         });
-        rows.push(row.child(cell(REMOVE).child(remove)));
+        named.push((name, row.child(cell(REMOVE).child(remove))));
     }
     // Those of qi foci are changed on the Gear tab.
     for power in active.iter().filter(|p| p.focus.is_some()) {
         let level = power.level.map_or(String::new(), |n| n.to_string());
+        let name = power_label(rules, power.pick);
         let mut row = ruled_row(cx)
             .gap_2p5()
             .pl_2()
-            .child(name_cell(
-                power_label(rules, power.pick),
-                String::new(),
-                false,
-                cx,
-            ))
+            .child(name_cell(name.clone(), String::new(), false, cx))
             .child(muted(level, cx).w(px(STEPPER)))
             .child(muted(tr!("focus"), cx).w(px(COST)));
         if discounted {
             row = row.child(cell(DISCOUNT));
         }
-        rows.push(row.child(cell(REMOVE)));
+        named.push((name, row.child(cell(REMOVE))));
     }
+    let rows = header.into_iter().chain(rows_by_name(named)).collect();
     let powers = rules
         .adept_powers
         .iter()
@@ -1361,10 +1352,9 @@ pub(super) fn free_skills(
         count = choice.count,
         rating = choice.rating
     );
-    let rows: Vec<_> = magic
-        .free_skills
-        .iter()
-        .enumerate()
+    let chosen = magic.free_skills.iter().enumerate();
+    let rows: Vec<_> = by_name(chosen, |(_, skill)| name("skills", skill))
+        .into_iter()
         .map(|(i, skill)| {
             let id = format!("free-skill-{i}");
             magic_row(name("skills", skill), String::new(), id, cx, move |m| {
@@ -1425,9 +1415,8 @@ fn formulae(
     cx: &mut Context<Persona>,
 ) -> Div {
     let name = |id: &str| display_name(rules, "spells", id);
-    let rows: Vec<_> = learned
-        .iter()
-        .enumerate()
+    let rows: Vec<_> = by_name(learned.iter().enumerate(), |(_, f)| formula_label(rules, f))
+        .into_iter()
         .map(|(i, f)| {
             let spell = rules.spells.iter().find(|s| s.id == f.id);
             let category = spell.map_or(String::new(), |s| category_title(s.category).to_owned());
@@ -1699,17 +1688,20 @@ fn ritual_list(
         .iter()
         .map(|pick| {
             let about = tr!("from initiation").to_owned();
-            let name = name_cell(ritual_label(rules, pick), about, false, cx);
-            ruled_row(cx).gap_2p5().pl_2().child(name)
+            let label = ritual_label(rules, pick);
+            let name = name_cell(label.clone(), about, false, cx);
+            (label, ruled_row(cx).gap_2p5().pl_2().child(name))
         })
         .collect();
     let rows = learned.iter().enumerate().map(|(i, pick)| {
         let label = ritual_label(rules, pick);
-        magic_row(label, String::new(), format!("ritual-{i}"), cx, move |m| {
+        let id = format!("ritual-{i}");
+        let row = magic_row(label.clone(), String::new(), id, cx, move |m| {
             m.rituals.remove(i);
-        })
+        });
+        (label, row)
     });
-    let rows: Vec<_> = from_grades.into_iter().chain(rows).collect();
+    let rows = rows_by_name(from_grades.into_iter().chain(rows)).collect();
     let rituals = rules
         .rituals
         .iter()
@@ -1757,7 +1749,8 @@ fn technique_list(
 ) -> Option<Div> {
     let learned = list(&mut character.magic.clone()?).clone();
     let name = |id: &str| display_name(rules, category, id);
-    let rows = learned.iter().enumerate().map(|(i, id)| {
+    let rows = by_name(learned.iter().enumerate(), |(_, id)| name(id));
+    let rows = rows.into_iter().map(|(i, id)| {
         let id_here = format!("{category}-{i}");
         magic_row(name(id), String::new(), id_here, cx, move |m| {
             list(m).remove(i);
@@ -1802,6 +1795,14 @@ pub(super) fn magic_list(head: Div, rows: Vec<Div>, none: &'static str, cx: &App
     } else {
         list.children(rows)
     }
+}
+
+/// The rows of a list by the names they come with.
+pub(super) fn rows_by_name(
+    rows: impl IntoIterator<Item = (String, Div)>,
+) -> impl Iterator<Item = Div> {
+    let rows = by_name(rows, |(name, _)| name.clone());
+    rows.into_iter().map(|(_, row)| row)
 }
 
 /// A magic list row: name, a note and Remove.

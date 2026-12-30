@@ -220,9 +220,13 @@ fn power_list(
     let mut rows: Vec<_> = kind
         .into_iter()
         .flat_map(|k| &k.powers)
-        .map(|id| ruled_row(cx).child(name_cell(name(id), String::new(), false, cx)))
+        .map(|id| {
+            let row = ruled_row(cx).child(name_cell(name(id), String::new(), false, cx));
+            (name(id), row)
+        })
         .collect();
     for (id, &times) in &pick.drake_powers {
+        let label = name(id);
         let mut row = ruled_row(cx)
             .gap_2p5()
             .child(name_cell(name(id), String::new(), false, cx));
@@ -250,7 +254,7 @@ fn power_list(
                 })
             })
         });
-        rows.push(row.child(cell(REMOVE).flex_none().child(remove)));
+        rows.push((label, row.child(cell(REMOVE).flex_none().child(remove))));
     }
     let offers = rules
         .drake_powers
@@ -281,6 +285,7 @@ fn power_list(
         add.into_iter().collect(),
         cx,
     );
+    let rows = rows_by_name(rows).collect();
     magic_list(head, rows, tr!("No powers without a drake type"), cx).child(
         muted(
             tr!("More powers are only bought in play, not at creation."),

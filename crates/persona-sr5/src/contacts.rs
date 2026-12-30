@@ -36,11 +36,18 @@ fn role_menu(
     menu(id, label.unwrap_or_else(|| tr!("None").into()), items, cx)
 }
 
+/// The places of the contacts by name, those still without one first.
+pub(super) fn contact_order(character: &Character) -> Vec<usize> {
+    let contacts = character.contacts.iter().enumerate();
+    let contacts = by_name(contacts, |(_, contact)| contact.name.clone());
+    contacts.into_iter().map(|(i, _)| i).collect()
+}
+
 /// At creation Connection and Loyalty together stay within a limit, in play each within its own.
 pub(super) fn contacts(
     rules: &Rules,
     character: &Character,
-    (names, notes): (&[Entity<InputState>], &[Entity<TextareaState>]),
+    (order, names, notes): (&[usize], &[Entity<InputState>], &[Entity<TextareaState>]),
     cx: &mut Context<Persona>,
 ) -> impl IntoElement {
     let limits = &rules.creation;
@@ -65,8 +72,11 @@ pub(super) fn contacts(
             .child(cell(REMOVE));
         rows.push(head);
     }
-    let inputs = names.iter().zip(notes);
-    for (i, (contact, (name, notes))) in character.contacts.iter().zip(inputs).enumerate() {
+    for &i in order {
+        let row = (character.contacts.get(i), names.get(i), notes.get(i));
+        let (Some(contact), Some(name), Some(notes)) = row else {
+            continue;
+        };
         let edit = |f: fn(&mut Contact, u8)| {
             move |_: &Rules, c: &mut Character, v: u8| {
                 if let Some(contact) = c.contacts.get_mut(i) {
@@ -270,6 +280,18 @@ pub(super) const CONTACT_NOTES: RowList<TextareaState> = (
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn contacts_go_by_name() {
+        let (_, mut c) = rules_and_human();
+        c.contacts = ["Zoë", "Änne", "", "bob"]
+            .map(|name| Contact {
+                name: name.into(),
+                ..Contact::default()
+            })
+            .into();
+        assert_eq!(contact_order(&c), [2, 1, 3, 0]);
+    }
 
     #[test]
     fn a_contact_is_read_within_the_scale() {

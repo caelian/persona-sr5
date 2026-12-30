@@ -86,15 +86,18 @@ fn section(
         // What creation charged says nothing in play.
         let karma = if playing { String::new() } else { karma };
         let cells = [note(origin, cx).into_any_element()];
-        rows.push(columns_row(name, cells, karma, cx).child(cell(REMOVE).flex_none()));
+        let row = columns_row(name.clone(), cells, karma, cx);
+        rows.push((name, row.child(cell(REMOVE).flex_none())));
     }
     for (i, pick) in character.qualities.iter().enumerate() {
         let quality = rules.qualities.iter().find(|q| q.id == pick.id);
         // An unknown quality is listed too, so it can be removed.
         if quality.map_or(QualityKind::Positive, |q| q.kind) == kind {
-            rows.push(row(rules, character, i, quality, cx));
+            let name = quality_label(rules, pick);
+            rows.push((name, row(rules, character, i, quality, cx)));
         }
     }
+    let mut rows: Vec<_> = rows_by_name(rows).collect();
     if !rows.is_empty() {
         let head = head_row(cx)
             .gap_2p5()

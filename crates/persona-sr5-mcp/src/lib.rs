@@ -292,6 +292,8 @@ impl Server {
     /// A pool with more has it `not-in-total`: what depends on a situation or specialization
     /// (`when`; always without it), or changes something else than the dice (`to`,
     /// `opposed` = dice the opponent gets). `situational` belongs to no pool given here.
+    /// The lists in `values` are sorted by name, languages before other knowledge. The places
+    /// that edits ask for count in the lists of the document, or are given as `place` and `item`.
     #[tool(annotations(read_only_hint = true, open_world_hint = false))]
     async fn read_character(&self, Parameters(read): Parameters<Read>) -> Answer {
         self.at_desk(move |desk| desk.read(read.handle)).await

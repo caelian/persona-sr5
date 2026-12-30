@@ -175,7 +175,8 @@ fn programs(
     let (used, max) = device.program_slots(rules)?;
     let parts = device.with.iter().enumerate();
     let softs = parts.filter(|(_, p)| p.gear(rules).is_some_and(Gear::runs_in_host));
-    let rows = softs.map(|(i, pick)| {
+    let softs = by_name(softs, |(_, pick)| item_label(rules, pick));
+    let rows = softs.into_iter().map(|(i, pick)| {
         let place = [&place[..], &[i]].concat();
         let stopped = stopped_by(rules, character, &place);
         let id = format!("program-{place:?}");
@@ -238,7 +239,8 @@ fn programs(
 fn network(rules: &Rules, character: &Character, cx: &mut Context<Persona>) -> Option<Div> {
     let link = character.link(rules);
     let picks = character.gear.iter().enumerate();
-    let rows = picks.filter_map(|(i, pick)| {
+    let picks = by_name(picks, |(_, pick)| item_label(rules, pick));
+    let rows = picks.into_iter().filter_map(|(i, pick)| {
         let master = character.possible_master(rules, pick);
         let of_link = match (master, link) {
             (Some(master), Some(link)) => std::ptr::eq(master, link),

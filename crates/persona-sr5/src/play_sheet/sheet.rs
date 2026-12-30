@@ -439,14 +439,6 @@ pub(super) fn group<T>(title: impl Into<String>, entries: Vec<T>) -> Option<Grou
     (!entries.is_empty()).then_some(Group { title, entries })
 }
 
-/// For what is looked up by its name. Those of the same name, as the ways to use a weapon, keep
-/// their order.
-fn by_name<T>(entries: impl IntoIterator<Item = T>, name: impl Fn(&T) -> &str) -> Vec<T> {
-    let mut entries: Vec<_> = entries.into_iter().collect();
-    entries.sort_by_cached_key(|entry| sort_key(name(entry)));
-    entries
-}
-
 /// "SR5 p. 283"
 fn source(rules: &Rules, category: &str, id: &str) -> Option<String> {
     page_reference(rules, category, id, |book| &book.code)
@@ -613,7 +605,7 @@ impl Sheet {
                 });
                 group(
                     category_title(category),
-                    by_name(entries, |spell| &spell.formula.name),
+                    by_name(entries, |spell| spell.formula.name.clone()),
                 )
             });
             groups.collect()
@@ -641,7 +633,9 @@ impl Sheet {
         });
         let techniques = |category: &str, ids: Option<&Vec<String>>| {
             let ids = ids.into_iter().flatten();
-            by_name(ids.map(|id| listed(rules, category, id)), |one| &one.name)
+            by_name(ids.map(|id| listed(rules, category, id)), |one| {
+                one.name.clone()
+            })
         };
         let initiations = (1..)
             .zip(character.initiations())
@@ -756,20 +750,20 @@ impl Sheet {
                 }
             }),
             spirits: Spirits::of(rules, character),
-            mentors: by_name(mentors, |one| &one.name),
+            mentors: by_name(mentors, |one| one.name.clone()),
             spells: formulae("skill/spellcasting", magic.map(|m| &m.spells)),
             preparations: formulae("skill/alchemy", magic.map(|m| &m.preparations)),
             casting_terms: casting_terms(rules, &cast),
-            rituals: by_name(rituals, |ritual| &ritual.name),
+            rituals: by_name(rituals, |ritual| ritual.name.clone()),
             enchantments: techniques("enchantments", magic.map(|m| &m.enchantments)),
             initiations: initiations.collect(),
             powers: powers(rules, character),
             enhancements: techniques("enhancements", magic.map(|m| &m.enhancements)),
             groups: groups.collect(),
-            complex_forms: by_name(forms, |form| &form.listed.name),
+            complex_forms: by_name(forms, |form| form.listed.name.clone()),
             form_codes: form_codes(&threaded),
-            sprites: by_name(sprites, |sprite| &sprite.name),
-            resonance_actions: by_name(actions, |action| &action.listed.name),
+            sprites: by_name(sprites, |sprite| sprite.name.clone()),
+            resonance_actions: by_name(actions, |action| action.listed.name.clone()),
             matrix: Matrix::of(rules, character),
             devices: Devices::of(rules, character),
             positive_qualities: qualities(rules, character, QualityKind::Positive),
@@ -784,7 +778,7 @@ impl Sheet {
             nuyen_left: signed_nuyen(nuyen_left(rules, character)),
             karma_left: budget - spent,
             career_karma: character.career.as_ref().map(|c| c.karma_earned()),
-            contacts: by_name(contacts, |contact| &contact.name),
+            contacts: by_name(contacts, |contact| contact.name.clone()),
             reputation: Reputation::of(rules, character),
             identities: profile::identities(rules, character),
             portrait: character.portrait.as_ref().map(Portrait::data_urls),
@@ -1080,7 +1074,9 @@ fn weapons(rules: &Rules, character: &Character) -> Vec<Weapon> {
         on: None,
         parts: None,
     });
-    by_name(ways.chain(itemless).chain(unarmed), |weapon| &weapon.name)
+    by_name(ways.chain(itemless).chain(unarmed), |weapon| {
+        weapon.name.clone()
+    })
 }
 
 pub(super) fn times_text(name: String, times: u32) -> String {
@@ -1093,21 +1089,6 @@ pub(super) fn times_text(name: String, times: u32) -> String {
 /// "Fake SIN 4: Jane Doe × 2"
 fn item_name(rules: &Rules, pick: &GearPick) -> String {
     times_text(item_label(rules, pick), pick.amount(rules))
-}
-
-/// The same without the amount.
-pub(super) fn item_label(rules: &Rules, pick: &GearPick) -> String {
-    let source = Source::Gear {
-        pick,
-        host: None,
-        device: true,
-    };
-    let mut name = source_label(rules, source);
-    // That of an exotic weapon is with the skill.
-    if let Some(detail) = gear_detail(rules, pick).filter(|_| pick.names_detail(rules)) {
-        name += &format!(": {detail}");
-    }
-    name
 }
 
 /// "Smartgun", "Gas-Vent 2 (…)"
@@ -1175,7 +1156,10 @@ fn skills(rules: &Rules, character: &Character, trained: bool) -> Vec<Group<Skil
                 dice: dice(rules, &s.pool),
             }
         });
-        group(skill_category_name(category), by_name(entries, |s| &s.name))
+        group(
+            skill_category_name(category),
+            by_name(entries, |s| s.name.clone()),
+        )
     });
     groups.collect()
 }
@@ -1196,13 +1180,9 @@ pub(super) fn skill_limit(rules: &Rules, character: &Character, limit: SkillLimi
 fn knowledge(rules: &Rules, character: &Character) -> Vec<Group<Knowledge>> {
     let mental = character.limit(rules, Limit::Mental).total();
     let dice = |pool: Option<DicePool>| pool.map(|pool| dice(rules, &pool));
-    // Languages first.
-    let mut kinds = KINDS;
-    kinds.sort_by_key(|kind| *kind != KnowledgeKind::Language);
-    let kinds = kinds.into_iter().filter_map(|kind| {
+    let kinds = KnowledgeKind::ALL.into_iter().filter_map(|kind| {
         let shown = character.knowledge.iter().filter(|k| k.kind == kind);
-        let mut shown: Vec<_> = shown.collect();
-        shown.sort_by_cached_key(|k| sort_key(&skill_name(rules, k)));
+        let shown = by_name(shown, |k| skill_name(rules, k));
         let shown = shown.into_iter().map(|k| Knowledge {
             name: skill_name(rules, k),
             rating: k.rating,
@@ -1212,21 +1192,20 @@ fn knowledge(rules: &Rules, character: &Character) -> Vec<Group<Knowledge>> {
         group(knowledge_kind_name(kind), shown.collect())
     });
     let softs = character.skillsoft_knowledge(rules).into_iter();
-    let softs = softs.map(|soft| {
-        let skill = soft.skill.as_ref();
-        let name = skill.map(|id| skill_label(rules, id, soft.detail.as_ref()));
-        Knowledge {
-            name: name.or(gear_detail(rules, soft)).unwrap_or_default(),
-            rating: soft.rating,
-            limit: soft
-                .gear(rules)
-                .is_some_and(|g| g.choice != Some(GearChoice::Language))
-                .then_some(mental),
-            dice: dice(character.knowledge_soft_pool(rules, soft)),
-        }
+    let softs = softs.map(|soft| Knowledge {
+        name: knowledge_soft_name(rules, soft),
+        rating: soft.rating,
+        limit: soft
+            .gear(rules)
+            .is_some_and(|g| g.choice != Some(GearChoice::Language))
+            .then_some(mental),
+        dice: dice(character.knowledge_soft_pool(rules, soft)),
     });
     kinds
-        .chain(group(tr!("Skillsofts"), by_name(softs, |soft| &soft.name)))
+        .chain(group(
+            tr!("Skillsofts"),
+            by_name(softs, |soft| soft.name.clone()),
+        ))
         .collect()
 }
 
@@ -1250,7 +1229,7 @@ fn powers(rules: &Rules, character: &Character) -> Vec<Power> {
             bonuses: bonus_texts(rules, &bonuses.collect::<Vec<_>>()),
         }
     });
-    by_name(powers, |power| &power.listed.name)
+    by_name(powers, |power| power.listed.name.clone())
 }
 
 /// The choices made for each that its name doesn't tell come before what it does.
@@ -1296,7 +1275,7 @@ fn qualities(rules: &Rules, character: &Character, kind: QualityKind) -> Vec<Qua
         }
     });
     let all = picked.chain(granted);
-    by_name(all, |quality| &quality.listed.name)
+    by_name(all, |quality| quality.listed.name.clone())
 }
 
 pub(super) fn item(rules: &Rules, character: &Character, pick: &GearPick) -> Item {

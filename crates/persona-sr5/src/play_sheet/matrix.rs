@@ -1,6 +1,6 @@
 //! The persona with what it can do, and the devices of the character with what defends them.
 
-use super::sheet::{Group, Listed, Test, dice, group, item_label, listed, made_of, times_text};
+use super::sheet::{Group, Listed, Test, dice, group, listed, made_of, times_text};
 use super::*;
 use crate::matrix::{defense_tests, vr_lacks};
 use persona_sr5_core::character::SimMode;
@@ -177,8 +177,7 @@ impl Devices {
             other.is_some_and(|other| std::ptr::eq(pick, other))
         };
         let device = |pick| Device::all(rules, character, pick, persona);
-        let mut picks: Vec<_> = character.gear.iter().collect();
-        picks.sort_by_cached_key(|pick| sort_key(&item_label(rules, pick)));
+        let picks = by_name(&character.gear, |pick| item_label(rules, pick));
         let mut others = Vec::new();
         let console = character.console(rules).map(|master| (true, master));
         let link = character.link(rules).map(|master| (false, master));

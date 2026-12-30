@@ -5,15 +5,16 @@ use std::sync::Arc;
 
 use persona_sr5_core::character::{
     self, AttackValues, Bonus, BonusKind, Character, DeviceDefense, DicePool, Essence, GUNNERY,
-    GearPick, Habit, Initiative, NATURAL, QualityPick, SimMode, SkillKey, ToxinValues, Unarmed,
-    VirtualReality,
+    GearPick, Habit, Initiative, KnowledgeKind, KnowledgePick, NATURAL, QualityPick, SimMode,
+    SkillKey, ToxinValues, Unarmed, VirtualReality,
 };
 use persona_sr5_core::described::{quality_label, quality_texts};
 use persona_sr5_core::edit::{attribute_range, attribute_start, losses, new_character};
 use persona_sr5_core::files::replace_file;
 use persona_sr5_core::names::{
-    base_text, bonus_condition, bonus_source, display_name, feature_names, focus_text, gear_detail,
-    gear_label, initiative_text, lifestyle_label, picked_name, rule_changes, skill_label,
+    base_text, bonus_condition, bonus_source, by_name, display_name, feature_names, focus_text,
+    form_label, gear_detail, gear_label, habit_name, initiative_text, item_label,
+    knowledge_soft_name, lifestyle_label, picked_name, power_label, rule_changes, skill_label,
     source_label, sum_text, test_name,
 };
 use persona_sr5_core::profiles::Profiles;
@@ -591,14 +592,16 @@ fn autopilot(rules: &Rules, c: &Character, pick: &GearPick) -> Option<Value> {
     }))
 }
 
-/// An item and its parts, in the order of their places.
-fn item_value(rules: &Rules, pick: &GearPick) -> Value {
+/// An item and its parts, these in the order of their places.
+fn item_value(rules: &Rules, place: &[usize], pick: &GearPick) -> Value {
     let detail = gear_detail(rules, pick).filter(|_| pick.names_detail(rules));
     let built_in = pick
         .built_in(rules)
         .map(|part| json!({ "item": display_name(rules, "gear", part.id), "rating": part.rating }));
-    let parts = pick.with.iter().map(|part| item_value(rules, part));
+    let parts = pick.with.iter().enumerate();
+    let parts = parts.map(|(i, part)| item_value(rules, &[place, &[i]].concat(), part));
     json!({
+        "place": place,
         "item": gear_label(rules, pick),
         "detail": detail,
         "rating": pick.rating,
@@ -678,6 +681,7 @@ fn habit(rules: &Rules, c: &Character, habit: &Habit) -> Value {
     })
 }
 
+/// What is looked up by its name is in the order of the names, unlike in the document.
 fn values(rules: &Rules, c: &Character) -> Value {
     let attributes = NATURAL.into_iter().chain(SPECIAL).filter_map(|a| {
         let range = attribute_range(rules, c, a, attribute_start(rules, c, a)?);
@@ -699,15 +703,18 @@ fn values(rules: &Rules, c: &Character) -> Value {
                 let pool = c.dice_pool(rules, &skill.id, detail.as_ref())?;
                 (rating > 0 || pool.skillsoft().is_some()).then(|| {
                     let name = skill_label(rules, &skill.id, detail.as_ref());
-                    json!({
+                    let value = json!({
                         "skill": name,
                         "rating": rating,
                         "software/activesoft": pool.skillsoft(),
                         "dice": pool_value(rules, &pool),
-                    })
+                    });
+                    (name, value)
                 })
             })
     });
+    let skills = by_name(skills, |(name, _)| name.clone());
+    let skills = skills.into_iter().map(|(_, value)| value);
     let advanced = c.rules.allows(RUN_FASTER);
     let lifestyles = c.lifestyles.iter().zip(c.lifestyle_costs(rules));
     let lifestyles = lifestyles.map(|(pick, cost)| {
@@ -740,7 +747,8 @@ fn values(rules: &Rules, c: &Character) -> Value {
     let upkeep = c.upkeep(rules);
     let upkeep: u32 = upkeep.iter().map(|(_, cost)| cost).sum();
     let upkeep = upkeep.saturating_add(c.group_dues());
-    let limbs = c.working_limbs(rules).map(|(pick, _)| {
+    let limbs = by_name(c.working_limbs(rules), |(pick, _)| item_label(rules, pick));
+    let limbs = limbs.into_iter().map(|(pick, _)| {
         json!({
             "limb": gear_label(rules, pick),
             "strength": pick.limb_attribute(rules, Attribute::Strength),
@@ -753,7 +761,8 @@ fn values(rules: &Rules, c: &Character) -> Value {
     };
     // Its place, as several may be called the same.
     let item = |pick: &GearPick| c.gear.iter().position(|p| std::ptr::eq(p, pick));
-    let weapons = c.weapons(rules).flat_map(|(pick, gear, host)| {
+    let weapons = by_name(c.weapons(rules), |(pick, ..)| item_label(rules, pick));
+    let weapons = weapons.into_iter().flat_map(|(pick, gear, host)| {
         gear.weapons.iter().map(move |weapon| {
             let attack = c.attack(rules, pick, host, weapon);
             let range = attack.range;
@@ -803,10 +812,13 @@ fn values(rules: &Rules, c: &Character) -> Value {
             })
         })
     });
-    let picks = || c.gear.iter().flat_map(GearPick::all);
-    let drugs = picks().filter_map(|p| drug(rules, c, p));
-    let picks = picks().filter(|p| p.gear(rules).is_some_and(|g| g.toxin.is_some()));
-    let toxins = picks.filter_map(|p| c.toxin(rules, p));
+    let picks = by_name(c.gear.iter().flat_map(GearPick::all), |p| {
+        item_label(rules, p)
+    });
+    let drugs = picks.iter().filter_map(|p| drug(rules, c, p));
+    let toxins = picks.iter();
+    let toxins = toxins.filter(|p| p.gear(rules).is_some_and(|g| g.toxin.is_some()));
+    let toxins = toxins.filter_map(|p| c.toxin(rules, p));
     let toxins = toxins.map(|t| toxin(rules, &t));
     let unarmed = c.unarmed(rules).into_iter().map(|attack| {
         let mut value = json!(attack);
@@ -826,11 +838,18 @@ fn values(rules: &Rules, c: &Character) -> Value {
             "reach": attack.reach,
         })
     };
-    let improvised = c.power_attacks(rules);
-    let improvised = improvised.map(|(p, w, attack)| itemless("power", &p.id, w, attack));
-    let natural = c.natural_attacks(rules);
-    let natural = natural.map(|(q, w, attack)| itemless("quality", &q.id, w, attack));
-    let vehicles = c.vehicles(rules).map(|(pick, vehicle)| {
+    let improvised = by_name(c.power_attacks(rules), |(p, ..)| power_label(rules, p));
+    let improvised = improvised
+        .into_iter()
+        .map(|(p, w, attack)| itemless("power", &p.id, w, attack));
+    let natural = by_name(c.natural_attacks(rules), |(q, ..)| {
+        display_name(rules, "qualities", &q.id)
+    });
+    let natural = natural
+        .into_iter()
+        .map(|(q, w, attack)| itemless("quality", &q.id, w, attack));
+    let vehicles = by_name(c.vehicles(rules), |(pick, _)| item_label(rules, pick));
+    let vehicles = vehicles.into_iter().map(|(pick, vehicle)| {
         let pool = c.vehicle_pool(rules, pick);
         let mounts = pick.weapon_mounts(rules);
         json!({
@@ -866,7 +885,8 @@ fn values(rules: &Rules, c: &Character) -> Value {
         })
     });
     let held = c.foci(rules);
-    let foci = c.all_foci(rules).into_iter().map(|(place, pick)| {
+    let foci = by_name(c.all_foci(rules), |(_, pick)| item_label(rules, pick));
+    let foci = foci.into_iter().map(|(place, pick)| {
         json!({
             "place": place,
             "focus": gear_label(rules, pick),
@@ -891,19 +911,22 @@ fn values(rules: &Rules, c: &Character) -> Value {
     });
     // With `from` it comes with something else.
     let quality = |pick: &QualityPick, from: Option<String>| {
-        json!({
-            "quality": quality_label(rules, pick),
+        let name = quality_label(rules, pick);
+        let value = json!({
+            "quality": name,
             "id": pick.id,
             "from": from,
             "does": quality_texts(rules, pick),
             "mentor": c.mentor_texts(rules, pick),
-        })
+        });
+        (name, value)
     };
     let granted = c.granted_qualities(rules).into_iter();
     let granted = granted.map(|g| quality(&g.as_pick(), Some(source_label(rules, g.by))));
     let qualities = c.qualities.iter().map(|pick| quality(pick, None));
-    let qualities: Vec<_> = qualities.chain(granted).collect();
-    let habits = c.habits(rules);
+    let qualities = by_name(qualities.chain(granted), |(name, _)| name.clone());
+    let qualities: Vec<_> = qualities.into_iter().map(|(_, value)| value).collect();
+    let habits = by_name(c.habits(rules), |habit| habit_name(rules, habit.of));
     let console = c.console(rules).map(|console| {
         let sharing = console.sharing(rules);
         let slaves = c.slaves(rules, console);
@@ -929,7 +952,8 @@ fn values(rules: &Rules, c: &Character) -> Value {
         let total = |a| persona.attribute(rules, a).map(|value| explained(rules, &value));
         let attributes = MatrixAttribute::ALL.map(|a| (a, total(a)));
         let actions = rules.matrix_actions.iter().filter(|a| a.test.is_some());
-        let actions = actions.map(|action| {
+        let actions = by_name(actions, |a| display_name(rules, "matrix-actions", &a.id));
+        let actions = actions.into_iter().map(|action| {
             json!({
                 "action": action.id,
                 "dice": c.matrix_pool(rules, &action.id).map(|pool| pool_beside(rules, &pool, &[BonusKind::Limit])),
@@ -968,7 +992,10 @@ fn values(rules: &Rules, c: &Character) -> Value {
     });
     // Without a `limit` it is the Level of the complex form or sprite.
     let resonance = c.living_persona(rules).map(|_| {
-        let actions = rules.resonance_actions.iter().filter_map(|action| {
+        let actions = by_name(&rules.resonance_actions, |a| {
+            display_name(rules, "resonance-actions", &a.id)
+        });
+        let actions = actions.into_iter().filter_map(|action| {
             let test = action.test.as_ref()?;
             Some(json!({
                 "action": action.id,
@@ -976,7 +1003,9 @@ fn values(rules: &Rules, c: &Character) -> Value {
                 "limit": test.limit.map(|limit| explained(rules, &c.limit(rules, limit))),
             }))
         });
-        let forms = c.magic.iter().flat_map(|m| &m.complex_forms).map(|form| {
+        let forms = c.magic.iter().flat_map(|m| &m.complex_forms);
+        let forms = by_name(forms, |form| form_label(rules, form));
+        let forms = forms.into_iter().map(|form| {
             json!({
                 "form": form.id,
                 "matrix-attribute": form.matrix_attribute,
@@ -984,7 +1013,9 @@ fn values(rules: &Rules, c: &Character) -> Value {
             })
         });
         let level = c.sprite_level(rules);
-        let sprites = c.magic.iter().flat_map(|m| &m.sprites).filter_map(|pick| {
+        let sprites = c.magic.iter().flat_map(|m| &m.sprites);
+        let sprites = by_name(sprites, |pick| display_name(rules, "sprites", &pick.id));
+        let sprites = sprites.into_iter().filter_map(|pick| {
             let sprite = pick.sprite(rules)?;
             let attributes = MatrixAttribute::ALL.map(|a| (a, sprite.attribute(a, level)));
             Some(json!({
@@ -1006,7 +1037,10 @@ fn values(rules: &Rules, c: &Character) -> Value {
             "sprites": sprites.collect::<Vec<_>>(),
         })
     });
-    let devices = c.gear.iter().enumerate().filter_map(|(i, pick)| {
+    let gear = by_name(c.gear.iter().enumerate(), |(_, pick)| {
+        item_label(rules, pick)
+    });
+    let devices = gear.iter().filter_map(|&(i, pick)| {
         let defense = c.device_defense(rules, pick)?;
         Some(json!({
             "item": i,
@@ -1024,7 +1058,10 @@ fn values(rules: &Rules, c: &Character) -> Value {
         "devices": devices.collect::<Vec<_>>(),
     });
     let load = c.skillsoft_load(rules);
-    let softs = c.skillsoft_knowledge(rules).into_iter().map(|p| {
+    let softs = by_name(c.skillsoft_knowledge(rules), |p| {
+        knowledge_soft_name(rules, p)
+    });
+    let softs = softs.into_iter().map(|p| {
         json!({
             "soft": gear_label(rules, p),
             "detail": gear_detail(rules, p),
@@ -1033,10 +1070,15 @@ fn values(rules: &Rules, c: &Character) -> Value {
         })
     });
     // A native language needs no test, so it has no dice.
-    let knowledge = c.knowledge.iter().map(|k| {
+    let known = |k: &&KnowledgePick| picked_name(rules, "knowledge-skills", &k.name);
+    let knowledge = KnowledgeKind::ALL.into_iter().flat_map(|kind| {
+        let of_kind = c.knowledge.iter().filter(move |k| k.kind == kind);
+        by_name(of_kind, known)
+    });
+    let knowledge = knowledge.map(|k| {
         let pool = c.knowledge_pool(rules, k);
         json!({
-            "skill": picked_name(rules, "knowledge-skills", &k.name),
+            "skill": known(&k),
             "kind": k.kind,
             "native": k.native,
             "rating": k.rating,
@@ -1068,7 +1110,7 @@ fn values(rules: &Rules, c: &Character) -> Value {
         "hidden-items": c.hiding(rules).map(|(by, items)| {
             json!({ "concealability": by, "items": items })
         }),
-        "gear": c.gear.iter().map(|p| item_value(rules, p)).collect::<Vec<_>>(),
+        "gear": gear.iter().map(|&(i, p)| item_value(rules, &[i], p)).collect::<Vec<_>>(),
         "weapons": weapons.collect::<Vec<_>>(),
         "toxins": toxins.collect::<Vec<_>>(),
         "drugs": drugs.collect::<Vec<_>>(),

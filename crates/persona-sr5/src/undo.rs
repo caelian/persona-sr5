@@ -192,6 +192,7 @@ impl Persona {
         };
         show_text(&self.name, &c.name, window, cx);
         self.portrait = c.portrait.as_ref().map(screen_image);
+        self.contact_order = contact_order(c);
         let names = c.contacts.iter().map(|k| k.name.as_str());
         self.contact_names = row_inputs(&self.contact_names, names, CONTACT_NAME, window, cx);
         let notes = c.contacts.iter().map(|k| k.notes.as_str());
