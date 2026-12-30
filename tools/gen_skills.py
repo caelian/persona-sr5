@@ -133,12 +133,13 @@ sk("spellcasting", M, "magic", "sorcery", False, ("Spellcasting", 143), ("Spruch
 sk("summoning", M, "magic", "conjuring", False, ("Summoning", 143), ("Herbeirufen", 143),
    SPIRITS)
 
+# GRW p.143 writes these as one word, but the sprites themselves with a hyphen (GRW p.255), as here.
 sk("compiling", R, "resonance", "tasking", False, ("Compiling", 143), ("Kompilieren", 143),
-   ["Data Sprites|Datensprites", "Machine Sprites|Maschinensprites"])
+   ["Data Sprites|Daten-Sprites", "Machine Sprites|Maschinen-Sprites"])
 sk("decompiling", R, "resonance", "tasking", False, ("Decompiling", 143), ("Dekompilieren", 143),
-   ["Courier Sprites|Kuriersprites", "Fault Sprites|Störsprites"])
+   ["Courier Sprites|Kurier-Sprites", "Fault Sprites|Stör-Sprites"])
 sk("registering", R, "resonance", "tasking", False, ("Registering", 143), ("Registrieren", 143),
-   ["Crack Sprites|Infiltratorsprites", "Data Sprites|Datensprites"])
+   ["Crack Sprites|Infiltrator-Sprites", "Data Sprites|Daten-Sprites"])
 
 sk("aeronautics-mechanic", T, "logic", "engineering", False, ("Aeronautics Mechanic", 143), ("Luftfahrtmechanik", 145),
    ["Aerospace|Raumfahrzeuge", "Fixed Wing|Starrflügler", "LTA (blimp)|Luftschiffe", "Rotary Wing|Rotormaschinen",
