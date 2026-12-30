@@ -264,7 +264,7 @@ notes = [
 name = "Hang Time"
 source = { book = "book/sg", page = 171 }
 notes = [
-    "Clings to a surface for 5 minutes per level",
+    "Clings to a surface for 5 minutes per level, not in armor 13+",
 ]
 
 ["adept-power/inertia-strike"]

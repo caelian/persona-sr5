@@ -375,7 +375,13 @@ fn told_effect(rules: &Rules, effect: &Effect, source: Source, skills: &[SkillSe
             let mut told = told_bonus(rules, &bonus, Some(source));
             let open = BonusTo::Pool(&PoolTarget::Skill(SkillRef::Chosen));
             if bonus.to == open && told.to.is_some() && !skills.is_empty() {
-                told.to = Some(skills_text(rules, skills));
+                let text = skills_text(rules, skills);
+                let listed = skills.iter().all(|s| matches!(s, SkillSet::Skill(_)));
+                // "Social skills" alone would read as all of them.
+                told.to = Some(match listed {
+                    true => text,
+                    false => format!("{} ({text})", tr!("The chosen skill")),
+                });
             }
             told
         }
@@ -582,6 +588,12 @@ pub fn mentor_texts(
             let (power, amount) = free_power(rules, free);
             format!("{power} ({amount})")
         });
+        let powers: Vec<_> = powers.collect();
+        // The same power twice, such as Dog's two senses.
+        let powers = powers.chunk_by(|a, b| a == b).map(|same| match same.len() {
+            1 => same[0].clone(),
+            n => format!("{n} × {}", same[0]),
+        });
         parts.push((tr!("As adept"), powers.collect::<Vec<_>>().join("; ")));
     }
     parts.push((tr!("Disadvantage"), lines(&mentor.disadvantage)));
@@ -617,18 +629,24 @@ pub fn mentor_overview(rules: &Rules, id: &str) -> Vec<String> {
 /// A free adept power and "free, level 2".
 pub fn free_power(rules: &Rules, free: &FreePower) -> (String, String) {
     let entry = free.entry;
-    let names = free.powers.iter();
-    let names: Vec<_> = names
-        .map(|id| display_name(rules, "adept-powers", id))
-        .collect();
     let attribute = entry.attribute.map(|a| attribute_name(a).to_owned());
     let choice = attribute.unwrap_or_else(|| skills_text(rules, &entry.skills));
+    let names = free.powers.iter().map(|id| {
+        let name = display_name(rules, "adept-powers", id);
+        let mut powers = rules.adept_powers.iter();
+        let chooses = powers.any(|p| p.id == **id && p.choice.is_some());
+        match chooses {
+            true => with_choice(name, &choice),
+            false => name,
+        }
+    });
+    let names: Vec<_> = names.collect();
     let amount = match (entry.points, entry.level) {
         (Some(points), _) => tr!("free for {points} PP", points = decimal(points)),
         (None, Some(level)) => tr!("free, level {level}", level),
         (None, None) => tr!("free").into(),
     };
-    (with_choice(names.join(tr!(" or ")), &choice), amount)
+    (names.join(tr!(" or ")), amount)
 }
 
 /// "Charisma + Willpower (3) test"
@@ -900,11 +918,40 @@ mod tests {
             character.mentor_texts(&rules, &pick)
         };
         let test = "Disadvantage, Charisma + Willpower (3) test: Not exploiting someone's \
-            misfortune or pulling a clever trick or prank";
+            misfortune or pulling a clever trick or prank; on a failure go through with it, \
+            even at your friends' cost";
         let magician = "As magician: Manipulation spells +2 dice";
         assert_eq!(told("magician"), ["Advantage: Con +2 dice", magician, test]);
         let adept = "As adept: Traceless Walk or Voice Control (free)";
         assert_eq!(told("adept"), ["Advantage: Con +2 dice", adept, test]);
+    }
+
+    #[test]
+    fn a_mentor_tells_what_is_to_choose() {
+        let (rules, _) = rules_and_human();
+        let told = |id: &str| mentor_overview(&rules, id);
+        let social = "Advantage: The chosen skill (Social skills) +2 dice";
+        assert_eq!(told("mentor/dragonslayer")[0], social);
+        assert_eq!(told("mentor/dog")[2], "As adept: 2 × Improved Sense (free)");
+        let marmot = "As adept: Attribute Boost (Reaction) or Motion Sense (free for 0.5 PP)";
+        assert_eq!(told("mentor/marmot")[2], marmot);
+    }
+
+    #[test]
+    fn every_mentor_tells_its_disadvantage() {
+        let (rules, _) = rules_and_human();
+        for mentor in &rules.mentor_spirits {
+            let texts = mentor_overview(&rules, &mentor.id);
+            let noted = !notes(&rules, "mentor-spirits", &mentor.id).is_empty();
+            let told = texts.iter().any(|t| t.starts_with("Disadvantage"));
+            assert!(told || noted, "{}", mentor.id);
+            for id in mentor.test.iter().flat_map(|t| &t.when) {
+                let name = display_name(&rules, "conditions", id);
+                // Those of the berserk and signal tests count by hits.
+                let fails = ["on a failure", "per hit"];
+                assert!(fails.iter().any(|f| name.contains(f)), "{id}: {name}");
+            }
+        }
     }
 
     #[test]
