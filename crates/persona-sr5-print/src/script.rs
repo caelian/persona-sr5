@@ -692,6 +692,14 @@ mod tests {
             let look = one.get(b"DA").and_then(|look| look.as_str()).unwrap();
             assert_eq!(look, b"/ZaDb 0 Tf 1.000 0.000 0.000 rg");
         }
+        // Only the drawing on a ticked box needs the fonts and all else of the page.
+        let forms = pdf.objects.values().filter_map(|o| o.as_stream().ok());
+        let forms = forms.filter(|s| {
+            s.dict
+                .get(b"Resources")
+                .is_ok_and(|r| r.as_reference().is_ok())
+        });
+        assert_eq!(forms.count(), 1);
         assert_eq!(named(b"Title", "Übersicht"), 1);
         // The picture, what shows of it, and the photo.
         let streams = pdf.objects.values().filter_map(|o| o.as_stream().ok());
