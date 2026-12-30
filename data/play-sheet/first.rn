@@ -4,6 +4,7 @@
 
 use crate::look::FRAME;
 use crate::pen::{barcode, centered, display, fitted, leaning, letters, line, mix, note, noted, rect, right, shadow, slivers, tracked};
+use crate::stats::{FOOT, HALF};
 use crate::tables::panel_ground;
 use crate::{art, attributes, page, words};
 
@@ -41,9 +42,13 @@ pub fn draw(c, sheet) {
     // The artwork gives way to text without an edge, down to a trace. What is on a plate lies on
     // top of it, and so do the boxes of the monitors.
     let far = 100.0;
+    let middle = place.width / 2.0;
     art::across(c, sheet, ground, [
         art::veil(-far, -far, end + 2.0, header, 6.0, 48.0),
         art::veil(-far, below, place.width + far, end_of_panel + 4.0, 0.0, 44.0),
+        // Around the attributes and the mark above them, wherever the picture has something behind them.
+        art::veil(middle - HALF, top - 14.0, middle + HALF, top + FOOT, 70.0, 40.0),
+        art::veil(middle - 30.0, top - 70.0, middle + 30.0, top - 14.0, 6.0, 40.0),
     ], sheet.themes.art.1);
     page::close(c, sheet);
     while !rest.is_empty() {
