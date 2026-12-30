@@ -682,6 +682,7 @@ fn skills_and_gear() {
         { "edit": "buy-gear", "into": [0],
           "pick": { "id": "identity/fake-license", "rating": 2, "detail": { "custom": "Pistol" } } },
         { "edit": "set-gear-rating", "place": [0], "rating": 3 },
+        { "edit": "burn-sin", "place": [0], "on": true },
         { "edit": "buy-gear", "pick": { "id": "cyber/obvious-full-arm", "side": "left" } },
         { "edit": "buy-gear", "into": [1], "pick": { "id": "cyber/limb-agility", "rating": 2 } },
         { "edit": "customize-limb", "place": [1], "agility": 5, "side": "right" },
@@ -698,6 +699,11 @@ fn skills_and_gear() {
     assert_eq!((c.skills[0].rating, c.skills[0].points), (4, 3));
     // The Force follows from the power.
     assert_eq!(c.gear[4].rating, Some(3));
+    assert!(c.gear[0].burned);
+    refused(
+        &server,
+        json!([{ "edit": "burn-sin", "place": [1], "on": true }]),
+    );
     let knowledge: Vec<_> = c
         .knowledge
         .iter()
@@ -1027,17 +1033,22 @@ fn edits_of_the_basics() {
     let server = started();
     let edits = json!([
         { "edit": "set-name", "name": "Ann" },
+        { "edit": "set-look", "look": "hair", "text": "green" },
+        { "edit": "set-look", "look": "eyes", "text": "brown" },
+        { "edit": "set-look", "look": "eyes", "text": "" },
+        { "edit": "set-description", "text": "Loud." },
+        { "edit": "set-background", "text": "Born.\nRaised." },
         { "edit": "set-level", "level": "street" },
         { "edit": "allow-book", "id": "book/rf", "on": true },
         { "edit": "set-rule-option", "id": "option/uncouth-points", "choice": "karma-only" },
         { "edit": "set-gear-karma", "karma": 2 },
         { "edit": "add-contact", "name": "Fixer", "connection": 3, "loyalty": 2 },
-        { "edit": "add-contact", "name": "Bartender", "connection": 1, "loyalty": 1 },
+        { "edit": "add-contact", "name": "Bartender", "connection": 1, "loyalty": 1, "notes": "Hums" },
         { "edit": "add-contact", "role": "contact-role/fixer", "connection": 1, "loyalty": 1 },
         { "edit": "add-contact", "role": { "custom": "Priest" }, "name": "Al",
           "connection": 1, "loyalty": 1 },
         { "edit": "set-contact", "contact": 1, "loyalty": 4 },
-        { "edit": "set-contact", "contact": 2, "name": "Quill" },
+        { "edit": "set-contact", "contact": 2, "name": "Quill", "notes": "Owes me" },
         { "edit": "set-contact", "contact": 3, "role": { "custom": "" } },
         { "edit": "remove-contact", "contact": 0 },
         { "edit": "set-skill", "id": "skill/pistols", "rating": 2,
@@ -1046,12 +1057,18 @@ fn edits_of_the_basics() {
     edit(&server, edits, false).unwrap();
     let c = only(&server.desk());
     assert_eq!((c.name.as_str(), c.gear_karma), ("Ann", 2));
+    assert_eq!(json!(c.looks), json!({ "hair": "green" }));
+    assert_eq!(
+        (&*c.description, &*c.background),
+        ("Loud.", "Born.\nRaised.")
+    );
     assert_eq!(c.creation.level(), Some(Level::Street));
     assert!(c.rules.allows("book/rf"));
     assert_eq!(c.rules.choices["option/uncouth-points"], "karma-only");
     let contacts = json!([
-        { "name": "Bartender", "connection": 1, "loyalty": 4 },
-        { "role": "contact-role/fixer", "name": "Quill", "connection": 1, "loyalty": 1 },
+        { "name": "Bartender", "connection": 1, "loyalty": 4, "notes": "Hums" },
+        { "role": "contact-role/fixer", "name": "Quill", "connection": 1, "loyalty": 1,
+          "notes": "Owes me" },
         { "name": "Al", "connection": 1, "loyalty": 1 },
     ]);
     assert_eq!(json!(c.contacts), contacts);

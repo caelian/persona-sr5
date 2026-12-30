@@ -171,19 +171,34 @@ impl Persona {
     }
 
     fn typing_name(&self, window: &Window, cx: &App) -> bool {
-        std::iter::once(&self.name)
-            .chain(&self.contact_names)
-            .any(|input| input.focus_handle(cx).is_focused(window))
+        let lines = [&self.contact_names, &self.looks].into_iter().flatten();
+        let lines = std::iter::once(&self.name).chain(lines);
+        let notes = self
+            .contact_notes
+            .iter()
+            .map(|input| input.focus_handle(cx));
+        let texts = self.texts.iter().map(|input| input.focus_handle(cx));
+        let mut inputs = lines
+            .map(|input| input.focus_handle(cx))
+            .chain(notes)
+            .chain(texts);
+        inputs.any(|input| input.is_focused(window))
     }
 
-    /// Makes the name inputs show the character's names.
+    /// Makes the name and text inputs show what the character has.
     pub(super) fn show_names(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let Some(c) = &self.character else {
             return;
         };
         show_text(&self.name, &c.name, window, cx);
-        let contacts = c.contacts.iter().map(|k| k.name.as_str());
-        self.contact_names = row_inputs(&self.contact_names, contacts, CONTACT_NAME, window, cx);
+        let names = c.contacts.iter().map(|k| k.name.as_str());
+        self.contact_names = row_inputs(&self.contact_names, names, CONTACT_NAME, window, cx);
+        let notes = c.contacts.iter().map(|k| k.notes.as_str());
+        self.contact_notes = row_inputs(&self.contact_notes, notes, CONTACT_NOTES, window, cx);
+        let looks = Appearance::ALL.map(|look| c.looks.get(&look).map_or("", String::as_str));
+        self.looks = row_inputs(&self.looks, looks.into_iter(), LOOKS, window, cx);
+        let texts = [&*c.description, &*c.background];
+        self.texts = row_inputs(&self.texts, texts.into_iter(), TEXTS, window, cx);
     }
 }
 
@@ -223,13 +238,13 @@ pub(super) fn before_name_input<A>(
 }
 
 /// One input per name, the `present` ones first.
-fn row_inputs<'a>(
-    present: &[Entity<InputState>],
+fn row_inputs<'a, T: TextInput>(
+    present: &[Entity<T>],
     names: impl Iterator<Item = &'a str>,
-    list: RowList,
+    list: RowList<T>,
     window: &mut Window,
     cx: &mut Context<Persona>,
-) -> Vec<Entity<InputState>> {
+) -> Vec<Entity<T>> {
     let mut present = present.iter();
     names
         .map(|name| {
@@ -244,10 +259,10 @@ fn row_inputs<'a>(
 }
 
 /// Leaves an input that shows it already alone: setting the text moves the cursor.
-fn show_text(input: &Entity<InputState>, text: &str, window: &mut Window, cx: &mut App) {
+fn show_text<T: TextInput>(input: &Entity<T>, text: &str, window: &mut Window, cx: &mut App) {
     input.update(cx, |input, cx| {
-        if input.value() != text {
-            input.set_value(text.to_string(), window, cx);
+        if input.text() != text {
+            input.set_text(text, window, cx);
         }
     });
 }

@@ -124,6 +124,9 @@ fn list_members(rules: &Rules, characters: &mut [Character; 2]) {
     }
 }
 
+/// Texts of any length, too long to quote.
+const TEXTS: [&str; 3] = ["description", "background", "notes"];
+
 /// Where in the document something is.
 #[derive(Clone, Default)]
 struct At<'a> {
@@ -193,6 +196,9 @@ impl Wording<'_> {
             let [b, a] = [before, after].map(|v| v.and_then(Value::as_array));
             let [b, a] = [b, a].map(|list| list.map_or(&[][..], Vec::as_slice));
             self.lists(at, key, b, a);
+        } else if TEXTS.contains(&key) {
+            let title = capitalized(&term(key));
+            self.tell(at.prefix.clone() + &tr!("{title}: changed", title));
         } else if let Some(some) = some {
             let title = capitalized(&self.title(at, key));
             let absent = absent(at, key, some);
@@ -345,6 +351,8 @@ impl Wording<'_> {
             other => return other.to_string(),
         };
         let category = match (at.table, key, at.entry) {
+            _ if TEXTS.contains(&key) => return tr!("yes").into(),
+            ("looks", ..) => return format!("\"{text}\""),
             ("parts", _, Some((_, entry))) => {
                 return choice_name(self.rules, "qualities", id(entry), text);
             }
@@ -728,6 +736,7 @@ mod tests {
             connection: 1,
             loyalty: 2,
             role: None,
+            notes: String::new(),
         };
         assert_eq!(
             told(&mut c, &|c| c.contacts = vec![contact("Bo"), contact("Al")]),
@@ -743,6 +752,19 @@ mod tests {
         assert_eq!(
             told(&mut c, &|c| c.contacts.reverse()),
             ["Contact: new order"]
+        );
+        let notes = |c: &mut Character| c.contacts[0].notes = "Long".into();
+        assert_eq!(told(&mut c, &notes), ["\"Al\": Notes: changed"]);
+        assert_eq!(
+            told(&mut c, &|c| c.contacts[0].notes.clear()),
+            ["\"Al\": Notes: changed"]
+        );
+        assert_eq!(
+            told(&mut c, &|c| {
+                set_look(c, Appearance::Hair, "green".into());
+                c.background = "Long".into();
+            }),
+            ["Background: changed", "Looks: Hair none → \"green\""]
         );
         let role = |role: Picked| move |c: &mut Character| c.contacts[0].role = Some(role.clone());
         assert_eq!(
@@ -870,6 +892,7 @@ mod tests {
                 connection: 1,
                 loyalty: 2,
                 role: None,
+                notes: String::new(),
             })
         };
         assert_eq!(

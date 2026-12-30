@@ -325,6 +325,7 @@ mod tests {
             connection: 3,
             loyalty: 2,
             role: None,
+            notes: String::new(),
         }
     }
 
@@ -390,6 +391,7 @@ mod tests {
             "id = \"drug/jazz\"",
             "id = \"medical/stim-patch\"\nrating = 2",
             "id = \"tool/crowbar\"",
+            "id = \"identity/fake-sin\"\nburned = true\ndetail = { custom = \"Joan\" }",
             "id = \"identity/fake-sin\"\nrating = 4\ndetail = { custom = \"Jane\" }\nwith = [{ id = \"identity/fake-license\", rating = 3, detail = \"firearms\" }]",
         ] {
             character.gear.push(toml::from_str(device).unwrap());
@@ -414,11 +416,19 @@ mod tests {
         };
         let fixer = Contact {
             role: Some(Picked::listed("contact-role/fixer")),
+            notes: "Owes me one.\nNever before noon.".into(),
             ..contact("Old Quill")
         };
         character.contacts = vec![fixer, unknown];
         let low = "id = \"lifestyle/low\"\nname = \"Attic\"";
         character.lifestyles = vec![toml::from_str(low).unwrap()];
+        character.looks = Appearance::ALL
+            .map(|look| (look, "neither here nor there".into()))
+            .into();
+        character.description = "Never seen without the hat.".into();
+        // More than a page of it.
+        character.background = "Went from one job to the next. ".repeat(40) + "\n";
+        character.background = character.background.repeat(12);
         // By itself, as the sheet has a dracoform only for a character without errors.
         let mut drake = persona_sr5_core::edit::new_character(&rules, None).unwrap();
         drake.attributes.insert(Attribute::Magic, 1);

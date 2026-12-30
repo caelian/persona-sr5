@@ -71,6 +71,10 @@ pub(super) struct Sheet {
     /// All that was earned, once in play.
     career_karma: Option<i64>,
     contacts: Vec<Contact>,
+    looks: Vec<Line>,
+    /// Their paragraphs.
+    description: Vec<String>,
+    background: Vec<String>,
     reputation: Reputation,
     /// The real SINs, then the fake ones with their licenses.
     identities: Vec<Identity>,
@@ -415,6 +419,7 @@ struct Contact {
     role: Option<String>,
     connection: u8,
     loyalty: u8,
+    notes: Vec<String>,
 }
 
 pub(super) fn line(label: impl Into<String>, value: impl ToString) -> Line {
@@ -718,6 +723,7 @@ impl Sheet {
                 role,
                 connection: contact.connection,
                 loyalty: contact.loyalty,
+                notes: profile::paragraphs(&contact.notes),
             }
         });
         let groups = character.magical_groups().iter().map(|group| Listed {
@@ -777,6 +783,9 @@ impl Sheet {
             contacts: by_name(contacts, |contact| &contact.name),
             reputation: Reputation::of(rules, character),
             identities: profile::identities(rules, character),
+            looks: profile::looks(character),
+            description: profile::paragraphs(&character.description),
+            background: profile::paragraphs(&character.background),
             homes: profile::homes(rules, character),
             expenses: profile::expenses(rules, character),
             rules: RuleCards::of(rules, character),

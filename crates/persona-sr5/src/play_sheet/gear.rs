@@ -1,7 +1,6 @@
 //! What vehicles, foci, drugs and other things take at the table.
 
 use super::drugs::{drug_texts, habit_with};
-use super::profile::FAKE_SIN;
 use super::sheet::{
     Dice, Group, Item, dice, dice_beside, group, is_armor, item, item_label, known_gear, times_text,
 };
@@ -259,7 +258,7 @@ pub(super) fn supplies(rules: &Rules, character: &Character) -> Vec<Owned> {
 /// The same thing twice is one entry.
 pub(super) fn equipment(rules: &Rules, character: &Character) -> Vec<Group<Owned>> {
     let kept = others(rules, character);
-    let kept = kept.filter(|(_, g)| !g.used_up && g.drug.is_none() && g.id != FAKE_SIN);
+    let kept = kept.filter(|(p, g)| !g.used_up && g.drug.is_none() && !p.is_fake_sin());
     let mut kept: Vec<_> = kept.collect();
     kept.sort_by_key(|(_, gear)| gear.category as usize);
     let mut groups: Vec<(&str, Vec<Owned>)> = Vec::new();

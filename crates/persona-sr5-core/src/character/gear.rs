@@ -11,12 +11,19 @@ pub struct Availability {
     pub legality: Option<Legality>,
 }
 
+const FAKE_SIN: &str = "identity/fake-sin";
+
 /// An item and what it is part of.
 pub(super) type Hosted<'a> = (&'a GearPick, Option<&'a GearPick>);
 
 impl GearPick {
     pub fn gear<'a>(&self, rules: &'a Rules) -> Option<&'a Gear> {
         rules.gear.iter().find(|g| g.id == self.id)
+    }
+
+    /// Whether it can be found out and burned.
+    pub fn is_fake_sin(&self) -> bool {
+        self.id == FAKE_SIN
     }
 
     /// The skill it is for.
@@ -394,6 +401,9 @@ impl GearPick {
         }
         if self.stowed && !gear.has_switch() {
             problems.push(tr!("is not worn").to_owned());
+        }
+        if self.burned && !self.is_fake_sin() {
+            problems.push(tr!("is no fake SIN that can be burned").to_owned());
         }
         if let Some(phase) = self.taken {
             match &gear.drug {

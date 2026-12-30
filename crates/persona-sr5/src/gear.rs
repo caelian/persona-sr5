@@ -889,6 +889,16 @@ fn row(
             let about = stopped.map_or(about, |why| capitalized(&why));
             choices = choices.child(with_tooltip(format!("{id}-slaved-about"), about, on));
         }
+        if pick.is_fake_sin() || pick.burned {
+            let place = at();
+            let on = checkbox(format!("{id}-burned"), pick.burned, cx, move |_, c, on| {
+                edit_at(c, &place, |p| p.burned = on);
+            });
+            let about =
+                tr!("Found out in a check: every further use fails, at least in that country");
+            let on = on.label(tr!("Burned"));
+            choices = choices.child(with_tooltip(format!("{id}-burned-about"), about, on));
+        }
         // Shown while bonded too, so that a problem can be cleared.
         if gear.is_focus() && (pick.bonded || character.foci(rules).magic > 0) {
             let place = at();

@@ -46,6 +46,15 @@ pub fn set_or_remove<K: Ord>(map: &mut BTreeMap<K, u8>, key: K, value: u8) {
     }
 }
 
+/// An empty text leaves nothing to say about it.
+pub fn set_look(c: &mut Character, look: Appearance, text: String) {
+    if text.is_empty() {
+        c.looks.remove(&look);
+    } else {
+        c.looks.insert(look, text);
+    }
+}
+
 /// Picks a rule option's choice, or none of its own.
 pub fn set_choice(choices: &mut BTreeMap<String, String>, option: &str, choice: Option<String>) {
     match choice {

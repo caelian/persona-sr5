@@ -6,10 +6,10 @@ mod lifestyles;
 mod magic;
 
 use persona_sr5_core::character::{
-    Career, Character, ComplexFormPick, Contact, Creation, CreationMethod, DrugPhase, Entry,
-    Formula, GearPick, Grip, InPlay, Initiation, KnowledgeKind, Level, Loaded, MENTOR_SPIRIT,
-    MagicalGroup, MentorSide, Picked, PowerPick, Priority, QualityPick, RitualPick, Side,
-    SkillPick, SpritePick, Stricture, WeaponModification, is_way, unknown_detail,
+    Appearance, Career, Character, ComplexFormPick, Contact, Creation, CreationMethod, DrugPhase,
+    Entry, Formula, GearPick, Grip, InPlay, Initiation, KnowledgeKind, Level, Loaded,
+    MENTOR_SPIRIT, MagicalGroup, MentorSide, Picked, PowerPick, Priority, QualityPick, RitualPick,
+    Side, SkillPick, SpritePick, Stricture, WeaponModification, is_way, unknown_detail,
 };
 use persona_sr5_core::edit::{self, gear, qualities};
 use persona_sr5_core::names::{choice_name, listed_specialization};
@@ -34,6 +34,20 @@ use serde::Deserialize;
 pub enum Edit {
     SetName {
         name: String,
+    },
+    /// What others see, one trait at a time and in any words; empty for nothing.
+    SetLook {
+        look: Appearance,
+        text: String,
+    },
+    /// Replaces the text on what the character is like, of any length; a line break begins a new
+    /// paragraph.
+    SetDescription {
+        text: String,
+    },
+    /// Replaces the text on the character's life so far, like `set-description`.
+    SetBackground {
+        text: String,
     },
     /// Ends creation, once the player says so and the `problems` have no errors. Tell the player
     /// about the warnings before: what is unspent can be lost. Its limits no longer apply, points and priorities
@@ -309,6 +323,9 @@ pub enum Edit {
         name: String,
         connection: u8,
         loyalty: u8,
+        /// Whatever the player wants to remember about them.
+        #[serde(default)]
+        notes: String,
         /// In play only. Ask the player: `given` for one met there, else it costs Connection
         /// + Loyalty in Karma.
         in_play: Option<InPlay>,
@@ -322,6 +339,8 @@ pub enum Edit {
         name: Option<String>,
         connection: Option<u8>,
         loyalty: Option<u8>,
+        /// Replaces those there are; empty for none.
+        notes: Option<String>,
     },
     RemoveContact {
         /// Its place in `contact`.
@@ -500,6 +519,12 @@ pub enum Edit {
     /// Puts it on or takes it off, or switches an implant and what doesn't work beside it;
     /// starts or stops a skillsoft, an autosoft or a program in what runs it.
     SwitchGear {
+        place: gear::Place,
+        on: bool,
+    },
+    /// Marks a fake SIN as burned, once a check in play has found it out: every further use fails,
+    /// at least in that country. Or takes that back.
+    BurnSin {
         place: gear::Place,
         on: bool,
     },
@@ -814,6 +839,9 @@ fn make(
     }
     match edit {
         Edit::SetName { name } => c.name.clone_from(name),
+        Edit::SetLook { look, text } => edit::set_look(c, *look, text.clone()),
+        Edit::SetDescription { text } => c.description.clone_from(text),
+        Edit::SetBackground { text } => c.background.clone_from(text),
         Edit::StartCareer {} => {
             if c.career.is_some() {
                 return Err("the career has started already".into());
@@ -1061,6 +1089,7 @@ fn make(
             name,
             connection,
             loyalty,
+            notes,
             ..
         } => {
             let new = Contact {
@@ -1068,6 +1097,7 @@ fn make(
                 name: name.clone(),
                 connection: *connection,
                 loyalty: *loyalty,
+                notes: notes.clone(),
             };
             check_contact(rules, c, &new)?;
             c.contacts.push(new);
@@ -1078,6 +1108,7 @@ fn make(
             name,
             connection,
             loyalty,
+            notes,
         } => {
             let old = at(&c.contacts, *place, "contact")?;
             let new = Contact {
@@ -1088,6 +1119,7 @@ fn make(
                 name: name.as_ref().unwrap_or(&old.name).clone(),
                 connection: connection.unwrap_or(old.connection),
                 loyalty: loyalty.unwrap_or(old.loyalty),
+                notes: notes.as_ref().unwrap_or(&old.notes).clone(),
             };
             check_contact(rules, c, &new)?;
             c.contacts[*place] = new;
@@ -1315,6 +1347,12 @@ fn make(
                 return Err(format!("gear `{}`: {why}", pick.id));
             }
             gear::switch(rules, c, place, *on);
+        }
+        Edit::BurnSin { place, on } => {
+            if !gear_at(c, place)?.is_fake_sin() {
+                return Err("the item is no fake SIN".into());
+            }
+            gear::edit_at(c, place, |p| p.burned = *on);
         }
         Edit::TakeDrug { place, taken } => {
             if gear_at(c, place)?.drug(rules).is_none() {
