@@ -32,6 +32,7 @@ pub fn new_pick(gear: &Gear) -> GearPick {
         grade: Grade::Standard,
         stowed: false,
         burned: false,
+        dead: false,
         taken: None,
         offline: false,
         slaved: false,

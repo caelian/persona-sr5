@@ -7,12 +7,13 @@ use std::rc::Rc;
 use std::sync::Arc;
 
 use gpui::{
-    Action, Anchor, AnyElement, App, AppContext, AsyncWindowContext, Bounds, Context, Div, Entity,
-    EntityId, EventEmitter, FocusHandle, Focusable, Hsla, Image, ImageFormat, InteractiveElement,
-    IntoElement, KeyBinding, Menu, MenuItem, ObjectFit, ParentElement, PathPromptOptions, Pixels,
-    QuitMode, Render, ScrollHandle, SharedString, Stateful, StatefulInteractiveElement,
-    StyleRefinement, Styled, StyledImage, Task, TaskExt, WeakEntity, Window, WindowBounds,
-    WindowOptions, actions, div, img, prelude::FluentBuilder, px, relative, size,
+    Action, Anchor, AnyElement, App, AppContext, AsyncWindowContext, Bounds, Context, Div,
+    ElementId, Entity, EntityId, EventEmitter, FocusHandle, Focusable, Hsla, Image, ImageFormat,
+    InteractiveElement, IntoElement, KeyBinding, Menu, MenuItem, ObjectFit, ParentElement,
+    PathPromptOptions, Pixels, QuitMode, Render, ScrollHandle, SharedString, Stateful,
+    StatefulInteractiveElement, StyleRefinement, Styled, StyledImage, Task, TaskExt, WeakEntity,
+    Window, WindowBounds, WindowOptions, actions, div, img, prelude::FluentBuilder, px, relative,
+    size,
 };
 use gpui_component::{
     ActiveTheme, Disableable, GlobalState, Icon, IconName, IndexPath, Root, Selectable, Sizable,
@@ -77,6 +78,7 @@ mod losses;
 mod magic;
 mod magic_choices;
 mod matrix;
+mod months;
 mod overview;
 mod panel;
 mod picker;
@@ -111,6 +113,7 @@ use losses::*;
 use magic::*;
 use magic_choices::*;
 use matrix::*;
+use months::*;
 use overview::*;
 use panel::*;
 use picker::*;

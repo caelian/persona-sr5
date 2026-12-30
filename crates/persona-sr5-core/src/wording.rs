@@ -166,6 +166,13 @@ impl Wording<'_> {
                 after = after.starting_nuyen(self.rules)
             ));
         }
+        if before.debt != after.debt {
+            self.tell(tr!(
+                "Debt for rent {before} → {after}",
+                before = before.debt,
+                after = after.debt
+            ));
+        }
         let mut added: Vec<_> = after.log.iter().collect();
         for old in &before.log {
             match added.iter().position(|new| *new == old) {

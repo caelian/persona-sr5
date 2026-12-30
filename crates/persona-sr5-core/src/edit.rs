@@ -5,6 +5,9 @@
 use std::collections::BTreeMap;
 use std::ops::RangeInclusive;
 
+use schemars::JsonSchema;
+use serde::Deserialize;
+
 use crate::character::*;
 use crate::names::*;
 use crate::rules::*;
@@ -19,6 +22,7 @@ mod knowledge;
 mod lifestyles;
 mod losses;
 mod magic;
+mod months;
 pub mod qualities;
 mod skills;
 
@@ -30,6 +34,7 @@ pub use knowledge::*;
 pub use lifestyles::*;
 pub use losses::*;
 pub use magic::*;
+pub use months::*;
 pub use skills::*;
 
 /// Whether a catalogue entry comes from Core or one of the character's allowed books.

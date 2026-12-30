@@ -8,7 +8,7 @@ use gpui_component::spinner::Spinner;
 use persona_sr5_core::language::translated;
 use persona_sr5_core::rules::CardSection;
 use serde::{Deserialize, Serialize};
-use std::cell::Cell;
+use std::cell::RefCell;
 
 mod archetype;
 #[cfg(test)]
@@ -123,31 +123,17 @@ fn has_called_shots(rules: &Rules, character: &Character) -> bool {
     })
 }
 
-/// For a control of the dialog: changes what is chosen there.
-fn choosing<T, F: Fn(&mut PrintChoice, &T) + 'static>(
-    chosen: &Rc<Cell<PrintChoice>>,
-    change: F,
-) -> impl Fn(&T, &mut Window, &mut App) + use<T, F> {
-    let chosen = chosen.clone();
-    move |to, window, _| {
-        let mut choice = chosen.get();
-        change(&mut choice, to);
-        chosen.set(choice);
-        window.refresh();
-    }
-}
-
 fn archetype_menu(
-    chosen: &Rc<Cell<PrintChoice>>,
+    chosen: &Rc<RefCell<PrintChoice>>,
     entity: &Entity<Persona>,
     cx: &mut App,
 ) -> AnyElement {
     let names = archetype::names();
-    let current = chosen.get().archetype;
+    let current = chosen.borrow().archetype;
     let label = names.iter().find(|(id, _)| *id == current);
     let label = label.map_or(current, |(_, name)| name).to_owned();
     let items = names.into_iter().map(|(id, name)| {
-        let choose = choosing(chosen, move |c, _: &()| c.archetype = id);
+        let choose = choosing(chosen, move |c: &mut PrintChoice, _: &()| c.archetype = id);
         let action: MenuAction = Rc::new(move |_, window, cx| choose(&(), window, cx));
         (name.to_owned(), action)
     });
@@ -166,7 +152,7 @@ impl Persona {
             return;
         };
         let settings = cx.global::<Settings>();
-        let chosen = Rc::new(Cell::new(PrintChoice {
+        let chosen = Rc::new(RefCell::new(PrintChoice {
             language: Language::in_use(),
             paper: settings.paper,
             look: settings.look,
@@ -177,24 +163,26 @@ impl Persona {
         let has_called_shots = has_called_shots(rules, character);
         let entity = cx.entity();
         window.open_dialog(cx, move |dialog, _, cx| {
-            let choice = chosen.get();
+            let choice = *chosen.borrow();
             let languages = radio_row(
                 "print-language",
                 Language::ALL.map(|l| (l, l.name().into())).into(),
                 choice.language,
-                choosing(&chosen, |c, language| c.language = *language),
+                choosing(&chosen, |c: &mut PrintChoice, language| {
+                    c.language = *language
+                }),
             );
             let papers = radio_row(
                 "print-paper",
                 Paper::choices(),
                 choice.paper,
-                choosing(&chosen, |c, paper| c.paper = *paper),
+                choosing(&chosen, |c: &mut PrintChoice, paper| c.paper = *paper),
             );
             let looks = radio_row(
                 "print-look",
                 Look::choices(),
                 choice.look,
-                choosing(&chosen, |c, look| c.look = *look),
+                choosing(&chosen, |c: &mut PrintChoice, look| c.look = *look),
             );
             let archetypes = archetype_menu(&chosen, &entity, cx);
             let extras = div()
@@ -204,7 +192,9 @@ impl Persona {
                     Checkbox::new("print-how-to-roll")
                         .label(tr!("How to roll"))
                         .checked(choice.how_to_roll)
-                        .on_click(choosing(&chosen, |c, on| c.how_to_roll = *on)),
+                        .on_click(choosing(&chosen, |c: &mut PrintChoice, on| {
+                            c.how_to_roll = *on
+                        })),
                 )
                 .child(
                     Checkbox::new("print-called-shots")
@@ -215,7 +205,9 @@ impl Persona {
                         })
                         .checked(choice.called_shots)
                         .disabled(!has_called_shots)
-                        .on_click(choosing(&chosen, |c, on| c.called_shots = *on)),
+                        .on_click(choosing(&chosen, |c: &mut PrintChoice, on| {
+                            c.called_shots = *on
+                        })),
                 );
             let choices = div()
                 .v_flex()
@@ -627,11 +619,7 @@ mod tests {
     fn career_karma_is_there_once_in_play() {
         let (rules, mut character) = rules_and_human();
         assert!(told(&rules, &character).get("career_karma").is_none());
-        character.career = Some(persona_sr5_core::character::Career {
-            created: Box::new(character.clone()),
-            starting_roll: 0,
-            log: Vec::new(),
-        });
+        character.career = Some(persona_sr5_core::character::Career::new(character.clone()));
         let run = persona_sr5_core::character::Entry {
             karma: 4321,
             ..Default::default()

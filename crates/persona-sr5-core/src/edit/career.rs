@@ -8,18 +8,14 @@ pub fn start_career(rules: &Rules, c: &mut Character) -> Result<(), Vec<Problem>
         return Err(errors);
     }
     if c.career.is_none() {
-        c.career = Some(Career {
-            // Looks, texts and the portrait belong to the character of today alone.
-            created: Box::new(Character {
-                looks: BTreeMap::new(),
-                description: String::new(),
-                background: String::new(),
-                portrait: None,
-                ..c.clone()
-            }),
-            starting_roll: 0,
-            log: Vec::new(),
-        });
+        // Looks, texts and the portrait belong to the character of today alone.
+        c.career = Some(Career::new(Character {
+            looks: BTreeMap::new(),
+            description: String::new(),
+            background: String::new(),
+            portrait: None,
+            ..c.clone()
+        }));
     }
     Ok(())
 }

@@ -1,10 +1,11 @@
 //! Display names, in the language in use, of the rules data and of what a character picked from it.
 
 use crate::character::{
-    Advance, Base, BasePart, Bonus, BonusKind, Character, ComplexFormPick, Contact, CreationMethod,
-    EntertainmentPick, Entry, Essence, Formula, GearPick, Initiative, KnowledgeKind, Level,
-    LifestylePick, LimbTest, MentorSide, Picked, PowerPick, QualityPick, RitualPick, Scope, Side,
-    Source, Specialized, Stricture, Striking, TestLimbs, changed_part, ritual_spirit,
+    Advance, Base, BasePart, Bill, Bonus, BonusKind, Character, ComplexFormPick, Contact,
+    CreationMethod, EntertainmentPick, Entry, Essence, Formula, GearPick, Initiative,
+    KnowledgeKind, Level, LifestylePick, LimbTest, MentorSide, Picked, PowerPick, QualityPick,
+    RitualPick, Scope, Side, Source, Specialized, Stricture, Striking, TestLimbs, changed_part,
+    ritual_spirit,
 };
 use crate::language::filled;
 use crate::rules::{
@@ -207,6 +208,9 @@ pub fn gear_label(rules: &Rules, pick: &GearPick) -> String {
     if let Some(side) = pick.side {
         label += &format!(" ({})", side.name());
     }
+    if pick.dead {
+        label += &format!(" ({})", tr!("starved"));
+    }
     label
 }
 
@@ -245,6 +249,19 @@ pub fn ammo_label(rules: &Rules, ammo: &GearPick) -> String {
 /// The lifestyle with the name of the home.
 pub fn lifestyle_label(rules: &Rules, pick: &LifestylePick) -> String {
     with_choice(display_name(rules, "lifestyles", &pick.id), &pick.name)
+}
+
+/// "Rent of Low (Attic)" or "Dues of Illuminates".
+fn bill_label(rules: &Rules, bill: &Bill) -> String {
+    match bill {
+        Bill::Rent { id, name } => {
+            let home = with_choice(display_name(rules, "lifestyles", id), name);
+            tr!("Rent of {home}", home)
+        }
+        Bill::Food => tr!("Food of symbiotes").into(),
+        Bill::Dues { group } => tr!("Dues of {group}", group),
+        Bill::Debt => tr!("Rent owed").into(),
+    }
 }
 
 /// The entertainment with which one it is.
@@ -401,6 +418,13 @@ pub fn entry_label(rules: &Rules, entry: &Entry) -> String {
         }
         Advance::Lifestyle { before, after } => {
             lifestyle_change(rules, before.as_deref(), after.as_deref(), entry.nuyen)
+        }
+        Advance::Bill { bill, paid } => {
+            let what = bill_label(rules, bill);
+            match paid {
+                true => what,
+                false => tr!("{what}, not paid", what),
+            }
         }
         Advance::Focus {
             id,

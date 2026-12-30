@@ -186,7 +186,7 @@ fn look_setting(cx: &mut Context<Persona>) -> Div {
 
 /// The choices by name with the current one marked.
 pub(super) fn radio_row<T: Copy + PartialEq + 'static>(
-    id: &'static str,
+    id: impl Into<ElementId>,
     choices: Vec<(T, SharedString)>,
     current: T,
     choose: impl Fn(&T, &mut Window, &mut App) + 'static,

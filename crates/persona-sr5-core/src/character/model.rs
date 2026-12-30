@@ -562,6 +562,12 @@ pub struct LifestylePick {
     /// Not used for a permanent one.
     #[serde(default = "one", skip_serializing_if = "is_one")]
     pub months: u8,
+    /// Months in a row whose rent was not paid.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub missed: u8,
+    /// Nuyen of rent still to be paid for earlier months.
+    #[serde(default, skip_serializing_if = "career::is_zero_u32")]
+    pub owed: u32,
     /// Bought for good.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub permanent: bool,
@@ -624,6 +630,8 @@ impl LifestylePick {
             id,
             name: String::new(),
             months: 1,
+            missed: 0,
+            owed: 0,
             permanent: false,
             people: 1,
             options: Vec::new(),
@@ -702,6 +710,9 @@ pub struct GearPick {
     /// Of a fake SIN: it was checked and found out (Core p.364 / GRW p.367).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub burned: bool,
+    /// Of symbiotes: they starved. They do nothing any more, but their Essence stays gone.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub dead: bool,
     /// Of a drug, what a dose of it does to the character; absent = none is taken. Of several
     /// entries of a drug only the first one counts.
     #[serde(default, skip_serializing_if = "Option::is_none")]

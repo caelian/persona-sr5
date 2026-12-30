@@ -1,4 +1,18 @@
+use std::cell::RefCell;
+
 use super::*;
+
+/// For a control of a dialog: changes what is `chosen` there.
+pub(super) fn choosing<C: 'static, T, F: Fn(&mut C, &T) + 'static>(
+    chosen: &Rc<RefCell<C>>,
+    change: F,
+) -> impl Fn(&T, &mut Window, &mut App) + use<C, T, F> {
+    let chosen = chosen.clone();
+    move |to, window, _| {
+        change(&mut chosen.borrow_mut(), to);
+        window.refresh();
+    }
+}
 
 /// Dialog with one text input; `button` hands the trimmed text to the character.
 pub(super) fn ask_text(
