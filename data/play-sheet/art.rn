@@ -43,9 +43,30 @@ pub fn across(c, sheet, ground, shapes, trace) {
         let chance = ::draw::chance(`${sheet.name} ${c.page_number()}`);
         (sheet.trade.artwork)(c, chance, w, h, sheet.themes.page.accent)
     });
-    // As strong at the edges as in the middle.
-    let even = (h, 2.0 * h);
-    c.beneath(ground, || c.art(|| c.veiled((w / 2.0, h / 2.0), even, #{ shapes, rest: trace / open }, || c.clipped(between, picture))));
+    if sheet.themes.is_night {
+        // As strong at the edges as in the middle.
+        let even = (h, 2.0 * h);
+        c.beneath(ground, || c.art(|| c.veiled((w / 2.0, h / 2.0), even, #{ shapes, rest: trace / open }, || c.clipped(between, picture))));
+        return;
+    }
+    // On plain paper the same with paper over it: an e-reader takes seconds for what is veiled.
+    let paper = #{ fill: sheet.themes.page.outer };
+    c.beneath(ground, || c.art(|| c.clipped(between, || {
+        picture();
+        for veil in shapes {
+            for (k, shape) in veil.iter().enumerate() {
+                let part = (1.0 - trace / open) * (k + 1) as f64 / veil.len() as f64;
+                // Only what is around the next one, so that nothing is painted over twice.
+                let ring = shape.clone();
+                if k + 1 < veil.len() {
+                    ring.push(shape[0]);
+                    ring.push(veil[k + 1][0]);
+                    ring.extend(veil[k + 1].iter().rev().collect::<Vec>());
+                }
+                c.faded(part * 100.0, || c.polygon(ring, paper));
+            }
+        }
+    })));
 }
 
 // Behind sections: `filled` has, for each of the two columns, from where to where they go, from the top
