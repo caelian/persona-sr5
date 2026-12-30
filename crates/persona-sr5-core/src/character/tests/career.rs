@@ -28,11 +28,7 @@ fn reward(note: String, karma: i32, nuyen: i32) -> Entry {
 
 /// Starts the career whatever there is left to fix.
 fn begin(c: &mut Character) {
-    c.career = Some(Career {
-        created: Box::new(c.clone()),
-        starting_roll: 0,
-        log: Vec::new(),
-    });
+    c.career = Some(Career::new(c.clone()));
 }
 
 const FIREARMS: &str = "skill-group/firearms";

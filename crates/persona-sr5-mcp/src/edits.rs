@@ -92,6 +92,23 @@ pub enum Edit {
     /// Gives up 2 Street Cred for good to remove 1 Notoriety; that of Bad Rep stays. Only when
     /// the player asks for it.
     ClearName {},
+    /// A month passes in play, when the player says so: takes a month off homes paid for longer and
+    /// pays the rent of the others, the food of symbiotes and the dues of magical groups, except
+    /// what is `unpaid`. Each is logged.
+    PassMonth {
+        /// The places in `lifestyle` of bolt holes used this month, be it for a day. Only those
+        /// cost anything, and always the whole month; ask the player.
+        #[serde(default)]
+        used: Vec<usize>,
+        #[serde(default)]
+        unpaid: edit::Unpaid,
+    },
+    /// Pays back rent that is `owed` for a home, or the `debt` of `career` for homes since lost.
+    PayDebt {
+        /// Its place in `lifestyle`; absent for the debt.
+        lifestyle: Option<usize>,
+        nuyen: u32,
+    },
     /// Drops an entry of the log that is no purchase.
     RemoveReward {
         /// Its place in the `log` of `career`.
@@ -915,6 +932,13 @@ fn make(
                 return Err("needs 2 Street Cred and Notoriety that is not from Bad Rep".into());
             }
             edit::clear_name(rules, c);
+        }
+        Edit::PassMonth { used, unpaid } => edit::pass_month(rules, c, used, unpaid)?,
+        Edit::PayDebt { lifestyle, nuyen } => {
+            if let Some(place) = lifestyle {
+                at(&c.lifestyles, *place, "lifestyle")?;
+            }
+            edit::pay_debt(c, *lifestyle, *nuyen)?;
         }
         Edit::RemoveReward { entry } => {
             if at(&career_of(c)?.log, *entry, "log entry")?

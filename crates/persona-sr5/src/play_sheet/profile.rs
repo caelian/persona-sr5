@@ -116,7 +116,11 @@ pub(super) fn identities(rules: &Rules, character: &Character) -> Vec<Identity> 
 pub(super) fn homes(rules: &Rules, character: &Character) -> Vec<Home> {
     let costs = character.lifestyle_costs(rules);
     let homes = character.lifestyles.iter().zip(&costs);
-    let homes = homes.map(|(pick, cost)| {
+    let homes = homes.enumerate().map(|(i, (pick, cost))| {
+        // What is owed for homes since lost has no other place.
+        let creditor = if i == 0 { owed(character, None) } else { 0 };
+        let debt = pick.owed.saturating_add(creditor);
+        let debt = (debt > 0).then(|| tr!("Rent owed: {nuyen}", nuyen = nuyen(debt)));
         let paid = counted(pick.months.into(), tr!("month"), tr!("months"));
         let levels = LifestyleCategory::ALL.map(|category| {
             let (short, about) = category_text(rules, character, pick, category);
@@ -134,7 +138,10 @@ pub(super) fn homes(rules: &Rules, character: &Character) -> Vec<Home> {
             costs: match pick.permanent {
                 true => vec![tr!("permanent").into()],
                 false => vec![a_month(cost.month), tr!("{months} paid", months = paid)],
-            },
+            }
+            .into_iter()
+            .chain(debt)
+            .collect(),
             options: home_options(rules, pick),
             levels: if advanced(character) {
                 levels.into()
@@ -198,11 +205,7 @@ mod tests {
     fn street_cred_is_a_tenth_of_all_karma() {
         let (rules, mut character) = rules_and_human();
         assert_eq!(Reputation::of(&rules, &character).street_cred, 0);
-        character.career = Some(persona_sr5_core::character::Career {
-            created: Box::new(character.clone()),
-            starting_roll: 0,
-            log: Vec::new(),
-        });
+        character.career = Some(persona_sr5_core::character::Career::new(character.clone()));
         let run = persona_sr5_core::character::Entry {
             karma: 29,
             ..Default::default()
@@ -219,6 +222,12 @@ mod tests {
         let home = homes(&rules, &character).remove(0);
         assert_eq!(home.costs, ["2,000¥ a month", "2 months paid"]);
         assert_eq!(home.name.as_deref(), Some("Attic"));
+        let mut owing = character.clone();
+        owing.lifestyles[0].owed = 2000;
+        let mut career = persona_sr5_core::character::Career::new(character.clone());
+        career.debt = 500;
+        owing.career = Some(career);
+        assert_eq!(homes(&rules, &owing)[0].costs[2], "Rent owed: 2,500¥");
         assert!(home.levels.is_empty());
         character.rules = toml::from_str("books = [\"book/rf\"]").unwrap();
         let home = homes(&rules, &character).remove(0);

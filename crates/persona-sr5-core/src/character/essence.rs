@@ -91,7 +91,7 @@ impl Character {
     }
 
     /// What the implants cost as they are now.
-    pub(super) fn implants_essence(&self, rules: &Rules) -> Essence {
+    pub(crate) fn implants_essence(&self, rules: &Rules) -> Essence {
         let costs = self.gear.iter().map(|p| self.essence_cost(rules, p).0);
         Essence(costs.sum())
     }

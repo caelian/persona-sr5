@@ -405,6 +405,9 @@ impl GearPick {
         if self.burned && !self.is_fake_sin() {
             problems.push(tr!("is no fake SIN that can be burned").to_owned());
         }
+        if self.dead && !gear.needs_upkeep() {
+            problems.push(tr!("is nothing that can starve").to_owned());
+        }
         if let Some(phase) = self.taken {
             match &gear.drug {
                 None => problems.push(tr!("is no drug to take").to_owned()),
@@ -537,7 +540,12 @@ impl Character {
                 .is_some_and(|g| g.has_switch() || g.is_implant())
                 || p.with.iter().any(|part| part.bonded)
         };
-        let on = || self.gear.iter().filter(|p| !p.stowed).filter(wearable);
+        let on = || {
+            self.gear
+                .iter()
+                .filter(|p| !p.stowed && !p.dead)
+                .filter(wearable)
+        };
         let best = on()
             .filter(|p| p.armor(rules).is_some())
             .max_by_key(|p| p.armor(rules));

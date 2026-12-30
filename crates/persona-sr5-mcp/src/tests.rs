@@ -1853,6 +1853,52 @@ fn an_agent_initiates_the_character() {
 }
 
 #[test]
+fn a_month_passes_with_bills_paid_or_not() {
+    let rules = rules_as_written();
+    let mut c = Character::from_toml(
+        "name = \"A\"\nmetatype = \"metatype/human\"\ncreation.method = \"point-buy\"\n\
+         [[lifestyle]]\nid = \"lifestyle/middle\"\n[[lifestyle]]\nid = \"lifestyle/low\"",
+    )
+    .unwrap();
+    let make = |c: &mut Character, edits: Value| {
+        let edits: Vec<Edit> = serde_json::from_value(edits).unwrap();
+        crate::edits::apply(&rules, &Ok(Profiles::default()), c, &edits)
+    };
+    let month = json!([{ "edit": "pass-month" }]);
+    assert!(make(&mut c, month.clone()).is_err());
+    c.career = Some(persona_sr5_core::character::Career::new(c.clone()));
+    let before = c.nuyen_spent(&rules);
+    make(&mut c, month).unwrap();
+    assert_eq!(c.nuyen_spent(&rules), before + 7000);
+
+    let missed = |home: usize, roll: u8, debt: u32| {
+        let rent = json!([{ "lifestyle": home, "roll": roll, "debt": debt }]);
+        json!([{ "edit": "pass-month", "unpaid": { "rent": rent } }])
+    };
+    assert!(make(&mut c, missed(2, 6, 0)).is_err());
+    let bolt_hole = LifestylePick::new("lifestyle/bolt-hole".into());
+    let mut hiding = c.clone();
+    hiding.lifestyles.push(bolt_hole);
+    let used = |home: usize| json!([{ "edit": "pass-month", "used": [home] }]);
+    assert!(make(&mut hiding, used(0)).is_err());
+    make(&mut hiding, used(2)).unwrap();
+    assert_eq!(hiding.lifestyles[2].months, 0);
+    make(&mut c, missed(0, 6, 0)).unwrap();
+    assert_eq!(c.lifestyles[0].owed, 5000);
+    let pay = |home: Option<usize>, nuyen: u32| json!([{ "edit": "pay-debt", "lifestyle": home, "nuyen": nuyen }]);
+    assert!(make(&mut c, pay(Some(2), 1)).is_err());
+    assert!(make(&mut c, pay(Some(0), 5001)).is_err());
+    make(&mut c, pay(Some(0), 5000)).unwrap();
+    assert_eq!(c.lifestyles[0].missed, 0);
+
+    // A 1 costs the other home, and part of its rent stays a debt.
+    make(&mut c, missed(1, 1, 1500)).unwrap();
+    assert_eq!(c.lifestyles.len(), 1);
+    make(&mut c, pay(None, 1000)).unwrap();
+    assert_eq!(c.career.as_ref().unwrap().debt, 500);
+}
+
+#[test]
 fn a_career_logs_what_edits_buy() {
     let server = started();
     // Its points are not spent yet.
@@ -1862,11 +1908,7 @@ fn a_career_logs_what_edits_buy() {
     let finished = Character::parse(finished).unwrap();
     let seen = revision(&server.desk(), None);
     let unearned = Character {
-        career: Some(persona_sr5_core::character::Career {
-            created: finished.clone().into(),
-            starting_roll: 0,
-            log: vec![],
-        }),
+        career: Some(persona_sr5_core::character::Career::new(finished.clone())),
         ..finished.clone()
     };
     let replaced = server.desk().replace(None, &seen, false, unearned);

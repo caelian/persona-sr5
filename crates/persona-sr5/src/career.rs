@@ -98,7 +98,8 @@ fn log(rules: &Rules, character: &Character, career: &Career, cx: &mut Context<P
             move |_, window, cx| ask_starting_roll(dice, rolls.clone(), present, window, cx),
         )
     });
-    let buttons = roll.into_iter().chain([add]);
+    let month = add_button("month", tr!("Month passes…"), cx, ask_month);
+    let buttons = roll.into_iter().chain([month, add]);
     let buttons = buttons.map(IntoElement::into_any_element).collect();
     let head = list_head(tr!("Log"), String::new(), buttons, cx);
     let amount = |text: String| cell(AMOUNT).flex_none().text_right().child(text);
@@ -541,11 +542,7 @@ mod tests {
         };
         c.qualities = gremlins(1);
         assert_eq!(ways(&c, true, &none), []);
-        c.career = Some(Career {
-            created: Box::new(c.clone()),
-            starting_roll: 0,
-            log: Vec::new(),
-        });
+        c.career = Some(Career::new(c.clone()));
         let both = [(InPlay::Edited, -8), (InPlay::Given, 0)];
         assert_eq!(ways(&c, true, &none), both);
         let worse = |_: &Rules, c: &mut Character| c.qualities = gremlins(2);
@@ -570,11 +567,7 @@ mod tests {
     fn the_career_has_its_tab_in_play() {
         let (rules, mut c) = rules_and_human();
         assert!(!shown_tabs(&rules, &c).contains(&Tab::Career));
-        c.career = Some(Career {
-            created: Box::new(c.clone()),
-            starting_roll: 0,
-            log: Vec::new(),
-        });
+        c.career = Some(Career::new(c.clone()));
         assert_eq!(shown_tabs(&rules, &c)[1], Tab::Career);
     }
 }

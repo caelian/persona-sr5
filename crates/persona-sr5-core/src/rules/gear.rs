@@ -423,6 +423,13 @@ impl Gear {
         self.fits.is_none() || self.sold_alone
     }
 
+    /// Whether it costs nuyen every month, like symbiotes.
+    pub fn needs_upkeep(&self) -> bool {
+        self.effects
+            .iter()
+            .any(|e| matches!(e, Effect::Modify { stat, .. } if *stat == Stat::Upkeep))
+    }
+
     /// Whether it is put on and taken off by itself, not with its host, or an implant
     /// that can be switched off, a soft that can be stopped or a focus.
     pub fn has_switch(&self) -> bool {

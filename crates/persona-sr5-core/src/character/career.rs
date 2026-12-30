@@ -29,6 +29,9 @@ pub struct Career {
         skip_serializing_if = "model::is_zero"
     )]
     pub starting_roll: u8,
+    /// Nuyen owed to a creditor for the rent of homes since lost.
+    #[serde(default, skip_serializing_if = "is_zero_u32")]
+    pub debt: u32,
     /// Oldest first.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub log: Vec<Entry>,
@@ -185,6 +188,30 @@ pub enum Advance {
         power: Option<Box<PowerPick>>,
         bonded: bool,
     },
+    /// What a month cost, or a debt.
+    Bill {
+        bill: Bill,
+        paid: bool,
+    },
+}
+
+#[derive(Debug, Clone, PartialEq, Deserialize, Serialize, JsonSchema)]
+#[serde(tag = "for", rename_all = "kebab-case", deny_unknown_fields)]
+pub enum Bill {
+    Rent {
+        /// The lifestyle.
+        id: String,
+        /// What the player calls the home.
+        #[serde(default, skip_serializing_if = "String::is_empty")]
+        name: String,
+    },
+    /// What symbiotes need.
+    Food,
+    Dues {
+        group: String,
+    },
+    /// Rent of earlier months.
+    Debt,
 }
 
 /// As an amount paid.
@@ -193,6 +220,27 @@ fn below_zero(karma: u32) -> i32 {
 }
 
 impl Career {
+    pub fn new(created: Character) -> Self {
+        Career {
+            created: Box::new(created),
+            starting_roll: 0,
+            debt: 0,
+            log: Vec::new(),
+        }
+    }
+
+    /// Logs a bill, `paid` with this many nuyen or not at all.
+    pub(crate) fn log_bill(&mut self, bill: Bill, paid: Option<u32>) {
+        self.log.push(Entry {
+            nuyen: below_zero(paid.unwrap_or(0)),
+            advance: Some(Advance::Bill {
+                bill,
+                paid: paid.is_some(),
+            }),
+            ..Entry::default()
+        });
+    }
+
     /// The Karma left from creation, up to what carries over.
     pub fn karma_carried(&self, rules: &Rules) -> i64 {
         let created = &self.created;

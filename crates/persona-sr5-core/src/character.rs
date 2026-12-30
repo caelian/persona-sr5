@@ -62,7 +62,7 @@ mod weapons;
 
 pub use addiction::Habit;
 pub use autosofts::{Autopilot, AutopilotTest, VehicleMatrix};
-pub use career::{Advance, Career, Entry, InPlay, Toll, Trade, changed_part};
+pub use career::{Advance, Bill, Career, Entry, InPlay, Toll, Trade, changed_part};
 pub use creation::*;
 pub use defending::{Defending, DefenseWay};
 pub use details::unknown_detail;

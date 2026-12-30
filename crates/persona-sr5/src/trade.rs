@@ -249,11 +249,7 @@ mod tests {
         let buy = |r: &Rules, c: &mut Character| buy(r, c, &vec![], pistol.clone());
         let remove = |_: &Rules, c: &mut Character| c.gear.clear();
         assert_eq!(Deal::of(&rules, &c, &buy), None);
-        c.career = Some(Career {
-            created: Box::new(c.clone()),
-            starting_roll: 0,
-            log: Vec::new(),
-        });
+        c.career = Some(Career::new(c.clone()));
         let bought = Deal::of(&rules, &c, &buy).unwrap();
         assert_eq!(
             (bought.buys, bought.start, bought.back),

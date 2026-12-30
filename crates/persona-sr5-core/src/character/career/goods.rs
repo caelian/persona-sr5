@@ -46,6 +46,7 @@ impl GearPick {
             bonded: false,
             stowed: false,
             burned: false,
+            dead: false,
             taken: None,
             offline: false,
             slaved: false,
@@ -91,6 +92,8 @@ impl LifestylePick {
         LifestylePick {
             name: String::new(),
             rolled: 1,
+            missed: 0,
+            owed: 0,
             ..self.clone()
         }
     }

@@ -24,7 +24,8 @@ pub(super) fn lifestyles(rules: &Rules, character: &Character, cx: &mut Context<
         .v_flex()
         .flex_1()
         .children((!spent.is_empty()).then(|| heading(costs_title(character), cx)))
-        .children(spent);
+        .children(spent)
+        .children(debt(character, None, cx));
     let rows: Vec<_> = picks
         .enumerate()
         .map(|(i, (pick, cost))| lifestyle_row(rules, character, i, pick, cost, cx))
@@ -60,6 +61,53 @@ pub(super) fn lifestyles(rules: &Rules, character: &Character, cx: &mut Context<
                 .child(summary),
         )
         .child(magic_list(head, rows, tr!("No lifestyle chosen"), cx))
+}
+
+/// What is owed for the home, or to a creditor, and the way to pay it back.
+fn debt(character: &Character, home: Option<usize>, cx: &mut Context<Persona>) -> Option<Div> {
+    let most = owed(character, home);
+    let missed = home.map_or(0, |i| character.lifestyles[i].missed);
+    let missed = (missed > 0).then(|| {
+        let months = counted(missed.into(), tr!("month"), tr!("months"));
+        tr!(" · {months} missed in a row", months)
+    });
+    let text = tr!("Rent owed: {nuyen}", nuyen = nuyen(most)) + &missed.unwrap_or_default();
+    let id = home.map_or("debt-pay".into(), |i| format!("lifestyle-{i}-pay"));
+    let pay = Button::new(SharedString::from(id))
+        .label(tr!("Pay back…"))
+        .small()
+        .on_click(cx.listener(move |_, _, window, cx| ask_pay_back(home, most, window, cx)));
+    (most > 0).then(|| {
+        div()
+            .h_flex()
+            .gap_3()
+            .child(div().text_color(cx.theme().danger).child(text))
+            .child(pay)
+    })
+}
+
+/// Asks how much of what is owed is paid back, at first all of it.
+fn ask_pay_back(home: Option<usize>, most: u32, window: &mut Window, cx: &mut Context<Persona>) {
+    let read = move |text: &str| parse_nuyen(text).filter(|n| (1..=most).contains(n));
+    ask_in(
+        tr!("Pay back rent"),
+        &most.to_string(),
+        tr!("Pay"),
+        move |text| {
+            Some(match read(text) {
+                Some(amount) => Ok(nuyen(amount)),
+                None => Err(tr!("From {min} to {max}", min = 1, max = nuyen(most))),
+            })
+        },
+        window,
+        cx,
+        move |this, _, cx, text| {
+            if let Some(amount) = read(&text) {
+                // Only what the dialog accepts gets here.
+                this.edit(cx, |c| drop(pay_debt(c, home, amount)));
+            }
+        },
+    );
 }
 
 /// "2,000¥ a month, 3 months".
@@ -330,6 +378,7 @@ fn lifestyle_row(
         .border_color(cx.theme().border)
         .child(title)
         .child(terms)
+        .children(debt(character, Some(i), cx))
         .children(levels)
         .child(div().v_flex().children(extras))
         .children(add.map(|add| div().h_flex().child(add)))
