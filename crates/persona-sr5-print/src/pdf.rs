@@ -145,7 +145,10 @@ fn tick_field(doc: &mut Document, ground: &Ground, name: &str, tick: Tick) -> Ob
         }
         shape += if marked { "b" } else { "s" };
         let mut shape = shape.into_bytes();
+        // Acrobat reads the resources again for each box, which takes it seconds for a page.
+        let mut resources = Object::from(Dictionary::new());
         if marked && !tick.over.is_empty() {
+            resources = ground.resources.into();
             // From the page, which is measured from its top, to the box.
             let (x, y) = (-left, ground.height - bottom);
             shape.extend(format!(" q 1 0 0 -1 {x:.2} {y:.2} cm ").into_bytes());
@@ -153,7 +156,7 @@ fn tick_field(doc: &mut Document, ground: &Ground, name: &str, tick: Tick) -> Ob
             shape.extend(b" Q");
         }
         let about = dictionary! {
-            "Type" => "XObject", "Subtype" => "Form", "Resources" => ground.resources,
+            "Type" => "XObject", "Subtype" => "Form", "Resources" => resources,
             "BBox" => numbers([0.0, 0.0, right - left, top - bottom]),
         };
         doc.add_object(Stream::new(about, shape))
