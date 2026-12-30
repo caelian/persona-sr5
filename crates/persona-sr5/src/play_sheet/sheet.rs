@@ -68,6 +68,8 @@ pub(super) struct Sheet {
     supplies: Vec<Owned>,
     equipment: Vec<Group<Owned>>,
     nuyen_left: String,
+    /// What is left of each other currency.
+    currencies: Vec<Line>,
     karma_left: i64,
     /// All that was earned, once in play.
     career_karma: Option<i64>,
@@ -791,6 +793,9 @@ impl Sheet {
             supplies: gear::supplies(rules, character),
             equipment: gear::equipment(rules, character),
             nuyen_left: signed_nuyen(nuyen_left(rules, character)),
+            currencies: currencies_left(rules, character)
+                .map(|(name, left)| line(name, with_minus(left, grouped)))
+                .collect(),
             karma_left: budget - spent,
             career_karma: character.career.as_ref().map(|c| c.karma_earned()),
             contacts: by_name(contacts, |contact| contact.name.clone()),

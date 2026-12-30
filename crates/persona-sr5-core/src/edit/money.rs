@@ -241,7 +241,7 @@ mod tests {
         let log = &c.career.as_ref().unwrap().log;
         assert_eq!(
             entry_text(&rules, &log[1]),
-            "Exchange (-1000 nuyen, +1800 UCAS dollar)"
+            "Money exchange (-1000 nuyen, +1800 UCAS dollar)"
         );
         // Off the log, both are as before.
         remove_reward(&mut c, 2);

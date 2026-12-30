@@ -630,6 +630,33 @@ mod tests {
     }
 
     #[test]
+    fn other_currencies_have_their_totals() {
+        let (rules, mut character) = rules_and_human();
+        character.career = Some(persona_sr5_core::character::Career::new(character.clone()));
+        let mut paid = |currency, amount| {
+            let sum = persona_sr5_core::edit::Sum {
+                currency: persona_sr5_core::character::Picked::listed(currency),
+                amount,
+            };
+            let money = persona_sr5_core::edit::reward_money(&rules, &character, &sum);
+            let run = persona_sr5_core::character::Entry {
+                money: Some(money.unwrap()),
+                ..Default::default()
+            };
+            persona_sr5_core::edit::add_reward(&mut character, run);
+        };
+        paid("currency/euro", 1200);
+        paid("currency/ucas-dollar", 300);
+        paid("currency/euro", 34);
+        paid("currency/ucas-dollar", -300);
+        let sheet = told(&rules, &character);
+        let left = sheet["currencies"].as_array().unwrap();
+        assert_eq!(left.len(), 1);
+        assert_eq!(left[0]["label"].as_str(), Some("Euro"));
+        assert_eq!(left[0]["value"].as_str(), Some("1,234"));
+    }
+
+    #[test]
     fn a_print_is_as_chosen() {
         let (rules, mut character) = rules_and_human();
         let choice = PrintChoice {
