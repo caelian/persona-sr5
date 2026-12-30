@@ -1,0 +1,61 @@
+# Currencies other than nuyen (Run Faster p.173-174, SL-DE p.177-178). `per-nuyen` is what one
+# nuyen is worth in it; without that the player names the rate.
+
+[[currency]]
+id = "currency/ucas-dollar"
+per-nuyen = 2.0
+
+[[currency]]
+id = "currency/tir-ryal"
+per-nuyen = 0.9
+
+[[currency]]
+id = "currency/southeast-asian-ringgit"
+per-nuyen = 50.0
+
+[[currency]]
+id = "currency/aztlan-peso"
+per-nuyen = 60.0
+
+[[currency]]
+id = "currency/euro"
+per-nuyen = 1.0
+
+[[currency]]
+id = "currency/saeder-krupp-scrip"
+per-nuyen = 0.8
+
+[[currency]]
+id = "currency/shiawase-scrip"
+per-nuyen = 1.0
+
+[[currency]]
+id = "currency/mct-scrip"
+per-nuyen = 1.01
+
+[[currency]]
+id = "currency/wuxing-scrip"
+per-nuyen = 3.0
+
+[[currency]]
+id = "currency/ares-scrip"
+per-nuyen = 3.5
+
+[[currency]]
+id = "currency/evo-scrip"
+per-nuyen = 5.0
+
+[[currency]]
+id = "currency/renraku-scrip"
+per-nuyen = 10.0
+
+[[currency]]
+id = "currency/horizon-scrip"
+per-nuyen = 15.0
+
+[[currency]]
+id = "currency/aztechnology-scrip"
+per-nuyen = 20.0
+
+[[currency]]
+id = "currency/proteus-scrip"

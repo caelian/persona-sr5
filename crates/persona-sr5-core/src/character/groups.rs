@@ -12,11 +12,12 @@ impl MagicalGroup {
             name: display_name(rules, "magical-societies", &society.id),
             dues: society.dues,
             dues_per_year: society.dues_per_year,
+            currency: society.currency.clone().map(Picked::Listed),
             ..MagicalGroup::default()
         }
     }
 
-    /// What it costs a month, a twelfth of yearly dues rounded up.
+    /// What it costs a month in its currency, a twelfth of yearly dues rounded up.
     pub fn dues_a_month(&self) -> u32 {
         match self.dues_per_year {
             true => self.dues.div_ceil(12),
@@ -44,10 +45,11 @@ impl Character {
         !self.magical_groups().is_empty() || self.career.as_ref().is_some_and(logged)
     }
 
-    /// The dues of all groups. No lifestyle covers them, and a new character pays the first
-    /// month (user 2026-12-27).
-    pub fn group_dues(&self) -> u32 {
-        total(self.magical_groups().iter().map(MagicalGroup::dues_a_month))
+    /// The dues of all groups in nuyen. No lifestyle covers them, and a new character pays the
+    /// first month (user 2026-12-27).
+    pub fn group_dues(&self, rules: &Rules) -> u32 {
+        let groups = self.magical_groups().iter();
+        total(groups.map(|g| self.dues_in_nuyen(rules, g)))
     }
 
     /// The strictures of the group that are broken: those marked, and exclusive membership

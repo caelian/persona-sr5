@@ -64,7 +64,7 @@ impl Character {
                 {
                     *rating = course.natural;
                     let price = u32::from(*rating) * u32::from(rules.point_buy.attribute);
-                    entry.karma = below_zero(price);
+                    entry.karma = signed(price, true);
                     entry.training = 0;
                 }
                 Some(Advance::Initiation { grade, .. }) if *grade != course.grade() => {

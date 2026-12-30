@@ -424,6 +424,7 @@ impl Wording<'_> {
             (_, "aspect" | "group", _) => "skill-groups",
             (_, "tradition", _) => "traditions",
             (_, "metamagic", _) => "metamagics",
+            (_, "currency", _) => "currencies",
             (_, "enchantments", _) => "enchantments",
             (_, "enhancements", _) => "enhancements",
             (_, "skill" | "free-skills", _) => "skills",
@@ -448,6 +449,7 @@ impl Wording<'_> {
                 typed(entry).map(|p: SkillPick| skill_label(rules, &p.id, p.detail.as_ref()))
             }
             "knowledge" => table.get("name").map(|name| self.value(at, key, name)),
+            "currency" => table.get(key).map(|currency| self.value(at, key, currency)),
             "contact" => typed(entry).map(|c| format!("\"{}\"", contact_label(rules, &c))),
             "gear" | "with" => typed(entry).map(|p| gear_label(rules, &p)),
             "power" => typed(entry).map(|p| power_label(rules, &p)),

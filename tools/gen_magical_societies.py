@@ -2,7 +2,7 @@
 # Usage: python -I tools/gen_magical_societies.py .
 # Pages: Street Grimoire p.57-76 / Strassengrimoire p.59-81; State of the Art ADL p.116-120.
 # What only a German book has keeps its German name in English too.
-# Dues printed in euro: one euro is one nuyen (ruling, user 2026-12-27). Proteus scrip has no rate.
+# Dues not in nuyen name their currency, of data/currencies.toml.
 import sys, pathlib
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent))  # -I leaves tools/ off sys.path
@@ -10,7 +10,7 @@ from gen_common import q, write, texts
 
 YEAR, MONTH = True, False
 S, NOTES_EN, NOTES_DE = [], {}, {}
-# dues = (nuyen, YEAR or MONTH), or what the books say of them instead, in both languages.
+# dues = (nuyen, YEAR or MONTH) or (amount, YEAR or MONTH, currency), or what the books say of them instead, in both languages.
 def s(id, en, de, dues, areas_en, areas_de):
     S.append((id, en, de, dues if isinstance(dues[1], bool) else None))
     NOTES_EN[id] = [f"Areas of expertise: {areas_en}"]
@@ -94,7 +94,7 @@ sg("rat-pack", "The Rat Pack", 76, "The Rat Pack", 80,
 sg("sisterhood-of-ariadne", "Sisterhood of Ariadne", 76, "Schwesternschaft der Ariadne", 81, (450, MONTH),
    "divination, healing magic, shamanic magic", "Weissagung, Heilmagie, schamanische Magie")
 
-german("cimbrica-arcanum", "Nautische Verbindung Cimbrica Arcanum", 61, "sg-de", (150, MONTH),
+german("cimbrica-arcanum", "Nautische Verbindung Cimbrica Arcanum", 61, "sg-de", (150, MONTH, "euro"),
        "nautical magic, magical theory, seafaring", "nautische Magie, Magietheorie, Seefahrt")
 german("perchtenschwestern", "Perchtenschwestern", 61, "sg-de",
        ("none, members are expected to work some hours a month for the group", "keine, einige Arbeitsstunden im Monat für die Gruppe werden erwartet"),
@@ -103,36 +103,36 @@ german("magnifike-loge-der-heiligen-eris", "Die Magnifike Loge der Heiligen Eris
        ("every fifth nuyen earned", "jeder 5. verdiente Nuyen"),
        "magic and Matrix, mind-expanding and magical drugs, free spirits, demonology, chaos magic, sabotage, breaking bindings",
        "Magie und Matrix, bewusstseinserweiternde und magische Drogen, freie Geister, Dämonologie, Chaosmagie, Sabotage, Brechen von Bindungen")
-german("divinanten-von-gold-und-wasser", "Die Divinanten von Gold und Wasser (DGW)", 69, "sg-de",
-       ("150 Proteus scrip per month; no exchange rate of its own is printed", "150 Proteus-Konzernscrip pro Monat; ein eigener Wechselkurs ist nicht abgedruckt"),
+german("divinanten-von-gold-und-wasser", "Die Divinanten von Gold und Wasser (DGW)", 69, "sg-de", (150, MONTH, "proteus-scrip"),
        "magic and technology, fringe science, maritime alchemy", "Magie und Technik, Grenzwissenschaften, maritime Alchemie")
 german("blocksberggruppe", "Blocksberggruppe", 116, "sota-adl", NONE,
        "eco-activists, healing spells, paganism", "Ökoaktivisten, Heilzauber, Heidentum")
 german("manouches", "Manouches", 116, "sota-adl", NONE,
        "culture of the Sinti and Roma, mythology, prophecies", "Kultur der Sinti und Roma, Mythologie, Prophezeiungen")
-german("mephisto", "Mephisto", 117, "sota-adl", (250, MONTH),
+german("mephisto", "Mephisto", 117, "sota-adl", (250, MONTH, "euro"),
        "alchemy, magical research, magic and corporations, academic magic", "Alchemie, magische Forschung, Magie und Konzerne, universitäre Magie")
-german("nihil-sine-causa", "Nihil sine causa", 117, "sota-adl", (12000, MONTH),
+german("nihil-sine-causa", "Nihil sine causa", 117, "sota-adl", (12000, MONTH, "euro"),
        "magical theory, magic and society, magic and politics", "Magietheorie, Magie und Gesellschaft, Magie und Politik")
-german("nothung", "Nothung", 118, "sota-adl", (800, YEAR),
+german("nothung", "Nothung", 118, "sota-adl", (800, YEAR, "euro"),
        "ritual magic, Norse and Germanic magic, dragons", "Ritualmagie, nordische und germanische Magie, Drachen")
-german("st-michaels-zirkel", "St.-Michaels-Zirkel", 118, "sota-adl", (100, MONTH),
+german("st-michaels-zirkel", "St.-Michaels-Zirkel", 118, "sota-adl", (100, MONTH, "euro"),
        "academic magic, fencing, dragons", "universitäre Magie, Fechtkampf, Drachen")
-german("thelem-svetovid", "Thelem Svetovid", 119, "sota-adl", (1100, YEAR),
+german("thelem-svetovid", "Thelem Svetovid", 119, "sota-adl", (1100, YEAR, "euro"),
        "ecology, ecological magic, magical natural phenomena, magical cleansing", "Ökologie, ökologische Magie, magische Naturphänomene, magische Reinigung")
-german("verein-erwachter-veranstaltungsmagier", "Verein Erwachter Veranstaltungsmagier (VEV)", 119, "sota-adl", (120, YEAR),
+german("verein-erwachter-veranstaltungsmagier", "Verein Erwachter Veranstaltungsmagier (VEV)", 119, "sota-adl", (120, YEAR, "euro"),
        "illusion spells, magic and society, entertainment, manipulation", "Illusionszauber, Magie und Gesellschaft, Unterhaltung, Manipulation")
-german("ziesak-kommune", "Ziesak-Kommune", 120, "sota-adl", (120, MONTH),
+german("ziesak-kommune", "Ziesak-Kommune", 120, "sota-adl", (120, MONTH, "euro"),
        "animistic magic, Troll Republic, toxic spirits, magical renaturation", "animistische Magie, Trollrepublik, Giftgeister, magische Renaturierung")
 
 entries = ["# Magical societies one can join (Street Grimoire p.57-76, SG-DE p.59-81; State of the Art ADL\n"
-           "# p.116-120). `dues` in nuyen a month, or a year with `dues-per-year`; without them the notes tell\n"
-           "# what the books say."]
+           "# p.116-120). `dues` a month, or a year with `dues-per-year`, in nuyen or the `currency`; without\n"
+           "# them the notes tell what the books say."]
 for id, _, _, dues in S:
     lines = ["[[magical-society]]", f"id = {q('magical-society/' + id)}"]
     if dues:
         lines.append(f"dues = {dues[0]}")
         lines += ["dues-per-year = true"] * dues[1]
+        lines += [f"currency = {q('currency/' + currency)}" for currency in dues[2:]]
     entries.append("\n".join(lines))
 
 write("data/magical-societies.toml", "\n\n".join(entries) + "\n")

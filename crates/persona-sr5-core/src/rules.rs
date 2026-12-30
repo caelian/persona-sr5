@@ -8,6 +8,7 @@ use crate::character::Priority;
 
 mod catalogue;
 mod creation;
+mod currency;
 mod data;
 mod effect;
 mod gear;
@@ -18,6 +19,7 @@ mod vehicles;
 
 pub use catalogue::*;
 pub use creation::*;
+pub use currency::*;
 pub use data::*;
 pub use effect::*;
 pub use gear::*;
@@ -46,6 +48,7 @@ pub struct Rules {
     pub enchantments: Vec<Technique>,
     pub enhancements: Vec<Technique>,
     pub magical_societies: Vec<MagicalSociety>,
+    pub currencies: Vec<Currency>,
     pub spell_rules: Vec<SpellRule>,
     pub rule_cards: Vec<RuleCard>,
     pub complex_forms: Vec<ComplexForm>,

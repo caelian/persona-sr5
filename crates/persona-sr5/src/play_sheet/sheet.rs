@@ -741,7 +741,7 @@ impl Sheet {
         let groups = character.magical_groups().iter().map(|group| Listed {
             name: group.name.clone(),
             source: None,
-            remarks: group_lines(character, group),
+            remarks: group_lines(rules, character, group),
         });
         Sheet {
             name: match character.name.trim() {

@@ -282,7 +282,7 @@ mod tests {
         // The lines about changes tell the career's log in words of its own, and own text as it is.
         let fields = schema["properties"].as_object_mut().unwrap();
         fields.remove("career").unwrap();
-        for part in ["Career", "Entry", "Advance", "Picked"] {
+        for part in ["Career", "Entry", "Advance", "Money", "Picked"] {
             schema["$defs"][part].take();
         }
         document_terms(&schema, &mut texts);

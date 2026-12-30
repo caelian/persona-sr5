@@ -22,6 +22,7 @@ mod knowledge;
 mod lifestyles;
 mod losses;
 mod magic;
+mod money;
 mod months;
 pub mod qualities;
 mod skills;
@@ -34,6 +35,7 @@ pub use knowledge::*;
 pub use lifestyles::*;
 pub use losses::*;
 pub use magic::*;
+pub use money::*;
 pub use months::*;
 pub use skills::*;
 

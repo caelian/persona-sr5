@@ -48,6 +48,9 @@ pub struct Character {
     /// Bought with nuyen.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub gear: Vec<GearPick>,
+    /// The rates of currencies for which no book has one.
+    #[serde(default, rename = "currency", skip_serializing_if = "Vec::is_empty")]
+    pub currencies: Vec<OwnRate>,
     /// Attacks with the other one alone are at a penalty.
     #[serde(default = "right", skip_serializing_if = "is_right")]
     pub main_hand: Side,
@@ -293,11 +296,14 @@ pub struct Initiation {
 #[serde(rename_all = "kebab-case", deny_unknown_fields)]
 pub struct MagicalGroup {
     pub name: String,
-    /// Nuyen a month, or a year.
+    /// A month, or a year.
     #[serde(default, skip_serializing_if = "career::is_zero_u32")]
     pub dues: u32,
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub dues_per_year: bool,
+    /// Of the dues; absent for nuyen.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub currency: Option<Picked>,
     /// The individual strictures of its oath; `true` for one that is broken and not atoned for.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub strictures: BTreeMap<Stricture, bool>,

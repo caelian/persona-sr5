@@ -3,9 +3,9 @@
 use crate::character::{
     Advance, Base, BasePart, Bill, Bonus, BonusKind, Character, ComplexFormPick, Contact,
     CreationMethod, EntertainmentPick, Entry, Essence, Formula, GearPick, Initiative,
-    KnowledgeKind, Level, LifestylePick, LimbTest, MentorSide, Picked, PowerPick, QualityPick,
-    RitualPick, Scope, Side, Source, Specialized, Stricture, Striking, TestLimbs, changed_part,
-    ritual_spirit,
+    KnowledgeKind, Level, LifestylePick, LimbTest, MentorSide, Money, Picked, PowerPick,
+    QualityPick, RitualPick, Scope, Side, Source, Specialized, Stricture, Striking, TestLimbs,
+    changed_part, ritual_spirit,
 };
 use crate::language::filled;
 use crate::rules::{
@@ -414,10 +414,10 @@ pub fn entry_label(rules: &Rules, entry: &Entry) -> String {
             contact_change(rules, before.as_ref(), after.as_ref())
         }
         Advance::Gear { before, after } => {
-            gear_change(rules, before.as_deref(), after.as_deref(), entry.nuyen)
+            gear_change(rules, before.as_deref(), after.as_deref(), entry.price())
         }
         Advance::Lifestyle { before, after } => {
-            lifestyle_change(rules, before.as_deref(), after.as_deref(), entry.nuyen)
+            lifestyle_change(rules, before.as_deref(), after.as_deref(), entry.price())
         }
         Advance::Bill { bill, paid } => {
             let what = bill_label(rules, bill);
@@ -442,6 +442,7 @@ pub fn entry_label(rules: &Rules, entry: &Entry) -> String {
             }
         }
     });
+    let what = what.or_else(|| entry.is_exchange().then(|| tr!("Exchange").to_owned()));
     let note = Some(entry.note.clone()).filter(|n| !n.is_empty());
     let what: Vec<_> = what.into_iter().chain(note).collect();
     what.join(", ")
@@ -601,11 +602,18 @@ pub fn reputation_text(entry: &Entry) -> impl Iterator<Item = String> {
     changes.map(|(n, of)| format!("{n:+} {of}"))
 }
 
+/// "+1800 UCAS dollar"
+pub fn money_text(rules: &Rules, money: &Money) -> String {
+    let currency = picked_name(rules, "currencies", &money.currency);
+    format!("{:+} {currency}", money.amount)
+}
+
 /// What was bought in play or came in, with its price: "Body 4 (-20 Karma)".
 pub fn entry_text(rules: &Rules, entry: &Entry) -> String {
     let sums = [(entry.karma, tr!("Karma")), (entry.nuyen, "nuyen")];
     let sums = sums.into_iter().filter(|(n, _)| *n != 0);
     let sums = sums.map(|(n, of)| format!("{n:+} {of}"));
+    let sums = sums.chain(entry.money.as_ref().map(|money| money_text(rules, money)));
     let sums: Vec<_> = sums.chain(reputation_text(entry)).collect();
     let what = entry_label(rules, entry);
     match (what.is_empty(), sums.is_empty()) {

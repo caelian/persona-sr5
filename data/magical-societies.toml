@@ -1,6 +1,6 @@
 # Magical societies one can join (Street Grimoire p.57-76, SG-DE p.59-81; State of the Art ADL
-# p.116-120). `dues` in nuyen a month, or a year with `dues-per-year`; without them the notes tell
-# what the books say.
+# p.116-120). `dues` a month, or a year with `dues-per-year`, in nuyen or the `currency`; without
+# them the notes tell what the books say.
 
 [[magical-society]]
 id = "magical-society/astral-space-preservation-society"
@@ -139,6 +139,7 @@ dues = 450
 [[magical-society]]
 id = "magical-society/cimbrica-arcanum"
 dues = 150
+currency = "currency/euro"
 
 [[magical-society]]
 id = "magical-society/perchtenschwestern"
@@ -148,6 +149,8 @@ id = "magical-society/magnifike-loge-der-heiligen-eris"
 
 [[magical-society]]
 id = "magical-society/divinanten-von-gold-und-wasser"
+dues = 150
+currency = "currency/proteus-scrip"
 
 [[magical-society]]
 id = "magical-society/blocksberggruppe"
@@ -158,30 +161,37 @@ id = "magical-society/manouches"
 [[magical-society]]
 id = "magical-society/mephisto"
 dues = 250
+currency = "currency/euro"
 
 [[magical-society]]
 id = "magical-society/nihil-sine-causa"
 dues = 12000
+currency = "currency/euro"
 
 [[magical-society]]
 id = "magical-society/nothung"
 dues = 800
 dues-per-year = true
+currency = "currency/euro"
 
 [[magical-society]]
 id = "magical-society/st-michaels-zirkel"
 dues = 100
+currency = "currency/euro"
 
 [[magical-society]]
 id = "magical-society/thelem-svetovid"
 dues = 1100
 dues-per-year = true
+currency = "currency/euro"
 
 [[magical-society]]
 id = "magical-society/verein-erwachter-veranstaltungsmagier"
 dues = 120
 dues-per-year = true
+currency = "currency/euro"
 
 [[magical-society]]
 id = "magical-society/ziesak-kommune"
 dues = 120
+currency = "currency/euro"

@@ -1,0 +1,59 @@
+["currency/ucas-dollar"]
+name = "UCAS dollar"
+source = { book = "book/rf", page = 174 }
+
+["currency/tir-ryal"]
+name = "Tír ryal"
+source = { book = "book/rf", page = 174 }
+
+["currency/southeast-asian-ringgit"]
+name = "Southeast Asian ringgit"
+source = { book = "book/rf", page = 174 }
+
+["currency/aztlan-peso"]
+name = "Aztlan peso"
+source = { book = "book/rf", page = 174 }
+
+["currency/euro"]
+name = "Euro"
+source = { book = "book/rf", page = 173 }
+
+["currency/saeder-krupp-scrip"]
+name = "Saeder-Krupp scrip"
+source = { book = "book/rf", page = 174 }
+
+["currency/shiawase-scrip"]
+name = "Shiawase scrip"
+source = { book = "book/rf", page = 174 }
+
+["currency/mct-scrip"]
+name = "MCT scrip"
+source = { book = "book/rf", page = 174 }
+
+["currency/wuxing-scrip"]
+name = "Wuxing scrip"
+source = { book = "book/rf", page = 174 }
+
+["currency/ares-scrip"]
+name = "Ares scrip"
+source = { book = "book/rf", page = 174 }
+
+["currency/evo-scrip"]
+name = "Evo scrip"
+source = { book = "book/rf", page = 174 }
+
+["currency/renraku-scrip"]
+name = "Renraku scrip"
+source = { book = "book/rf", page = 174 }
+
+["currency/horizon-scrip"]
+name = "Horizon scrip"
+source = { book = "book/rf", page = 174 }
+
+["currency/aztechnology-scrip"]
+name = "Aztechnology scrip"
+source = { book = "book/rf", page = 174 }
+
+["currency/proteus-scrip"]
+name = "Proteus scrip"
+source = { book = "book/sg-de", page = 69 }

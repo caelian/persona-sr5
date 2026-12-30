@@ -1519,6 +1519,7 @@ fn magical_groups_cost_karma_and_dues() {
         name: name.into(),
         dues: 100,
         dues_per_year: true,
+        currency: None,
         strictures: [
             (Stricture::ExclusiveMembership, false),
             (Stricture::Secrecy, false),
@@ -1535,7 +1536,7 @@ fn magical_groups_cost_karma_and_dues() {
     assert!(!c.had_magical_group());
     assert_eq!(edited(&rules, &mut c, |c| join_group(c, group("ASPS"))), -5);
     // A twelfth of the year, rounded up; the rest is told, not logged.
-    assert_eq!(c.group_dues(), 9);
+    assert_eq!(c.group_dues(&rules), 9);
     let log = |c: &Character| c.career.as_ref().unwrap().log.len();
     let entries = log(&c);
     let heal = rules.spells.iter().find(|s| s.id == "spell/heal").unwrap();

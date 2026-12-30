@@ -227,7 +227,7 @@ pub fn bills(rules: &Rules, c: &Character, month: &Month) -> Bills {
     });
     let food = c.upkeep(rules).iter().map(|(_, cost)| cost).sum();
     let groups = c.magical_groups().iter().enumerate();
-    let dues = groups.map(|(i, group)| (i, group.dues_a_month()));
+    let dues = groups.map(|(i, group)| (i, c.dues_in_nuyen(rules, group)));
     Bills {
         rent: rent.collect(),
         food,
@@ -303,7 +303,9 @@ pub fn pass_month(rules: &Rules, c: &mut Character, month: &Month) -> Result<(),
             pick.dead |= pick.gear(rules).is_some_and(Gear::needs_upkeep);
         }
     }
-    for (i, dues) in bills.dues {
+    let mut dues = Vec::new();
+    for (i, nuyen) in bills.dues {
+        let money = c.dues_money(rules, i);
         let Some(group) = c.magic.as_mut().and_then(|m| m.groups.get_mut(i)) else {
             continue;
         };
@@ -312,11 +314,17 @@ pub fn pass_month(rules: &Rules, c: &mut Character, month: &Month) -> Result<(),
             *broken = true;
         }
         let group = group.name.clone();
-        logged.push((Bill::Dues { group }, paid.then_some(dues)));
+        dues.push((Bill::Dues { group }, paid.then_some(nuyen), money));
     }
     if let Some(career) = &mut c.career {
         for (bill, paid) in logged {
             career.log_bill(bill, paid);
+        }
+        for (bill, paid, money) in dues {
+            career.log_bill(bill, paid);
+            if paid.is_some() {
+                career.pay_dues_in(money);
+            }
         }
         for missed in &lost {
             career.debt = career.debt.saturating_add(missed.debt);

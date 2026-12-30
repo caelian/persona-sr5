@@ -124,10 +124,12 @@ fn log(rules: &Rules, character: &Character, career: &Career, cx: &mut Context<P
     let special = character.magic_start(rules).map(|(attribute, _)| attribute);
     let tolls: Vec<_> = career.tolls(rules).zip(career.grades_lost(rules)).collect();
     for (i, (entry, (toll, grades))) in career.log.iter().zip(tolls).enumerate().rev() {
+        let money = entry.money.as_ref().map_or(0, |m| m.amount);
         let kind = match entry.advance {
             Some(_) => "",
-            None if (entry.karma, entry.nuyen) == (0, 0) => tr!("Reputation"),
-            None if entry.karma < 0 || entry.nuyen < 0 => tr!("Loss"),
+            None if entry.is_exchange() => "",
+            None if (entry.karma, entry.nuyen, money) == (0, 0, 0) => tr!("Reputation"),
+            None if entry.karma < 0 || entry.nuyen < 0 || money < 0 => tr!("Loss"),
             None => tr!("Reward"),
         };
         let (name, kind) = match entry_label(rules, entry) {
@@ -135,7 +137,8 @@ fn log(rules: &Rules, character: &Character, career: &Career, cx: &mut Context<P
             name => (name, kind),
         };
         let kind = (!kind.is_empty()).then(|| kind.to_owned());
-        let about = kind.into_iter().chain(reputation_text(entry));
+        let money = entry.money.as_ref().map(|m| money_text(rules, m));
+        let about = kind.into_iter().chain(money).chain(reputation_text(entry));
         let about = about.chain(toll_text(toll, special));
         let grades = (grades > 0).then(|| tr!("Initiate grade -{grades}", grades));
         let about = about.chain(grades);

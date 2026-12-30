@@ -46,7 +46,9 @@ use persona_sr5_core::character::{
 use persona_sr5_core::described::*;
 use persona_sr5_core::edit::*;
 use persona_sr5_core::files::replace_file;
-use persona_sr5_core::language::{Language, decimal, in_sentence, nuyen, text, translated};
+use persona_sr5_core::language::{
+    Language, decimal, grouped, in_sentence, nuyen, text, translated,
+};
 use persona_sr5_core::names::*;
 use persona_sr5_core::profiles::*;
 use persona_sr5_core::rules::{

@@ -129,7 +129,7 @@ pub(super) fn expenses(rules: &Rules, character: &Character) -> Vec<(String, u32
     let groups = character.magical_groups().iter();
     let dues = groups.filter(|g| g.dues > 0).map(|group| {
         let label = tr!("Dues of {group}", group = group.name);
-        (label, group.dues_a_month())
+        (label, character.dues_in_nuyen(rules, group))
     });
     costs.chain(dues).collect()
 }
