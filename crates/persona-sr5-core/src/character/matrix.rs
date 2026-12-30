@@ -183,6 +183,12 @@ impl Character {
         (device.into_iter().chain(value).collect(), bonuses)
     }
 
+    /// `None` without a persona.
+    pub(super) fn data_processing(&self, rules: &Rules) -> Option<u8> {
+        let processing = MatrixAttribute::DataProcessing;
+        Some(self.persona(rules)?.attribute(rules, processing)?.total())
+    }
+
     /// The limit of the Matrix action's test; `None` like `matrix_pool`, and for a persona
     /// without the attribute the action goes by.
     pub fn matrix_limit<'a>(&'a self, rules: &'a Rules, action: &str) -> Option<Value<'a>> {

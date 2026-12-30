@@ -13,6 +13,9 @@ source = { book = "book/sr5", page = 238 }
 ["matrix-action/control-device"]
 name = "Control Device"
 source = { book = "book/sr5", page = 238 }
+notes = [
+    "What has a test of its own, such as firing a mounted weapon, takes its skill and attribute instead; its limit is the usual one or Data Processing, whichever is lower",
+]
 
 ["matrix-action/crack-file"]
 name = "Crack File"

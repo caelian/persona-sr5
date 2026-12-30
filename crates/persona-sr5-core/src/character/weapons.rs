@@ -1,8 +1,8 @@
-use super::limbs::spot_name;
+use super::limbs::{rounded_average, spot_name};
 use super::*;
 use crate::rules::{
-    Accuracy, Blast, Damage, DamageBase, FiringRange, Gear, LimbExtent, LimbPlace, SpecialDamage,
-    TwoHanded, Weapon,
+    Accuracy, Blast, Damage, DamageBase, FiringRange, Gear, LimbPlace, SpecialDamage, TwoHanded,
+    Weapon,
 };
 
 /// What everyone has (Core p.175, GRW p.177).
@@ -104,6 +104,9 @@ pub struct Mounted {
     pub jumped_in: i32,
     /// The limit with passive targeting, in place of the Accuracy.
     pub sensor: Option<u8>,
+    /// Data Processing, the limit of remote control where the usual one is higher (Core p.238,
+    /// GRW p.237).
+    pub remote: Option<u8>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
@@ -324,20 +327,14 @@ impl Character {
         striking: Striking,
     ) -> (BasePart, i32) {
         let body = self.part(rules, attribute);
-        let own = |spot| {
-            let mut limbs = self.working_limbs(rules);
-            let full =
-                limbs.find(|(p, l)| l.extent == LimbExtent::Full && p.spot(rules) == Some(spot));
-            full.and_then(|(p, _)| p.limb_attribute(rules, attribute))
-                .map(i32::from)
-        };
+        let own = |spot| self.full_limb(rules, attribute, spot);
         let value = match striking {
             Striking::Limb(place, side) => own((place, side)),
             Striking::BothArms(pair) => {
                 let arms = pair.map(|side| own((LimbPlace::Arm, Some(side))));
                 let cyber = arms.iter().any(Option::is_some);
-                let sum: i32 = arms.iter().map(|arm| arm.unwrap_or(body.1)).sum();
-                cyber.then_some((sum + 1) / 2)
+                let values = arms.iter().map(|arm| arm.unwrap_or(body.1));
+                cyber.then(|| rounded_average(values))
             }
         };
         value.map_or(body, |n| (BasePart::LimbAttribute(attribute, striking), n))
@@ -462,10 +459,12 @@ impl Character {
         } else {
             Control::Remote
         };
+        let remote = self.data_processing(rules).filter(|_| !by_hand);
         attack.mounted = Some(Mounted {
             control,
             jumped_in,
             sensor,
+            remote,
         });
         pick.modify(weapon, &mut attack);
         attack
@@ -503,6 +502,7 @@ impl Character {
             control: Control::Itself,
             jumped_in: 0,
             sensor: by.sensor(rules).filter(|_| fired),
+            remote: None,
         });
         Some(attack)
     }

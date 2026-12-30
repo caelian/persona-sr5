@@ -1463,6 +1463,7 @@ fn effect_problems(
             | Effect::CyberwareEssence(_)
             | Effect::NoBioware
             | Effect::NoOffHand
+            | Effect::NoSpecialization
             | Effect::Unaware(_)
             | Effect::ForbidSkills(_)
             | Effect::ForbidGroups(_)
@@ -1559,6 +1560,7 @@ fn effect_problems(
             | Effect::CyberwareEssence(_)
             | Effect::NoBioware
             | Effect::NoOffHand
+            | Effect::NoSpecialization
             | Effect::Unaware(_)
             | Effect::ForbidSkills(_)
             | Effect::ForbidGroups(_)

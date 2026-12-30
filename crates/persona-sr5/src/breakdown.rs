@@ -7,6 +7,8 @@ pub(super) struct Breakdown {
     /// How the value without bonuses comes about, and that value.
     base: Option<(String, i32)>,
     groups: Vec<BonusGroup>,
+    /// What the dice add up to where that is less than none.
+    below_zero: Option<i32>,
     /// Whether something changes the test that the total leaves out.
     marked: bool,
 }
@@ -38,6 +40,7 @@ impl Breakdown {
             total: pool.total().to_string(),
             base: Some((sum_text(&pool.base), pool.base())),
             groups: groups(rules, &pool.bonuses),
+            below_zero: pool.below_zero(),
             marked: pool.bonuses.iter().any(|b| !b.is_counted(counted)),
         }
     }
@@ -50,6 +53,7 @@ impl Breakdown {
             total,
             base: (!base.is_empty()).then(|| (base, value.base.value())),
             groups: groups(rules, &value.bonuses),
+            below_zero: None,
             marked: false,
         }
     }
@@ -76,6 +80,7 @@ impl Breakdown {
                 condition: None,
                 bonuses: cost.parts.iter().map(line).collect(),
             }],
+            below_zero: None,
             marked: false,
         }
     }
@@ -88,6 +93,7 @@ impl Breakdown {
             total: counted(groups.len() as u16, tr!("situation"), tr!("situations")),
             base: None,
             groups,
+            below_zero: None,
             marked: false,
         }
     }
@@ -162,7 +168,15 @@ impl Breakdown {
             .child(row(title, self.total.clone()).font_semibold())
             .children(base)
             .children(groups)
+            .children(
+                self.below_zero
+                    .map(|n| div().pt_2().child(below_zero_text(n))),
+            )
     }
+}
+
+pub(super) fn below_zero_text(sum: i32) -> String {
+    tr!("Adds up to {sum}: more dice make up for that first", sum)
 }
 
 /// By condition, what always applies first.
@@ -201,7 +215,7 @@ pub(super) fn left_out(rules: &Rules, bonuses: &[Bonus], counted: &[BonusKind]) 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use persona_sr5_core::character::{Scope, Striking};
+    use persona_sr5_core::character::Striking;
 
     #[test]
     fn numbers_are_explained() {

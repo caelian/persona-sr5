@@ -368,12 +368,15 @@ fn actions(rules: &Rules, character: &Character, cx: &mut Context<Persona>) -> D
     let rows = tests.into_iter().filter_map(|action| {
         let test = action.test.as_ref()?;
         let name = display_name(rules, "matrix-actions", &action.id);
-        let about = format!(
+        let test = format!(
             "{} + {} [{}]",
             display_name(rules, "skills", &test.skill),
             abbreviation(test.attribute),
             matrix_attribute_name(test.limit)
         );
+        let notes = notes(rules, "matrix-actions", &action.id).iter();
+        let about: Vec<_> = std::iter::once(test).chain(notes.cloned()).collect();
+        let about = about.join(" · ");
         let pool = character.matrix_pool(rules, &action.id);
         // The limit beside it has them.
         let counted = &[BonusKind::Limit];

@@ -600,6 +600,19 @@ fn chosen_skill_qualities() {
     );
     let pool = c.dice_pool(&rules, "skill/perception", None).unwrap();
     assert_eq!(pool.modifier(), plain.modifier() - 2);
+    // Its specializations don't count either, those of other skills do.
+    let special = |c: &Character, skill: &str| {
+        let mut c = c.clone();
+        for pick in &mut c.skills {
+            pick.custom_specializations = vec!["Own".into()];
+        }
+        let pool = c.dice_pool(&rules, skill, None).unwrap();
+        let mut scopes = pool.bonuses.iter().map(|b| b.scope);
+        scopes.any(|scope| matches!(scope, Scope::Specialization { .. }))
+    };
+    assert!(special(&with(&[], ""), "skill/perception"));
+    assert!(!special(&c, "skill/perception"));
+    assert!(special(&c, "skill/pistols"));
     let pistols = |c: &Character| {
         c.dice_pool(&rules, "skill/pistols", None)
             .unwrap()
@@ -2054,4 +2067,23 @@ fn aids_come_from_birth_gear_and_powers() {
     let power = "type = \"magic-type/adept\"\npower = [{ id = \"adept-power/improved-sense\", detail = \"thermographic-vision\" }]";
     c.magic = Some(toml::from_str(power).unwrap());
     assert!(c.has_aid(&rules, Aid::Thermographic) && !c.has_aid(&rules, Aid::Magnification));
+}
+
+#[test]
+fn more_dice_make_up_for_what_is_below_zero_first() {
+    let pool = |by: i32| DicePool {
+        base: vec![
+            (BasePart::Attribute(Attribute::Agility), 1),
+            (BasePart::Defaulting, by),
+        ],
+        bonuses: Vec::new(),
+    };
+    let below = pool(-3);
+    assert_eq!((below.sum(), below.total()), (-2, 0));
+    assert_eq!([1, 2, 5].map(|more| below.total_with(more)), [0, 0, 3]);
+    assert_eq!(
+        [below.below_zero(), pool(-1).below_zero()],
+        [Some(-2), None]
+    );
+    assert_eq!((pool(2).sum(), pool(2).total()), (3, 3));
 }

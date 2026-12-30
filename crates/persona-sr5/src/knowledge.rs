@@ -477,11 +477,10 @@ fn outcome(
             attribute = attribute_name(added.kind.attribute())
         );
         let mut dice = pool.total().to_string();
-        if added.specialization_count() > 0 {
-            dice += &tr!(
-                ", {dice} specialized",
-                dice = pool.total() + SPECIALIZATION_DICE
-            );
+        let mut bonuses = pool.bonuses.iter();
+        if let Some(special) = bonuses.find(|b| matches!(b.scope, Scope::Specialization { .. })) {
+            let specialized = pool.total_with(special.by);
+            dice += &tr!(", {dice} specialized", dice = specialized);
         }
         lines.push((linked, dice, false));
     }

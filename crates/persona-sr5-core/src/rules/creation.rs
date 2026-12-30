@@ -2,7 +2,7 @@ use std::collections::BTreeMap;
 
 use serde::Deserialize;
 
-use super::{Skill, SkillCategory};
+use super::{LimbPlace, Skill, SkillCategory};
 use crate::character::Level;
 
 /// Karma point-buy rates; raising a rating costs new rating x its multiplier.
@@ -56,6 +56,8 @@ pub struct CreationRules {
     pub loyalty_max: u8,
     /// Karma per Power Point a mystic adept buys in play; 0 for none.
     pub power_point_in_play: u16,
+    /// What a test with the whole body averages the Strength and Agility of.
+    pub whole_body: Vec<LimbPlace>,
     /// Karma for a grade of initiation: this and `initiation_per_grade` x the grade.
     pub initiation_base: u16,
     pub initiation_per_grade: u16,

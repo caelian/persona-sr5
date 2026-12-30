@@ -8,6 +8,11 @@ name = "Magieradepten: Kraftpunkte im Spiel"
 source = { book = "book/sr5-de", page = 276 }
 choices = { five-karma = "Je 5 Karma, bis zur Magie" }
 
+["option/whole-body-limbs"]
+name = "Cybergliedmaßen: Proben mit dem ganzen Körper"
+source = { book = "book/sr5-de", page = 461 }
+choices = { arms-and-legs = "Nur Arme und Beine, nicht Torso und Schädel" }
+
 ["option/uncouth-points"]
 name = "Ungehobelt: Fertigkeitspunkte"
 source = { book = "book/sr5-de", page = 95 }

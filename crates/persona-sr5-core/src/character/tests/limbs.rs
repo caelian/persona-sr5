@@ -279,3 +279,47 @@ fn unarmed_damage_goes_by_what_hits() {
     let laced = limb("cyber/bone-lacing-titanium", &[]) + &limb("cyber/obvious-full-arm", &[]);
     assert_eq!(attacks(&laced), [bones(8), physical("left arm", 3)]);
 }
+
+#[test]
+fn tests_go_by_the_limbs_used() {
+    let rules = rules();
+    let of = |c: &Character| -> Vec<(String, [i32; 2], [i32; 2])> {
+        let tests = crate::names::limb_tests(&rules, c).into_iter();
+        tests.map(|(name, t)| (name, t.values, t.dice)).collect()
+    };
+    assert_eq!(of(&with("")), []);
+    // The body has Strength 5 and Agility 1.
+    let c = with(&limb("cyber/obvious-full-arm", &[]));
+    let row = |name: &str, values, dice| (name.to_owned(), values, dice);
+    let arms = [
+        row("Full arm, obvious (left)", [3, 3], [-2, 2]),
+        row("Both arms", [4, 2], [-1, 1]),
+        row("Both arms, careful coordination", [3, 1], [-2, 0]),
+        row("Whole body", [5, 2], [0, 1]),
+        row("Whole body, careful coordination", [3, 1], [-2, 0]),
+    ];
+    assert_eq!(of(&c), arms);
+    // A hand replaces no whole limb, so the rest of the arm goes by the body.
+    let hand = limb("cyber/obvious-hand", &[]);
+    assert_eq!(of(&with(&hand)).len(), 1);
+    // Torso and skull count for the whole body, unless a rule option leaves them out.
+    let c = with(&(limb("cyber/obvious-torso", &[]) + &limb("cyber/obvious-skull", &[])));
+    let whole = [
+        row("Skull, obvious", [3, 3], [-2, 2]),
+        row("Torso, obvious", [3, 3], [-2, 2]),
+        // (4 x 5 + 2 x 3) / 6 and (4 x 1 + 2 x 3) / 6, rounded up.
+        row("Whole body", [5, 2], [0, 1]),
+        row("Whole body, careful coordination", [3, 1], [-2, 0]),
+    ];
+    assert_eq!(of(&c), whole);
+    let choice = [("option/whole-body-limbs".into(), "arms-and-legs".into())].into();
+    let arms_and_legs = rules.with_choices(&choice).unwrap();
+    let tests = crate::names::limb_tests(&arms_and_legs, &c);
+    assert_eq!(tests.len(), 2);
+    let legs = limb("cyber/obvious-full-leg", &[]).repeat(2);
+    let both = of(&with(&legs)).remove(2);
+    assert_eq!(both, row("Both legs", [3, 3], [-2, 2]));
+    let mut shifted = with(&legs);
+    shifted.shifted = true;
+    assert_eq!(of(&shifted), []);
+}

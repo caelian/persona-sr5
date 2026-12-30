@@ -77,7 +77,7 @@ notes = [
 ]
 
 ["rule-card/edge".choices]
-push-the-limit = "Die Grenzen sprengen: +{edge} Würfel und kein Limit für deine Erfolge. Jede 6 ist ein Erfolg und wird noch einmal gewürfelt. Entscheidest du dich erst nach dem Wurf, gilt das nur für die zusätzlichen Würfel"
+push-the-limit = "Die Grenzen sprengen: +{edge} Würfel, von 0 an gezählt, falls Abzüge dich darunter bringen, und kein Limit für deine Erfolge. Jede 6 ist ein Erfolg und wird noch einmal gewürfelt. Entscheidest du dich erst nach dem Wurf, gilt das nur für die zusätzlichen Würfel"
 second-chance = "Zweite Chance: Würfle jeden Würfel neu, der kein Erfolg war. Hebt keinen Patzer auf"
 close-call = "Das war knapp: Ignoriere einen Patzer, oder mache aus einem Kritischen Patzer einen einfachen"
 seize-the-initiative = "Die Initiative ergreifen: Handle vor allen anderen, in jedem Durchgang dieser Kampfrunde"
@@ -171,6 +171,7 @@ brain-blaster = "Gezieltes Automatikfeuer (AM): Komplex | 6 | –, aber Schaden 
 suppressive-fire = "Sperrfeuer (AM): Komplex | 20 | REA + Edge"
 enhanced-suppression = "Verbessertes Sperrfeuer (AM): Komplex | 20 | Ebenso, auch liegend"
 recoil = "Rückstoß: -1 Würfel je Schuss über der RK, addiert, bis du nicht mehr schießt"
+below-zero = "Unter 0: Was dies über den letzten Würfel des Ziels hinaus abzieht, bekommst du als Würfel dazu"
 too-few-rounds = "Zu wenig Munition: Das Ziel verliert je fehlendem Schuss 1 Würfel weniger"
 
 ["rule-card/free"]
@@ -380,6 +381,7 @@ in-melee = "-3: Beschossen, während du im Nahkampf bist"
 burst = "-2: Gegen eine Salve, auch halbautomatisch"
 long-burst = "-5: Gegen eine Lange Salve, oder Vollautomatisch als Einfache Handlung"
 full-auto = "-9: Gegen Vollautomatisch als Komplexe Handlung"
+below-zero = "Unter 0: Was Salven und Automatikfeuer über deinen letzten Würfel hinaus abziehen, bekommt der Angreifer als Würfel dazu"
 shotgun = "-1: Gegen Schrot in enger Streuung; mittlere -3, weite -5"
 unaware = "keine: Du bemerkst den Angriff nicht: nur Würfel für Deckung"
 
@@ -672,6 +674,7 @@ source = { book = "book/sr5-de", page = 198 }
 ["rule-card/vehicles-and-drones".choices]
 damage = "Schaden: Geistiger Schaden betrifft sie nicht, Elektrizität gilt aber als Körperlich; kein Schaden, wenn der Schadenscode die Panzerung nicht übersteigt"
 evasive-driving = "Ausweichmanöver: Unterbrechungshandlung, Initiativeergebnis -10: +{intuition} Würfel auf deine Verteidigung, aber nicht gegen Rammen"
+remote-control = "Ferngesteuert: Gerät steuern, mit deiner üblichen Fertigkeit und deinem Attribut; das Limit ist das übliche oder deine Datenverarbeitung, je nachdem, was niedriger ist"
 jumped-in = "Hineingesprungen: {jumped-in}"
 
 ["rule-card/drones"]

@@ -115,8 +115,8 @@ card(ROLL, "attributes", ("Attributes", 51), ("Attribute", 51), [
 ])
 
 card(HEALING, "edge", ("Edge", 56), ("Edge", 58), [
-    ("push-the-limit", "Push the Limit: +{edge} dice, and no limit on your hits. Each 6 is a hit and is rolled again. If you decide after the roll, only the added dice do that",
-     "Die Grenzen sprengen: +{edge} Würfel und kein Limit für deine Erfolge. Jede 6 ist ein Erfolg und wird noch einmal gewürfelt. Entscheidest du dich erst nach dem Wurf, gilt das nur für die zusätzlichen Würfel"),
+    ("push-the-limit", "Push the Limit: +{edge} dice, counted from 0 if penalties take you below, and no limit on your hits. Each 6 is a hit and is rolled again. If you decide after the roll, only the added dice do that",
+     "Die Grenzen sprengen: +{edge} Würfel, von 0 an gezählt, falls Abzüge dich darunter bringen, und kein Limit für deine Erfolge. Jede 6 ist ein Erfolg und wird noch einmal gewürfelt. Entscheidest du dich erst nach dem Wurf, gilt das nur für die zusätzlichen Würfel"),
     ("second-chance", "Second Chance: Roll every die again that was not a hit. Does not undo a glitch",
      "Zweite Chance: Würfle jeden Würfel neu, der kein Erfolg war. Hebt keinen Patzer auf"),
     ("close-call", "Close Call: Ignore a glitch, or turn a critical glitch into a plain one",
@@ -213,6 +213,8 @@ card(PASS, "firing-modes", ("Firing modes", 180), ("Feuermodi", 181), [
      "Verbessertes Sperrfeuer (AM): Komplex | 20 | Ebenso, auch liegend", when(FA, RG)),
     ("recoil", "Recoil: -1 die for each round beyond the RC, added up until you stop shooting",
      "Rückstoß: -1 Würfel je Schuss über der RK, addiert, bis du nicht mehr schießt", when(BURSTS)),
+    ("below-zero", "Below 0: What this takes beyond the target's last die, you get as extra dice",
+     "Unter 0: Was dies über den letzten Würfel des Ziels hinaus abzieht, bekommst du als Würfel dazu", when(BURSTS)),
     ("too-few-rounds", "Too few rounds: the target loses one die less for each that is missing",
      "Zu wenig Munition: Das Ziel verliert je fehlendem Schuss 1 Würfel weniger", when(BURSTS)),
 ], further=(119, 120))
@@ -429,6 +431,8 @@ card(CHANGES, "defense", ("Defense", 189), ("Verteidigung", 191), [
     ("burst", "-2: Against a burst, semi-automatic as well", "-2: Gegen eine Salve, auch halbautomatisch"),
     ("long-burst", "-5: Against a long burst, or full auto as a Simple Action", "-5: Gegen eine Lange Salve, oder Vollautomatisch als Einfache Handlung"),
     ("full-auto", "-9: Against full auto as a Complex Action", "-9: Gegen Vollautomatisch als Komplexe Handlung"),
+    ("below-zero", "Below 0: What bursts and full auto take beyond your last die, the attacker gets as extra dice",
+     "Unter 0: Was Salven und Automatikfeuer über deinen letzten Würfel hinaus abziehen, bekommt der Angreifer als Würfel dazu"),
     ("shotgun", "-1: Against a shotgun with narrow spread; medium -3, wide -5", "-1: Gegen Schrot in enger Streuung; mittlere -3, weite -5"),
     ("unaware", "none: Unaware of the attack: only dice for cover", "keine: Du bemerkst den Angriff nicht: nur Würfel für Deckung"),
 ])
@@ -683,6 +687,8 @@ card(GEAR, "vehicles-and-drones", ("Vehicles and drones", 199), ("Fahrzeuge und 
      "Schaden: Geistiger Schaden betrifft sie nicht, Elektrizität gilt aber als Körperlich; kein Schaden, wenn der Schadenscode die Panzerung nicht übersteigt"),
     ("evasive-driving", "Evasive driving: Interrupt Action, -10 Initiative Score: +{intuition} dice on your Defense, but not against ramming",
      "Ausweichmanöver: Unterbrechungshandlung, Initiativeergebnis -10: +{intuition} Würfel auf deine Verteidigung, aber nicht gegen Rammen"),
+    ("remote-control", "Remote control: Control Device, with your usual skill and attribute; the limit is the usual one or your Data Processing, whichever is lower",
+     "Ferngesteuert: Gerät steuern, mit deiner üblichen Fertigkeit und deinem Attribut; das Limit ist das übliche oder deine Datenverarbeitung, je nachdem, was niedriger ist", when(q("persona"))),
     ("jumped-in", "Jumped in: {jumped-in}", "Hineingesprungen: {jumped-in}", when(fact("gear", "cyber/control-rig"))),
 ])
 card(GEAR, "drones", ("Drones", 205), ("Drohnen", 204), [

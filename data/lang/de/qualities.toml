@@ -401,7 +401,7 @@ notes = [
 name = "Verunsichert"
 source = { book = "book/sr5-de", page = 96 }
 notes = [
-    "Kein Edge und keine Spezialisierung bei Proben mit dieser Fertigkeit",
+    "Kein Edge bei Proben mit dieser Fertigkeit",
 ]
 
 ["quality/low-pain-tolerance"]

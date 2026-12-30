@@ -1,0 +1,7 @@
+# Torso and skull count as written; the choice goes by "actual limbs" (user 2026-12-30).
+[[choice]]
+id = "arms-and-legs"
+
+[[choice.patch]]
+file = "build/creation.toml"
+set = { "whole-body" = ["arm", "leg"] }

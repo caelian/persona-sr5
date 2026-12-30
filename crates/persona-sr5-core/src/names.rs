@@ -3,8 +3,8 @@
 use crate::character::{
     Advance, Base, BasePart, Bonus, BonusKind, Character, ComplexFormPick, Contact, CreationMethod,
     EntertainmentPick, Entry, Essence, Formula, GearPick, Initiative, KnowledgeKind, Level,
-    LifestylePick, MentorSide, Picked, PowerPick, QualityPick, RitualPick, Scope, Side, Source,
-    Specialized, Stricture, changed_part, ritual_spirit,
+    LifestylePick, LimbTest, MentorSide, Picked, PowerPick, QualityPick, RitualPick, Scope, Side,
+    Source, Specialized, Stricture, Striking, TestLimbs, changed_part, ritual_spirit,
 };
 use crate::language::filled;
 use crate::rules::{
@@ -823,6 +823,30 @@ pub fn base_text(base: &Base) -> String {
             }
         }
     }
+}
+
+/// The values for tests with cyberlimbs, named: single limbs by name, then those used together.
+pub fn limb_tests<'a>(rules: &'a Rules, character: &'a Character) -> Vec<(String, LimbTest<'a>)> {
+    let tests = character.limb_tests(rules).into_iter();
+    let tests = tests.map(|test| {
+        let name = match test.limbs {
+            TestLimbs::One(pick) => gear_label(rules, pick),
+            TestLimbs::Arms(pair) => capitalized(&Striking::BothArms(pair).name()),
+            TestLimbs::Legs => tr!("Both legs").into(),
+            TestLimbs::WholeBody => tr!("Whole body").into(),
+        };
+        let name = match test.careful {
+            true => tr!("{limbs}, careful coordination", limbs = name),
+            false => name,
+        };
+        (name, test)
+    });
+    let mut tests: Vec<_> = tests.collect();
+    tests.sort_by_cached_key(|(name, test)| match test.limbs {
+        TestLimbs::One(_) => (false, sort_key(name)),
+        _ => (true, Default::default()),
+    });
+    tests
 }
 
 /// "10 + 1D6"

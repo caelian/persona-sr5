@@ -410,11 +410,10 @@ ratings = [10, 15]
 id = "quality/loss-of-confidence"
 kind = "negative"
 karma = 10
-# Core p.82 / GRW p.96. No specialization and no Edge on the skill's tests: the play
-# sheet applies that once specializations are in dice pools.
+# Core p.82 / GRW p.96. No Edge on the skill's tests is a note.
 # Ruling (user, 2026-12-20): any skill rated 4+, knowledge and language skills too.
 skill-min = 4
-effects = [{ dice = { pool = { skill = "chosen" }, by = -2 } }]
+effects = [{ dice = { pool = { skill = "chosen" }, by = -2 } }, "no-specialization"]
 
 [[quality]]
 id = "quality/low-pain-tolerance"
