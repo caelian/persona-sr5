@@ -9,6 +9,7 @@ pub fn chapter(c, sheet) {
     let limit = c.measure(c.tr("Force"), letters("bold", 8.4, 0)) + 3.0;
     let heads = [("attribute", c.tr("Attr"), 30.0), ("rating", c.tr("Rtg"), 26.0), ("limit", c.tr("Limit"), limit.max(34.0))];
     let known = [("rating", c.tr("Rtg"), 26.0), ("limit", c.tr("Limit"), 34.0)];
+    let limbs = [("strength", c.tr("STR"), 28.0), ("strength_dice", c.tr("Dice"), 38.0), ("agility", c.tr("AGI"), 28.0), ("agility_dice", c.tr("Dice"), 38.0)];
     let active = [];
     for group in words::list(own, "skills") {
         let entries = group.entries.iter().map(|skill| {
@@ -35,11 +36,21 @@ pub fn chapter(c, sheet) {
         sections: [
             flow::half(c.tr("Active skills"), tables::table(heads), active),
             flow::whole(c.tr("Untrained, with the dice"), tables::legend(), untrained(c, own)),
+            flow::half(c.tr("Tests with cyberlimbs"), tables::table(limbs), with_limbs(c, own, limbs)),
             flow::half(c.tr("Languages and knowledge"), tables::table(known), knowledge),
             rules::edge_and_healing(c, own),
         ],
         ornament: meters,
     }
+}
+
+// What the columns say stands once, at the first of them.
+fn with_limbs(c, own, heads) {
+    let all = words::list(own, "limb_tests").iter().map(|test| words::row(c, test, heads)).collect::<Vec>();
+    if !all.is_empty() {
+        all[0].notes.push(c.tr("Dice: what the limbs used change about skills with that attribute"));
+    }
+    all
 }
 
 // The dice of all other skills, a line for each group.

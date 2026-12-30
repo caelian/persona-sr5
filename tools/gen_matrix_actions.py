@@ -80,6 +80,17 @@ NOTES = {
     ],
 }
 
+# What the test in the table doesn't say: (en, de).
+TOLD = {
+    "control-device": (
+        "What has a test of its own, such as firing a mounted weapon, takes its skill and attribute instead; its limit is the usual one or Data Processing, whichever is lower",
+        "Was eine eigene Probe hat, etwa eine montierte Waffe abfeuern, nimmt deren Fertigkeit und Attribut; das Limit ist das übliche oder Datenverarbeitung, je nachdem, was niedriger ist",
+    ),
+}
+
+def told(language):
+    return {id: [texts[language]] for id, texts in TOLD.items()}
+
 assert len(A) == 30 and len({x[0] for x in A}) == 30
 
 rules = ["# Matrix actions (Core p.237-243, GRW p.234-241). `test` is absent for actions without one;\n"
@@ -92,8 +103,8 @@ for id, en, de, kind, marks, test, defense in A:
     rules.append("\n".join(lines))
 
 write("data/matrix-actions.toml", "\n\n".join(rules) + "\n")
-write("data/lang/en/matrix-actions.toml", texts(A, 1, "sr5", kind="matrix-action"))
-write("data/lang/de/matrix-actions.toml", texts(A, 2, "sr5-de", kind="matrix-action"))
+write("data/lang/en/matrix-actions.toml", texts(A, 1, "sr5", kind="matrix-action", notes=told(0)))
+write("data/lang/de/matrix-actions.toml", texts(A, 2, "sr5-de", kind="matrix-action", notes=told(1)))
 print(len(A), "matrix actions,", sum(1 for x in A if x[5]), "with a test")
 
 # Fields: id, (en name, page), (de name, page), type, test (skill, limit) or None, defense.

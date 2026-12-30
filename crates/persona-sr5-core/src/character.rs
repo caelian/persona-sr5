@@ -76,7 +76,7 @@ pub use lifestyles::{
     CategoryLevel, CostPart, Fatigue, LifestyleCost, LifestylePoints, PERMANENT_MONTHS,
     ResponseTime, lifestyle_option,
 };
-pub use limbs::LIMB_ATTRIBUTE;
+pub use limbs::{LIMB_ATTRIBUTE, LIMB_ATTRIBUTES, LimbTest, TestLimbs};
 pub use matrix::MatrixPersona;
 pub use model::*;
 pub use modifications::WeaponModification;

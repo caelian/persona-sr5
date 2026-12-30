@@ -173,6 +173,12 @@ fn weapon_way<'a>(
     if let Some(sensor) = attack.mounted.and_then(|m| m.sensor) {
         limits.push(tr!("Sensor {sensor} with passive targeting", sensor));
     }
+    if let Some(processing) = attack.mounted.and_then(|m| m.remote) {
+        limits.push(tr!(
+            "By remote control at most Data Processing {processing}",
+            processing
+        ));
+    }
     if let Some(more) = attack.mounted.map(|m| m.jumped_in).filter(|n| *n > 0) {
         limits.push(tr!("Limit +{more} jumped in", more));
     }

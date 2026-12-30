@@ -352,6 +352,7 @@ fn told_effect(rules: &Rules, effect: &Effect, source: Source, skills: &[SkillSe
         }
         Effect::NoBioware => Told::new(tr!("The body rejects bioware"), ""),
         Effect::NoOffHand => Told::new(tr!("No -2 dice for using the off hand"), ""),
+        Effect::NoSpecialization => Told::new(tr!("No dice for specializations of this skill"), ""),
         Effect::Unaware(skills) => Told::about(tr!("Can't be used untrained"), set(skills), ""),
         Effect::ForbidSkills(skills) => Told::about(tr!("Can't be learned"), set(skills), ""),
         Effect::ForbidGroups(skills) => {

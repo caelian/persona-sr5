@@ -201,12 +201,14 @@ pub(super) fn stats(rules: &Rules, character: &Character, cx: &App) -> Div {
         let of = Breakdown::situations(rules, label.into(), &situational);
         tests.push((label.into(), button(of, label)));
     }
-    let limbs = character.working_limbs(rules).map(|(pick, _)| {
-        let values = LIMB_ATTRIBUTES.map(|attribute| {
-            let value = pick.limb_attribute(rules, attribute).unwrap_or(0);
-            format!("{} {value}", attribute_name(attribute))
-        });
-        text(&gear_label(rules, pick), values.join(" · "))
+    let limbs = limb_tests(rules, character).into_iter();
+    let limbs = limbs.map(|(name, test)| {
+        let [strength, agility] = LIMB_ATTRIBUTES.map(attribute_name);
+        let values = format!(
+            "{strength} {} · {agility} {}",
+            test.values[0], test.values[1]
+        );
+        text(&name, values)
     });
     let limbs: Vec<_> = limbs.collect();
     let limbs = (!limbs.is_empty()).then_some((tr!("Cyberlimbs"), limbs));

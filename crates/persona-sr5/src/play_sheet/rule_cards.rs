@@ -429,6 +429,7 @@ mod tests {
             "semi-automatic",
             "semi-automatic-burst",
             "recoil",
+            "below-zero",
             "too-few-rounds",
         ];
         assert_eq!(rows, all);

@@ -158,6 +158,7 @@ rows = [
     { id = "suppressive-fire", if = [{ fires = "full-auto" }] },
     { id = "enhanced-suppression", if = [{ fires = "full-auto" }, { book = "book/rg" }] },
     { id = "recoil", if = [{ any = [{ fires = "semi-automatic" }, { fires = "burst-fire" }, { fires = "full-auto" }] }] },
+    { id = "below-zero", if = [{ any = [{ fires = "semi-automatic" }, { fires = "burst-fire" }, { fires = "full-auto" }] }] },
     { id = "too-few-rounds", if = [{ any = [{ fires = "semi-automatic" }, { fires = "burst-fire" }, { fires = "full-auto" }] }] },
 ]
 
@@ -352,6 +353,7 @@ rows = [
     { id = "burst" },
     { id = "long-burst" },
     { id = "full-auto" },
+    { id = "below-zero" },
     { id = "shotgun" },
     { id = "unaware" },
 ]
@@ -615,6 +617,7 @@ section = "gear"
 rows = [
     { id = "damage" },
     { id = "evasive-driving" },
+    { id = "remote-control", if = ["persona"] },
     { id = "jumped-in", if = [{ gear = "cyber/control-rig" }] },
 ]
 

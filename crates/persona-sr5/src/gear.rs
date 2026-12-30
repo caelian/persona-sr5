@@ -153,9 +153,6 @@ pub(super) fn gear_area_of(rules: &Rules, problem: &Area) -> Option<GearArea> {
     }
 }
 
-/// What a cyberlimb has values of its own for.
-pub(super) const LIMB_ATTRIBUTES: [Attribute; 2] = [Attribute::Strength, Attribute::Agility];
-
 /// Beside a Rating the books call Capacity or Force.
 const RATING_NOTE: f32 = 52.0;
 const WORN: f32 = 54.0;

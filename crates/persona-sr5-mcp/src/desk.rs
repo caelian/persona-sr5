@@ -14,8 +14,8 @@ use persona_sr5_core::files::replace_file;
 use persona_sr5_core::names::{
     base_text, bonus_condition, bonus_source, by_name, display_name, feature_names, focus_text,
     form_label, gear_detail, gear_label, habit_name, initiative_text, item_label,
-    knowledge_soft_name, lifestyle_label, picked_name, power_label, rule_changes, skill_label,
-    source_label, sum_text, test_name,
+    knowledge_soft_name, lifestyle_label, limb_tests, notes, picked_name, power_label,
+    rule_changes, skill_label, source_label, sum_text, test_name,
 };
 use persona_sr5_core::profiles::Profiles;
 use persona_sr5_core::rules::{
@@ -443,6 +443,10 @@ fn pool_value(rules: &Rules, pool: &DicePool) -> Value {
 fn pool_beside(rules: &Rules, pool: &DicePool, counted: &[BonusKind]) -> Value {
     let in_total = pool.bonuses.iter().filter(|b| b.in_total());
     let mut value = made_of(rules, json!(pool.total()), sum_text(&pool.base), in_total);
+    if let Some(sum) = pool.below_zero() {
+        // What adds dice makes up for that first; Push the Limit adds to 0.
+        value["below-zero"] = json!(sum);
+    }
     let left_out = pool.bonuses.iter().filter(|b| !b.is_counted(counted));
     let left_out: Vec<_> = left_out.map(|b| bonus_value(rules, b)).collect();
     if !left_out.is_empty() {
@@ -747,12 +751,15 @@ fn values(rules: &Rules, c: &Character) -> Value {
     let upkeep = c.upkeep(rules);
     let upkeep: u32 = upkeep.iter().map(|(_, cost)| cost).sum();
     let upkeep = upkeep.saturating_add(c.group_dues());
-    let limbs = by_name(c.working_limbs(rules), |(pick, _)| item_label(rules, pick));
-    let limbs = limbs.into_iter().map(|(pick, _)| {
+    // For tests with them in place of the body's, on which the `dice` of skills are based.
+    let limbs = limb_tests(rules, c).into_iter();
+    let limbs = limbs.map(|(name, test)| {
         json!({
-            "limb": gear_label(rules, pick),
-            "strength": pick.limb_attribute(rules, Attribute::Strength),
-            "agility": pick.limb_attribute(rules, Attribute::Agility),
+            "limb": name,
+            "strength": test.values[0],
+            "strength-dice-change": test.dice[0],
+            "agility": test.values[1],
+            "agility-dice-change": test.dice[1],
         })
     });
     let attack_dice = |attack: &AttackValues| {
@@ -790,6 +797,7 @@ fn values(rules: &Rules, c: &Character) -> Value {
                 "by-itself": by_itself,
                 "firing-platform": platform,
                 "limit-with-sensor-targeting": mounted.and_then(|m| m.sensor),
+                "limit-at-most-by-remote-control": mounted.and_then(|m| m.remote),
                 "limit-bonus-jumped-in": mounted.map(|m| m.jumped_in),
                 "dice": attack_dice(&attack),
                 "strength": mounted.is_none().then_some(attack.strength),
@@ -956,6 +964,7 @@ fn values(rules: &Rules, c: &Character) -> Value {
         let actions = actions.into_iter().map(|action| {
             json!({
                 "action": action.id,
+                "notes": notes(rules, "matrix-actions", &action.id),
                 "dice": c.matrix_pool(rules, &action.id).map(|pool| pool_beside(rules, &pool, &[BonusKind::Limit])),
                 "limit": c.matrix_limit(rules, &action.id).map(|limit| explained(rules, &limit)),
             })

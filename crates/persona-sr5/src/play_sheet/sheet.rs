@@ -31,6 +31,7 @@ pub(super) struct Sheet {
     skills: Vec<Group<Skill>>,
     /// The others the character can roll, by defaulting, also without any dice left.
     untrained: Vec<Group<Skill>>,
+    limb_tests: Vec<LimbValues>,
     /// Languages, then other knowledge.
     knowledge: Vec<Group<Knowledge>>,
     tradition: Option<Tradition>,
@@ -391,6 +392,16 @@ struct Implant {
     attributes: Vec<Line>,
 }
 
+/// Strength and Agility for tests with cyberlimbs, and what they change about the dice: "+3".
+#[derive(Debug, PartialEq, Serialize)]
+struct LimbValues {
+    name: String,
+    strength: i32,
+    strength_dice: String,
+    agility: i32,
+    agility_dice: String,
+}
+
 #[derive(Debug, Serialize)]
 struct Vehicle {
     #[serde(flatten)]
@@ -558,9 +569,12 @@ pub(super) fn dice(rules: &Rules, pool: &DicePool) -> Dice {
 
 /// The same without what the values beside it have already, see `Bonus::is_counted`.
 pub(super) fn dice_beside(rules: &Rules, pool: &DicePool, counted: &[BonusKind]) -> Dice {
+    let below = pool.below_zero();
+    let mut remarks: Vec<_> = below.map(below_zero_text).into_iter().collect();
+    remarks.extend(left_out(rules, &pool.bonuses, counted));
     Dice {
         total: pool.total(),
-        remarks: left_out(rules, &pool.bonuses, counted),
+        remarks,
     }
 }
 
@@ -740,6 +754,7 @@ impl Sheet {
             weapons: weapons(rules, character),
             skills: skills(rules, character, true),
             untrained: skills(rules, character, false),
+            limb_tests: limb_values(rules, character),
             knowledge: knowledge(rules, character),
             tradition: character.tradition(rules).map(|tradition| {
                 let lines = tradition_lines(rules, tradition).into_iter();
@@ -898,7 +913,7 @@ pub(super) fn made_of(pool: &DicePool, skill: Option<&str>) -> String {
     });
     let (names, dice): (Vec<_>, Vec<i32>) = parts.unzip();
     let text = names.join(" + ");
-    match pool.total() - dice.into_iter().sum::<i32>() {
+    match pool.sum() - dice.into_iter().sum::<i32>() {
         0 => text,
         less @ ..0 => format!("{text} - {}", -less),
         more => format!("{text} + {more}"),
@@ -1354,6 +1369,25 @@ fn implants(rules: &Rules, character: &Character) -> Vec<Implant> {
     let mut implants: Vec<_> = implants.collect();
     implants.sort_by_cached_key(|implant| worn_first(&implant.item));
     implants
+}
+
+fn limb_values(rules: &Rules, character: &Character) -> Vec<LimbValues> {
+    let tests = limb_tests(rules, character).into_iter();
+    let tests = tests.map(|(name, test)| {
+        let [strength_dice, agility_dice] = test.dice.map(|by| match by {
+            0 => "–".into(),
+            _ => format!("{by:+}"),
+        });
+        let [strength, agility] = test.values;
+        LimbValues {
+            name,
+            strength,
+            strength_dice,
+            agility,
+            agility_dice,
+        }
+    });
+    tests.collect()
 }
 
 fn vehicles(rules: &Rules, character: &Character) -> Vec<Vehicle> {

@@ -401,7 +401,7 @@ notes = [
 name = "Loss of Confidence"
 source = { book = "book/sr5", page = 82 }
 notes = [
-    "No Edge and no specialization on tests with this skill",
+    "No Edge on tests with this skill",
 ]
 
 ["quality/low-pain-tolerance"]

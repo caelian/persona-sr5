@@ -189,6 +189,7 @@ impl Character {
                     | Effect::CyberwareEssence(_)
                     | Effect::NoBioware
                     | Effect::NoOffHand
+                    | Effect::NoSpecialization
                     | Effect::Unaware(_)
                     | Effect::ForbidSkills(_)
                     | Effect::ForbidGroups(_)
@@ -436,6 +437,7 @@ impl Character {
         }
         let mut picks = self.skills.iter();
         let pick = picks.find(|p| p.id == s.id && p.detail.as_ref() == detail && p.rating > 0);
+        let pick = pick.filter(|_| self.specializations_count(rules, key));
         let special = pick.map_or_else(Vec::new, |p| specialized(p, against));
         let source = Source::entry("skills", &s.id);
         if let Some(pool) = &mut learned {
@@ -460,7 +462,7 @@ impl Character {
         chipped.bonuses.extend(known);
         // As good, the learned skill has Edge on its side.
         if let Some(learned) = learned {
-            let ahead = learned.total() - chipped.total();
+            let ahead = learned.sum() - chipped.sum();
             if ahead >= 0 {
                 return Some(learned);
             }
@@ -489,6 +491,15 @@ impl Character {
         Some(chipped)
     }
 
+    fn specializations_count(&self, rules: &Rules, skill: SkillKey) -> bool {
+        let mut count = true;
+        self.each_effect(rules, |effect, source| {
+            let lost = matches!(effect, Effect::NoSpecialization);
+            count &= !(lost && source.skill_key() == Some(skill));
+        });
+        count
+    }
+
     /// The knowledge skill's or language's dice; `None` for a native language, which
     /// needs no test.
     pub fn knowledge_pool<'a>(
@@ -501,6 +512,8 @@ impl Character {
         let source = Source::entry("knowledge-skills", pick.name.stored());
         let own = &pick.custom_specializations;
         let special = pick.specializations.iter().chain(own);
+        let key = SkillKey::Knowledge(&pick.name);
+        let special = special.filter(|_| self.specializations_count(rules, key));
         let some = Specialized::SomeTests;
         let special =
             special.map(|name| Bonus::specialized(name, SPECIALIZATION_DICE, some, source));
@@ -1257,7 +1270,22 @@ pub struct DicePool<'a> {
 impl DicePool<'_> {
     /// The dice before situational modifiers.
     pub fn total(&self) -> i32 {
-        (self.base() + self.modifier()).max(0)
+        self.total_with(0)
+    }
+
+    /// The dice with that many more.
+    pub fn total_with(&self, more: i32) -> i32 {
+        (self.sum() + more).max(0)
+    }
+
+    /// The total, but below 0 where the penalties take more than there is.
+    pub fn sum(&self) -> i32 {
+        self.base() + self.modifier()
+    }
+
+    /// That sum below 0, which further dice make up for first; `None` for any other.
+    pub fn below_zero(&self) -> Option<i32> {
+        Some(self.sum()).filter(|n| *n < 0)
     }
 
     /// The Rating of the skillsoft used in place of the skill.

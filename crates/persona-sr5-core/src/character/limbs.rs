@@ -1,14 +1,38 @@
 use super::*;
-use crate::rules::{Gear, Limb, LimbPlace};
+use crate::rules::{Gear, Limb, LimbExtent, LimbPlace};
 
 /// Strength and Agility of a cyberlimb as it is sold (Core p.456, GRW p.462).
 pub const LIMB_ATTRIBUTE: u8 = 3;
+
+/// What a cyberlimb has values of its own for.
+pub const LIMB_ATTRIBUTES: [Attribute; 2] = [Attribute::Strength, Attribute::Agility];
 
 /// Nuyen for each point above that; it also adds 1 to the availability.
 pub(super) const CUSTOMIZING_COST: u32 = 5000;
 
 /// What of the body a limb replaces.
-type Spot = (LimbPlace, Option<Side>);
+pub(super) type Spot = (LimbPlace, Option<Side>);
+
+/// What a test that is no attack is made with.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum TestLimbs<'a> {
+    One(&'a GearPick),
+    Arms([Side; 2]),
+    Legs,
+    WholeBody,
+}
+
+/// Strength and Agility for a test with these limbs in place of the body's.
+#[derive(Debug, PartialEq)]
+pub struct LimbTest<'a> {
+    pub limbs: TestLimbs<'a>,
+    /// Coordinates them carefully, so that the weakest one counts, not the average.
+    pub careful: bool,
+    /// In the order of `LIMB_ATTRIBUTES`.
+    pub values: [i32; 2],
+    /// What they change about the dice, which have the body's.
+    pub dice: [i32; 2],
+}
 
 impl GearPick {
     /// `None` for what is no limb, and while its side is missing.
@@ -83,6 +107,12 @@ pub(super) fn spot_name((place, side): Spot) -> String {
     }
 }
 
+/// Rounded up (Core p.48, GRW p.50).
+pub(super) fn rounded_average(values: impl ExactSizeIterator<Item = i32>) -> i32 {
+    let count = values.len() as i32;
+    (values.sum::<i32>() + count - 1) / count
+}
+
 /// Cyberlimbs, Core p.455-457, GRW p.461-463.
 impl Character {
     pub fn limbs<'a>(&'a self, rules: &'a Rules) -> impl Iterator<Item = (&'a GearPick, Limb)> {
@@ -95,6 +125,64 @@ impl Character {
         rules: &'a Rules,
     ) -> impl Iterator<Item = (&'a GearPick, Limb)> {
         self.limbs(rules).filter(|(p, _)| self.in_use(p))
+    }
+
+    /// The value of the cyberlimb that replaces all of an arm, a leg or the like. What is left of
+    /// a partly natural one is moved by the body.
+    pub(super) fn full_limb(&self, rules: &Rules, attribute: Attribute, spot: Spot) -> Option<i32> {
+        let mut limbs = self.working_limbs(rules);
+        let (pick, _) =
+            limbs.find(|(p, l)| l.extent == LimbExtent::Full && p.spot(rules) == Some(spot))?;
+        pick.limb_attribute(rules, attribute).map(i32::from)
+    }
+
+    /// The values of each cyberlimb, then of those used together where one of them is cyber
+    /// (Core p.455-456, GRW p.461).
+    pub fn limb_tests<'a>(&'a self, rules: &'a Rules) -> Vec<LimbTest<'a>> {
+        let body = LIMB_ATTRIBUTES.map(|a| self.part(rules, a).1);
+        let test = |limbs, careful, values: [i32; 2]| LimbTest {
+            limbs,
+            careful,
+            values,
+            dice: [values[0] - body[0], values[1] - body[1]],
+        };
+        let single = self.working_limbs(rules).map(|(pick, _)| {
+            let values = LIMB_ATTRIBUTES.map(|a| pick.limb_attribute(rules, a).unwrap_or(0).into());
+            test(TestLimbs::One(pick), false, values)
+        });
+        let mut tests: Vec<_> = single.collect();
+        let spots = |place| {
+            let sides = self.sides(rules, place).iter();
+            let sided = sides.map(|side| (place, Some(*side)));
+            let single = (!place.is_sided()).then_some((place, None));
+            sided.chain(single).collect::<Vec<Spot>>()
+        };
+        let (arms, legs) = (spots(LimbPlace::Arm), spots(LimbPlace::Leg));
+        let body_places = rules.creation.whole_body.iter();
+        let all = body_places.flat_map(|place| spots(*place)).collect();
+        let mut together = vec![(TestLimbs::Arms(Side::FIRST), arms[..2].to_vec())];
+        if arms.len() > 2 {
+            together.push((TestLimbs::Arms(Side::SECOND), arms[2..].to_vec()));
+        }
+        together.extend([(TestLimbs::Legs, legs), (TestLimbs::WholeBody, all)]);
+        for (limbs, spots) in together {
+            let used = LIMB_ATTRIBUTES.map(|a| {
+                let values = spots.iter().map(|spot| self.full_limb(rules, a, *spot));
+                values.collect::<Vec<_>>()
+            });
+            if used[0].iter().all(Option::is_none) {
+                continue;
+            }
+            let values = |i: usize| used[i].iter().map(move |n| n.unwrap_or(body[i]));
+            let average = [0, 1].map(|i| rounded_average(values(i)));
+            let weakest = [0, 1].map(|i| values(i).min().unwrap_or(0));
+            let differs = weakest != average;
+            tests.push(test(limbs, false, average));
+            if differs {
+                tests.push(test(limbs, true, weakest));
+            }
+        }
+        tests
     }
 
     pub fn has_second_arms(&self, rules: &Rules) -> bool {

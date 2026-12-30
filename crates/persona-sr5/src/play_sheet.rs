@@ -914,6 +914,39 @@ mod tests {
     }
 
     #[test]
+    fn cyberlimbs_change_the_dice_and_penalties_can_take_all() {
+        let (rules, mut character) = rules_and_human();
+        character.attributes = NATURAL.map(|a| (a, 1)).into();
+        let none = told(&rules, &character);
+        assert!(none["limb_tests"].as_array().unwrap().is_empty());
+        let arm = rules.gear.iter().find(|g| g.id == "cyber/obvious-full-arm");
+        let mut arm = persona_sr5_core::edit::gear::new_pick(arm.unwrap());
+        arm.side = Some(Side::Left);
+        character.gear = vec![arm];
+        character.skills = vec![SkillPick {
+            id: "skill/perception".into(),
+            rating: 1,
+            ..Default::default()
+        }];
+        // -2 dice each, for 1 + 1.
+        let lost = QualityPick {
+            id: "quality/loss-of-confidence".into(),
+            skill: Some("skill/perception".into()),
+            ..Default::default()
+        };
+        character.qualities = vec![lost.clone(), lost];
+        let sheet = told(&rules, &character);
+        let arms = with(&sheet["limb_tests"], "name", "Both arms")[0];
+        assert_eq!(arms["agility"].as_integer(), Some(2));
+        assert_eq!(arms["agility_dice"].as_str(), Some("+1"));
+        let group = &sheet["skills"][0]["entries"];
+        let dice = &with(group, "name", "Perception")[0]["dice"];
+        assert_eq!(dice["total"].as_integer(), Some(0));
+        let told = "Adds up to -2: more dice make up for that first";
+        assert_eq!(dice["remarks"][0].as_str(), Some(told));
+    }
+
+    #[test]
     fn a_sheet_can_be_in_german() {
         let (rules, mut character) = rules_and_human();
         let magic = r#"

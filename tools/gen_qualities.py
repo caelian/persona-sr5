@@ -227,11 +227,10 @@ q("incompetent", N, "karma = 5", ("Incompetent", 81), ("Inkompetenz", 92),
 # Levels: 10 / 15 Karma (Core p.81, GRW p.92).
 q("insomnia", N, "ratings = [10, 15]", ("Insomnia", 81), ("Schlaflosigkeit", 92))
 q("loss-of-confidence", N, "karma = 10", ("Loss of Confidence", 82), ("Verunsichert", 96),
-  extra='''# Core p.82 / GRW p.96. No specialization and no Edge on the skill's tests: the play
-# sheet applies that once specializations are in dice pools.
+  extra='''# Core p.82 / GRW p.96. No Edge on the skill's tests is a note.
 # Ruling (user, 2026-12-20): any skill rated 4+, knowledge and language skills too.
 skill-min = 4
-effects = [{ dice = { pool = { skill = "chosen" }, by = -2 } }]''')
+effects = [{ dice = { pool = { skill = "chosen" }, by = -2 } }, "no-specialization"]''')
 q("low-pain-tolerance", N, "karma = 9", ("Low Pain Tolerance", 82),
   ("Niedrige Schmerztoleranz", 92),
   extra='effects = [{ modify = { stat = "wound-interval", by = -1 } }]')
@@ -912,7 +911,7 @@ NOTES = {
     "gremlins": ["May need a test even for what a device would simply do", "Useless for sabotage: what the character tries to break this way works perfectly"],
     "incompetent": ["Gear gives no bonus on these skills, and even simple tasks may need a test"],
     "insomnia": ["Before resting to heal Stun damage: Intuition + Willpower (4) test; on a failure the rest takes twice as long, at level 2 it heals nothing", "After a failure no Edge comes back for 24 hours, else 1 point after 8 hours of sleep"],
-    "loss-of-confidence": ["No Edge and no specialization on tests with this skill"],
+    "loss-of-confidence": ["No Edge on tests with this skill"],
     "ork-poser": ["Can pass for an ork", "An ork who finds out is either hostile or asks for a hazing ritual; prejudiced humans and elves may see a traitor"],
     "scorched": ["On entering VR or slotting a BTL chip: Body + Willpower (4) test; on a failure the effect lasts 6 hours, after a glitch 24 hours", "If IC caused it: Composure (4) test to face such IC without panic", "Can be bought off only after medical treatment; another bad encounter brings it back"],
     "social-stress": ["More Social tests may be called for, above all when the trigger comes up"],
@@ -1039,7 +1038,7 @@ NOTES_DE = {
     "gremlins": ["Braucht womöglich selbst dann eine Probe, wenn ein Gerät sonst einfach funktioniert", "Taugt nicht zur Sabotage: was der Charakter so zerstören will, funktioniert einwandfrei"],
     "incompetent": ["Ausrüstung gibt keinen Bonus auf diese Fertigkeiten, und selbst einfache Aufgaben können eine Probe erfordern"],
     "insomnia": ["Vor einer Ruhephase zur Genesung von Geistigem Schaden: Probe auf Intuition + Willenskraft (4); misslingt sie, dauert die Genesung doppelt so lange, auf Stufe 2 heilt nichts", "Nach einem Misslingen kehrt 24 Stunden lang kein Edge zurück, sonst 1 Punkt nach 8 Stunden Schlaf"],
-    "loss-of-confidence": ["Kein Edge und keine Spezialisierung bei Proben mit dieser Fertigkeit"],
+    "loss-of-confidence": ["Kein Edge bei Proben mit dieser Fertigkeit"],
     "ork-poser": ["Kann als Ork durchgehen", "Ein Ork, der es herausfindet, wird feindselig oder verlangt ein Aufnahmeritual; Menschen und Elfen mit Vorurteilen sehen womöglich einen Verräter"],
     "scorched": ["Beim Eintauchen in die VR oder Einschieben eines BTL-Chips: Probe auf Konstitution + Willenskraft (4); misslingt sie, hält die Auswirkung 6 Stunden an, nach einem Patzer 24 Stunden", "Wenn IC die Ursache war: Selbstbeherrschungsprobe (4), um solchem IC ohne Panik zu begegnen", "Lässt sich erst nach medizinischer Behandlung abkaufen; ein weiteres schlimmes Erlebnis bringt es zurück"],
     "social-stress": ["Es können mehr Soziale Proben nötig sein, vor allem wenn der Auslöser auftritt"],
@@ -1314,6 +1313,9 @@ BY_HAND = [
     ("power-points-in-play", None, None, "five-karma",
      ("Mystic adepts: Power Points in play", "5 Karma each, up to Magic", 279),
      ("Magieradepten: Kraftpunkte im Spiel", "Je 5 Karma, bis zur Magie", 276)),
+    ("whole-body-limbs", None, None, "arms-and-legs",
+     ("Cyberlimbs: tests with the whole body", "Only arms and legs, not torso and skull", 455),
+     ("Cybergliedmaßen: Proben mit dem ganzen Körper", "Nur Arme und Beine, nicht Torso und Schädel", 461)),
 ]
 
 def option_text(lang, book):

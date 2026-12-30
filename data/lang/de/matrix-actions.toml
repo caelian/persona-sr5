@@ -13,6 +13,9 @@ source = { book = "book/sr5-de", page = 239 }
 ["matrix-action/control-device"]
 name = "Gerät steuern"
 source = { book = "book/sr5-de", page = 237 }
+notes = [
+    "Was eine eigene Probe hat, etwa eine montierte Waffe abfeuern, nimmt deren Fertigkeit und Attribut; das Limit ist das übliche oder Datenverarbeitung, je nachdem, was niedriger ist",
+]
 
 ["matrix-action/crack-file"]
 name = "Datei cracken"

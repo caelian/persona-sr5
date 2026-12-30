@@ -77,7 +77,7 @@ notes = [
 ]
 
 ["rule-card/edge".choices]
-push-the-limit = "Push the Limit: +{edge} dice, and no limit on your hits. Each 6 is a hit and is rolled again. If you decide after the roll, only the added dice do that"
+push-the-limit = "Push the Limit: +{edge} dice, counted from 0 if penalties take you below, and no limit on your hits. Each 6 is a hit and is rolled again. If you decide after the roll, only the added dice do that"
 second-chance = "Second Chance: Roll every die again that was not a hit. Does not undo a glitch"
 close-call = "Close Call: Ignore a glitch, or turn a critical glitch into a plain one"
 seize-the-initiative = "Seize the Initiative: Act before everyone else, in every pass of this Combat Turn"
@@ -171,6 +171,7 @@ brain-blaster = "Brain Blaster (FA): Complex | 6 | –, but +2 DV"
 suppressive-fire = "Suppressive fire (FA): Complex | 20 | REA + Edge"
 enhanced-suppression = "Enhanced Suppression (FA): Complex | 20 | Same, if prone too"
 recoil = "Recoil: -1 die for each round beyond the RC, added up until you stop shooting"
+below-zero = "Below 0: What this takes beyond the target's last die, you get as extra dice"
 too-few-rounds = "Too few rounds: the target loses one die less for each that is missing"
 
 ["rule-card/free"]
@@ -380,6 +381,7 @@ in-melee = "-3: Shot at while in melee"
 burst = "-2: Against a burst, semi-automatic as well"
 long-burst = "-5: Against a long burst, or full auto as a Simple Action"
 full-auto = "-9: Against full auto as a Complex Action"
+below-zero = "Below 0: What bursts and full auto take beyond your last die, the attacker gets as extra dice"
 shotgun = "-1: Against a shotgun with narrow spread; medium -3, wide -5"
 unaware = "none: Unaware of the attack: only dice for cover"
 
@@ -672,6 +674,7 @@ source = { book = "book/sr5", page = 199 }
 ["rule-card/vehicles-and-drones".choices]
 damage = "Damage: They ignore Stun damage, but electricity counts as Physical; no damage unless the DV exceeds the Armor"
 evasive-driving = "Evasive driving: Interrupt Action, -10 Initiative Score: +{intuition} dice on your Defense, but not against ramming"
+remote-control = "Remote control: Control Device, with your usual skill and attribute; the limit is the usual one or your Data Processing, whichever is lower"
 jumped-in = "Jumped in: {jumped-in}"
 
 ["rule-card/drones"]

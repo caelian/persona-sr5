@@ -16,6 +16,10 @@ loyalty-max = 6
 # Karma for one more Power Point of a mystic adept, up to Magic; 0 for none, as written:
 # Core p.279 / GRW p.276. See options/power-points-in-play.toml.
 power-point-in-play = 5
+# What a test with the whole body averages (Core p.455-456 / GRW p.461). The books class torso
+# and skull as cyberlimbs, but call them no actual limbs; that they count is a ruling (user
+# 2026-12-30). See options/whole-body-limbs.toml.
+whole-body = ["arm", "leg", "torso", "skull"]
 # Karma for a grade of initiation: base + grade x per-grade; Core p.325 / GRW p.324. A group, an
 # ordeal and schooling each take this many percent off; SG p.140 / SG-DE p.164.
 initiation-base = 10

@@ -8,6 +8,11 @@ name = "Mystic adepts: Power Points in play"
 source = { book = "book/sr5", page = 279 }
 choices = { five-karma = "5 Karma each, up to Magic" }
 
+["option/whole-body-limbs"]
+name = "Cyberlimbs: tests with the whole body"
+source = { book = "book/sr5", page = 455 }
+choices = { arms-and-legs = "Only arms and legs, not torso and skull" }
+
 ["option/uncouth-points"]
 name = "Uncouth: skill points"
 source = { book = "book/sr5", page = 85 }

@@ -72,6 +72,9 @@ pub enum Effect {
     /// The other hand is a main hand too, written `"no-off-hand"` (Core p.71, GRW p.83); with
     /// a second pair of arms the one the pick names (RF p.118, SL-DE p.95).
     NoOffHand,
+    /// The specializations of the skill the pick names give no dice, written
+    /// `"no-specialization"` (Core p.82, GRW p.96).
+    NoSpecialization,
     /// Skills in the set without a rating can't be defaulted ("unaware", Core p.131,
     /// GRW p.131).
     Unaware(SkillSet),

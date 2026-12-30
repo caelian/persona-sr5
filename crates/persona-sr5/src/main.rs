@@ -37,9 +37,9 @@ use persona_sr5_core::character::{
     Career, Character, ComplexFormPick, Contact, CostPart, Creation, CreationMethod,
     CreationReport, Derived, DicePool, ESSENCE_MAX, Entry as LogEntry, Essence, Formula, GUNNERY,
     GearPick, Grip, InPlay, Initiative, KNOWLEDGE_POINTS, KnowledgeKind, KnowledgePick, LETTERS,
-    Level, LifestyleCost, Loaded, MENTOR_SPIRIT, MYSTIC_ADEPT, Magic, MentorSide, NATURAL, Picked,
-    Portrait, PowerPick, Priorities, Priority, Profile, QualityPick, RitualPick, RuleChoices,
-    SPECIALIZATION_DICE, Side, SkillKey, SkillPick, Source, SourceBonus, SpritePick, Toll, Value,
+    LIMB_ATTRIBUTES, Level, LifestyleCost, Loaded, MENTOR_SPIRIT, MYSTIC_ADEPT, Magic, MentorSide,
+    NATURAL, Picked, Portrait, PowerPick, Priorities, Priority, Profile, QualityPick, RitualPick,
+    RuleChoices, Scope, Side, SkillKey, SkillPick, Source, SourceBonus, SpritePick, Toll, Value,
     is_mastery, is_way, mentor_offers_skill, power_allows_skill, power_cost,
 };
 use persona_sr5_core::described::*;

@@ -734,8 +734,19 @@ fn skills_and_gear() {
     assert!(c.gear[3].bonded);
 
     let read = server.desk().read(None).unwrap();
-    let arm = json!([{ "limb": "Full arm, obvious (right)", "strength": 3, "agility": 7 }]);
-    assert_eq!(read["values"]["cyberlimbs"], arm);
+    let limbs = &read["values"]["cyberlimbs"];
+    let test = |limb: &str, [strength, more, agility, faster]: [i32; 4]| {
+        json!({
+            "limb": limb,
+            "strength": strength,
+            "strength-dice-change": more,
+            "agility": agility,
+            "agility-dice-change": faster,
+        })
+    };
+    // The body has 1 in both.
+    assert_eq!(limbs[0], test("Full arm, obvious (right)", [3, 2, 7, 6]));
+    assert_eq!(limbs[1], test("Both arms", [2, 1, 4, 3]));
     let foci = &read["values"]["foci"];
     // This one isn't Awakened, so none may be bonded.
     let bonded = [&foci["bonded"], &foci["bonded-max"]];

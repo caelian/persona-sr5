@@ -323,6 +323,26 @@ fn mounted_weapons_are_fired_with_gunnery() {
 }
 
 #[test]
+fn remote_control_is_limited_by_data_processing() {
+    let rules = rules();
+    let mut c = gunner(
+        "vehicle/morgan-cutlass",
+        &[(&[0, 1], "weapon/ares-antioch-2")],
+    );
+    let limits = |c: &Character| {
+        let (pick, gear, host) = c.weapons(&rules).next().unwrap();
+        let way = &gear.weapons[0];
+        let remote = c.attack(&rules, pick, host, way);
+        let by_hand = c.attack_by_hand(&rules, pick, host, way).unwrap();
+        [remote, by_hand].map(|a| a.mounted.unwrap().remote)
+    };
+    assert_eq!(limits(&c), [None, None]);
+    c.gear.push(new_pick(gear(&rules, "device/erika-elite")));
+    let rating = gear(&rules, "device/erika-elite").device_rating;
+    assert_eq!(limits(&c), [rating, None]);
+}
+
+#[test]
 fn jumping_in_takes_a_rigger_interface() {
     let rules = rules();
     let mut c = gunner("vehicle/ford-americar", &[]);
