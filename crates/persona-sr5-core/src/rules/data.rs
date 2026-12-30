@@ -1147,6 +1147,10 @@ pub struct Lifestyle {
     /// Has 1D6 more points, rolled every month.
     #[serde(default)]
     pub rolls_points: bool,
+    /// Nuyen less rent for each hit of a test on Etiquette every month (Run Faster p.218,
+    /// SL p.223).
+    #[serde(default)]
+    pub hit_saves: u32,
     /// Nuyen a month for each raised level, instead of a share of `cost`.
     pub level_cost: Option<u32>,
     /// The Core options are not for it.
@@ -1242,6 +1246,10 @@ pub struct Entertainment {
     /// A garage or workshop, which some options are for.
     #[serde(default)]
     pub workplace: bool,
+    /// Allows a test on Survival every month, its points the limit, for better comforts (Hard
+    /// Targets p.141, HZ p.136).
+    #[serde(default)]
+    pub hunting: bool,
     #[serde(default)]
     pub effects: Vec<Effect>,
 }
@@ -1284,6 +1292,9 @@ pub struct LifestyleOption {
     /// Added to their maximums.
     #[serde(default)]
     pub maximums: BTreeMap<LifestyleCategory, i8>,
+    /// Levels of comforts lost for a month at a hit with 1D6 (Hard Targets p.141, HZ p.137).
+    #[serde(default)]
+    pub breaks: u8,
     /// The least levels the home has to have.
     #[serde(default)]
     pub needs_levels: BTreeMap<LifestyleCategory, u8>,

@@ -1891,6 +1891,20 @@ fn a_month_passes_with_bills_paid_or_not() {
     make(&mut c, pay(Some(0), 5000)).unwrap();
     assert_eq!(c.lifestyles[0].missed, 0);
 
+    let mut shop = c.clone();
+    shop.lifestyles = vec![LifestylePick::new("lifestyle/commercial".into())];
+    shop.lifestyles[0].options = vec!["lifestyle-option/household-gremlins-1".into()];
+    let rolls = |rolls: Value| json!([{ "edit": "pass-month", "rolls": [rolls] }]);
+    let before = shop.nuyen_spent(&rules);
+    assert!(make(&mut shop, json!([{ "edit": "pass-month" }])).is_err());
+    make(
+        &mut shop,
+        rolls(json!({ "lifestyle": 0, "business": 2, "gremlins": 5 })),
+    )
+    .unwrap();
+    assert_eq!(shop.nuyen_spent(&rules), before + 8000 - 300 - 2000);
+    assert_eq!(shop.lifestyles[0].comforts_change, -1);
+
     // A 1 costs the other home, and part of its rent stays a debt.
     make(&mut c, missed(1, 1, 1500)).unwrap();
     assert_eq!(c.lifestyles.len(), 1);

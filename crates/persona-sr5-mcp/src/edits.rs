@@ -100,6 +100,10 @@ pub enum Edit {
         /// cost anything, and always the whole month; ask the player.
         #[serde(default)]
         used: Vec<usize>,
+        /// What was rolled for the homes that roll something every month. The player and the
+        /// gamemaster roll, never make up a result.
+        #[serde(default)]
+        rolls: Vec<edit::HomeRolls>,
         #[serde(default)]
         unpaid: edit::Unpaid,
     },
@@ -933,7 +937,18 @@ fn make(
             }
             edit::clear_name(rules, c);
         }
-        Edit::PassMonth { used, unpaid } => edit::pass_month(rules, c, used, unpaid)?,
+        Edit::PassMonth {
+            used,
+            rolls,
+            unpaid,
+        } => {
+            let month = edit::Month {
+                used: used.clone(),
+                rolls: rolls.clone(),
+                unpaid: unpaid.clone(),
+            };
+            edit::pass_month(rules, c, &month)?
+        }
         Edit::PayDebt { lifestyle, nuyen } => {
             if let Some(place) = lifestyle {
                 at(&c.lifestyles, *place, "lifestyle")?;

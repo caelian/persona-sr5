@@ -41,7 +41,7 @@ L = [
     ("traveler", en("Traveler", 218), de("Reisender", 222), 3000, (3, 60), "middle", 2, ((2, 4), (2, 4), (2, 4)), 2,
      ["special = true", "rolls-points = true", 'provides = ["asset", "service"]', 'without = ["outing"]']),
     ("commercial", en("Commercial", 218), de("Geschäftslokal", 223), 8000, (4, 100), "high", 3, ((3, 4), (3, 7), (4, 6)), 4,
-     ["special = true"]),
+     ["special = true", "hit-saves = 1000"]),
 ]
 LIFESTYLE_NOTES = {
     "street": (["Assets and services have to be open to the public"],
@@ -119,7 +119,7 @@ O = [
     # Neither book prints a point with the gremlins and No Masters: the 1 point of SL p.229 for
     # negative options, like Cramped and Dangerous Area.
     *((f"household-gremlins-{n}", ht(f"Household Gremlins {n}", 141), hz(f"Haushaltsgremlins {n}", 137),
-       [f"cost = {-300 * n}", "points = 1", f"needs-levels = {{ comforts = {n} }}",
+       [f"cost = {-300 * n}", "points = 1", f"breaks = {n}", f"needs-levels = {{ comforts = {n} }}",
         f'excludes-options = ["lifestyle-option/household-gremlins-{3 - n}"]'],
        [f"1D6 every month: on a hit something breaks, Comforts & Necessities -{n} for that month"],
        [f"Jeden Monat 1W6: bei einem Erfolg geht etwas kaputt, Komfort & Grundversorgung -{n} für diesen Monat"])
@@ -197,7 +197,7 @@ E = [
      ["Physical attributes take 20% less training time"], ["Trainingszeit für körperliche Attribute -20 %"]),
     # From the street by Harte Ziele; Hard Targets says Squatter.
     ("hunting-gathering", ht("Subsistence Hunting/Gathering", 140), hz("Jagen und Sammeln", 136), "outing", 1, 15, "street",
-     ["max-points = 4", "further-cost = 15"],
+     ["max-points = 4", "further-cost = 15", "hunting = true"],
      ["Survival + Willpower [points] every month, no Edge, threshold the level of Comforts & Necessities",
       "Each net hit raises that level by 1 for the month; a glitch lowers it by 1, a critical glitch by 2"],
      ["Jeden Monat Survival + Willenskraft [Punkte], ohne Edge, Schwellenwert die Stufe von Komfort & Grundversorgung",
@@ -282,7 +282,8 @@ lifestyles = ["# Core p.95, p.369 / GRW p.79, p.372; Run Faster p.216-218 / Scha
               "# p.139), `levels`: level and maximum, `level-cost`: of a raised level instead of 10%,\n"
               "# `covers-upkeep`: pays for what symbiotes need (Core p.460 / GRW p.466), `special`: what\n"
               "# it pays for is free with no other lifestyle, `without`: what it can't have, `provides`:\n"
-              "# what comes with it for no nuyen and points."]
+              "# what comes with it for no nuyen and points, `hit-saves`: nuyen less rent for each hit\n"
+              "# of the monthly test."]
 for id, _, _, cost, (dice, times), above, tier, levels, points, extra in L:
     names = ("comforts", "security", "neighborhood")
     levels = ", ".join(f"{n} = [{level}, {top}]" for n, (level, top) in zip(names, levels))
@@ -294,13 +295,15 @@ for id, _, _, cost, (dice, times), above, tier, levels, points, extra in L:
 options = ["# Core p.370 / GRW p.374; Run Faster p.224-226 / Schattenläufer p.229-231. `percent` of the\n"
            "# lifestyle's own cost, or of what it is `on`, `cost` in nuyen a month, `points`: lifestyle\n"
            "# points it gives or takes, `response`: levels better the area counts as for security,\n"
-           "# `needs-levels`: the least levels the home has to have."]
+           "# `needs-levels`: the least levels the home has to have, `breaks`: levels of comforts lost\n"
+           "# for a month at a hit with 1D6."]
 options += [entry("lifestyle-option", id, *lines) for id, _, _, lines, _, _ in O]
 
 entertainments = ["# Run Faster p.219-224 / Schattenläufer p.224-229. `cost` in nuyen a month, nothing from the\n"
                   "# lifestyle `free-from` upwards; without one it always costs. `automatic`: takes no points\n"
                   "# from there on either, `further-cost`: of each point after the first when it is bought\n"
-                  "# without points (Hard Targets p.140), `replaces`: an entry of another book."]
+                  "# without points (Hard Targets p.140), `replaces`: an entry of another book, `hunting`: has\n"
+                  "# the monthly test on Survival."]
 for id, _, _, kind, points, cost, free, extra, _, _ in E:
     entertainments.append(entry("entertainment", id, f"kind = {q(kind)}", f"points = {points}", f"cost = {cost}",
                                 free and f"free-from = {q('lifestyle/' + free)}", *extra))

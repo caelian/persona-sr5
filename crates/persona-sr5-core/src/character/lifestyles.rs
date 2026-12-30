@@ -180,6 +180,15 @@ impl LifestylePick {
         }
     }
 
+    /// The level with what this month changes.
+    pub fn level_now(&self, rules: &Rules, category: LifestyleCategory) -> i16 {
+        let change = match category {
+            LifestyleCategory::Comforts => self.comforts_change,
+            _ => 0,
+        };
+        (self.level(rules, category).level + i16::from(change)).max(0)
+    }
+
     /// The points before options.
     fn starting_points(&self, rules: &Rules) -> i32 {
         self.lifestyle(rules).map_or(0, |l| {
@@ -298,14 +307,16 @@ impl Character {
     /// (Hard Targets p.139-140). Everyone has the assets, services and outings are the
     /// character's own.
     pub fn lifestyle_costs<'a>(&'a self, rules: &'a Rules) -> Vec<LifestyleCost<'a>> {
-        self.costs_of_homes(rules, &self.lifestyles)
+        self.costs_of_homes(rules, &self.lifestyles, 0)
     }
 
-    /// What these lifestyles cost the character.
-    pub(super) fn costs_of_homes<'a>(
+    /// What these lifestyles cost the character, with so many hits to lower the rent of one that
+    /// has a test for it. That is taken off before the cost is split.
+    pub(crate) fn costs_of_homes<'a>(
         &'a self,
         rules: &'a Rules,
         homes: &'a [LifestylePick],
+        hits: u8,
     ) -> Vec<LifestyleCost<'a>> {
         let higher = self.stat_bonus(rules, Stat::LifestyleLevel);
         let surcharges = self.lifestyle_effects(rules, &Stat::LifestyleCost);
@@ -356,6 +367,8 @@ impl Character {
             parts.extend(options);
             let people = i64::from(pick.people.max(1));
             let sum = |parts: &[(CostPart, i64)]| parts.iter().map(|(_, n)| n).sum::<i64>();
+            let saved = i64::from(chosen.hit_saves) * i64::from(hits);
+            parts[0].1 -= saved.min(sum(&parts).max(0));
             if people > 1 {
                 let more = sum(&parts) * PERCENT_PER_PERSON * (people - 1);
                 parts.push((CostPart::People, share(more, 100)));
@@ -446,7 +459,7 @@ impl Character {
 
     /// The damage to resist after resting in the home (Run Faster p.218-219, SL p.223).
     pub fn fatigue<'a>(&'a self, rules: &'a Rules, pick: &LifestylePick) -> Fatigue<'a> {
-        let comforts = pick.level(rules, LifestyleCategory::Comforts).level;
+        let comforts = pick.level_now(rules, LifestyleCategory::Comforts);
         let mut allergies = Vec::new();
         if comforts <= ALLERGIES_UP_TO {
             let picked = self.qualities.iter().filter(|q| q.id == "quality/allergy");

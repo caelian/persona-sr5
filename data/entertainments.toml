@@ -1,7 +1,8 @@
 # Run Faster p.219-224 / Schattenläufer p.224-229. `cost` in nuyen a month, nothing from the
 # lifestyle `free-from` upwards; without one it always costs. `automatic`: takes no points
 # from there on either, `further-cost`: of each point after the first when it is bought
-# without points (Hard Targets p.140), `replaces`: an entry of another book.
+# without points (Hard Targets p.140), `replaces`: an entry of another book, `hunting`: has
+# the monthly test on Survival.
 
 [[entertainment]]
 id = "entertainment/armory"
@@ -144,6 +145,7 @@ cost = 15
 free-from = "lifestyle/street"
 max-points = 4
 further-cost = 15
+hunting = true
 
 [[entertainment]]
 id = "entertainment/indoor-arboretum"

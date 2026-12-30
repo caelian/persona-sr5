@@ -1,7 +1,8 @@
 # Core p.370 / GRW p.374; Run Faster p.224-226 / Schattenläufer p.229-231. `percent` of the
 # lifestyle's own cost, or of what it is `on`, `cost` in nuyen a month, `points`: lifestyle
 # points it gives or takes, `response`: levels better the area counts as for security,
-# `needs-levels`: the least levels the home has to have.
+# `needs-levels`: the least levels the home has to have, `breaks`: levels of comforts lost
+# for a month at a hit with 1D6.
 
 [[lifestyle-option]]
 id = "lifestyle-option/special-work-area"
@@ -112,6 +113,7 @@ only = "lifestyle/bolt-hole"
 id = "lifestyle-option/household-gremlins-1"
 cost = -300
 points = 1
+breaks = 1
 needs-levels = { comforts = 1 }
 excludes-options = ["lifestyle-option/household-gremlins-2"]
 
@@ -119,6 +121,7 @@ excludes-options = ["lifestyle-option/household-gremlins-2"]
 id = "lifestyle-option/household-gremlins-2"
 cost = -600
 points = 1
+breaks = 2
 needs-levels = { comforts = 2 }
 excludes-options = ["lifestyle-option/household-gremlins-1"]
 

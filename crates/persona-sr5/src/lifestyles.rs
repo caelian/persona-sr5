@@ -522,10 +522,14 @@ pub(super) fn category_text(
     match category {
         LifestyleCategory::Comforts => {
             let fatigue = character.fatigue(rules, pick);
-            let more = match fatigue.from_allergies() {
+            let mut more = match fatigue.from_allergies() {
                 0 => String::new(),
                 n => tr!(", up to +{n} for allergies", n),
             };
+            if pick.comforts_change != 0 {
+                let change = format!("{:+}", pick.comforts_change);
+                more += &tr!(" · {change} this month", change);
+            }
             let mut about = tr!("Damage to resist at the start of a session").to_owned();
             for (source, more) in &fatigue.allergies {
                 let source = source_label(rules, *source);

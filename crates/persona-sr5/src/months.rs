@@ -1,6 +1,7 @@
 //! A month passes: which bills are paid, and what becomes of the others.
 
 use std::cell::RefCell;
+use std::ops::RangeInclusive;
 
 use persona_sr5_core::character::Stricture;
 
@@ -17,30 +18,36 @@ pub(super) fn ask_month(this: &mut Persona, window: &mut Window, cx: &mut Contex
     let debts = character.lifestyles.iter();
     let debts = debts.map(|_| cx.new(|cx| InputState::new(window, cx).placeholder("0")));
     let debts: Vec<_> = debts.collect();
-    let chosen = Rc::new(RefCell::new(Unpaid::default()));
-    let chosen_used = Rc::new(RefCell::new(Vec::new()));
+    let hits = character.lifestyles.iter();
+    let hits = hits.map(|_| cx.new(|cx| InputState::new(window, cx).placeholder("0")));
+    let hits: Vec<_> = hits.collect();
+    let chosen = Rc::new(RefCell::new(Month::default()));
     let entity = cx.entity();
     window.open_dialog(cx, move |dialog, _, cx| {
-        let used = chosen_used.borrow().clone();
-        let bills = bills(&rules, &character, &used);
-        let mut unpaid = chosen.borrow().clone();
+        let mut month = chosen.borrow().clone();
+        let typed_hits = add_hits(&mut month, &rules, &character, &hits, cx);
+        let bills = bills(&rules, &character, &month);
         // A home may count as used no more.
         let due = |home: usize| bills.rent.iter().any(|(i, _)| *i == home);
-        unpaid.rent.retain(|m| due(m.lifestyle));
-        let typed = add_debts(&mut unpaid, &character, &debts, cx);
+        month.unpaid.rent.retain(|m| due(m.lifestyle));
+        let typed = typed_hits
+            .and_then(|()| check_dice(&month, &rules, &character))
+            .and_then(|()| add_debts(&mut month.unpaid, &character, &debts, cx));
         let mut after = character.clone();
-        let passed = typed.and_then(|()| pass_month(&rules, &mut after, &used, &unpaid));
+        let passed = typed.and_then(|()| pass_month(&rules, &mut after, &month));
         let left = nuyen_left(&rules, &after);
         let summary = match &passed {
             Ok(()) => line(tr!("Nuyen left").into(), signed_nuyen(left), left < 0, cx),
             Err(why) => div().text_color(cx.theme().danger).child(why.clone()),
         };
-        let uses = used_rows(&rules, &character, &used, &chosen_used);
+        let uses = used_rows(&rules, &character, &month.used, &chosen);
+        let rolls = roll_rows(&rules, &character, &month, &hits, &chosen, cx);
+        let unpaid = &month.unpaid;
         let nothing = bills.rent.is_empty() && bills.food == 0 && bills.dues.is_empty();
-        let rows = rent_rows(&rules, &character, &bills, &unpaid, &debts, &chosen, cx)
+        let rows = rent_rows(&rules, &character, &bills, unpaid, &debts, &chosen, cx)
             .into_iter()
-            .chain(food_row(&bills, &unpaid, &chosen, cx))
-            .chain(dues_rows(&character, &bills, &unpaid, &chosen, cx));
+            .chain(food_row(&bills, unpaid, &chosen, cx))
+            .chain(dues_rows(&character, &bills, unpaid, &chosen, cx));
         let rows: Vec<_> = rows.collect();
         let accepted = passed.is_ok();
         let entity = entity.clone();
@@ -48,7 +55,7 @@ pub(super) fn ask_month(this: &mut Persona, window: &mut Window, cx: &mut Contex
             window.close_dialog(cx);
             entity.update(cx, |this, cx| {
                 // Only what the dialog accepts gets here.
-                edit_with_rules(this, cx, |r, c| drop(pass_month(r, c, &used, &unpaid)));
+                edit_with_rules(this, cx, |r, c| drop(pass_month(r, c, &month)));
             });
         });
         let enter = pass.clone();
@@ -64,6 +71,7 @@ pub(super) fn ask_month(this: &mut Persona, window: &mut Window, cx: &mut Contex
             .w(px(WIDTH))
             .title(tr!("A month passes"))
             .children(uses)
+            .children(rolls)
             .child(muted(tr!("Take the mark off what is not paid."), cx).text_sm())
             .children(nothing.then(|| div().child(tr!("Nothing is due."))))
             .child(div().v_flex().gap_3().py_2().children(rows))
@@ -78,15 +86,10 @@ pub(super) fn ask_month(this: &mut Persona, window: &mut Window, cx: &mut Contex
     });
 }
 
-type Chosen = Rc<RefCell<Unpaid>>;
+type Chosen = Rc<RefCell<Month>>;
 
 /// Asks for each home that is only paid when used whether it was.
-fn used_rows(
-    rules: &Rules,
-    character: &Character,
-    used: &[usize],
-    chosen: &Rc<RefCell<Vec<usize>>>,
-) -> Option<Div> {
+fn used_rows(rules: &Rules, character: &Character, used: &[usize], chosen: &Chosen) -> Option<Div> {
     let homes = character.lifestyles.iter().enumerate();
     let homes = homes.filter(|(_, pick)| asks_if_used(rules, pick));
     let rows = homes.map(|(i, pick)| {
@@ -100,15 +103,149 @@ fn used_rows(
         Checkbox::new(SharedString::from(format!("month-used-{i}")))
             .label(label)
             .checked(used.contains(&i))
-            .on_click(choosing(chosen, move |used: &mut Vec<usize>, on: &bool| {
-                used.retain(|other| *other != i);
+            .on_click(choosing(chosen, move |c: &mut Month, on: &bool| {
+                c.used.retain(|other| *other != i);
                 if *on {
-                    used.push(i);
+                    c.used.push(i);
                 }
             }))
     });
     let rows: Vec<_> = rows.collect();
     (!rows.is_empty()).then(|| div().v_flex().gap_3().pb_2().children(rows))
+}
+
+/// What is chosen for the home, added when nothing was yet.
+fn rolls_of(month: &mut Month, home: usize) -> &mut HomeRolls {
+    let place = month.rolls.iter().position(|r| r.lifestyle == home);
+    let place = place.unwrap_or_else(|| {
+        month.rolls.push(HomeRolls {
+            lifestyle: home,
+            ..HomeRolls::default()
+        });
+        month.rolls.len() - 1
+    });
+    &mut month.rolls[place]
+}
+
+/// Puts the hits typed to the homes with a test for their rent.
+fn add_hits(
+    month: &mut Month,
+    rules: &Rules,
+    character: &Character,
+    hits: &[Entity<InputState>],
+    cx: &App,
+) -> Result<(), String> {
+    for (i, pick) in character.lifestyles.iter().enumerate() {
+        let used = month.used.contains(&i);
+        if month_tests(rules, pick, used).business.is_none() {
+            continue;
+        }
+        let text = hits[i].read(cx).value();
+        rolls_of(month, i).business = match text.trim() {
+            "" => 0,
+            text => text
+                .parse()
+                .map_err(|_| tr!("Enter the hits as a number").to_owned())?,
+        };
+    }
+    Ok(())
+}
+
+/// Asks for the 1D6 in words that need no place in a list.
+fn check_dice(month: &Month, rules: &Rules, character: &Character) -> Result<(), String> {
+    let missing = character.lifestyles.iter().enumerate().any(|(i, pick)| {
+        let tests = month_tests(rules, pick, month.used.contains(&i));
+        let rolls = month.rolls_for(i);
+        tests.points && rolls.points == 0 || tests.gremlins.is_some() && rolls.gremlins == 0
+    });
+    match missing {
+        true => Err(tr!("Enter the 1D6 rolled for each home").into()),
+        false => Ok(()),
+    }
+}
+
+/// Below each home what is rolled for it every month.
+fn roll_rows(
+    rules: &Rules,
+    character: &Character,
+    month: &Month,
+    hits: &[Entity<InputState>],
+    chosen: &Chosen,
+    cx: &App,
+) -> Vec<Div> {
+    let homes = character.lifestyles.iter().enumerate();
+    let rows = homes.filter_map(|(i, pick)| {
+        let tests = month_tests(rules, pick, month.used.contains(&i));
+        let rolls = month.rolls_for(i);
+        let row = |label: &'static str, about: String, control: AnyElement| {
+            let control = div().v_flex().gap_1().child(control);
+            field(label, control.child(muted(about, cx).text_xs()), cx)
+        };
+        let numbers = |id: &str, range: RangeInclusive<u8>, now, set: fn(&mut HomeRolls, u8)| {
+            let numbers = range.map(|n| (n, n.to_string().into())).collect();
+            let id = SharedString::from(format!("month-{id}-{i}"));
+            let choose = choosing(chosen, move |c: &mut Month, n: &u8| set(rolls_of(c, i), *n));
+            radio_row(id, numbers, now, choose).into_any_element()
+        };
+        let mut rows = Vec::new();
+        if let Some(saves) = tests.business {
+            let about = tr!(
+                "Charisma + Etiquette (Corporate) [Social]: {nuyen} less rent per hit",
+                nuyen = nuyen(saves)
+            );
+            let input = Input::new(&hits[i]).into_any_element();
+            rows.push(row(tr!("Business hits"), about, input));
+        }
+        if tests.points {
+            let dice = numbers("points", 1..=6, rolls.points, |r, n| r.points = n);
+            let about = tr!("Lifestyle points this month").into();
+            rows.push(row(tr!("Points, 1D6"), about, dice));
+        }
+        if let Some(Hunting { limit, threshold }) = tests.hunting {
+            let about = tr!(
+                "Survival + Willpower [{limit}] ({threshold}), without Edge: net hits raise Comforts & Necessities",
+                limit,
+                threshold
+            );
+            let hits = numbers("hunting", 0..=limit, rolls.hunting, |r, n| {
+                r.hunting = n;
+                // A critical glitch has none.
+                if n > 0 && r.glitch == Some(Glitch::Critical) {
+                    r.glitch = None;
+                }
+            });
+            let glitches = vec![
+                (None, tr!("No glitch").into()),
+                (Some(Glitch::Normal), tr!("Glitch").into()),
+                (Some(Glitch::Critical), tr!("Critical glitch").into()),
+            ];
+            let choose = choosing(chosen, move |c: &mut Month, glitch: &Option<Glitch>| {
+                let rolls = rolls_of(c, i);
+                rolls.glitch = *glitch;
+                if *glitch == Some(Glitch::Critical) {
+                    rolls.hunting = 0;
+                }
+            });
+            let id = SharedString::from(format!("month-glitch-{i}"));
+            let glitches = radio_row(id, glitches, rolls.glitch, choose);
+            let both = div().v_flex().gap_2().child(hits).child(glitches);
+            rows.push(row(tr!("Hunting hits"), about, both.into_any_element()));
+        }
+        if let Some(levels) = tests.gremlins {
+            let about = tr!(
+                "At 5 or 6, Comforts & Necessities drops by {levels}",
+                levels
+            );
+            let dice = numbers("gremlins", 1..=6, rolls.gremlins, |r, n| r.gremlins = n);
+            rows.push(row(tr!("Gremlins, 1D6"), about, dice));
+        }
+        (!rows.is_empty()).then(|| {
+            let rows = div().v_flex().gap_2().pl_6().children(rows);
+            let home = lifestyle_label(rules, pick);
+            div().v_flex().gap_2().pb_3().child(home).child(rows)
+        })
+    });
+    rows.collect()
 }
 
 /// Puts the debts typed to the homes that are lost.
@@ -167,10 +304,10 @@ fn rent_rows(
     let rows = bills.rent.iter().map(|&(i, rent)| {
         let pick = &character.lifestyles[i];
         let missed = unpaid.rent.iter().find(|m| m.lifestyle == i);
-        let pay = choosing(chosen, move |c: &mut Unpaid, paid: &bool| {
-            c.rent.retain(|m| m.lifestyle != i);
+        let pay = choosing(chosen, move |c: &mut Month, paid: &bool| {
+            c.unpaid.rent.retain(|m| m.lifestyle != i);
             if !paid {
-                c.rent.push(MissedRent {
+                c.unpaid.rent.push(MissedRent {
                     lifestyle: i,
                     roll: 0,
                     debt: 0,
@@ -180,8 +317,8 @@ fn rent_rows(
         let mut more = Vec::new();
         if let Some(missed) = missed {
             let rolls = (1..=6).map(|n: u8| (n, n.to_string().into())).collect();
-            let roll = choosing(chosen, move |c: &mut Unpaid, roll: &u8| {
-                let missed = c.rent.iter_mut().find(|m| m.lifestyle == i);
+            let roll = choosing(chosen, move |c: &mut Month, roll: &u8| {
+                let missed = c.unpaid.rent.iter_mut().find(|m| m.lifestyle == i);
                 if let Some(missed) = missed {
                     missed.roll = *roll;
                 }
@@ -213,15 +350,17 @@ fn rent_rows(
 }
 
 fn food_row(bills: &Bills, unpaid: &Unpaid, chosen: &Chosen, cx: &App) -> Option<Div> {
-    let pay = choosing(chosen, |c: &mut Unpaid, paid: &bool| {
-        c.food = (!paid).then_some(Unfed::Survive);
+    let pay = choosing(chosen, |c: &mut Month, paid: &bool| {
+        c.unpaid.food = (!paid).then_some(Unfed::Survive);
     });
     let fate = unpaid.food.map(|fate| {
         let fates = vec![
             (Unfed::Survive, tr!("Survive").into()),
             (Unfed::Die, tr!("Die").into()),
         ];
-        let choose = choosing(chosen, |c: &mut Unpaid, fate: &Unfed| c.food = Some(*fate));
+        let choose = choosing(chosen, |c: &mut Month, fate: &Unfed| {
+            c.unpaid.food = Some(*fate)
+        });
         let fates = radio_row("month-unfed", fates, fate, choose);
         field(tr!("The gamemaster decides"), fates, cx).into_any_element()
     });
@@ -243,10 +382,10 @@ fn dues_rows(
     let rows = bills.dues.iter().map(|&(i, dues)| {
         let group = &character.magical_groups()[i];
         let paid = !unpaid.dues.contains(&i);
-        let pay = choosing(chosen, move |c: &mut Unpaid, paid: &bool| {
-            c.dues.retain(|other| *other != i);
+        let pay = choosing(chosen, move |c: &mut Month, paid: &bool| {
+            c.unpaid.dues.retain(|other| *other != i);
             if !paid {
-                c.dues.push(i);
+                c.unpaid.dues.push(i);
             }
         });
         let breaks = !paid && group.strictures.contains_key(&Stricture::Dues);
