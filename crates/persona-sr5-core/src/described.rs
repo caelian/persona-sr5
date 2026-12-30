@@ -1,5 +1,7 @@
 //! What qualities, mentor spirits, powers and gear do, in words made from their effects.
 
+use std::collections::BTreeMap;
+
 use crate::character::{
     BonusTo, Character, FreePower, IMPROVED_ABILITY, MentorSide, Picked, QualityPick, SkillKey,
     Source, SourceBonus, WAY_DISCOUNT,
@@ -566,22 +568,34 @@ pub fn mentor_texts(
     sides: &[MentorSide],
     powers: &[FreePower],
 ) -> Vec<String> {
-    let lines = |effects| {
+    let lines = |effects: &[Effect]| {
         let source = Source::Mentor(pick);
         effect_texts(rules, effects, source, &mentor.skill_choice).join("; ")
     };
-    let mut parts = vec![(tr!("Advantage"), lines(&mentor.all))];
+    // The one taken, or all while it is open.
+    let either = |choices: &BTreeMap<String, Vec<Effect>>, title, open| match pick
+        .advantage
+        .as_ref()
+        .and_then(|id| choices.get(id))
+    {
+        Some(effects) => (title, lines(effects)),
+        None => {
+            let all: Vec<_> = choices.values().map(|effects| lines(effects)).collect();
+            (open, all.join(tr!(" or ")))
+        }
+    };
+    let mut parts = vec![
+        (tr!("Advantage"), lines(&mentor.all)),
+        either(
+            &mentor.all_choice,
+            tr!("Advantage"),
+            tr!("Advantage, one of"),
+        ),
+    ];
     if sides.contains(&MentorSide::Magician) {
         parts.push((tr!("As magician"), lines(&mentor.magician)));
-        let choices = &mentor.magician_choice;
-        let taken = pick.advantage.as_ref().and_then(|id| choices.get(id));
-        match taken {
-            Some(effects) => parts.push((tr!("As magician"), lines(effects))),
-            None => {
-                let open: Vec<_> = choices.values().map(|effects| lines(effects)).collect();
-                parts.push((tr!("As magician, one of"), open.join(tr!(" or "))));
-            }
-        }
+        let (title, open) = (tr!("As magician"), tr!("As magician, one of"));
+        parts.push(either(&mentor.magician_choice, title, open));
     }
     if sides.contains(&MentorSide::Adept) {
         let powers = powers.iter().map(|free| {
@@ -696,7 +710,6 @@ mod tests {
     use super::*;
     use crate::edit::rules_and_human;
     use crate::language::Language;
-    use std::collections::BTreeMap;
 
     fn quality(text: &str) -> QualityPick {
         toml::from_str(text).unwrap()
@@ -935,6 +948,8 @@ mod tests {
         assert_eq!(told("mentor/dog")[2], "As adept: 2 × Improved Sense (free)");
         let marmot = "As adept: Attribute Boost (Reaction) or Motion Sense (free for 0.5 PP)";
         assert_eq!(told("mentor/marmot")[2], marmot);
+        let giraffe = "Advantage, one of: Assensing +2 dice or Judge Intentions +2 dice";
+        assert_eq!(told("mentor/giraffe")[0], giraffe);
     }
 
     #[test]

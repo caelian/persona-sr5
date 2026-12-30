@@ -1157,6 +1157,11 @@ fn edits_of_spells_forms_and_powers() {
     let edits = json!([{ "edit": "set-mentor-advantage", "advantage": "health" }]);
     refused(&server, edits);
     let edits = json!([
+        { "edit": "set-mentor", "id": "mentor/giraffe" },
+        { "edit": "set-mentor-advantage", "advantage": "assensing" },
+    ]);
+    edit(&server, edits, false).unwrap();
+    let edits = json!([
         { "edit": "set-mentor", "id": "mentor/cat" },
         { "edit": "set-mentor-skill", "skill": "skill/sneaking" },
     ]);

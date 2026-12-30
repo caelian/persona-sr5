@@ -98,10 +98,6 @@ source = { book = "book/sr5", page = 325 }
 name = "Chase tests to catch up or break away on your Home Ground"
 source = { book = "book/sr5", page = 75 }
 
-["condition/chosen-mentor-advantage"]
-name = "If chosen over the mentor spirit's other advantage"
-source = { book = "book/hs", page = 42 }
-
 ["condition/cleansing"]
 name = "Cleansing a background count"
 source = { book = "book/sg", page = 155 }

@@ -904,7 +904,7 @@ pub struct QualityPick {
     /// The mentor advantage a mystic adept chose (Core p.320, GRW p.320).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub side: Option<MentorSide>,
-    /// Which of the mentor's `magician-choice` alternatives applies.
+    /// Which of the mentor's `all-choice` or `magician-choice` alternatives applies.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub advantage: Option<String>,
     /// The dracoform of the Drake quality.

@@ -756,17 +756,17 @@ fn mentor(rules: &Rules, character: &Character, mut form: Div, cx: &mut Context<
     let magician = character
         .mentor_sides(rules, pick)
         .contains(&MentorSide::Magician);
-    let alternatives = mentor.filter(|m| magician && !m.magician_choice.is_empty());
+    let alternatives = mentor.and_then(|m| m.alternatives(magician));
     if alternatives.is_some() || pick.advantage.is_some() {
-        let mentor = pick.mentor.as_deref().unwrap_or_default();
-        let name = |id: &str| choice_name(rules, "mentor-spirits", mentor, id);
+        let mentor_id = pick.mentor.as_deref().unwrap_or_default();
+        let name = |id: &str| choice_name(rules, "mentor-spirits", mentor_id, id);
         let ids = alternatives
             .iter()
-            .flat_map(|m| m.magician_choice.keys())
+            .flat_map(|choices| choices.keys())
             .map(String::as_str);
         let id = quality.clone();
         let advantage = none_select(
-            "mentor-magician-advantage",
+            "mentor-chosen-advantage",
             name,
             ids,
             pick.advantage.as_deref(),
@@ -777,7 +777,11 @@ fn mentor(rules: &Rules, character: &Character, mut form: Div, cx: &mut Context<
                 }
             },
         );
-        form = form.child(field(tr!("Magician advantage"), advantage, cx));
+        let title = match mentor.is_some_and(|m| m.all_choice.is_empty()) {
+            true => tr!("Magician advantage"),
+            false => tr!("Advantage"),
+        };
+        form = form.child(field(title, advantage, cx));
     }
     if mentor.is_some_and(|m| !m.skill_choice.is_empty()) || pick.skill.is_some() {
         // shortcut: no exotic skill is offered yet, so none needs a detail.

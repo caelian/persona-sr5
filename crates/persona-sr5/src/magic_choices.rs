@@ -156,12 +156,22 @@ fn mentor_entry<'a>(
             .contains(&MentorSide::Magician);
     set_mentor_side(rules, &mut after, quality, Some(MentorSide::Adept));
 
-    let lines = |effects| effect_lines(rules, effects, Source::Mentor(&pick), &mentor.skill_choice);
-    let mut sections = vec![section(tr!("Every follower"), lines(&mentor.all))];
+    let lines = |effects: &[Effect]| {
+        effect_lines(rules, effects, Source::Mentor(&pick), &mentor.skill_choice)
+    };
+    let either = |choices: &BTreeMap<String, Vec<Effect>>| {
+        choices
+            .values()
+            .flat_map(|effects| lines(effects))
+            .collect()
+    };
+    let mut sections = vec![
+        section(tr!("Every follower"), lines(&mentor.all)),
+        section(tr!("Every follower, one of"), either(&mentor.all_choice)),
+    ];
     if magician {
         sections.push(section(tr!("Magician advantage"), lines(&mentor.magician)));
-        let choices = mentor.magician_choice.values();
-        let choices = choices.flat_map(|effects| lines(effects)).collect();
+        let choices = either(&mentor.magician_choice);
         sections.push(section(tr!("Magician advantage, one of"), choices));
     }
     let powers = free_power_lines(rules, &after);
@@ -355,7 +365,8 @@ mod tests {
             }
         }
         let mentors = rules.mentor_spirits.iter().flat_map(|m| {
-            let choices = m.magician_choice.values().flatten();
+            let choices = m.all_choice.values().chain(m.magician_choice.values());
+            let choices = choices.flatten();
             let fixed = m.all.iter().chain(&m.magician).chain(&m.disadvantage);
             fixed.chain(choices)
         });

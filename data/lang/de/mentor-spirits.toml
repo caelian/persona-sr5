@@ -287,6 +287,7 @@ notes = [
 ["mentor/giraffe"]
 name = "Giraffe"
 source = { book = "book/ck", page = 41 }
+choices = { assensing = "Askennen", judge-intentions = "Menschenkenntnis" }
 
 ["mentor/dolphin"]
 name = "Delphin"

@@ -453,6 +453,10 @@ pub struct MentorSpirit {
     pub all: Vec<Effect>,
     #[serde(default)]
     pub magician: Vec<Effect>,
+    /// Alternatives of the advantage of every follower by id, one of them the pick's
+    /// `advantage`; not beside a `magician_choice`.
+    #[serde(default)]
+    pub all_choice: BTreeMap<String, Vec<Effect>>,
     /// Alternatives of the magician advantage by id, one of them the pick's
     /// `advantage`.
     #[serde(default)]
@@ -466,6 +470,15 @@ pub struct MentorSpirit {
     /// Has rules the data does not express yet.
     #[serde(default)]
     pub unmodelled: bool,
+}
+
+impl MentorSpirit {
+    /// The alternatives the pick's `advantage` names one of, if there are any.
+    pub fn alternatives(&self, magician: bool) -> Option<&BTreeMap<String, Vec<Effect>>> {
+        let magicians = magician.then_some(&self.magician_choice);
+        let mut offered = [Some(&self.all_choice), magicians].into_iter().flatten();
+        offered.find(|choices| !choices.is_empty())
+    }
 }
 
 /// A free power of a mentor's adept advantage or a tradition, taken as a `mentor`

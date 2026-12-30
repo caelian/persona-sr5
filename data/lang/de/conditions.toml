@@ -98,10 +98,6 @@ source = { book = "book/sr5-de", page = 325 }
 name = "Proben zum Aufholen oder Abhängen auf dem Vertrauten Terrain"
 source = { book = "book/sr5-de", page = 87 }
 
-["condition/chosen-mentor-advantage"]
-name = "Falls statt des anderen Vorteils des Schutzgeists gewählt"
-source = { book = "book/ck", page = 41 }
-
 ["condition/cleansing"]
 name = "Reinigung einer Hintergrundstrahlung"
 source = { book = "book/sg-de", page = 180 }

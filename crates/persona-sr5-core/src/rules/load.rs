@@ -530,7 +530,8 @@ impl Rules {
             .iter()
             .map(|t| (("traditions", &*t.id), none()));
         let mentor_spirits = self.mentor_spirits.iter().map(|m| {
-            let choices = m.magician_choice.keys().map(String::as_str).collect();
+            let choices = m.all_choice.keys().chain(m.magician_choice.keys());
+            let choices = choices.map(String::as_str).collect();
             (("mentor-spirits", &*m.id), choices)
         });
         let gear_features = self
@@ -958,8 +959,15 @@ impl Rules {
             if mentor.magician_choice.len() == 1 {
                 problems.push("`magician-choice` needs two alternatives".to_owned());
             }
+            if mentor.all_choice.len() == 1 {
+                problems.push("`all-choice` needs two alternatives".to_owned());
+            }
+            if !mentor.all_choice.is_empty() && !mentor.magician_choice.is_empty() {
+                problems.push("a pick names one of `all-choice` or `magician-choice`".to_owned());
+            }
             let lists: Vec<_> = [&mentor.all, &mentor.magician, &mentor.disadvantage]
                 .into_iter()
+                .chain(mentor.all_choice.values())
                 .chain(mentor.magician_choice.values())
                 .collect();
             for effects in &lists {
