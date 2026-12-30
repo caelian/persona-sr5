@@ -2,7 +2,7 @@
 # Usage: python -I tools/gen_rule_cards.py .
 # Rules of the play sheet, worded for someone new to the game. A row is "title: text"; what stands
 # in braces is a value of the character, or "page:" with the section that a pointer leads to, see
-# play_sheet/rule_cards.rs. Core p.44-57, 158-196, 205-209, 228-233, 281-282, 300-304, 312-316, 318-319 / GRW p.46-59, 163-196, 198, 204-207, 225-230, 279-280, 299-302, 312-315, 317-319;
+# play_sheet/rule_cards.rs. Core p.44-57, 158-196, 205-209, 228-233, 250-256, 281-282, 300-304, 312-316, 318-319 / GRW p.46-59, 163-196, 198, 204-207, 225-230, 248-253, 279-280, 299-302, 312-315, 317-319;
 # RG p.111-126 / KF p.110-126 with its errata. In a table " | " parts the columns; a row without
 # it is a note below the table.
 # EN/DE differences (DE wins): Dead Man's Trigger allows any action but no movement, only one use
@@ -650,6 +650,77 @@ conjuring(SERVICES, "bound-spirits-also", ("Bound spirits also", 302), ("Gebunde
      "Zauber binden: Erhält ihn ohne Ende aufrecht, verliert aber jeden Tag für immer 1 Kraftstufe", True),
 ])
 
+# Core p.250-256, GRW p.248-253. What a sprite has at a Level is in sprites.toml.
+RESONANCE, COMPILING, TASKS = "resonance", "compiling", "sprite-tasks"
+EMERGED = when(q("resonance"))
+COMPILES, REGISTERS, DECOMPILES = (when(q("resonance"), trained(skill)) for skill in ("compiling", "registering", "decompiling"))
+def resonance(section, id, en, de, rows, needs=EMERGED):
+    """Each row is only for who has what `needs` says, unless it says so itself."""
+    card(section, id, en, de, [row if len(row) > 3 else (*row, needs) for row in rows])
+resonance(RESONANCE, "fading", ("Fading", 251), ("Schwund", 250), [
+    ("least", "At least: 2, however low the Level", "Mindestens: 2, wie niedrig die Stufe auch ist"),
+    ("heals", "Heals: Only with rest, not with first aid or medicine", "Heilt: Nur mit Ruhe, nicht durch Erste Hilfe oder Medizin"),
+])
+resonance(RESONANCE, "threading", ("Threading", 251), ("Weben", 249), [
+    ("level", "Level: You choose it, up to {thrice-resonance}; it is the limit of the test", "Stufe: Du wählst sie, bis zu {thrice-resonance}; sie ist das Limit der Probe"),
+    ("damage", "Fading: Stun, but Physical if more than {resonance} of your hits count", "Schwund: Geistig, aber Körperlich, wenn mehr als {resonance} deiner Erfolge zählen"),
+    ("sustained", "Sustained: -2 dice on everything for each form you hold; all end if you pass out",
+     "Aufrechterhalten: -2 Würfel auf alles für jede Form, die du hältst; alle enden, wenn du bewusstlos wirst"),
+    ("permanent", "Permanent: Holds by itself once you have sustained it for its Level in Combat Turns",
+     "Permanent: Hält von selbst, sobald du sie so viele Kampfrunden aufrechterhalten hast wie ihre Stufe"),
+    ("target", "Target: You must have spotted it; noise and other grids cost dice", "Ziel: Du musst es entdeckt haben; Rauschen und andere Gitter kosten Würfel"),
+])
+resonance(RESONANCE, "living-persona", ("Living persona", 251), ("Lebende Persona", 249), [
+    ("only", "Resonance: Works only with this persona, not with one on a commlink or cyberdeck",
+     "Resonanz: Wirkt nur mit dieser Persona, nicht mit einer auf einem Kommlink oder Cyberdeck"),
+    ("damage", "Damage: Matrix damage hits you as Stun", "Schaden: Matrixschaden trifft dich als Geistiger Schaden"),
+    ("no-device", "No device: It runs no programs, can't be in a PAN, and its attributes can't be swapped",
+     "Kein Gerät: Keine Programme, kein PAN, und ihre Attribute lassen sich nicht tauschen"),
+])
+resonance(COMPILING, "compiling", ("Compiling", 254), ("Kompilieren", 252), [
+    ("test", "Test: A Complex Action, against the Level", "Probe: Eine Komplexe Handlung, gegen die Stufe"),
+    ("tasks", "Tasks: One for each net hit; at 0 it is gone", "Aufgaben: Eine je Nettoerfolg; bei 0 ist es fort"),
+    ("at-a-time", "At a time: One compiled sprite; registered ones don't count", "Zugleich: Ein kompiliertes Sprite; registrierte zählen nicht"),
+    ("overwatch", "Overwatch: It has a score of its own, that rises by 2D6 every 15 minutes; once found, it is gone",
+     "Overwatch: Es hat einen eigenen Wert, der alle 15 Minuten um 2W6 steigt; wird es gefunden, ist es fort"),
+], COMPILES)
+resonance(COMPILING, "registering", ("Registering", 254), ("Registrieren", 253), [
+    ("test", "Test: Takes its Level in hours, then against twice the Level; neither of you can do anything else",
+     "Probe: Dauert so viele Stunden wie seine Stufe, dann gegen das Doppelte der Stufe; ihr beide könnt sonst nichts tun"),
+    ("tasks", "Tasks: One more for each net hit; its Overwatch Score is erased", "Aufgaben: Eine mehr je Nettoerfolg; sein Overwatch-Wert wird gelöscht"),
+    ("at-a-time", "At a time: Up to {logic} registered (Logic); a Simple Action calls or dismisses one",
+     "Zugleich: Bis zu {logic} registriert (Logik); eine Einfache Handlung ruft oder entlässt eines"),
+], REGISTERS)
+resonance(COMPILING, "decompiling", ("Decompiling", 256), ("Dekompilieren", 253), [
+    ("test", "Test: A Complex Action, against its Level, and its owner's Resonance on top if it is registered",
+     "Probe: Eine Komplexe Handlung, gegen seine Stufe, dazu die Resonanz des Besitzers, wenn es registriert ist"),
+    ("tasks", "Tasks: Each net hit takes one from it; at 0 it is gone", "Aufgaben: Jeder Nettoerfolg nimmt ihm eine; bei 0 ist es fort"),
+], DECOMPILES)
+resonance(COMPILING, "all-sprites", ("All sprites", 254), ("Alle Sprites", 252), [
+    ("fading", "Fading of all these tests: Twice the hits it rolls, at least 2, even if you fail",
+     "Schwund all dieser Proben: Das Doppelte seiner Erfolge, mindestens 2, auch wenn du scheiterst"),
+    ("attributes", "Device Rating and Resonance: As its Level", "Gerätestufe und Resonanz: Wie seine Stufe"),
+    ("command", "Command: A Simple Action, and one of its tasks", "Befehl: Eine Einfache Handlung, und eine seiner Aufgaben"),
+    ("link", "Link: You talk in thoughts as long as you are online", "Verbindung: Ihr sprecht in Gedanken, solange du online bist"),
+    ("tracked", "Tracked: Whoever finds out where it is finds you", "Aufgespürt: Wer herausfindet, wo es ist, findet dich"),
+], COMPILES)
+resonance(TASKS, "tasks-of-any-sprite", ("Tasks of any sprite", 254), ("Aufgaben jedes Sprites", 253), [
+    ("power", "Power: One use of one of its powers; sustaining it costs no more", "Kraft: Ein Einsatz einer seiner Kräfte; sie aufrechtzuerhalten kostet nichts weiter"),
+    ("actions", "Matrix actions: One Combat Turn of them, for the same job", "Matrixhandlungen: Eine Kampfrunde lang, für dieselbe Sache"),
+    ("combat", "Cybercombat: A whole fight", "Matrixkampf: Ein ganzer Kampf"),
+    ("remote", "Remote: On another grid or in a host without you; a sprite that is not registered is gone after it",
+     "Fernaufgabe: In einem anderen Gitter oder in einem Host ohne dich; ein Sprite, das nicht registriert ist, ist danach fort"),
+])
+resonance(TASKS, "registered-sprites-also", ("Registered sprites also", 256), ("Registrierte Sprites auch", 253), [
+    ("threading", "Assist threading: Its Level in dice for one test", "Hilfe beim Weben: Seine Stufe in Würfeln für eine Probe"),
+    ("study", "Aid study: Its Level in dice to learn one new complex form", "Lernhilfe: Seine Stufe in Würfeln, um eine neue Komplexe Form zu lernen"),
+    ("sustain", "Sustain: A complex form for you, for as many Combat Turns as its Level",
+     "Aufrechterhalten: Eine Komplexe Form für dich, so viele Kampfrunden wie seine Stufe"),
+    ("standby", "Standby: Waits in the Resonance, safe and unseen, until you call it", "Standby: Wartet sicher und ungesehen in der Resonanz, bis du es rufst"),
+    ("again", "Register again: Adds the net hits to its tasks", "Neu registrieren: Zählt die Nettoerfolge zu seinen Aufgaben", REGISTERS),
+    ("loan", "Loan: Obeys someone else for as many tasks as you say", "Verleihen: Gehorcht jemand anderem für so viele Aufgaben, wie du sagst"),
+])
+
 # Core p.228-233, GRW p.225-230. The ways to be online have the ids of `SimMode`.
 MATRIX = "matrix"
 card(MATRIX, "ar", ("AR", 229), ("AR", 226), [],
@@ -772,7 +843,7 @@ card(PROFILE, "asking-a-contact", ("Asking a contact", 389), ("Eine Connection f
      "Gefallen: Mit einer Stufe bis zur Loyalität werden sie gewährt, andere brauchen eine Probe auf Verhandlung; dafür schuldest du einen"),
 ])
 
-cards = ["# Rules in a few words, as cards of the play sheet (Core p.44-57, 158-196, 205-209, 228-233,\n# 281-282, 300-304, 312-316, 318-319, 363-369, 387-389, RG p.111-126, GRW p.46-59, 163-196, 198, 204-207, 225-230, 279-280, 299-302, 312-315, 317-319, 366-372, 387-390, KF p.110-126).\n"
+cards = ["# Rules in a few words, as cards of the play sheet (Core p.44-57, 158-196, 205-209, 228-233,\n# 250-256, 281-282, 300-304, 312-316, 318-319, 363-369, 387-389, RG p.111-126, GRW p.46-59, 163-196, 198, 204-207, 225-230, 248-253, 279-280, 299-302, 312-315, 317-319, 366-372, 387-390, KF p.110-126).\n"
          "# Their texts are in lang."]
 for id, _, _, section in CARDS:
     rows = [f"    {{ id = {q(row[0])}{''.join(', ' + when for when in row[3:])} }},\n" for row in ROWS[id]]

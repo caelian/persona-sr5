@@ -23,6 +23,7 @@ mod rolling;
 mod rules;
 mod skills;
 mod spirits;
+mod sprites;
 mod stats;
 mod tables;
 mod words;
@@ -54,7 +55,8 @@ fn chapters(c, sheet, extras, pages) {
     let others = [];
     for (key, chapter) in [
         ("magic", magic::chapter), ("magic", spirits::chapter), ("magic", spirits::service),
-        ("resonance", resonance::chapter), ("dracoform", dracoform::chapter), ("matrix", |c, sheet| matrix::chapter(c, sheet, pages)), ("gear", |c, sheet| gear::chapter(c, sheet, pages)), ("profile", profile::chapter),
+        ("resonance", resonance::chapter), ("resonance", sprites::chapter), ("resonance", sprites::service),
+        ("dracoform", dracoform::chapter), ("matrix", |c, sheet| matrix::chapter(c, sheet, pages)), ("gear", |c, sheet| gear::chapter(c, sheet, pages)), ("profile", profile::chapter),
     ] {
         let chapter = chapter(c, sheet);
         if key == sheet.trade.chapter { first.push(chapter); } else { others.push(chapter); }

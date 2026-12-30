@@ -1,5 +1,5 @@
 # Rules in a few words, as cards of the play sheet (Core p.44-57, 158-196, 205-209, 228-233,
-# 281-282, 300-304, 312-316, 318-319, 363-369, 387-389, RG p.111-126, GRW p.46-59, 163-196, 198, 204-207, 225-230, 279-280, 299-302, 312-315, 317-319, 366-372, 387-390, KF p.110-126).
+# 250-256, 281-282, 300-304, 312-316, 318-319, 363-369, 387-389, RG p.111-126, GRW p.46-59, 163-196, 198, 204-207, 225-230, 248-253, 279-280, 299-302, 312-315, 317-319, 366-372, 387-390, KF p.110-126).
 # Their texts are in lang.
 
 [[rule-card]]
@@ -567,6 +567,94 @@ rows = [
     { id = "aid", if = ["magic", { trained = "skill/summoning" }, { trained = "skill/binding" }] },
     { id = "sustain", if = ["magic", { trained = "skill/summoning" }, { trained = "skill/binding" }] },
     { id = "bind", if = ["magic", { trained = "skill/summoning" }, { trained = "skill/binding" }] },
+]
+
+[[rule-card]]
+id = "rule-card/fading"
+section = "resonance"
+rows = [
+    { id = "least", if = ["resonance"] },
+    { id = "heals", if = ["resonance"] },
+]
+
+[[rule-card]]
+id = "rule-card/threading"
+section = "resonance"
+rows = [
+    { id = "level", if = ["resonance"] },
+    { id = "damage", if = ["resonance"] },
+    { id = "sustained", if = ["resonance"] },
+    { id = "permanent", if = ["resonance"] },
+    { id = "target", if = ["resonance"] },
+]
+
+[[rule-card]]
+id = "rule-card/living-persona"
+section = "resonance"
+rows = [
+    { id = "only", if = ["resonance"] },
+    { id = "damage", if = ["resonance"] },
+    { id = "no-device", if = ["resonance"] },
+]
+
+[[rule-card]]
+id = "rule-card/compiling"
+section = "compiling"
+rows = [
+    { id = "test", if = ["resonance", { trained = "skill/compiling" }] },
+    { id = "tasks", if = ["resonance", { trained = "skill/compiling" }] },
+    { id = "at-a-time", if = ["resonance", { trained = "skill/compiling" }] },
+    { id = "overwatch", if = ["resonance", { trained = "skill/compiling" }] },
+]
+
+[[rule-card]]
+id = "rule-card/registering"
+section = "compiling"
+rows = [
+    { id = "test", if = ["resonance", { trained = "skill/registering" }] },
+    { id = "tasks", if = ["resonance", { trained = "skill/registering" }] },
+    { id = "at-a-time", if = ["resonance", { trained = "skill/registering" }] },
+]
+
+[[rule-card]]
+id = "rule-card/decompiling"
+section = "compiling"
+rows = [
+    { id = "test", if = ["resonance", { trained = "skill/decompiling" }] },
+    { id = "tasks", if = ["resonance", { trained = "skill/decompiling" }] },
+]
+
+[[rule-card]]
+id = "rule-card/all-sprites"
+section = "compiling"
+rows = [
+    { id = "fading", if = ["resonance", { trained = "skill/compiling" }] },
+    { id = "attributes", if = ["resonance", { trained = "skill/compiling" }] },
+    { id = "command", if = ["resonance", { trained = "skill/compiling" }] },
+    { id = "link", if = ["resonance", { trained = "skill/compiling" }] },
+    { id = "tracked", if = ["resonance", { trained = "skill/compiling" }] },
+]
+
+[[rule-card]]
+id = "rule-card/tasks-of-any-sprite"
+section = "sprite-tasks"
+rows = [
+    { id = "power", if = ["resonance"] },
+    { id = "actions", if = ["resonance"] },
+    { id = "combat", if = ["resonance"] },
+    { id = "remote", if = ["resonance"] },
+]
+
+[[rule-card]]
+id = "rule-card/registered-sprites-also"
+section = "sprite-tasks"
+rows = [
+    { id = "threading", if = ["resonance"] },
+    { id = "study", if = ["resonance"] },
+    { id = "sustain", if = ["resonance"] },
+    { id = "standby", if = ["resonance"] },
+    { id = "again", if = ["resonance", { trained = "skill/registering" }] },
+    { id = "loan", if = ["resonance"] },
 ]
 
 [[rule-card]]

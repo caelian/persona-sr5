@@ -11,6 +11,12 @@ impl Character {
         self.natural(rules, Attribute::Resonance)
     }
 
+    /// The highest Level of what the character can compile (Core p.254, GRW p.252).
+    pub fn highest_level(&self, rules: &Rules) -> u8 {
+        self.attribute(rules, Attribute::Resonance)
+            .saturating_mul(2)
+    }
+
     /// How many sprites can be registered: Logic, as the errata to GRW printings 1-5 say
     /// (Core p.98 has Charisma, but p.256 Logic).
     pub fn sprites_max(&self, rules: &Rules) -> usize {

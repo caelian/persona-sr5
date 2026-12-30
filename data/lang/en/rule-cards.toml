@@ -616,6 +616,94 @@ aid = "Aid: Its Force in dice for a spell, preparation or ritual of its type, or
 sustain = "Sustain: A spell for you, for as many Combat Turns as its Force"
 bind = "Bind a spell: Sustains it without end, but loses 1 Force for good every day"
 
+["rule-card/fading"]
+name = "Fading"
+source = { book = "book/sr5", page = 251 }
+
+["rule-card/fading".choices]
+least = "At least: 2, however low the Level"
+heals = "Heals: Only with rest, not with first aid or medicine"
+
+["rule-card/threading"]
+name = "Threading"
+source = { book = "book/sr5", page = 251 }
+
+["rule-card/threading".choices]
+level = "Level: You choose it, up to {thrice-resonance}; it is the limit of the test"
+damage = "Fading: Stun, but Physical if more than {resonance} of your hits count"
+sustained = "Sustained: -2 dice on everything for each form you hold; all end if you pass out"
+permanent = "Permanent: Holds by itself once you have sustained it for its Level in Combat Turns"
+target = "Target: You must have spotted it; noise and other grids cost dice"
+
+["rule-card/living-persona"]
+name = "Living persona"
+source = { book = "book/sr5", page = 251 }
+
+["rule-card/living-persona".choices]
+only = "Resonance: Works only with this persona, not with one on a commlink or cyberdeck"
+damage = "Damage: Matrix damage hits you as Stun"
+no-device = "No device: It runs no programs, can't be in a PAN, and its attributes can't be swapped"
+
+["rule-card/compiling"]
+name = "Compiling"
+source = { book = "book/sr5", page = 254 }
+
+["rule-card/compiling".choices]
+test = "Test: A Complex Action, against the Level"
+tasks = "Tasks: One for each net hit; at 0 it is gone"
+at-a-time = "At a time: One compiled sprite; registered ones don't count"
+overwatch = "Overwatch: It has a score of its own, that rises by 2D6 every 15 minutes; once found, it is gone"
+
+["rule-card/registering"]
+name = "Registering"
+source = { book = "book/sr5", page = 254 }
+
+["rule-card/registering".choices]
+test = "Test: Takes its Level in hours, then against twice the Level; neither of you can do anything else"
+tasks = "Tasks: One more for each net hit; its Overwatch Score is erased"
+at-a-time = "At a time: Up to {logic} registered (Logic); a Simple Action calls or dismisses one"
+
+["rule-card/decompiling"]
+name = "Decompiling"
+source = { book = "book/sr5", page = 256 }
+
+["rule-card/decompiling".choices]
+test = "Test: A Complex Action, against its Level, and its owner's Resonance on top if it is registered"
+tasks = "Tasks: Each net hit takes one from it; at 0 it is gone"
+
+["rule-card/all-sprites"]
+name = "All sprites"
+source = { book = "book/sr5", page = 254 }
+
+["rule-card/all-sprites".choices]
+fading = "Fading of all these tests: Twice the hits it rolls, at least 2, even if you fail"
+attributes = "Device Rating and Resonance: As its Level"
+command = "Command: A Simple Action, and one of its tasks"
+link = "Link: You talk in thoughts as long as you are online"
+tracked = "Tracked: Whoever finds out where it is finds you"
+
+["rule-card/tasks-of-any-sprite"]
+name = "Tasks of any sprite"
+source = { book = "book/sr5", page = 254 }
+
+["rule-card/tasks-of-any-sprite".choices]
+power = "Power: One use of one of its powers; sustaining it costs no more"
+actions = "Matrix actions: One Combat Turn of them, for the same job"
+combat = "Cybercombat: A whole fight"
+remote = "Remote: On another grid or in a host without you; a sprite that is not registered is gone after it"
+
+["rule-card/registered-sprites-also"]
+name = "Registered sprites also"
+source = { book = "book/sr5", page = 256 }
+
+["rule-card/registered-sprites-also".choices]
+threading = "Assist threading: Its Level in dice for one test"
+study = "Aid study: Its Level in dice to learn one new complex form"
+sustain = "Sustain: A complex form for you, for as many Combat Turns as its Level"
+standby = "Standby: Waits in the Resonance, safe and unseen, until you call it"
+again = "Register again: Adds the net hits to its tasks"
+loan = "Loan: Obeys someone else for as many tasks as you say"
+
 ["rule-card/ar"]
 name = "AR"
 source = { book = "book/sr5", page = 229 }

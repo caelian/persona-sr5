@@ -173,7 +173,7 @@ fn sprites(
             let values = values.map(|(label, value)| format!("{label} {value}"));
             [matrix, values.join(" · ")]
                 .into_iter()
-                .chain(sprite_power_lines(rules, sprite, level))
+                .chain(sprite_power_lines(rules, sprite, Some(level)))
                 .map(|text| muted(text, cx).text_xs())
                 .collect::<Vec<_>>()
         });
@@ -226,7 +226,7 @@ fn sprites(
                 }
             })
         });
-        let powers = sprite_powers(rules, sprite, level).map(|(name, ..)| name);
+        let powers = sprite_powers(rules, sprite, Some(level)).map(|(name, ..)| name);
         let powers = (tr!("Powers"), powers.collect::<Vec<_>>().join(", "));
         Offer {
             about: sprite_values(rules, sprite, level)
@@ -281,11 +281,12 @@ pub(super) fn sprite_values(
     ]
 }
 
-/// Its powers, each with its test ("Hacking + Level [Sleaze 9], 12 dice") if it has one.
+/// Its powers, each with its test ("Hacking + Level [Sleaze 9], 12 dice", or without a Level
+/// "Hacking + Level [Sleaze]") if it has one.
 pub(super) fn sprite_powers<'a>(
     rules: &'a Rules,
     sprite: &'a Sprite,
-    level: u8,
+    level: Option<u8>,
 ) -> impl Iterator<Item = (String, Option<String>, &'a [String])> {
     let powers = sprite.powers.iter();
     let powers = powers.filter_map(|id| rules.sprite_powers.iter().find(|p| p.id == *id));
@@ -293,6 +294,9 @@ pub(super) fn sprite_powers<'a>(
         let test = power.test.as_ref().map(|test| {
             let skill = display_name(rules, "skills", &test.skill);
             let limit = matrix_attribute_name(test.limit);
+            let Some(level) = level else {
+                return tr!("{skill} + Level [{limit}]", skill, limit);
+            };
             let value = sprite.attribute(test.limit, level);
             let dice = Sprite::dice(level);
             tr!(
@@ -309,7 +313,7 @@ pub(super) fn sprite_powers<'a>(
 }
 
 /// "Cookie: Hacking + Level [Sleaze 9], 12 dice · Against Intuition + Firewall · …"
-pub(super) fn sprite_power_lines(rules: &Rules, sprite: &Sprite, level: u8) -> Vec<String> {
+pub(super) fn sprite_power_lines(rules: &Rules, sprite: &Sprite, level: Option<u8>) -> Vec<String> {
     let powers = sprite_powers(rules, sprite, level);
     let lines = powers.map(|(name, test, notes)| {
         let texts: Vec<_> = test.into_iter().chain(notes.iter().cloned()).collect();
