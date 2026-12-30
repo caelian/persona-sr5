@@ -343,6 +343,11 @@ fn mentor_problems() {
             "magician-choice.nah = []",
             "`magician-choice` needs two alternatives",
         ),
+        ("all-choice.nah = []", "`all-choice` needs two alternatives"),
+        (
+            "all-choice = { a = [], b = [] }\nmagician-choice = { c = [], d = [] }",
+            "a pick names one of `all-choice` or `magician-choice`",
+        ),
     ];
     for (fields, message) in cases {
         let mut files = data();

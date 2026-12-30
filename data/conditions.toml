@@ -80,10 +80,6 @@ id = "condition/centering"
 id = "condition/chasing-on-home-ground"
 
 [[condition]]
-id = "condition/chosen-mentor-advantage"
-tests-open = true
-
-[[condition]]
 id = "condition/cleansing"
 
 [[condition]]

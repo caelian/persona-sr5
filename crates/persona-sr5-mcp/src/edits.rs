@@ -358,7 +358,7 @@ pub enum Edit {
     SetMentorSide {
         side: Option<MentorSide>,
     },
-    /// The `magician-choice` of the mentor; absent to clear one it doesn't offer.
+    /// The `all-choice` or `magician-choice` of the mentor; absent to clear one it doesn't offer.
     SetMentorAdvantage {
         advantage: Option<String>,
     },

@@ -146,7 +146,12 @@ pub fn set_mentor(rules: &Rules, c: &mut Character, quality: &str, mentor: Optio
 pub fn set_mentor_side(rules: &Rules, c: &mut Character, quality: &str, side: Option<MentorSide>) {
     if let Some(q) = c.qualities.iter_mut().find(|q| q.id == quality) {
         q.side = side;
-        q.advantage = None;
+        let mut mentors = rules.mentor_spirits.iter();
+        let mentor = mentors.find(|m| Some(&m.id) == q.mentor.as_ref());
+        // One for every follower doesn't depend on the side.
+        if mentor.is_none_or(|m| m.all_choice.is_empty()) {
+            q.advantage = None;
+        }
     }
     drop_lost_powers(rules, c);
 }

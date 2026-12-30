@@ -1577,7 +1577,7 @@ fn mentor_powers_from_other_books() {
         ),
         ("mentor/boar", r#"id = "adept-power/rooting", level = 2"#),
         (
-            "mentor/giraffe",
+            "mentor/giraffe\"\nadvantage = \"assensing",
             r#"id = "adept-power/piercing-senses", level = 2"#,
         ),
         (
@@ -1638,30 +1638,54 @@ fn mentor_choices_and_requirements() {
     for (c, error) in [
         (
             magician("tradition/hermetic", "mentor = \"mentor/oak\""),
-            "needs a magician advantage",
+            "needs a choice of advantage",
         ),
         (
             magician(
                 "tradition/hermetic",
                 "mentor = \"mentor/oak\"\nadvantage = \"fire\"",
             ),
-            "unknown magician advantage `fire`",
+            "unknown advantage `fire`",
         ),
         (
             magician(
                 "tradition/hermetic",
                 "mentor = \"mentor/moon\"\nadvantage = \"air\"",
             ),
-            "takes no magician advantage",
+            "takes no choice of advantage",
         ),
         (
             follower(adept, "mentor = \"mentor/oak\"\nadvantage = \"air\""),
-            "takes no magician advantage",
+            "takes no choice of advantage",
         ),
     ] {
         let errors = c.check(&rules).texts();
         assert!(errors.iter().any(|e| e.ends_with(error)), "{errors:?}");
     }
+
+    // One alternative for every follower, kept when a mystic adept changes the side.
+    let giraffe = "mentor = \"mentor/giraffe\"\nadvantage = \"judge-intentions\"";
+    let mut c = follower(adept, giraffe);
+    c.rules.books.push("book/hs".into());
+    assert_eq!(c.check(&rules).texts(), Vec::<String>::new());
+    let choose = |c: &mut Character, id: Option<&str>| {
+        let mut picks = c.qualities.iter_mut();
+        let pick = picks.find(|q| q.id == MENTOR_SPIRIT).unwrap();
+        pick.advantage = id.map(str::to_owned);
+    };
+    let judge = |c: &Character| c.test_pool(&rules, Test::JudgeIntentions).modifier();
+    assert_eq!(judge(&c), 2);
+    crate::edit::set_mentor_side(&rules, &mut c, MENTOR_SPIRIT, None);
+    assert_eq!(judge(&c), 2);
+    choose(&mut c, Some("assensing"));
+    assert_eq!(judge(&c), 0);
+    choose(&mut c, None);
+    let errors = c.check(&rules).texts();
+    assert!(
+        errors
+            .iter()
+            .any(|e| e.ends_with("needs a choice of advantage"))
+    );
 
     let unmet = |c: &Character| {
         let errors = c.creation_report(&rules).errors.texts();

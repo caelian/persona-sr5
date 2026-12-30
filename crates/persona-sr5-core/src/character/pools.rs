@@ -97,7 +97,10 @@ impl Character {
                     .mentor_sides(rules, pick)
                     .contains(&MentorSide::Magician);
                 let side = magician.then(|| magician_advantage(mentor, pick));
-                for effects in [mentor.all.as_slice(), &mentor.disadvantage]
+                let chosen = pick.advantage.as_ref();
+                let chosen = chosen.and_then(|id| mentor.all_choice.get(id));
+                let chosen = chosen.map_or(&[][..], Vec::as_slice);
+                for effects in [mentor.all.as_slice(), chosen, &mentor.disadvantage]
                     .into_iter()
                     .chain(side.into_iter().flatten())
                 {

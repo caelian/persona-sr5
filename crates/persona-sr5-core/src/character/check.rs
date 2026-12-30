@@ -524,23 +524,18 @@ impl Character {
             if pick.hand.is_some() && quality.repeatable != Repeatable::PerHand {
                 errors.add(area(), tr!("{name}: takes no hand", name));
             }
-            let alternatives = mentor
-                .filter(|_| {
-                    self.mentor_sides(rules, pick)
-                        .contains(&MentorSide::Magician)
-                })
-                .map(|m| &m.magician_choice)
-                .filter(|c| !c.is_empty());
+            let sides = self.mentor_sides(rules, pick);
+            let magician = sides.contains(&MentorSide::Magician);
+            let alternatives = mentor.and_then(|m| m.alternatives(magician));
             match (alternatives, &pick.advantage) {
                 (Some(_), None) => {
-                    errors.add(area(), tr!("{name}: needs a magician advantage", name))
+                    errors.add(area(), tr!("{name}: needs a choice of advantage", name))
                 }
-                (Some(c), Some(id)) if !c.contains_key(id) => errors.add(
-                    area(),
-                    tr!("{name}: unknown magician advantage `{id}`", name, id),
-                ),
+                (Some(c), Some(id)) if !c.contains_key(id) => {
+                    errors.add(area(), tr!("{name}: unknown advantage `{id}`", name, id))
+                }
                 (None, Some(_)) => {
-                    errors.add(area(), tr!("{name}: takes no magician advantage", name))
+                    errors.add(area(), tr!("{name}: takes no choice of advantage", name))
                 }
                 _ => {}
             }

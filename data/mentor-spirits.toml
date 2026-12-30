@@ -1,7 +1,7 @@
 # Mentor spirits (SR5 p.320-324, GRW p.319-323; SG p.199-200, SG-DE p.231-234; FA p.94-101,
 # VK p.93-100; State of the Art ADL p.120-123; HS p.39-47, CK p.39-47; HT p.136-137, HZ p.131;
 # BTB p.139, SH p.145), for the Mentor Spirit quality.
-# `requires`: who may follow it. `magician-choice`: alternatives of the magician advantage, one
+# `requires`: who may follow it. `all-choice`, `magician-choice`: alternatives of that advantage, one
 # named by the pick's `advantage`; `points` = Power Points the free picks share instead of a level.
 # `all`: every follower; `magician`: magicians, aspected magicians (ruling Q3) and
 # mystic adepts on that side; `adept`: the free powers of adepts and mystic adepts on that side, taken as
@@ -541,11 +541,8 @@ unmodelled = true
 [[mentor]]
 id = "mentor/giraffe"
 animal = true
-# One of the two, the player's choice.
-all = [
-    { dice = { pool = { skill = "skill/assensing" }, by = 2, when = "condition/chosen-mentor-advantage" } },
-    { dice = { pool = { test = "judge-intentions" }, by = 2, when = "condition/chosen-mentor-advantage" } },
-]
+all-choice.assensing = [{ dice = { pool = { skill = "skill/assensing" }, by = 2 } }]
+all-choice.judge-intentions = [{ dice = { pool = { test = "judge-intentions" }, by = 2 } }]
 magician = [{ dice = { pool = { spirit = { skill = "skill/summoning", type = "spirit/air" } }, by = 2 } }]
 disadvantage = [{ dice = { pool = { skill = "skill/etiquette" }, by = -2 } }]
 adept = [{ power = ["adept-power/piercing-senses"], level = 2 }]
