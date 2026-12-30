@@ -21,6 +21,10 @@ const HEAD = 15.0;
 const VALUE = (27.0, 20.0);
 // How high the credstick is.
 const STICK = 30.0;
+// Where the texts of a contact begin, beside its two values.
+const BESIDE = 69.0;
+// How many lines of notes stay with a contact; further ones can go on elsewhere.
+const NOTED = 12;
 
 pub fn chapter(c, sheet) {
     let own = sheet.own;
@@ -56,7 +60,7 @@ pub fn chapter(c, sheet) {
             flow::whole(c.tr("Runner file"), filed(), [file(c, sheet)]),
             description, background,
             flow::whole(c.tr("Qualities"), tables::paper(), qualities),
-            flow::half(c.tr("Contacts"), kind(contact), contacts(c, own)),
+            flow::half(c.tr("Contacts"), kind(contact), contacts(c, sheet)),
             identities, homes, expenses,
         ],
         ornament: card,
@@ -116,15 +120,27 @@ fn meaning(own, id, rating) {
     }
 }
 
-fn contacts(c, own) {
-    let all = words::list(own, "contacts").iter().map(|value| {
+fn contacts(c, sheet) {
+    let own = sheet.own;
+    let room = flow::half_width(sheet) - BESIDE - 4.0;
+    let all = words::list(own, "contacts").iter().flat_map(|value| {
         let e = words::entry(value.name);
         e.role = words::shown(value, "role").unwrap_or("");
         e.scores = [(c.tr("Conn"), `${value.connection}`), (c.tr("Loy"), `${value.loyalty}`)];
         let told = [meaning(own, "connection", value.connection), meaning(own, "loyalty", value.loyalty)];
         e.about = words::joined(told.iter().filter(|text| text != "").collect::<Vec>(), "  ·  ");
-        e.notes = value.notes;
-        e
+        let lines = noted(c, value.notes, letters("regular", 7.8, 0), room);
+        e.lines = lines.iter().take(NOTED).collect::<Vec>();
+        let parts = [e];
+        for line in lines.iter().skip(NOTED) {
+            let further = words::entry("");
+            further.lines = [line];
+            parts.push(further);
+        }
+        for (i, part) in parts.iter().enumerate() {
+            part.ends = i + 1 == parts.len();
+        }
+        parts
     }).collect::<Vec>();
     if !all.is_empty() {
         all.push(words::ruled(words::card(own.rules.profile, "asking-a-contact")));
@@ -487,11 +503,14 @@ fn home(c, sheet, section, number, x, top, width, draw) {
 fn contact(c, sheet, section, number, x, top, width, draw) {
     let theme = sheet.themes.page;
     let e = section.entries[number];
-    if e.get("scores").is_none() {
+    if e.get("lines").is_none() {
         // Clear of the line below the last contact.
         return 5.0 + general(c, theme, e, x, top + 4.0, width, draw);
     }
-    let left = x + VALUE.0 * 2.0 + 15.0;
+    let left = x + BESIDE;
+    if e.get("scores").is_none() {
+        return remarks(c, theme, e, x, top, top, width, draw) - top;
+    }
     let room = x + width - 4.0 - left;
     let small = letters("regular", 7.6, theme.muted);
     let bold = letters("bold", 10.0, theme.ink);
@@ -526,12 +545,29 @@ fn contact(c, sheet, section, number, x, top, width, draw) {
         }
     }
     let y = y + 6.0 - LINE + LINE * told.len() as f64;
-    if !e.notes.is_empty() {
-        y = column(c, theme, e.notes, left, y - 2.5, room, letters("regular", 7.8, theme.ink), draw) + 1.0;
+    if !e.lines.is_empty() {
+        y -= 2.5;
     }
-    let y = (top + 35.0).max(y) + 2.0;
+    // The line stays clear of the values.
+    remarks(c, theme, e, x, y, top + 35.0, width, draw) - top
+}
+
+// The notes on a contact, or a part of them, and the line below the last, at `least` this far down;
+// returns where they end.
+fn remarks(c, theme, e, x, y, least, width, draw) {
+    let style = letters("regular", 7.8, theme.ink);
+    for text in e.lines {
+        if draw {
+            note(c, x + BESIDE, y + 7.0, text, style, theme.accent);
+        }
+        y += LINE;
+    }
+    if !e.ends {
+        return y;
+    }
+    y = least.max(if e.lines.is_empty() { y } else { y + 1.0 }) + 2.0;
     if draw {
         line(c, (x, y), (x + width, y), theme.rule, 0.5);
     }
-    y + 4.0 - top
+    y + 4.0
 }
