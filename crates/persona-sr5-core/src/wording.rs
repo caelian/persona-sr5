@@ -159,6 +159,13 @@ impl Wording<'_> {
             (None, _) => return self.tell(tr!("Career started").into()),
             (_, None) => return self.tell(tr!("Back to creation").into()),
         };
+        if before.starting_roll != after.starting_roll {
+            self.tell(tr!(
+                "Starting nuyen {before} → {after}",
+                before = before.starting_nuyen(self.rules),
+                after = after.starting_nuyen(self.rules)
+            ));
+        }
         let mut added: Vec<_> = after.log.iter().collect();
         for old in &before.log {
             match added.iter().position(|new| *new == old) {

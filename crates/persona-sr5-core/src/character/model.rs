@@ -1060,7 +1060,7 @@ impl SkillPick {
     }
 }
 
-fn is_zero(n: &u8) -> bool {
+pub(super) fn is_zero(n: &u8) -> bool {
     *n == 0
 }
 

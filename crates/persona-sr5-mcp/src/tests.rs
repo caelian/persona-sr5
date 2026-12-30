@@ -1864,6 +1864,7 @@ fn a_career_logs_what_edits_buy() {
     let unearned = Character {
         career: Some(persona_sr5_core::character::Career {
             created: finished.clone().into(),
+            starting_roll: 0,
             log: vec![],
         }),
         ..finished.clone()
@@ -1883,6 +1884,15 @@ fn a_career_logs_what_edits_buy() {
     assert_eq!(answer["changes"], changes);
     let karma = json!({ "spent": 0, "available": 40, "left": 40 });
     assert_eq!(answer["budgets"]["karma"], karma);
+
+    // On the street: 1D6 x 20.
+    let had = answer["budgets"]["nuyen"]["available"].as_u64().unwrap();
+    let roll = |n: u8| json!([{ "edit": "set-starting-roll", "roll": n }]);
+    let answer = edit(&server, roll(4), false).unwrap();
+    assert_eq!(answer["changes"], json!(["Starting nuyen 0 → 80"]));
+    assert_eq!(answer["budgets"]["nuyen"]["available"], had + 80);
+    assert!(edit(&server, roll(7), false).is_err());
+    edit(&server, roll(0), false).unwrap();
 
     let buy = json!([
         { "edit": "set-attribute", "attribute": "body", "rating": 5 },

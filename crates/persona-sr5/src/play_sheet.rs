@@ -629,6 +629,7 @@ mod tests {
         assert!(told(&rules, &character).get("career_karma").is_none());
         character.career = Some(persona_sr5_core::character::Career {
             created: Box::new(character.clone()),
+            starting_roll: 0,
             log: Vec::new(),
         });
         let run = persona_sr5_core::character::Entry {

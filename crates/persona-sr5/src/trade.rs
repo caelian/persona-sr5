@@ -251,6 +251,7 @@ mod tests {
         assert_eq!(Deal::of(&rules, &c, &buy), None);
         c.career = Some(Career {
             created: Box::new(c.clone()),
+            starting_roll: 0,
             log: Vec::new(),
         });
         let bought = Deal::of(&rules, &c, &buy).unwrap();

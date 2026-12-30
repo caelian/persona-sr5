@@ -17,6 +17,7 @@ pub fn start_career(rules: &Rules, c: &mut Character) -> Result<(), Vec<Problem>
                 portrait: None,
                 ..c.clone()
             }),
+            starting_roll: 0,
             log: Vec::new(),
         });
     }
@@ -36,6 +37,13 @@ pub fn end_career(c: &mut Character) {
             rules: std::mem::take(&mut c.rules),
             ..*career.created
         };
+    }
+}
+
+/// Sets what the dice for the starting nuyen added up to; 0 takes the roll back.
+pub fn set_starting_roll(c: &mut Character, roll: u8) {
+    if let Some(career) = &mut c.career {
+        career.starting_roll = roll;
     }
 }
 
