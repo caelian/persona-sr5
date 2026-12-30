@@ -1,5 +1,7 @@
 //! The time in play: what came in and what it bought.
 
+use std::ops::RangeInclusive;
+
 use super::*;
 
 /// The width of the log's Karma and nuyen columns.
@@ -87,7 +89,18 @@ fn log(rules: &Rules, character: &Character, career: &Career, cx: &mut Context<P
     let add = add_button("reward-add", tr!("Add reward…"), cx, |_, window, cx| {
         ask_reward(window, cx)
     });
-    let head = list_head(tr!("Log"), String::new(), vec![add.into_any_element()], cx);
+    let roll = career.starting_dice(rules).map(|dice| {
+        let (dice, rolls, present) = (dice.dice, dice.rolls(), career.starting_roll);
+        add_button(
+            "starting-roll",
+            tr!("Enter roll…"),
+            cx,
+            move |_, window, cx| ask_starting_roll(dice, rolls.clone(), present, window, cx),
+        )
+    });
+    let buttons = roll.into_iter().chain([add]);
+    let buttons = buttons.map(IntoElement::into_any_element).collect();
+    let head = list_head(tr!("Log"), String::new(), buttons, cx);
     let amount = |text: String| cell(AMOUNT).flex_none().text_right().child(text);
     let titles = head_row(cx)
         .gap_2p5()
@@ -145,6 +158,15 @@ fn log(rules: &Rules, character: &Character, career: &Career, cx: &mut Context<P
         career.nuyen_carried(rules),
         cx,
     );
+    if let Some(dice) = career.starting_dice(rules) {
+        let about = match career.starting_roll {
+            0 => tr!("Not rolled yet").to_owned(),
+            _ => starting_dice_text(dice),
+        };
+        let nuyen = career.starting_nuyen(rules).into();
+        let row = row(tr!("Starting nuyen").into(), &about, 0, nuyen, cx);
+        rows.push(row.child(cell(REMOVE).flex_none()));
+    }
     rows.push(start.child(cell(REMOVE).flex_none()));
     div().v_flex().child(head).children(rows)
 }
@@ -173,6 +195,41 @@ fn signed(n: i64) -> String {
 pub(super) fn nuyen_change(amount: i64) -> String {
     let sign = if amount > 0 { "+" } else { "" };
     format!("{sign}{}", signed_nuyen(amount))
+}
+
+/// Asks what the dice for the starting nuyen added up to.
+fn ask_starting_roll(
+    dice: u8,
+    rolls: RangeInclusive<u8>,
+    present: u8,
+    window: &mut Window,
+    cx: &mut Context<Persona>,
+) {
+    let present = Some(present).filter(|n| *n > 0);
+    let present = present.map(|n| n.to_string()).unwrap_or_default();
+    let allowed = rolls.clone();
+    ask_in(
+        tr!("Starting nuyen: sum of {dice}D6", dice),
+        &present,
+        tr!("Enter"),
+        move |text| {
+            let fits = text.is_empty() || read_roll(text, &allowed).is_some();
+            let (min, max) = (allowed.start(), allowed.end());
+            (!fits).then(|| Err(tr!("From {min} to {max}", min, max)))
+        },
+        window,
+        cx,
+        move |this, _, cx, text| {
+            if let Some(roll) = read_roll(&text, &rolls) {
+                this.edit(cx, |c| set_starting_roll(c, roll));
+            }
+        },
+    );
+}
+
+/// The sum typed, or 0 to take the roll back.
+fn read_roll(text: &str, rolls: &RangeInclusive<u8>) -> Option<u8> {
+    text.parse().ok().filter(|n| *n == 0 || rolls.contains(n))
 }
 
 /// Asks for the Karma, nuyen and reputation of a reward or loss and logs it.
@@ -459,6 +516,16 @@ mod tests {
     }
 
     #[test]
+    fn a_roll_is_what_the_dice_can_add_up_to() {
+        let read = |text| read_roll(text, &(3..=18));
+        assert_eq!(
+            [read("3"), read("18"), read("0")],
+            [Some(3), Some(18), Some(0)]
+        );
+        assert_eq!([read("2"), read("19"), read("x"), read("")], [None; 4]);
+    }
+
+    #[test]
     fn what_went_in_play_is_asked_where_it_matters() {
         let (rules, mut c) = rules_and_human();
         let ways = |c: &Character, goes, set: &dyn Fn(&Rules, &mut Character)| {
@@ -476,6 +543,7 @@ mod tests {
         assert_eq!(ways(&c, true, &none), []);
         c.career = Some(Career {
             created: Box::new(c.clone()),
+            starting_roll: 0,
             log: Vec::new(),
         });
         let both = [(InPlay::Edited, -8), (InPlay::Given, 0)];
@@ -504,6 +572,7 @@ mod tests {
         assert!(!shown_tabs(&rules, &c).contains(&Tab::Career));
         c.career = Some(Career {
             created: Box::new(c.clone()),
+            starting_roll: 0,
             log: Vec::new(),
         });
         assert_eq!(shown_tabs(&rules, &c)[1], Tab::Career);

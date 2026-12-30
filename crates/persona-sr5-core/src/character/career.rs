@@ -4,6 +4,7 @@ use super::gear::total;
 use super::*;
 use crate::edit::attribute_start;
 use crate::names::skill_label;
+use crate::rules::StartingNuyen;
 
 mod changes;
 mod essence;
@@ -21,6 +22,13 @@ pub use goods::{Trade, changed_part};
 pub struct Career {
     /// The character as creation left them.
     pub created: Box<Character>,
+    /// The sum of the dice for the nuyen the primary lifestyle starts with; 0 until rolled.
+    #[serde(
+        default,
+        rename = "starting-roll",
+        skip_serializing_if = "model::is_zero"
+    )]
+    pub starting_roll: u8,
     /// Oldest first.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub log: Vec<Entry>,
@@ -203,6 +211,18 @@ impl Career {
         left.min(rules.creation.nuyen_carry_over_max.into())
     }
 
+    /// What the primary lifestyle of creation rolls for nuyen to start with.
+    pub fn starting_dice<'a>(&self, rules: &'a Rules) -> Option<&'a StartingNuyen> {
+        let primary = self.created.lifestyles.first()?;
+        Some(&primary.lifestyle(rules)?.starting_nuyen)
+    }
+
+    /// The nuyen rolled, on top of what carries over (Core p.95, GRW p.79).
+    pub fn starting_nuyen(&self, rules: &Rules) -> u32 {
+        let dice = self.starting_dice(rules);
+        dice.map_or(0, |d| u32::from(self.starting_roll) * d.times)
+    }
+
     /// All Karma ever earned, which spending and losses take nothing from (Core p.368,
     /// GRW p.371).
     pub fn karma_earned(&self) -> i64 {
@@ -220,11 +240,13 @@ impl Career {
         (-sum(true), self.karma_carried(rules) + sum(false))
     }
 
-    /// What carried over and what came in, by rewards and sales.
+    /// What carried over, the starting nuyen and what came in, by rewards and sales.
     pub(super) fn nuyen(&self, rules: &Rules) -> u32 {
         let carried = u32::try_from(self.nuyen_carried(rules)).unwrap_or(0);
         let came_in = self.log.iter().filter(|e| e.nuyen > 0);
-        total(came_in.map(|e| e.nuyen.unsigned_abs())).saturating_add(carried)
+        total(came_in.map(|e| e.nuyen.unsigned_abs()))
+            .saturating_add(carried)
+            .saturating_add(self.starting_nuyen(rules))
     }
 
     /// What was paid or lost, and what creation spent too much by rules changed since.
@@ -627,6 +649,12 @@ impl Character {
             errors.add(Area::Powers, problem);
         }
         self.report_things(rules, created, errors);
+        let roll = career.starting_roll;
+        let dice = career.starting_dice(rules);
+        if roll > 0 && !dice.is_some_and(|d| d.rolls().contains(&roll)) {
+            let problem = tr!("starting nuyen: the dice can't roll {roll}", roll);
+            errors.add(Area::Lifestyle, problem);
+        }
         let (spent, budget) = self.karma_budget(rules);
         if spent > budget {
             errors.add(

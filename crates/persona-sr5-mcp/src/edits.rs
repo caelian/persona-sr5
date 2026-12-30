@@ -65,6 +65,13 @@ pub enum Edit {
     /// Back to the character as created: drops the log and all that came since. Only when the
     /// player asks for it.
     EndCareer {},
+    /// Notes what the player rolled for starting nuyen, once the career has started: the dice of
+    /// the primary lifestyle at creation, as many D6 as its `starting-nuyen` says. The nuyen come
+    /// on top of what is left from creation. The player rolls, never make up a result.
+    SetStartingRoll {
+        /// The sum of the dice, before it is multiplied; 0 takes the roll back.
+        roll: u8,
+    },
     /// Logs what came in during play: Karma, nuyen and points of reputation the gamemaster
     /// awards; below zero for what was lost. Earned Karma gives Street Cred by itself.
     AddReward {
@@ -867,6 +874,14 @@ fn make(
         Edit::EndCareer {} => {
             career_of(c)?;
             edit::end_career(c);
+        }
+        Edit::SetStartingRoll { roll } => {
+            let dice = career_of(c)?.starting_dice(rules);
+            let dice = dice.ok_or("no lifestyle was chosen at creation")?;
+            if *roll > 0 {
+                within("the roll", *roll, dice.rolls())?;
+            }
+            edit::set_starting_roll(c, *roll);
         }
         Edit::AddReward {
             note,

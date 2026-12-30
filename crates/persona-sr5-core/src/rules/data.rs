@@ -1,5 +1,6 @@
 use std::collections::BTreeMap;
 use std::num::NonZeroU8;
+use std::ops::RangeInclusive;
 
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
@@ -1252,6 +1253,13 @@ pub struct Entertainment {
 pub struct StartingNuyen {
     pub dice: u8,
     pub times: u32,
+}
+
+impl StartingNuyen {
+    /// What the dice can add up to.
+    pub fn rolls(&self) -> RangeInclusive<u8> {
+        self.dice..=self.dice.saturating_mul(6)
+    }
 }
 
 /// Core p.370, GRW p.374; Run Faster p.224-226, SL p.229-231.

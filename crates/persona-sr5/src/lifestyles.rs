@@ -5,7 +5,7 @@ use persona_sr5_core::character::{
 };
 use persona_sr5_core::rules::{
     Entertainment, EntertainmentKind, HARD_TARGETS, LevelRange, Lifestyle, LifestyleCategory,
-    LifestyleOption, OptionOn, RUN_FASTER,
+    LifestyleOption, OptionOn, RUN_FASTER, StartingNuyen,
 };
 
 /// Where the character lives and what that costs; the first one is the primary.
@@ -94,8 +94,7 @@ pub(super) fn upkeep(rules: &Rules, character: &Character) -> Vec<(String, u32)>
 }
 
 /// "3D6 × 60¥".
-fn starting_nuyen(lifestyle: &Lifestyle) -> String {
-    let start = &lifestyle.starting_nuyen;
+pub(super) fn starting_dice_text(start: &StartingNuyen) -> String {
     tr!(
         "{dice}D6 × {nuyen}",
         dice = start.dice,
@@ -130,7 +129,10 @@ fn offers(rules: &Rules, character: &Character) -> Vec<Offer> {
             affordable: Some(i64::from(month) <= left),
             about: [
                 (tr!("A month"), nuyen(month)),
-                (tr!("Starting nuyen"), starting_nuyen(lifestyle)),
+                (
+                    tr!("Starting nuyen"),
+                    starting_dice_text(&lifestyle.starting_nuyen),
+                ),
             ]
             .into_iter()
             .chain(
@@ -206,7 +208,10 @@ fn lifestyle_row(
         };
         format!(
             "{mark}{}",
-            tr!("Starting nuyen {roll}", roll = starting_nuyen(l))
+            tr!(
+                "Starting nuyen {roll}",
+                roll = starting_dice_text(&l.starting_nuyen)
+            )
         )
     });
     let month = Breakdown::lifestyle(rules, tr!("{label} a month", label), cost);

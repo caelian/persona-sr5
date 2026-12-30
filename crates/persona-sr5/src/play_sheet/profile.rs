@@ -200,6 +200,7 @@ mod tests {
         assert_eq!(Reputation::of(&rules, &character).street_cred, 0);
         character.career = Some(persona_sr5_core::character::Career {
             created: Box::new(character.clone()),
+            starting_roll: 0,
             log: Vec::new(),
         });
         let run = persona_sr5_core::character::Entry {

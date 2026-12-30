@@ -30,6 +30,7 @@ fn reward(note: String, karma: i32, nuyen: i32) -> Entry {
 fn begin(c: &mut Character) {
     c.career = Some(Career {
         created: Box::new(c.clone()),
+        starting_roll: 0,
         log: Vec::new(),
     });
 }
@@ -257,6 +258,33 @@ fn only_so_much_carries_over() {
     add_reward(&mut c, reward("Run".into(), 5, 300));
     assert_eq!(c.karma_budget(&rules), (0, 12));
     assert_eq!(c.nuyen(&rules), 5300);
+}
+
+#[test]
+fn the_primary_lifestyle_of_creation_gives_starting_nuyen() {
+    let (rules, _) = rules_and_human();
+    let mut c = new_character(&rules, None).unwrap();
+    c.lifestyles = ["lifestyle/low", "lifestyle/high"]
+        .map(|id| LifestylePick::new(id.into()))
+        .into();
+    begin(&mut c);
+    let carried = c.nuyen(&rules);
+    // Another home in play changes nothing about it.
+    set_primary_lifestyle(&mut c, 1);
+    set_starting_roll(&mut c, 11);
+    assert_eq!(c.nuyen(&rules), carried + 660);
+    let read = Character::from_toml(&c.to_toml().unwrap()).unwrap();
+    assert_eq!(read, c);
+    let impossible = |c: &Character| {
+        let errors = c.problems(&rules).errors.texts();
+        errors.iter().any(|e| e.starts_with("starting nuyen"))
+    };
+    assert!(!impossible(&c));
+    set_starting_roll(&mut c, 19);
+    assert!(impossible(&c));
+    set_starting_roll(&mut c, 0);
+    assert_eq!(c.nuyen(&rules), carried);
+    assert!(!impossible(&c));
 }
 
 fn quality(id: &str, rating: Option<u8>) -> QualityPick {
