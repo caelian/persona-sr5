@@ -672,6 +672,7 @@ source = { book = "book/sr5-de", page = 198 }
 ["rule-card/vehicles-and-drones".choices]
 damage = "Schaden: Geistiger Schaden betrifft sie nicht, Elektrizität gilt aber als Körperlich; kein Schaden, wenn der Schadenscode die Panzerung nicht übersteigt"
 evasive-driving = "Ausweichmanöver: Unterbrechungshandlung, Initiativeergebnis -10: +{intuition} Würfel auf deine Verteidigung, aber nicht gegen Rammen"
+jumped-in = "Hineingesprungen: {jumped-in}"
 
 ["rule-card/drones"]
 name = "Drohnen"

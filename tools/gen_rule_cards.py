@@ -683,6 +683,7 @@ card(GEAR, "vehicles-and-drones", ("Vehicles and drones", 199), ("Fahrzeuge und 
      "Schaden: Geistiger Schaden betrifft sie nicht, Elektrizität gilt aber als Körperlich; kein Schaden, wenn der Schadenscode die Panzerung nicht übersteigt"),
     ("evasive-driving", "Evasive driving: Interrupt Action, -10 Initiative Score: +{intuition} dice on your Defense, but not against ramming",
      "Ausweichmanöver: Unterbrechungshandlung, Initiativeergebnis -10: +{intuition} Würfel auf deine Verteidigung, aber nicht gegen Rammen"),
+    ("jumped-in", "Jumped in: {jumped-in}", "Hineingesprungen: {jumped-in}", when(fact("gear", "cyber/control-rig"))),
 ])
 card(GEAR, "drones", ("Drones", 205), ("Drohnen", 204), [
     ("evasion", "Attacked: By itself it defends with Evasion", "Angegriffen: Von selbst verteidigt sie sich mit Ausweichen"),

@@ -21,7 +21,17 @@ impl SimMode {
         }
     }
 
-    /// The dice it adds to all Matrix actions, which `matrix_pool` leaves out.
+    /// The Initiative in it, `value` being that without the dice.
+    pub fn initiative(self, value: &Value) -> Initiative {
+        Initiative {
+            base: value.total(),
+            dice: self.initiative_dice(),
+        }
+    }
+
+    /// The dice it adds to all Matrix actions, which `matrix_pool` leaves out, and while jumped in
+    /// to all Vehicle actions, which their pools leave out too. For the latter Core p.266 has +1;
+    /// GRW p.264 goes first.
     pub fn action_dice(self) -> u8 {
         match self {
             SimMode::ColdSim => 0,
@@ -42,10 +52,7 @@ pub struct VirtualReality<'a> {
 
 impl VirtualReality<'_> {
     pub fn initiative_in(&self, mode: SimMode) -> Initiative {
-        Initiative {
-            base: self.initiative.total(),
-            dice: mode.initiative_dice(),
-        }
+        mode.initiative(&self.initiative)
     }
 }
 
@@ -91,6 +98,24 @@ impl Character {
         })
     }
 
+    /// The Initiative, without the dice, while jumped into something over a direct connection:
+    /// always in hot-sim, whatever the sim module. `None` without a control rig. Only GRW p.264 has
+    /// this, not Core p.266 (ruling, user 2026-12-30). Over the Matrix it is that of
+    /// `virtual_reality`.
+    pub fn jumped_in_by_cable<'a>(&'a self, rules: &'a Rules) -> Option<Value<'a>> {
+        self.control_rigs(rules).next()?;
+        let base = [Attribute::Reaction, Attribute::Intuition].map(|a| self.part(rules, a));
+        Some(Value {
+            base: Base::Sum(base.into()),
+            bonuses: Vec::new(),
+        })
+    }
+
+    fn control_rigs<'a>(&'a self, rules: &'a Rules) -> impl Iterator<Item = &'a GearPick> {
+        let worn = self.worn_gear(rules).into_iter().map(|(p, _)| p);
+        worn.filter(|p| p.id == CONTROL_RIG)
+    }
+
     /// Core p.222, GRW p.219.
     fn has_neural_interface(&self, rules: &Rules) -> bool {
         // Trodes by themselves have no switch, so they don't count as worn gear.
@@ -111,8 +136,7 @@ impl Character {
             parts = &pick.with;
         }
         picks.extend(parts);
-        let rigs = self.worn_gear(rules).into_iter().map(|(p, _)| p);
-        picks.extend(rigs.filter(|p| p.id == CONTROL_RIG));
+        picks.extend(self.control_rigs(rules));
         picks.iter().filter_map(|p| p.sim_module(rules)).max()
     }
 }

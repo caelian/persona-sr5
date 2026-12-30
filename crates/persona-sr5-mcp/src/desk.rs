@@ -5,7 +5,8 @@ use std::sync::Arc;
 
 use persona_sr5_core::character::{
     self, AttackValues, Bonus, BonusKind, Character, DeviceDefense, DicePool, Essence, GUNNERY,
-    GearPick, Habit, Initiative, NATURAL, QualityPick, SkillKey, ToxinValues, Unarmed,
+    GearPick, Habit, Initiative, NATURAL, QualityPick, SimMode, SkillKey, ToxinValues, Unarmed,
+    VirtualReality,
 };
 use persona_sr5_core::described::{quality_label, quality_texts};
 use persona_sr5_core::edit::{attribute_range, attribute_start, losses, new_character};
@@ -459,6 +460,22 @@ fn explained_as(rules: &Rules, total: Value, value: &character::Value) -> Value 
     made_of(rules, total, base_text(&value.base), &value.bonuses)
 }
 
+/// The ways into VR, with the dice they add under the name `dice`.
+fn sim_modes(rules: &Rules, vr: &VirtualReality, dice: &str) -> Vec<Value> {
+    let modes = vr.modes.iter();
+    let modes = modes.map(|mode| sim_mode(rules, *mode, &vr.initiative, dice));
+    modes.collect()
+}
+
+fn sim_mode(rules: &Rules, mode: SimMode, initiative: &character::Value, dice: &str) -> Value {
+    let total = json!(initiative_text(&mode.initiative(initiative)));
+    json!({
+        "mode": mode,
+        "initiative": explained_as(rules, total, initiative),
+        dice: mode.action_dice(),
+    })
+}
+
 /// A total with its base, if it has one, and the bonuses it includes.
 fn made_of<'a>(
     rules: &Rules,
@@ -821,6 +838,7 @@ fn values(rules: &Rules, c: &Character) -> Value {
             "vehicle": gear_label(rules, pick),
             "quantity": pick.quantity,
             "drone": vehicle.is_drone(),
+            "rigger-interface": pick.is_rigged(rules),
             "skill": vehicle.skill,
             "dice": pool.as_ref().map(|pool| pool_value(rules, pool)),
             // Against attacks on it, with its Handling as the limit.
@@ -898,6 +916,15 @@ fn values(rules: &Rules, c: &Character) -> Value {
             "slaves-max": slaves.map(|(_, max)| max),
         })
     });
+    let jumped_in = c.jumped_in_by_cable(rules).map(|cable| {
+        // Not in the `dice` of vehicles and their weapons.
+        let dice = "vehicle-action-dice";
+        let vr = c.virtual_reality(rules);
+        json!({
+            "by-cable": sim_mode(rules, SimMode::HotSim, &cable, dice),
+            "over-the-matrix": vr.map_or(Vec::new(), |vr| sim_modes(rules, &vr, dice)),
+        })
+    });
     let matrix = c.persona(rules).map(|persona| {
         let total = |a| persona.attribute(rules, a).map(|value| explained(rules, &value));
         let attributes = MatrixAttribute::ALL.map(|a| (a, total(a)));
@@ -916,17 +943,9 @@ fn values(rules: &Rules, c: &Character) -> Value {
             json!({ "dice": agent.dice, "initiative": initiative_text(&agent.initiative) })
         });
         let vr = c.virtual_reality(rules).map(|vr| {
-            let modes = vr.modes.iter().map(|mode| {
-                let total = json!(initiative_text(&vr.initiative_in(*mode)));
-                json!({
-                    "mode": mode,
-                    "initiative": explained_as(rules, total, &vr.initiative),
-                    // Not in the `dice` of the actions.
-                    "matrix-action-dice": mode.action_dice(),
-                })
-            });
             json!({
-                "modes": modes.collect::<Vec<_>>(),
+                // Its dice are not in the `dice` of the actions.
+                "modes": sim_modes(rules, &vr, "matrix-action-dice"),
                 "lacks-neural-interface": vr.lacks_neural_interface,
                 "lacks-sim-module": vr.lacks_sim_module,
             })
@@ -1059,6 +1078,8 @@ fn values(rules: &Rules, c: &Character) -> Value {
         "foci": foci,
         "rigger-console": console,
         "matrix": matrix,
+        // Into a vehicle or drone with a rigger interface; null without a control rig.
+        "jumped-in": jumped_in,
         "resonance": resonance,
         "network": network,
         "cyberlimbs": limbs.collect::<Vec<_>>(),

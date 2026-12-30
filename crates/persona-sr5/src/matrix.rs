@@ -89,6 +89,17 @@ fn initiative(rules: &Rules, character: &Character, cx: &App) -> Option<Div> {
         };
         row(label, &vr.initiative_in(*mode), &vr.initiative)
     });
+    let cable = character.jumped_in_by_cable(rules);
+    let jumped_in = cable.as_ref().map(|_| {
+        tr!(
+            "Jumped into a vehicle or drone: +{dice} dice on Vehicle actions in hot-sim, which a cable always is.",
+            dice = SimMode::HotSim.action_dice()
+        )
+    });
+    let cable = cable.map(|value| {
+        let initiative = SimMode::HotSim.initiative(&value);
+        row(tr!("Jumped in, by cable"), &initiative, &value)
+    });
     let hot = vr.modes.contains(&SimMode::HotSim).then(|| {
         tr!(
             "Hot-sim: +{dice} dice on all Matrix actions, not counted in the list.",
@@ -96,7 +107,7 @@ fn initiative(rules: &Rules, character: &Character, cx: &App) -> Option<Div> {
         )
     });
     let lacks = vr_lacks(&vr).into_iter().map(String::from);
-    let hints = hot.into_iter().chain(lacks);
+    let hints = hot.into_iter().chain(jumped_in).chain(lacks);
     let block = div()
         .v_flex()
         .child(list_head(
@@ -111,6 +122,7 @@ fn initiative(rules: &Rules, character: &Character, cx: &App) -> Option<Div> {
             &character.initiative(rules),
         ))
         .children(modes)
+        .children(cable)
         .children(hints.map(|text: String| muted(text, cx).pt_2().text_xs()));
     Some(block)
 }
