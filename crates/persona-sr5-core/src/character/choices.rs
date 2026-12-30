@@ -86,7 +86,11 @@ impl Character {
                 let spirits = rules.spirits.iter().filter(|s| s.is_meant_by(ANY_SPIRIT));
                 let new = spirits.filter(|s| !own.iter().any(|id| s.is_meant_by(id)));
                 let new = new.map(|s| s.id.as_str());
-                new.filter(|id| !further.contains(id)).collect()
+                let allows =
+                    |id: &&str| rules.entry_allowed("spirits", id, |book| self.rules.allows(book));
+                new.filter(|id| !further.contains(id))
+                    .filter(allows)
+                    .collect()
             }
             ChoiceOf::Options(options) => {
                 let quality = rules.qualities.iter().find(|q| q.id == pick.id);

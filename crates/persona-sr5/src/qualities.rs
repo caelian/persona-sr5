@@ -405,12 +405,7 @@ fn free_choices(
     let options = |place| character.choice_options(rules, pick, i, place);
     let next = made < count && !options(made).is_empty();
     let menus = (0..made + usize::from(next)).map(|place| {
-        let options = options(place).into_iter();
-        let options = options.filter(|id| {
-            let spirit = rules.spirits.iter().any(|s| s.id == *id);
-            !spirit || allowed(rules, character, "spirits", id)
-        });
-        let options = options.map(|option| {
+        let options = options(place).into_iter().map(|option| {
             let mut other = pick.clone();
             other.choices.truncate(place);
             other.choices.push(option.to_owned());

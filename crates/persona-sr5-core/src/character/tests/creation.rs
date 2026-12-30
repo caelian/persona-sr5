@@ -2210,6 +2210,7 @@ fn masteries_require_their_choices() {
     let character = |magic: &str, summoning: u8, quality: &str| {
         let text = format!(
             "name = \"A\"\nmetatype = \"metatype/human\"\ncreation.method = \"point-buy\"\n\
+             rules.books = [\"book/sg\"]\n\
              magic = {{ type = \"magic-type/{magic}\", tradition = \"tradition/hermetic\" }}\n\
              [[skill]]\nid = \"skill/summoning\"\nrating = {summoning}\n\
              [[quality]]\nid = \"quality/{quality}\n"
@@ -2250,6 +2251,19 @@ fn masteries_require_their_choices() {
     assert_eq!(mage(&breaker), "");
     let c = character("magician", 1, &breaker);
     assert_eq!(c.further_spirits(&rules), ["spirit/plant", "spirit/task"]);
+
+    // Only from the allowed books, and no more is asked for than those have.
+    let mut c = character("magician", 1, "chain-breaker\"");
+    c.rules.books.clear();
+    assert_eq!(
+        c.choice_options(&rules, &c.qualities[0], Some(0), 0),
+        ["spirit/beasts"]
+    );
+    c.qualities[0].choices = vec!["spirit/beasts".into()];
+    assert_eq!(problem(&c), None);
+    c.qualities[0].choices = vec!["spirit/plant".into()];
+    let plant = "Further spirit type: Plant Spirits can't be chosen";
+    assert_eq!(problem(&c).unwrap(), plant);
 
     // One for every two full ranks; more than that can't be summoned.
     let conjurer = "dedicated-conjurer\"\nchoices = [\"spirit/plant\", \"spirit/task\"]";
