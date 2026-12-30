@@ -395,11 +395,11 @@ unmodelled = true
 
 [[mentor]]
 id = "mentor/war"
+# Single skills only, no groups (ruling, user 2026-12-30).
+all = [{ rank-discount = { skills = { category = "combat" }, from = 3, karma = 1 } }]
 magician = [{ dice = { pool = { spell-category = "combat" }, by = 2 } }]
 adept = [{ power = ["adept-power/critical-strike"] }]
 test = { threshold = 4, when = ["condition/losing-a-battle"] }
-# After creation combat skill ranks from 3 up cost 1 Karma less: career, stage 11.
-unmodelled = true
 
 [[mentor]]
 id = "mentor/wolf-alt"

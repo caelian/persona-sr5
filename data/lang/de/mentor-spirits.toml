@@ -218,9 +218,6 @@ notes = [
 ["mentor/war"]
 name = "Krieg"
 source = { book = "book/vk", page = 96 }
-notes = [
-    "Nach der Erschaffung kostet das Steigern einer Kampffertigkeit auf Stufe 3 oder höher 1 Karma weniger",
-]
 
 ["mentor/wolf-alt"]
 name = "Wolf (Alternativ)"

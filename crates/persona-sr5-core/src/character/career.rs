@@ -406,12 +406,14 @@ impl Career {
 }
 
 impl Character {
-    /// What a rank of the skill costs in play: this times the new rating.
-    pub fn skill_rate(&self, rules: &Rules, id: &str) -> u32 {
-        self.skill_cost(rules, id).karma * u32::from(rules.point_buy.active_skill)
+    /// What the step up to this rating of the skill costs in play.
+    pub fn rank_price(&self, rules: &Rules, id: &str, rating: u8) -> u32 {
+        let rate = self.skill_cost(rules, id).karma * u32::from(rules.point_buy.active_skill);
+        let discount = self.rank_discount(rules, id, rating);
+        (rate * u32::from(rating)).saturating_sub(discount)
     }
 
-    /// The same for a skill group.
+    /// What a rank of the skill group costs in play: this times the new rating.
     pub fn group_rate(&self, rules: &Rules, id: &str) -> u32 {
         self.group_cost(rules, id).karma * u32::from(rules.point_buy.skill_group)
     }
@@ -540,14 +542,17 @@ impl Character {
                 // That far the group has paid.
                 let group = skill.group.as_ref().filter(|_| detail.is_none());
                 let group = group.map_or(0, |g| self.group_rating(rules, g));
-                let rate = self.skill_rate(rules, &skill.id);
-                career.rate(created.max(group), from, to, rate, |rating| {
-                    Advance::Skill {
+                career.steps(
+                    created.max(group),
+                    from,
+                    to,
+                    |rating| self.rank_price(rules, &skill.id, rating),
+                    |rating| Advance::Skill {
                         id: skill.id.clone(),
                         detail: detail.cloned(),
                         rating,
-                    }
-                });
+                    },
+                );
                 let price = self.specialization_price(rules, &skill.id);
                 career.list(&given, &had, &has, price, |name| Advance::Specialization {
                     skill: skill.id.clone(),

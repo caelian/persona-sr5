@@ -94,6 +94,13 @@ pub enum Effect {
         #[serde(default)]
         specializations: bool,
     },
+    /// In play a rank in the set from rating `from` up costs this much less `karma`, but not that
+    /// of a group.
+    RankDiscount {
+        skills: SkillSet,
+        from: u8,
+        karma: u8,
+    },
     /// Percent more or less time to learn something in play.
     Training {
         of: Trained,
@@ -133,7 +140,8 @@ impl Effect {
             Effect::Unaware(set)
             | Effect::ForbidSkills(set)
             | Effect::ForbidGroups(set)
-            | Effect::Cost { skills: set, .. } => Some(set),
+            | Effect::Cost { skills: set, .. }
+            | Effect::RankDiscount { skills: set, .. } => Some(set),
             _ => None,
         }
     }

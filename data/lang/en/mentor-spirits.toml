@@ -218,9 +218,6 @@ notes = [
 ["mentor/war"]
 name = "War"
 source = { book = "book/fa", page = 97 }
-notes = [
-    "After creation, raising a combat skill to rank 3 or higher costs 1 Karma less",
-]
 
 ["mentor/wolf-alt"]
 name = "Wolf (alt)"

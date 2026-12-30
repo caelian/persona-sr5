@@ -411,6 +411,33 @@ fn the_gamemaster_gives_mentors_and_ways() {
 }
 
 #[test]
+fn war_makes_combat_skills_cheaper_in_play() {
+    let (rules, _) = rules_and_human();
+    let mut c = started(&rules);
+    let war = Some("mentor/war".to_owned());
+    c.change_in_play(&rules, InPlay::Given, |c| {
+        set_mentor(&rules, c, MENTOR_SPIRIT, war)
+    });
+    for (id, to, karma) in [
+        ("skill/blades", 2, 2 + 4),
+        ("skill/blades", 4, 5 + 7),
+        ("skill/sneaking", 3, 2 + 4 + 6),
+    ] {
+        assert_eq!(edited(&rules, &mut c, |c| rate(&rules, c, id, to)), -karma);
+    }
+    // Not groups.
+    let group = |c: &mut Character| rate_group(&rules, c, FIREARMS, 4);
+    assert_eq!(edited(&rules, &mut c, group), -20);
+    // Nor at creation.
+    let mut new = c.clone();
+    new.career = None;
+    let karma = |c: &Character| c.karma(&rules).active_skills;
+    let paid = karma(&new);
+    new.qualities.clear();
+    assert_eq!(karma(&new), paid);
+}
+
+#[test]
 fn a_drake_pays_the_difference_and_its_debt() {
     let (rules, _) = rules_and_human();
     let mut c = started(&rules);

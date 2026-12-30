@@ -194,6 +194,7 @@ impl Character {
                     | Effect::ForbidSkills(_)
                     | Effect::ForbidGroups(_)
                     | Effect::Cost { .. }
+                    | Effect::RankDiscount { .. }
                     | Effect::Training { .. } => visit(effect, pick),
                 }
             }
