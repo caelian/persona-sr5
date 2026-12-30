@@ -907,6 +907,28 @@ mod tests {
     }
 
     #[test]
+    fn echoes_stand_beside_the_complex_forms() {
+        let (rules, mut character) = rules_and_human();
+        let magic = r#"
+            type = "magic-type/technomancer"
+            initiation = [{ metamagic = "echo/resonance-browse" },
+                { metamagic = "echo/mind-over-machine" }]
+        "#;
+        character.magic = Some(toml::from_str(magic).unwrap());
+        character.attributes.insert(Attribute::Resonance, 3);
+        let sheet = told(&rules, &character);
+        assert_eq!(sheet["initiations"].as_array().unwrap().len(), 0);
+        let echoes = &sheet["submersions"];
+        assert_eq!(echoes[0]["name"].as_str(), Some("1: Resonance [Browse]"));
+        // What the program does.
+        assert_eq!(echoes[0]["remarks"].as_array().unwrap().len(), 1);
+        // What a rig does, but its cable isn't there.
+        let remarks = echoes[1]["remarks"].to_string();
+        assert!(remarks.contains("Jumped into"), "{remarks}");
+        assert!(!remarks.contains("cable"), "{remarks}");
+    }
+
+    #[test]
     fn metamagics_change_drain_and_spirits() {
         let (rules, mut character) = rules_and_human();
         let magic = r#"

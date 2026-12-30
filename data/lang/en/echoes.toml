@@ -1,0 +1,139 @@
+["echo/attack-upgrade"]
+name = "Attack Upgrade"
+source = { book = "book/sr5", page = 258 }
+
+["echo/data-processing-upgrade"]
+name = "Data Processing Upgrade"
+source = { book = "book/sr5", page = 258 }
+
+["echo/firewall-upgrade"]
+name = "Firewall Upgrade"
+source = { book = "book/sr5", page = 258 }
+
+["echo/sleaze-upgrade"]
+name = "Sleaze Upgrade"
+source = { book = "book/sr5", page = 258 }
+
+["echo/mind-over-machine"]
+name = "Mind over Machine"
+source = { book = "book/sr5", page = 258 }
+
+["echo/neurofilter"]
+name = "NeuroFilter"
+source = { book = "book/sr5", page = 258 }
+
+["echo/overclocking"]
+name = "Overclocking"
+source = { book = "book/sr5", page = 258 }
+
+["echo/resonance-link"]
+name = "Resonance Link"
+source = { book = "book/sr5", page = 258 }
+notes = [
+    "An empathic link to a technomancer of your choice, in one direction",
+    "You sense their mood, and when they are attacked, under stress, in pain or in danger",
+]
+
+["echo/resonance-browse"]
+name = "Resonance [Browse]"
+source = { book = "book/sr5", page = 258 }
+
+["echo/resonance-configurator"]
+name = "Resonance [Configurator]"
+source = { book = "book/sr5", page = 258 }
+
+["echo/resonance-edit"]
+name = "Resonance [Edit]"
+source = { book = "book/sr5", page = 258 }
+
+["echo/resonance-encryption"]
+name = "Resonance [Encryption]"
+source = { book = "book/sr5", page = 258 }
+
+["echo/resonance-signal-scrub"]
+name = "Resonance [Signal Scrub]"
+source = { book = "book/sr5", page = 258 }
+
+["echo/resonance-toolbox"]
+name = "Resonance [Toolbox]"
+source = { book = "book/sr5", page = 258 }
+
+["echo/resonance-virtual-machine"]
+name = "Resonance [Virtual Machine]"
+source = { book = "book/sr5", page = 258 }
+
+["echo/resonance-armor"]
+name = "Resonance [Armor]"
+source = { book = "book/sr5", page = 258 }
+
+["echo/resonance-baby-monitor"]
+name = "Resonance [Baby Monitor]"
+source = { book = "book/sr5", page = 258 }
+
+["echo/resonance-biofeedback"]
+name = "Resonance [Biofeedback]"
+source = { book = "book/sr5", page = 258 }
+
+["echo/resonance-biofeedback-filter"]
+name = "Resonance [Biofeedback Filter]"
+source = { book = "book/sr5", page = 258 }
+
+["echo/resonance-blackout"]
+name = "Resonance [Blackout]"
+source = { book = "book/sr5", page = 258 }
+
+["echo/resonance-decryption"]
+name = "Resonance [Decryption]"
+source = { book = "book/sr5", page = 258 }
+
+["echo/resonance-defuse"]
+name = "Resonance [Defuse]"
+source = { book = "book/sr5", page = 258 }
+
+["echo/resonance-demolition"]
+name = "Resonance [Demolition]"
+source = { book = "book/sr5", page = 258 }
+
+["echo/resonance-exploit"]
+name = "Resonance [Exploit]"
+source = { book = "book/sr5", page = 258 }
+
+["echo/resonance-fork"]
+name = "Resonance [Fork]"
+source = { book = "book/sr5", page = 258 }
+
+["echo/resonance-guard"]
+name = "Resonance [Guard]"
+source = { book = "book/sr5", page = 258 }
+
+["echo/resonance-hammer"]
+name = "Resonance [Hammer]"
+source = { book = "book/sr5", page = 258 }
+
+["echo/resonance-lockdown"]
+name = "Resonance [Lockdown]"
+source = { book = "book/sr5", page = 258 }
+
+["echo/resonance-mugger"]
+name = "Resonance [Mugger]"
+source = { book = "book/sr5", page = 258 }
+
+["echo/resonance-shell"]
+name = "Resonance [Shell]"
+source = { book = "book/sr5", page = 258 }
+
+["echo/resonance-sneak"]
+name = "Resonance [Sneak]"
+source = { book = "book/sr5", page = 258 }
+
+["echo/resonance-stealth"]
+name = "Resonance [Stealth]"
+source = { book = "book/sr5", page = 258 }
+
+["echo/resonance-track"]
+name = "Resonance [Track]"
+source = { book = "book/sr5", page = 258 }
+
+["echo/resonance-wrapper"]
+name = "Resonance [Wrapper]"
+source = { book = "book/sr5", page = 258 }

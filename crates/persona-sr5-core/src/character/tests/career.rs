@@ -1647,6 +1647,117 @@ fn a_grade_lost_with_magic_is_gone() {
     assert_eq!(whole, -8);
 }
 
+fn submersion(echo: &str) -> Initiation {
+    Initiation {
+        metamagic: format!("echo/{echo}"),
+        ..Initiation::default()
+    }
+}
+
+#[test]
+fn technomancers_submerge() {
+    let (rules, _) = rules_and_human();
+    let mut c = started(&rules);
+    c.career = None;
+    c.magic.as_mut().unwrap().kind = "magic-type/technomancer".into();
+    c.attributes.remove(&Attribute::Magic);
+    c.attributes.insert(Attribute::Resonance, 4);
+    let creation = "submersion is for play, not for creation";
+    assert_eq!(c.initiation_problem(&rules), Some(creation));
+    begin(&mut c);
+    let submerge = |c: &mut Character, echo| {
+        assert!(c.may_learn_metamagic(&rules, submersion(echo).metamagic(&rules).unwrap()));
+        edited(&rules, c, |c| initiate(c, submersion(echo)))
+    };
+    assert_eq!(submerge(&mut c, "overclocking"), -13);
+    assert_eq!(submerge(&mut c, "firewall-upgrade"), -16);
+    assert_eq!(submerge(&mut c, "firewall-upgrade"), -19);
+    assert_eq!(c.attribute_max(&rules, Attribute::Resonance), Some(9));
+    let entry = c.career.as_ref().unwrap().log.last().unwrap();
+    assert_eq!(entry.training_text(), None);
+    let label = crate::names::entry_label(&rules, entry);
+    assert_eq!(label, "Submersion grade 3: Firewall Upgrade");
+
+    let report = |c: &Character, change: &dyn Fn(&mut Vec<Initiation>)| {
+        let mut c = c.clone();
+        change(&mut c.magic.as_mut().unwrap().initiations);
+        let errors = c.check(&rules).into_iter();
+        let errors = errors.chain(c.creation_report(&rules).errors);
+        errors.map(|p| p.text).collect::<Vec<_>>().join("\n")
+    };
+
+    // A group takes 10 % off the 13 Karma, a task 20 %, rounded up like initiation; no bond needed.
+    for (group, ordeal, karma) in [(true, false, 12), (false, true, 11), (true, true, 10)] {
+        let mut cheaper = submersion("overclocking");
+        (cheaper.group, cheaper.ordeal) = (group, ordeal);
+        assert_eq!(cheaper.karma(&rules, 1), karma);
+        let errors = report(&c, &|all| all[0] = cheaper.clone());
+        assert!(
+            !errors.contains("group") && !errors.contains("echo"),
+            "{errors}"
+        );
+    }
+
+    // Twice at most, once by default, and no metamagics.
+    let may = |c: &Character, id: &str| {
+        let gift = Initiation {
+            metamagic: id.into(),
+            ..Initiation::default()
+        };
+        c.may_learn_metamagic(&rules, gift.metamagic(&rules).unwrap())
+    };
+    for id in ["firewall-upgrade", "overclocking"] {
+        assert!(!may(&c, &format!("echo/{id}")));
+    }
+    assert!(!may(&c, "metamagic/masking"));
+    assert!(!may(&started(&rules), "echo/overclocking"));
+
+    let mut more = c.clone();
+    initiate(&mut more, submersion("resonance-edit"));
+    let changes = crate::wording::changes_in_words(&rules, &c, &more);
+    assert_eq!(changes, ["Added submersion Resonance [Edit]"]);
+
+    assert!(!report(&c, &|_| {}).contains("echo"));
+    let more = |echoes: &'static [&str]| {
+        move |all: &mut Vec<Initiation>| all.extend(echoes.iter().map(|e| submersion(e)))
+    };
+    type Change<'a> = &'a dyn Fn(&mut Vec<Initiation>);
+    let wrong: [(Change, &str); 5] = [
+        (
+            &more(&["firewall-upgrade"]),
+            "echo `echo/firewall-upgrade`: at most 2 times",
+        ),
+        (
+            &more(&["overclocking"]),
+            "echo `echo/overclocking`: listed twice",
+        ),
+        (
+            &more(&["resonance-edit", "resonance-fork"]),
+            "submersion grade: 5, at most Resonance 4",
+        ),
+        (
+            &|all| all[0].schooling = true,
+            "no schooling for submersion",
+        ),
+        (
+            &|all| all[0] = initiation("masking"),
+            "metamagic `metamagic/masking`: requirements not met",
+        ),
+    ];
+    for (change, problem) in wrong {
+        let errors = report(&c, change);
+        assert!(errors.contains(problem), "{problem}: {errors}");
+    }
+
+    // The newest go with Resonance.
+    submerge(&mut c, "resonance-edit");
+    let highest = "the submersion grade can't be higher than Resonance";
+    assert_eq!(c.initiation_problem(&rules), Some(highest));
+    implant(&rules, &mut c, EYES, 4);
+    assert_eq!(c.initiate_grade(), 3);
+    assert_eq!(c.initiations()[2].metamagic, "echo/firewall-upgrade");
+}
+
 #[test]
 fn magical_groups_cost_karma_and_dues() {
     let (rules, _) = rules_and_human();

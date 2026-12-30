@@ -239,7 +239,7 @@ pub struct Magic {
     /// Ids of the enhancements of adept powers.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub enhancements: Vec<String>,
-    /// One per initiate grade, the first grade first.
+    /// One per grade of initiation or submersion, the first grade first.
     #[serde(default, rename = "initiation", skip_serializing_if = "Vec::is_empty")]
     pub initiations: Vec<Initiation>,
     /// Those the character is bonded to.
@@ -276,14 +276,16 @@ pub struct RitualPick {
     pub detail: Option<String>,
 }
 
-/// What a grade of initiation gave, and what made it cheaper.
+/// What a grade of initiation or submersion gave, and what made it cheaper.
 #[derive(Debug, Clone, Default, PartialEq, Deserialize, Serialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct Initiation {
+    /// Or an echo.
     pub metamagic: String,
-    /// Initiated with a magical group.
+    /// Initiated with a magical group, or submerged with a submersion group.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub group: bool,
+    /// Or a submersion task.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub ordeal: bool,
     /// Learned at a school, for nuyen.

@@ -472,14 +472,20 @@ fn explained_as(rules: &Rules, total: Value, value: &character::Value) -> Value 
 }
 
 /// The ways into VR, with the dice they add under the name `dice`.
-fn sim_modes(rules: &Rules, vr: &VirtualReality, dice: &str) -> Vec<Value> {
+fn sim_modes(rules: &Rules, c: &Character, vr: &VirtualReality, dice: &str) -> Vec<Value> {
     let modes = vr.modes.iter();
-    let modes = modes.map(|mode| sim_mode(rules, *mode, &vr.initiative, dice));
+    let modes = modes.map(|mode| sim_mode(rules, c, *mode, &vr.initiative, dice));
     modes.collect()
 }
 
-fn sim_mode(rules: &Rules, mode: SimMode, initiative: &character::Value, dice: &str) -> Value {
-    let total = json!(initiative_text(&mode.initiative(initiative)));
+fn sim_mode(
+    rules: &Rules,
+    c: &Character,
+    mode: SimMode,
+    initiative: &character::Value,
+    dice: &str,
+) -> Value {
+    let total = json!(initiative_text(&c.sim_initiative(rules, mode, initiative)));
     json!({
         "mode": mode,
         "initiative": explained_as(rules, total, initiative),
@@ -960,13 +966,16 @@ fn values(rules: &Rules, c: &Character) -> Value {
             "slaves-max": slaves.map(|(_, max)| max),
         })
     });
-    let jumped_in = c.jumped_in_by_cable(rules).map(|cable| {
+    let jumped_in = c.jumps_in(rules).then(|| {
         // Not in the `dice` of vehicles and their weapons.
         let dice = "vehicle-action-dice";
         let vr = c.virtual_reality(rules);
+        // Null for an echo like a control rig without a port for the cable.
+        let by_cable = c.jumped_in_by_cable(rules);
+        let by_cable = by_cable.map(|value| sim_mode(rules, c, SimMode::HotSim, &value, dice));
         json!({
-            "by-cable": sim_mode(rules, SimMode::HotSim, &cable, dice),
-            "over-the-matrix": vr.map_or(Vec::new(), |vr| sim_modes(rules, &vr, dice)),
+            "by-cable": by_cable,
+            "over-the-matrix": vr.map_or(Vec::new(), |vr| sim_modes(rules, c, &vr, dice)),
         })
     });
     let matrix = c.persona(rules).map(|persona| {
@@ -991,7 +1000,7 @@ fn values(rules: &Rules, c: &Character) -> Value {
         let vr = c.virtual_reality(rules).map(|vr| {
             json!({
                 // Its dice are not in the `dice` of the actions.
-                "modes": sim_modes(rules, &vr, "matrix-action-dice"),
+                "modes": sim_modes(rules, c, &vr, "matrix-action-dice"),
                 "lacks-neural-interface": vr.lacks_neural_interface,
                 "lacks-sim-module": vr.lacks_sim_module,
             })
@@ -1142,7 +1151,8 @@ fn values(rules: &Rules, c: &Character) -> Value {
         "foci": foci,
         "rigger-console": console,
         "matrix": matrix,
-        // Into a vehicle or drone with a rigger interface; null without a control rig.
+        // Into a vehicle or drone with a rigger interface; null without a control rig or an echo
+        // like one.
         "jumped-in": jumped_in,
         "resonance": resonance,
         "network": network,

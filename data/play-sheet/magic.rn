@@ -29,7 +29,7 @@ pub fn chapter(c, sheet) {
             flow::half(c.tr("Enchantments"), plain, things("enchantments")),
             flow::half(c.tr("Adept powers"), plain, powers(c, own)),
             flow::half(c.tr("Enhancements"), plain, things("enhancements")),
-            flow::half(c.tr("Initiation"), grades, initiations(c, own)),
+            flow::half(c.tr("Initiation"), grades, numbered(c, own, "initiations")),
             flow::half(c.tr("Magical groups"), plain, things("groups")),
             astral,
         ],
@@ -89,8 +89,8 @@ fn powers(c, own) {
 }
 
 // "1: Centering"
-fn initiations(c, own) {
-    words::things(c, own, "initiations", []).iter().map(|e| {
+pub fn numbered(c, own, key) {
+    words::things(c, own, key, []).iter().map(|e| {
         if let Some((number, name)) = e.name.split_once(": ") {
             e.figure = Some(number);
             e.name = name;
@@ -100,7 +100,7 @@ fn initiations(c, own) {
 }
 
 // Grades hang on one line that goes up through their stones.
-fn grade(c, sheet, section, number, x, top, width, draw) {
+pub fn grade(c, sheet, section, number, x, top, width, draw) {
     let theme = sheet.themes.page;
     let e = section.entries[number];
     let left = x + 34.0;

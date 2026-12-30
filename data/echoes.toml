@@ -1,0 +1,145 @@
+# Echoes (Core p.258, GRW p.256-257), one per grade of submersion.
+# `times` = how many grades can give it; `gear` = it gives the benefits of this item,
+# its Rating being how many grades gave it. `effects` as in metamagics.toml.
+
+[[echo]]
+id = "echo/attack-upgrade"
+times = 2
+effects = [{ modify = { stat = { matrix = "attack" }, by = 1 } }]
+
+[[echo]]
+id = "echo/data-processing-upgrade"
+times = 2
+effects = [{ modify = { stat = { matrix = "data-processing" }, by = 1 } }]
+
+[[echo]]
+id = "echo/firewall-upgrade"
+times = 2
+effects = [{ modify = { stat = { matrix = "firewall" }, by = 1 } }]
+
+[[echo]]
+id = "echo/sleaze-upgrade"
+times = 2
+effects = [{ modify = { stat = { matrix = "sleaze" }, by = 1 } }]
+
+[[echo]]
+id = "echo/mind-over-machine"
+times = 3
+gear = "cyber/control-rig"
+
+[[echo]]
+id = "echo/neurofilter"
+times = 2
+effects = [{ modify = { stat = "biofeedback-filtering", by = 1 } }]
+
+[[echo]]
+id = "echo/overclocking"
+effects = [{ modify = { stat = "hot-sim-dice", by = 1 } }]
+
+[[echo]]
+id = "echo/resonance-link"
+unmodelled = true
+
+[[echo]]
+id = "echo/resonance-browse"
+gear = "software/browse"
+
+[[echo]]
+id = "echo/resonance-configurator"
+gear = "software/configurator"
+
+[[echo]]
+id = "echo/resonance-edit"
+gear = "software/edit"
+
+[[echo]]
+id = "echo/resonance-encryption"
+gear = "software/encryption"
+
+[[echo]]
+id = "echo/resonance-signal-scrub"
+gear = "software/signal-scrub"
+
+[[echo]]
+id = "echo/resonance-toolbox"
+gear = "software/toolbox"
+
+[[echo]]
+id = "echo/resonance-virtual-machine"
+gear = "software/virtual-machine"
+
+[[echo]]
+id = "echo/resonance-armor"
+gear = "software/armor"
+
+[[echo]]
+id = "echo/resonance-baby-monitor"
+gear = "software/baby-monitor"
+
+[[echo]]
+id = "echo/resonance-biofeedback"
+gear = "software/biofeedback"
+
+[[echo]]
+id = "echo/resonance-biofeedback-filter"
+gear = "software/biofeedback-filter"
+
+[[echo]]
+id = "echo/resonance-blackout"
+gear = "software/blackout"
+
+[[echo]]
+id = "echo/resonance-decryption"
+gear = "software/decryption"
+
+[[echo]]
+id = "echo/resonance-defuse"
+gear = "software/defuse"
+
+[[echo]]
+id = "echo/resonance-demolition"
+gear = "software/demolition"
+
+[[echo]]
+id = "echo/resonance-exploit"
+gear = "software/exploit"
+
+[[echo]]
+id = "echo/resonance-fork"
+gear = "software/fork"
+
+[[echo]]
+id = "echo/resonance-guard"
+gear = "software/guard"
+
+[[echo]]
+id = "echo/resonance-hammer"
+gear = "software/hammer"
+
+[[echo]]
+id = "echo/resonance-lockdown"
+gear = "software/lockdown"
+
+[[echo]]
+id = "echo/resonance-mugger"
+gear = "software/mugger"
+
+[[echo]]
+id = "echo/resonance-shell"
+gear = "software/shell"
+
+[[echo]]
+id = "echo/resonance-sneak"
+gear = "software/sneak"
+
+[[echo]]
+id = "echo/resonance-stealth"
+gear = "software/stealth"
+
+[[echo]]
+id = "echo/resonance-track"
+gear = "software/track"
+
+[[echo]]
+id = "echo/resonance-wrapper"
+gear = "software/wrapper"

@@ -9,9 +9,12 @@ const MONTH: u32 = 30;
 
 impl Entry {
     /// "6 weeks", "2 days" or "12 days / hits"; none for what takes no training. An initiation
-    /// takes as long as its Extended Test (Core p.325; GRW p.324 names no time).
+    /// takes as long as its Extended Test (Core p.325; GRW p.324 names no time), and no book names
+    /// a time for submersion.
     pub fn training_text(&self) -> Option<String> {
-        if let Some(Advance::Initiation { grade, .. }) = &self.advance {
+        if let Some(Advance::Initiation { grade, initiation }) = &self.advance
+            && initiation.category() == "metamagics"
+        {
             return Some(tr!("Arcana + Intuition [Astral] ({grade}, 1 month)", grade));
         }
         let days = self.training;

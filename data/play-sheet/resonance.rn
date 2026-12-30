@@ -6,13 +6,15 @@ use crate::{cards, flow, magic, words};
 pub fn chapter(c, sheet) {
     let own = sheet.own;
     let dice = cards::plain(magic::sign, c.tr("Dice"));
+    let grades = cards::drawn(magic::grade, magic::sign, c.tr("Grade"), true);
     #{
         title: c.tr("Resonance"),
-        about: c.tr("complex forms · sprites · actions"),
+        about: c.tr("complex forms · sprites · submersion · actions"),
         sections: [
             flow::half(c.tr("Complex forms"), dice, forms(c, own)),
             flow::half(c.tr("Resonance actions"), dice, actions(c, own)),
             flow::half(c.tr("Registered sprites"), dice, sprites(c, own)),
+            flow::half(c.tr("Submersion"), grades, magic::numbered(c, own, "submersions")),
         ],
         ornament: pixels,
     }

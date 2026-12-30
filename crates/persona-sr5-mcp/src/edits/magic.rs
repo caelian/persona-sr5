@@ -104,10 +104,11 @@ pub fn initiate(rules: &Rules, c: &mut Character, initiation: Initiation) -> Res
     if let Some(problem) = c.initiation_problem(rules) {
         return Err(problem.into());
     }
-    check_discount(c, initiation.group)?;
+    let is_echo = initiation.category() == "echoes";
+    check_discount(c, initiation.group && !is_echo)?;
     let id = &initiation.metamagic;
     let metamagic = initiation.metamagic(rules);
-    let metamagic = metamagic.ok_or_else(|| format!("no `{id}` in metamagics"))?;
+    let metamagic = metamagic.ok_or_else(|| format!("no `{id}` in metamagics or echoes"))?;
     if !c.may_learn_metamagic(rules, metamagic) {
         return Err(format!("the character can't learn `{id}`, or not again"));
     }
@@ -144,7 +145,9 @@ pub fn join_society(rules: &Rules, c: &mut Character, id: &str) -> Result<(), St
 pub fn initiation_range(rules: &Rules, c: &Character) -> Result<RangeInclusive<u8>, String> {
     let range = edit::initiation_range(rules, c);
     if range.is_empty() {
-        return Err("no initiate grade, or only those from creation, which stay".into());
+        return Err(
+            "no grade of initiation or submersion, or only those from creation, which stay".into(),
+        );
     }
     Ok(range)
 }

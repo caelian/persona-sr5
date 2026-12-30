@@ -446,6 +446,8 @@ pub enum Stat {
     ReducedToOne(Attribute),
     /// Initiative Dice beyond the first.
     InitiativeDice,
+    /// Initiative Dice of a living persona in hot-sim beyond those of hot-sim.
+    HotSimDice,
     /// Free native languages at creation.
     NativeLanguages,
     /// Damage Overflow boxes (Core p.101).

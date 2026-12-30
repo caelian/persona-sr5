@@ -330,6 +330,10 @@ impl Spirit {
     }
 }
 
+fn one() -> u8 {
+    1
+}
+
 /// A single id or a list of ids.
 fn one_or_more<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Vec<String>, D::Error> {
     #[derive(Deserialize)]
@@ -898,16 +902,17 @@ pub struct Ritual {
     pub requires: Option<Requirement>,
 }
 
-/// Learned with a grade of initiation; Core p.325, GRW p.324.
+/// Learned with a grade of initiation, or an echo learned with one of submersion;
+/// Core p.258, p.325, GRW p.256, p.324.
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "kebab-case", deny_unknown_fields)]
 pub struct Metamagic {
     pub id: String,
     /// Who may learn it; absent = every initiate.
     pub requires: Option<Requirement>,
-    /// Whether it can be learned at more than one grade.
-    #[serde(default)]
-    pub repeatable: bool,
+    /// How many grades can give it.
+    #[serde(default = "one")]
+    pub times: u8,
     /// Whether it is a Power Point instead.
     #[serde(default)]
     pub power_point: bool,
@@ -918,6 +923,8 @@ pub struct Metamagic {
     /// Added to the Drain of spells cast with Spellcasting (FA p.44, VK p.45).
     #[serde(default)]
     pub drain: i8,
+    /// The item whose benefits an echo gives, its Rating being how many grades gave it.
+    pub gear: Option<String>,
     /// A value per level is per initiate grade.
     #[serde(default)]
     pub effects: Vec<Effect>,

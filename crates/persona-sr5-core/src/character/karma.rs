@@ -508,7 +508,7 @@ pub struct Karma {
     pub sprites: u32,
     /// Power Points a mystic adept buys.
     pub power_points: u32,
-    /// Every initiate grade.
+    /// Every grade of initiation or submersion.
     pub initiation: u32,
     /// The bonds to them.
     pub magical_groups: u32,

@@ -7,6 +7,7 @@ use toml::{Table, Value};
 use crate::changes::document;
 use crate::character::{
     Career, Character, CreationMethod, Initiation, NATURAL, Picked, QualityPick, Side, SkillPick,
+    gift_category,
 };
 use crate::edit::{Gone, attribute_start, found_losses};
 use crate::language::{in_sentence, translated};
@@ -247,7 +248,14 @@ impl Wording<'_> {
             }
             None => true,
         });
-        let noun = noun(key);
+        let echoes =
+            |entry: &Value| typed(entry).is_some_and(|i: Initiation| i.category() == "echoes");
+        let noun = match key {
+            "initiation" if before.iter().chain(after).any(echoes) => {
+                in_sentence(tr!("Submersion"))
+            }
+            _ => noun(key),
+        };
         if removed.is_empty() && added.is_empty() {
             let what = capitalized(&noun);
             self.tell(at.prefix.clone() + &tr!("{what}: new order", what));
@@ -423,7 +431,7 @@ impl Wording<'_> {
             (_, "type", _) => "magic-types",
             (_, "aspect" | "group", _) => "skill-groups",
             (_, "tradition", _) => "traditions",
-            (_, "metamagic", _) => "metamagics",
+            (_, "metamagic", _) => gift_category(text),
             (_, "currency", _) => "currencies",
             (_, "enchantments", _) => "enchantments",
             (_, "enhancements", _) => "enhancements",
@@ -461,7 +469,7 @@ impl Wording<'_> {
             "quality" => Some(display_name(rules, "qualities", id(table))),
             "sprite" => Some(display_name(rules, "sprites", id(table))),
             "initiation" => {
-                typed(entry).map(|i: Initiation| display_name(rules, "metamagics", &i.metamagic))
+                typed(entry).map(|i: Initiation| display_name(rules, i.category(), &i.metamagic))
             }
             _ => None,
         };

@@ -100,6 +100,7 @@ fn told_bonus(rules: &Rules, bonus: &SourceBonus, source: Option<Source>) -> Tol
         BonusTo::Limit(l) => tr!("{limit} limit", limit = limit_name(*l)),
         BonusTo::Stat(stat) => match stat {
             Stat::InitiativeDice => tr!("Initiative dice").into(),
+            Stat::HotSimDice => tr!("Initiative dice in hot-sim").into(),
             Stat::ConditionMonitors => tr!("Both condition monitors").into(),
             Stat::ReducedToOne(a) => tr!(
                 "{attribute} is reduced to 1",

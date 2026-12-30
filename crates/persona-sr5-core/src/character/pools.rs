@@ -1107,7 +1107,7 @@ impl<'a> SourceBonus<'a> {
         let (to, by, when, kind) = match effect {
             Effect::Modify { stat, by } => {
                 let kind = match stat {
-                    Stat::InitiativeDice => BonusKind::InitiativeDice,
+                    Stat::InitiativeDice | Stat::HotSimDice => BonusKind::InitiativeDice,
                     Stat::ConditionMonitors
                     | Stat::PhysicalMonitor
                     | Stat::WoundBoxesIgnored

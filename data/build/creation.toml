@@ -25,6 +25,9 @@ whole-body = ["arm", "leg", "torso", "skull"]
 initiation-base = 10
 initiation-per-grade = 3
 initiation-discount-percent = 10
+# A submersion group takes as much off submersion (Kill Code p.106 / LC p.106), a task this many
+# percent (Data Trails p.164 / DP p.174).
+submersion-task-percent = 20
 initiation-schooling-nuyen = 10000
 # Karma for the bond to a magical group, and to cut it again; SG p.129-130 / SG-DE p.150-151.
 group-bond = 5

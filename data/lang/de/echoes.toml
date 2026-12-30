@@ -1,0 +1,139 @@
+["echo/attack-upgrade"]
+name = "Angriffs-Upgrade"
+source = { book = "book/sr5-de", page = 256 }
+
+["echo/data-processing-upgrade"]
+name = "Datenverarbeitungs-Upgrade"
+source = { book = "book/sr5-de", page = 256 }
+
+["echo/firewall-upgrade"]
+name = "Firewall-Upgrade"
+source = { book = "book/sr5-de", page = 257 }
+
+["echo/sleaze-upgrade"]
+name = "Schleicher-Upgrade"
+source = { book = "book/sr5-de", page = 257 }
+
+["echo/mind-over-machine"]
+name = "Maschinenbeherrschung"
+source = { book = "book/sr5-de", page = 257 }
+
+["echo/neurofilter"]
+name = "Neurofilter"
+source = { book = "book/sr5-de", page = 257 }
+
+["echo/overclocking"]
+name = "Übertakten"
+source = { book = "book/sr5-de", page = 257 }
+
+["echo/resonance-link"]
+name = "Resonanzverbindung"
+source = { book = "book/sr5-de", page = 257 }
+notes = [
+    "Eine empathische Verbindung zu einem Technomancer deiner Wahl, in eine Richtung",
+    "Du spürst seine Stimmung und wenn er angegriffen wird, unter Stress steht, Schmerzen hat oder in Gefahr ist",
+]
+
+["echo/resonance-browse"]
+name = "Resonanz-[Schmöker]"
+source = { book = "book/sr5-de", page = 257 }
+
+["echo/resonance-configurator"]
+name = "Resonanz-[Konfigurator]"
+source = { book = "book/sr5-de", page = 257 }
+
+["echo/resonance-edit"]
+name = "Resonanz-[Editieren]"
+source = { book = "book/sr5-de", page = 257 }
+
+["echo/resonance-encryption"]
+name = "Resonanz-[Verschlüsselung]"
+source = { book = "book/sr5-de", page = 257 }
+
+["echo/resonance-signal-scrub"]
+name = "Resonanz-[Signalreiniger]"
+source = { book = "book/sr5-de", page = 257 }
+
+["echo/resonance-toolbox"]
+name = "Resonanz-[Toolbox]"
+source = { book = "book/sr5-de", page = 257 }
+
+["echo/resonance-virtual-machine"]
+name = "Resonanz-[Virtuelle Maschine]"
+source = { book = "book/sr5-de", page = 257 }
+
+["echo/resonance-armor"]
+name = "Resonanz-[Panzerung]"
+source = { book = "book/sr5-de", page = 257 }
+
+["echo/resonance-baby-monitor"]
+name = "Resonanz-[Babymonitor]"
+source = { book = "book/sr5-de", page = 257 }
+
+["echo/resonance-biofeedback"]
+name = "Resonanz-[Biofeedback]"
+source = { book = "book/sr5-de", page = 257 }
+
+["echo/resonance-biofeedback-filter"]
+name = "Resonanz-[Biofeedback-Filter]"
+source = { book = "book/sr5-de", page = 257 }
+
+["echo/resonance-blackout"]
+name = "Resonanz-[Blackout]"
+source = { book = "book/sr5-de", page = 257 }
+
+["echo/resonance-decryption"]
+name = "Resonanz-[Entschlüsselung]"
+source = { book = "book/sr5-de", page = 257 }
+
+["echo/resonance-defuse"]
+name = "Resonanz-[Splitterschutz]"
+source = { book = "book/sr5-de", page = 257 }
+
+["echo/resonance-demolition"]
+name = "Resonanz-[Superbombe]"
+source = { book = "book/sr5-de", page = 257 }
+
+["echo/resonance-exploit"]
+name = "Resonanz-[Ausnutzen]"
+source = { book = "book/sr5-de", page = 257 }
+
+["echo/resonance-fork"]
+name = "Resonanz-[Gabel]"
+source = { book = "book/sr5-de", page = 257 }
+
+["echo/resonance-guard"]
+name = "Resonanz-[Schild]"
+source = { book = "book/sr5-de", page = 257 }
+
+["echo/resonance-hammer"]
+name = "Resonanz-[Hammer]"
+source = { book = "book/sr5-de", page = 257 }
+
+["echo/resonance-lockdown"]
+name = "Resonanz-[Fessel]"
+source = { book = "book/sr5-de", page = 257 }
+
+["echo/resonance-mugger"]
+name = "Resonanz-[Überfall]"
+source = { book = "book/sr5-de", page = 257 }
+
+["echo/resonance-shell"]
+name = "Resonanz-[Schutzschirm]"
+source = { book = "book/sr5-de", page = 257 }
+
+["echo/resonance-sneak"]
+name = "Resonanz-[Irreführung]"
+source = { book = "book/sr5-de", page = 257 }
+
+["echo/resonance-stealth"]
+name = "Resonanz-[Tarnkappe]"
+source = { book = "book/sr5-de", page = 257 }
+
+["echo/resonance-track"]
+name = "Resonanz-[Aufspüren]"
+source = { book = "book/sr5-de", page = 257 }
+
+["echo/resonance-wrapper"]
+name = "Resonanz-[Verwandlung]"
+source = { book = "book/sr5-de", page = 257 }

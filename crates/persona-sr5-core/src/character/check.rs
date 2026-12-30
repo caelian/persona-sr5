@@ -750,7 +750,12 @@ impl Character {
             let items = self.gear.iter().flat_map(GearPick::all);
             own.chain(items.filter_map(|p| p.power.as_ref()))
         };
-        let picks: [(Area, &str, &str, Vec<&String>); 24] = [
+        let grades_with = |category: &str| {
+            let given = self.initiations().iter();
+            let given = given.filter(|i| i.category() == category);
+            given.map(|i| &i.metamagic).collect()
+        };
+        let picks: [(Area, &str, &str, Vec<&String>); 25] = [
             (
                 Area::Creation,
                 "metatypes",
@@ -864,7 +869,13 @@ impl Character {
                 Area::Magic,
                 "metamagics",
                 tr!("metamagic"),
-                self.initiations().iter().map(|i| &i.metamagic).collect(),
+                grades_with("metamagics"),
+            ),
+            (
+                Area::Resonance,
+                "echoes",
+                tr!("echo"),
+                grades_with("echoes"),
             ),
             (
                 Area::Magic,

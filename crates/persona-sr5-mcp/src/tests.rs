@@ -1712,6 +1712,52 @@ fn the_app_is_reached_only_with_the_token_and_not_from_web_pages() {
 }
 
 #[test]
+fn an_agent_submerges_the_character() {
+    let server = started();
+    let finished = include_str!("../../persona-sr5-core/src/character/tests/finished.psr5");
+    let finished = Character::parse(finished).unwrap();
+    let seen = revision(&server.desk(), None);
+    server.desk().replace(None, &seen, false, finished).unwrap();
+    let technomancer = json!([
+        { "edit": "set-skill", "id": "skill/perception", "rating": 0 },
+        { "edit": "set-skill", "id": "skill/gunnery", "rating": 0 },
+        { "edit": "set-magic-type", "id": "magic-type/technomancer" },
+        { "edit": "set-attribute", "attribute": "resonance", "rating": 3 },
+    ]);
+    edit(&server, technomancer, false).unwrap();
+    let submerge = |echo: &str| json!({ "edit": "submerge", "echo": format!("echo/{echo}") });
+    // Not at creation, unless a rule option allows it.
+    refused(&server, json!([submerge("overclocking")]));
+    let option = json!([
+        { "edit": "set-rule-option", "id": "option/initiation-at-creation", "choice": "any-level" },
+    ]);
+    edit(&server, option, false).unwrap();
+    edit(&server, json!([submerge("mind-over-machine")]), false).unwrap();
+    let twice = json!([submerge("overclocking"), submerge("overclocking")]);
+    let error = edit(&server, twice, true).unwrap_err();
+    assert!(error.contains("or not again"), "{error}");
+    // No metamagics, and no schooling.
+    for wrong in [
+        json!([{ "edit": "submerge", "echo": "metamagic/masking" }]),
+        json!([{ "edit": "submerge", "echo": "echo/nope" }]),
+        json!([{ "edit": "set-initiation", "grade": 1, "schooling": true }]),
+    ] {
+        refused(&server, wrong);
+    }
+    let jumped_in = server.desk().read(None).unwrap()["values"]["jumped-in"].take();
+    assert_eq!(jumped_in["over-the-matrix"][0]["mode"], "hot-sim");
+    // What makes it cheaper, at once and later: 10 % and 20 % off 16 Karma.
+    let cheaper = json!([
+        { "edit": "submerge", "echo": "echo/overclocking", "group": true, "task": true },
+        { "edit": "set-initiation", "grade": 1, "group": true, "ordeal": true },
+    ]);
+    edit(&server, cheaper, false).unwrap();
+    let read = server.desk().read(None).unwrap().to_string();
+    assert_eq!(read.matches("ordeal").count(), 2);
+    edit(&server, json!([{ "edit": "take-back-initiation" }]), false).unwrap();
+}
+
+#[test]
 fn an_agent_initiates_the_character() {
     let server = started();
     let finished = include_str!("../../persona-sr5-core/src/character/tests/finished.psr5");

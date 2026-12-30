@@ -101,7 +101,7 @@ impl Matrix {
                 SimMode::ColdSim => "cold-sim",
                 SimMode::HotSim => "hot-sim",
             },
-            initiative: initiative_text(&vr.initiative_in(*mode)),
+            initiative: initiative_text(&character.sim_initiative(rules, *mode, &vr.initiative)),
         });
         let tests = defense_tests().map(|(label, test)| {
             let pool = character.test_pool(rules, test);

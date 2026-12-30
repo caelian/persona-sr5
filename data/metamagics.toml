@@ -1,7 +1,7 @@
 # Metamagics (Core p.325-326, GRW p.324-325; Street Grimoire p.145-159, SG-DE p.169-185;
 # Forbidden Arcana p.44-46, VK p.44-46), one per grade of initiation.
-# `requires` = who may learn it; `repeatable` = at more than one grade; `power-point` = it is a
-# Power Point instead of a metamagic; `ritual` = it is the first ritual of an art instead;
+# `requires` = who may learn it; `times` = how many grades can give it, 255 for any number; `power-point` = it
+# is a Power Point instead of a metamagic; `ritual` = it is the first ritual of an art instead;
 # `spirit` = a further type one can summon; `drain` = added to that of Spellcasting;
 # `effects` `per-level` = per initiate grade.
 
@@ -28,7 +28,7 @@ id = "metamagic/masking"
 [[metamagic]]
 id = "metamagic/power-point"
 requires = { any = [{ magic-type = "magic-type/adept" }, { magic-type = "magic-type/mystic-adept" }] }
-repeatable = true
+times = 255
 power-point = true
 
 [[metamagic]]
