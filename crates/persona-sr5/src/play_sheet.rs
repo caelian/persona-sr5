@@ -408,6 +408,8 @@ mod tests {
             "id = \"quality/allergy\"\nparts = { prevalence = \"common\", severity = \"mild\" }";
         let sinner = "id = \"quality/sinner-layered\"\nparts.sin = \"national\"";
         character.qualities = [allergy, sinner].map(|q| toml::from_str(q).unwrap()).into();
+        // More than a page of it.
+        let notes = "Owes me one, and will say so to anybody who asks.\n".repeat(150);
         // Nothing is told of the second one.
         let unknown = Contact {
             connection: 0,
@@ -416,7 +418,7 @@ mod tests {
         };
         let fixer = Contact {
             role: Some(Picked::listed("contact-role/fixer")),
-            notes: "Owes me one.\nNever before noon.".into(),
+            notes,
             ..contact("Old Quill")
         };
         character.contacts = vec![fixer, unknown];
