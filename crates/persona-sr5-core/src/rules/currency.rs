@@ -10,6 +10,13 @@ pub struct Currency {
     pub per_nuyen: Option<Rate>,
 }
 
+impl Currency {
+    /// Corporate money, which only its own corporation takes.
+    pub fn is_scrip(&self) -> bool {
+        self.id.ends_with("-scrip")
+    }
+}
+
 /// How much of a currency one nuyen is, to a ten-thousandth.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Serialize, JsonSchema)]
 #[serde(from = "f64", into = "f64")]

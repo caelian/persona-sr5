@@ -20,8 +20,8 @@ pub(super) struct Deal {
     start: Option<u32>,
     /// It can be sold, and not just be used up.
     sells: bool,
-    /// The nuyen it brings when it takes back what is in the log.
-    back: Option<i64>,
+    /// The money it brings when it takes back what is in the log.
+    pub(super) back: Option<String>,
     /// Implants go, but not the loss of Essence.
     leaves_hole: bool,
 }
@@ -40,7 +40,7 @@ impl Deal {
             .career
             .as_ref()
             .is_some_and(|c| c.log.len() < log.len());
-        let back = shorter.then(|| nuyen_left(rules, &after) - nuyen_left(rules, character));
+        let back = shorter.then(|| money_since(rules, character, &after));
         let trade = after.trade_since(character, rules);
         if trade.bought > 0 {
             return Some(Deal {
@@ -93,7 +93,13 @@ fn percent(amount: u32, list: u32) -> u64 {
 }
 
 /// Asks for the amount, or how else the goods went, and makes the change.
-pub(super) fn ask_deal(deal: Deal, set: Change, window: &mut Window, cx: &mut Context<Persona>) {
+pub(super) fn ask_deal(
+    this: &Persona,
+    deal: Deal,
+    set: Change,
+    window: &mut Window,
+    cx: &mut Context<Persona>,
+) {
     let mut ways = Vec::new();
     let mut about = Vec::new();
     if !deal.buys {
@@ -105,9 +111,8 @@ pub(super) fn ask_deal(deal: Deal, set: Change, window: &mut Window, cx: &mut Co
             tr!("Sold or lost, its Essence stays gone until new implants use the room.").to_owned(),
         );
     }
-    if let Some(back) = deal.back {
+    if let Some(nuyen) = &deal.back {
         ways.push((tr!("Take back"), InPlay::Edited));
-        let nuyen = nuyen_change(back);
         about.push(tr!("Take back: off the log, {nuyen}.", nuyen));
     }
     let (title, take, label) = if deal.buys {
@@ -120,6 +125,9 @@ pub(super) fn ask_deal(deal: Deal, set: Change, window: &mut Window, cx: &mut Co
         let actions = ways.map(|(label, how)| (label, in_play_action(how, set.clone())));
         return ask(title, about, actions.collect(), tr!("Cancel"), window, cx);
     }
+    let Some(picker) = CurrencyPicker::new(this, MoneyFor::Price, (None, 0), window, cx) else {
+        return;
+    };
     let start = deal.start.map(|n| n.to_string()).unwrap_or_default();
     let input = cx.new(|cx| InputState::new(window, cx).default_value(start));
     input.update(cx, |input, cx| {
@@ -127,15 +135,34 @@ pub(super) fn ask_deal(deal: Deal, set: Change, window: &mut Window, cx: &mut Co
         input.select_all(window, cx);
     });
     let entity = cx.entity();
+    let picker_read = picker.clone();
     let run = Rc::new(move |how: InPlay, window: &mut Window, cx: &mut App| {
+        // Nothing is paid for what is lost or taken back.
+        let payment = match how {
+            InPlay::Paid(_) | InPlay::Sold(_) => picker_read.read(cx).unwrap_or_default(),
+            _ => Payment::default(),
+        };
         window.close_dialog(cx);
-        let action = in_play_action(how, set.clone());
+        let set = set.clone();
+        let action = settled_action(move |r, c| {
+            let change = |c: &mut Character| {
+                c.change_in_play(r, how, |c| set(r, c));
+                Ok(())
+            };
+            // Only what the dialog accepts gets here.
+            drop(payment.pay(r, c, change));
+        });
         entity.update(cx, |this, cx| action(this, window, cx));
     });
     window.open_dialog(cx, move |dialog, _, cx| {
         let text = input.read(cx).value().trim().to_string();
         let amount = parse_nuyen(&text);
-        let how = amount.map(|n| match deal.buys {
+        let price = |n: u32| {
+            let price = i32::try_from(n).unwrap_or(i32::MAX);
+            if deal.buys { -price } else { price }
+        };
+        let priced = picker.priced(price(amount.unwrap_or(0)), cx);
+        let how = amount.filter(|_| priced.is_ok()).map(|n| match deal.buys {
             true => InPlay::Paid(n),
             false => InPlay::Sold(n),
         });
@@ -159,6 +186,10 @@ pub(super) fn ask_deal(deal: Deal, set: Change, window: &mut Window, cx: &mut Co
         } else {
             div()
         };
+        let priced = match priced {
+            Ok(text) => muted(text, cx),
+            Err(why) => div().text_color(cx.theme().danger).child(why),
+        };
         let cancel = Button::new("cancel")
             .label(tr!("Cancel"))
             .on_click(|_, window, cx| window.close_dialog(cx));
@@ -173,6 +204,8 @@ pub(super) fn ask_deal(deal: Deal, set: Change, window: &mut Window, cx: &mut Co
             .w(px(540.0))
             .child(field(label, amounts, cx))
             .child(hint.h(px(20.0)).text_sm())
+            .child(picker.rows(cx))
+            .child(priced.h(px(20.0)).text_sm())
             .children(about.iter().map(|line| div().child(line.clone())))
             .footer(footer.child(button(take, how).primary()))
             // Enter in the text box goes to the dialog, not to the button.
@@ -257,7 +290,10 @@ mod tests {
         );
         c.change_in_play(&rules, InPlay::Paid(900), |c| buy(&rules, c));
         let gone = Deal::of(&rules, &c, &remove).unwrap();
-        assert_eq!((gone.buys, gone.sells, gone.back), (false, true, Some(900)));
+        assert_eq!(
+            (gone.buys, gone.sells, gone.back.as_deref()),
+            (false, true, Some("+900¥"))
+        );
         assert_eq!(gone.start, Some(share(list, 25)));
         let wear = |_: &Rules, c: &mut Character| c.gear[0].stowed = true;
         assert_eq!(Deal::of(&rules, &c, &wear), None);
@@ -273,6 +309,9 @@ mod tests {
         c.change_in_play(&rules, InPlay::Edited, |c| month(1)(&rules, c));
         c.change_in_play(&rules, InPlay::Edited, |c| month(2)(&rules, c));
         let lived = Deal::of(&rules, &c, &month(1)).unwrap();
-        assert_eq!((lived.sells, lived.back), (false, Some(2000)));
+        assert_eq!(
+            (lived.sells, lived.back.as_deref()),
+            (false, Some("+2,000¥"))
+        );
     }
 }

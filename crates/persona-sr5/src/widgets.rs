@@ -75,26 +75,27 @@ pub(super) fn ask_in(
 ) {
     ask_fields(
         title,
-        (|_| None, [("", present)]),
+        (|_, _| None, [("", present)]),
         [button],
-        move |[text]| read(text),
+        move |[text], _| read(text),
         window,
         cx,
         move |this, window, cx, _, [text]| set(this, window, cx, text),
     );
 }
 
-/// Dialog with what else there is to choose `above`, a text input for each of `fields`, a label and the present text, that shows below
+/// Dialog with a text input for each of `fields`, a label and the present text, and `above` that
+/// at a place what else there is to choose, below all if there is no such place. It shows below
 /// how the texts are `read`, or why they aren't accepted; each of `buttons` hands its place and the
 /// trimmed texts to `set`, Enter those of the first.
 pub(super) fn ask_fields<const N: usize, const M: usize>(
     title: impl Into<SharedString>,
     (above, fields): (
-        impl Fn(&mut App) -> Option<AnyElement> + 'static,
+        impl Fn(usize, &mut App) -> Option<AnyElement> + 'static,
         [(&'static str, &str); N],
     ),
     buttons: [&'static str; M],
-    read: impl Fn(&[String; N]) -> Option<Result<String, String>> + 'static,
+    read: impl Fn(&[String; N], &App) -> Option<Result<String, String>> + 'static,
     window: &mut Window,
     cx: &mut Context<Persona>,
     set: impl Fn(&mut Persona, &mut Window, &mut Context<Persona>, usize, [String; N]) + 'static,
@@ -106,24 +107,22 @@ pub(super) fn ask_fields<const N: usize, const M: usize>(
     });
     let entity = cx.entity();
     let (title, set) = (title.into(), Rc::new(set));
-    inputs[0].1.update(cx, |input, cx| {
-        input.focus(window, cx);
-        input.select_all(window, cx);
-    });
+    let first = inputs.first().map(|(_, input)| input.clone());
     window.open_dialog(cx, move |dialog, _, cx| {
-        let rows = inputs.iter().map(|(label, input)| {
+        let mut rows = Vec::new();
+        for (i, (label, input)) in inputs.iter().enumerate() {
+            rows.extend(above(i, cx));
             let input = Input::new(input);
-            match *label {
+            rows.push(match *label {
                 "" => input.into_any_element(),
                 label => field(label, input, cx).into_any_element(),
-            }
-        });
-        let rows: Vec<_> = rows.collect();
-        let above = above(cx);
+            });
+        }
+        rows.extend(above(N, cx));
         let texts = inputs.each_ref();
         let texts = texts.map(|(_, input)| input.read(cx).value().trim().to_string());
-        let read = read(&texts);
-        let typed = texts.iter().any(|text| !text.is_empty());
+        let read = read(&texts, cx);
+        let typed = N == 0 || texts.iter().any(|text| !text.is_empty());
         let accepted = typed && !matches!(read, Some(Err(_)));
         let read = read.map(|read| {
             let line = div().h(px(20.0)).text_sm();
@@ -154,7 +153,7 @@ pub(super) fn ask_fields<const N: usize, const M: usize>(
         });
         dialog
             .title(title.clone())
-            .child(div().v_flex().gap_2().children(above).children(rows))
+            .child(div().v_flex().gap_2().children(rows))
             .children(read)
             .footer(DialogFooter::new().child(cancel).children(takes))
             // Enter in the text box goes to the dialog, not to the button.
@@ -165,6 +164,13 @@ pub(super) fn ask_fields<const N: usize, const M: usize>(
                 accepted
             })
     });
+    // The dialog has given the focus to its first control, which `above` may have put there.
+    if let Some(input) = first {
+        input.update(cx, |input, cx| {
+            input.focus(window, cx);
+            input.select_all(window, cx);
+        });
+    }
 }
 
 /// Dialog that asks before an action: a button per action beside `dismiss`, which does

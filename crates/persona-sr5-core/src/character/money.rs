@@ -38,7 +38,7 @@ pub(crate) fn signed(amount: u32, paid: bool) -> i32 {
 
 impl Money {
     /// The same currency, rate and fee for a price in nuyen, below zero when paid.
-    fn at_price(self, price: i32) -> Self {
+    pub(crate) fn at_price(self, price: i32) -> Self {
         let nuyen = price.unsigned_abs();
         let amount = match price < 0 {
             true => self.per_nuyen.cost(nuyen, self.fee),

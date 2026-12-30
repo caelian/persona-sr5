@@ -99,6 +99,18 @@ pub fn reward_money(rules: &Rules, c: &Character, sum: &Sum) -> Result<Money, St
     })
 }
 
+/// What a price in nuyen, below zero when paid, comes to in another currency, as [`pay_in`] has
+/// it.
+pub fn price_in(
+    rules: &Rules,
+    c: &Character,
+    currency: &Picked,
+    fee: u8,
+    price: i32,
+) -> Result<Money, String> {
+    Ok(money(rules, c, currency, fee)?.at_price(price))
+}
+
 /// Changes nuyen into another currency or back, in play. The fee comes off what one gets.
 pub fn exchange(
     rules: &Rules,
@@ -153,6 +165,22 @@ pub fn pay_in(
     let entry = traded.ok_or(tr!("no nuyen were paid or received for that"))?;
     entry.pay_in(money);
     Ok(())
+}
+
+/// [`pay_in`] for all in the log from an entry on that has a price in nuyen.
+pub fn pay_since(
+    rules: &Rules,
+    c: &mut Character,
+    since: usize,
+    currency: &Picked,
+    fee: u8,
+) -> Result<(), String> {
+    let log = c.career.iter().flat_map(|career| &career.log);
+    let open = log.enumerate().skip(since);
+    let open = open.filter(|(_, e)| e.advance.is_some() && e.nuyen != 0);
+    let open: Vec<_> = open.map(|(i, _)| i).collect();
+    open.into_iter()
+        .try_for_each(|i| pay_in(rules, c, i, Some(currency), fee))
 }
 
 #[cfg(test)]
@@ -255,6 +283,26 @@ mod tests {
         let errors = c.creation_report(&rules).errors;
         let short = "UCAS dollar: 202 more paid than there was";
         assert!(errors.iter().any(|e| e.text == short), "{errors:?}");
+    }
+
+    #[test]
+    fn all_since_an_entry_is_paid_in_another_currency() {
+        let (rules, mut c) = paid();
+        earn(&rules, &mut c, dollars(), 5000);
+        let buy = |c: &mut Character| {
+            c.change_in_play(&rules, InPlay::Paid(100), |c| c.gear.push(knife(&rules)));
+        };
+        buy(&mut c);
+        let start = left(&rules, &c);
+        buy(&mut c);
+        buy(&mut c);
+        pay_since(&rules, &mut c, 3, &dollars(), 0).unwrap();
+        assert_eq!((left(&rules, &c), of(&c, &dollars())), (start, 4600));
+        let price = price_in(&rules, &c, &dollars(), 0, -100).unwrap();
+        assert_eq!(c.career.as_ref().unwrap().log[4].money, Some(price));
+        // Rewards and what is paid otherwise stay as they are.
+        pay_since(&rules, &mut c, 3, &proteus(), 0).unwrap();
+        assert_eq!(of(&c, &dollars()), 4600);
     }
 
     #[test]

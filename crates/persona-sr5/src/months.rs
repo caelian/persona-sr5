@@ -21,6 +21,9 @@ pub(super) fn ask_month(this: &mut Persona, window: &mut Window, cx: &mut Contex
     let hits = character.lifestyles.iter();
     let hits = hits.map(|_| cx.new(|cx| InputState::new(window, cx).placeholder("0")));
     let hits: Vec<_> = hits.collect();
+    let Some(picker) = CurrencyPicker::new(this, MoneyFor::Price, (None, 0), window, cx) else {
+        return;
+    };
     let chosen = Rc::new(RefCell::new(Month::default()));
     let entity = cx.entity();
     window.open_dialog(cx, move |dialog, _, cx| {
@@ -34,10 +37,22 @@ pub(super) fn ask_month(this: &mut Persona, window: &mut Window, cx: &mut Contex
             .and_then(|()| check_dice(&month, &rules, &character))
             .and_then(|()| add_debts(&mut month.unpaid, &character, &debts, cx));
         let mut after = character.clone();
-        let passed = typed.and_then(|()| pass_month(&rules, &mut after, &month));
+        let payment = typed.and_then(|()| picker.read(cx));
+        let passed = payment.and_then(|payment| {
+            let pass = |c: &mut Character| pass_month(&rules, c, &month);
+            payment.pay(&rules, &mut after, pass).map(|()| payment)
+        });
         let left = nuyen_left(&rules, &after);
         let summary = match &passed {
-            Ok(()) => line(tr!("Nuyen left").into(), signed_nuyen(left), left < 0, cx),
+            Ok(_) => div()
+                .v_flex()
+                .child(line(
+                    tr!("Nuyen left").into(),
+                    signed_nuyen(left),
+                    left < 0,
+                    cx,
+                ))
+                .children(currency_lines(&rules, &after, cx)),
             Err(why) => div().text_color(cx.theme().danger).child(why.clone()),
         };
         let uses = used_rows(&rules, &character, &month.used, &chosen);
@@ -47,15 +62,20 @@ pub(super) fn ask_month(this: &mut Persona, window: &mut Window, cx: &mut Contex
         let rows = rent_rows(&rules, &character, &bills, unpaid, &debts, &chosen, cx)
             .into_iter()
             .chain(food_row(&bills, unpaid, &chosen, cx))
-            .chain(dues_rows(&character, &bills, unpaid, &chosen, cx));
+            .chain(dues_rows(&rules, &character, &bills, unpaid, &chosen, cx));
         let rows: Vec<_> = rows.collect();
-        let accepted = passed.is_ok();
+        let payment = passed.ok();
+        let accepted = payment.is_some();
         let entity = entity.clone();
         let pass = Rc::new(move |window: &mut Window, cx: &mut App| {
             window.close_dialog(cx);
             entity.update(cx, |this, cx| {
                 // Only what the dialog accepts gets here.
-                edit_with_rules(this, cx, |r, c| drop(pass_month(r, c, &month)));
+                edit_with_rules(this, cx, |r, c| {
+                    if let Some(payment) = &payment {
+                        drop(payment.pay(r, c, |c| pass_month(r, c, &month)));
+                    }
+                });
             });
         });
         let enter = pass.clone();
@@ -75,6 +95,7 @@ pub(super) fn ask_month(this: &mut Persona, window: &mut Window, cx: &mut Contex
             .child(muted(tr!("Take the mark off what is not paid."), cx).text_sm())
             .children(nothing.then(|| div().child(tr!("Nothing is due."))))
             .child(div().v_flex().gap_3().py_2().children(rows))
+            .children((!nothing).then(|| picker.rows(cx)))
             .child(div().text_sm().child(summary))
             .footer(DialogFooter::new().child(cancel).child(take))
             .on_ok(move |_, window, cx| {
@@ -274,7 +295,7 @@ fn add_debts(
 /// The bill with a mark while it is paid, and `more` below.
 fn bill_row(
     id: String,
-    (label, cost): (String, u32),
+    (label, cost): (String, String),
     paid: bool,
     pay: impl Fn(&bool, &mut Window, &mut App) + 'static,
     more: Vec<AnyElement>,
@@ -288,7 +309,7 @@ fn bill_row(
     div()
         .v_flex()
         .gap_2()
-        .child(head.child(nuyen(cost)))
+        .child(head.child(cost))
         .children(more)
 }
 
@@ -344,7 +365,7 @@ fn rent_rows(
         }
         let label = tr!("Rent of {home}", home = lifestyle_label(rules, pick));
         let id = format!("month-rent-{i}");
-        bill_row(id, (label, rent), missed.is_none(), pay, more)
+        bill_row(id, (label, nuyen(rent)), missed.is_none(), pay, more)
     });
     rows.collect()
 }
@@ -364,7 +385,7 @@ fn food_row(bills: &Bills, unpaid: &Unpaid, chosen: &Chosen, cx: &App) -> Option
         let fates = radio_row("month-unfed", fates, fate, choose);
         field(tr!("The gamemaster decides"), fates, cx).into_any_element()
     });
-    let bill = (tr!("Food of symbiotes").into(), bills.food);
+    let bill = (tr!("Food of symbiotes").into(), nuyen(bills.food));
     let more = fate.into_iter().collect();
     (bills.food > 0).then(|| {
         let paid = unpaid.food.is_none();
@@ -373,6 +394,7 @@ fn food_row(bills: &Bills, unpaid: &Unpaid, chosen: &Chosen, cx: &App) -> Option
 }
 
 fn dues_rows(
+    rules: &Rules,
     character: &Character,
     bills: &Bills,
     unpaid: &Unpaid,
@@ -398,6 +420,15 @@ fn dues_rows(
         });
         let label = tr!("Dues of {group}", group = group.name);
         let more = breaks.into_iter().collect();
+        // Paid in their own currency while there is enough.
+        let own = group
+            .currency
+            .is_some()
+            .then(|| dues_amount(rules, group, group.dues_a_month()));
+        let dues = match own {
+            Some(own) => format!("{own} ({})", nuyen(dues)),
+            None => nuyen(dues),
+        };
         bill_row(format!("month-dues-{i}"), (label, dues), paid, pay, more)
     });
     rows.collect()
