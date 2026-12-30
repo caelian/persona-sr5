@@ -46,8 +46,8 @@ fn slab(l, r, top, tall) {
     [(l + lean, top), (r + lean, top), (r, top + tall), (l, top + tall)]
 }
 
-// One Initiative Pass as a bar to go down, whatever the score is. `paper` is for a pen.
-fn track(c, theme, paper, name, x, top, width) {
+// One Initiative Pass as a bar to go down, whatever the score is. `paper` is to write on in `ink`.
+fn track(c, theme, paper, ink, name, x, top, width) {
     let soft = |part| mix(theme.ground, theme.accent, part);
     headline(c, theme, name, x, top + 19.0, width, false);
     let label = tracked("condensed", 9.4, theme.accent, 0.6);
@@ -62,6 +62,8 @@ fn track(c, theme, paper, name, x, top, width) {
         c.polygon(slab(at(0) - out, at(5) - 2.0 + out, y - out, tall + 2.0 * out), #{ fill: soft(part) });
     }
     c.polygon(slab(x, start - 5.0, y, tall), #{ fill: paper, stroke: theme.accent, width: 1.2 });
+    // Between the ends, which lean.
+    c.input(c.tr("Your score"), (x + lean, y + 1.0, start - 5.0 - x - lean, tall - 2.0), letters("condensed", 15.0, ink), true);
     c.text(x + lean, y - 5.0, c.tr("Your score").to_uppercase(), tracked("condensed", 8.8, theme.accent, 0.4));
     // Where a line that leans as the steps do is, between two of them.
     let edge = |step, down| (at(step) - 1.0 + lean - down * 4.0 / 17.0, y + down);
@@ -145,7 +147,7 @@ fn turn(c, sheet, section, number, x, top, width, draw) {
     let mark = if draw { c.mark() } else { 0 };
     if draw {
         // White where the sheet is white, so that a pen can write on it.
-        track(c, theme, if sheet.themes.is_night { theme.ground } else { 0xffffff }, e.name, left, top, wide);
+        track(c, theme, if sheet.themes.is_night { theme.ground } else { 0xffffff }, sheet.themes.page.ink, e.name, left, top, wide);
     }
     let y = in_two(c, theme, e.notes, left, top + TRACK, wide, plain, draw) + 4.0;
     if let Some(modes) = e.modes {

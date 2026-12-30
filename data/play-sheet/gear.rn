@@ -3,7 +3,7 @@
 
 use crate::cards::{general, ground, stone};
 use crate::look::FRAME;
-use crate::pen::{boxed, boxes_in, centered, column, fitted, inline, letters, line, mix, monitor, monitor_height, rect, right, shorter, tracked};
+use crate::pen::{boxed, boxes_in, centered, column, fitted, inline, letters, line, mix, monitor, monitor_height, rect, right, shorter, to_write, tracked};
 use crate::{cards, flow, matrix, tables, words};
 
 const LINE = 9.8;
@@ -392,8 +392,8 @@ fn focus(c, sheet, section, number, x, top, width, draw) {
 }
 
 // How many there are, and an empty box for how many are left.
-fn amount(c, theme, count, r, y) {
-    boxed(c, theme, "", r - REST, y, REST, HIGH, false);
+fn amount(c, theme, name, count, r, y) {
+    to_write(c, theme, name, r - REST, y, REST, HIGH);
     boxed(c, theme, count, r - AMOUNT, y, COUNT, HIGH, true);
 }
 
@@ -408,7 +408,7 @@ fn drug(c, sheet, section, number, x, top, width, draw) {
     if draw {
         let end = left + c.text(left, top + 14.6, e.name, fitted(c, e.name, letters("bold", 10.0, theme.ink), 95.0));
         c.text(end + 7.0, top + 14.6, e.source.unwrap_or(""), small);
-        amount(c, theme, e.figure.unwrap(), r, top + 3.0);
+        amount(c, theme, e.name, e.figure.unwrap(), r, top + 3.0);
     }
     let y = top + 25.0;
     for (title, told) in e.cells {
@@ -449,7 +449,7 @@ fn supply(c, sheet, section, number, x, top, width, draw) {
             c.text(left, first + LINE * i as f64, text, style);
         }
         right(c, left + room, first, source, small);
-        amount(c, theme, e.figure.unwrap(), r, top + 2.0);
+        amount(c, theme, e.name, e.figure.unwrap(), r, top + 2.0);
     }
     let y = (first + LINE * lines.len() as f64 - 5.6).max(top + HIGH + 4.0);
     y = column(c, theme, tables::remarks_of(e), left, y - 1.0, r - left, small, draw) + 1.0;

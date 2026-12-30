@@ -1,7 +1,7 @@
 //! The file, once all is drawn.
 
 use crate::Read;
-use crate::canvas::{Canvas, Glow, Mask, Rgb, Sheen, Tick};
+use crate::canvas::{Canvas, Glow, Input, Mask, Point, Rgb, Sheen, Tick};
 use lopdf::{Bookmark, Dictionary, Document, Object, ObjectId, Stream, dictionary};
 use std::collections::BTreeSet;
 
@@ -91,7 +91,7 @@ fn script(code: &str) -> Dictionary {
     dictionary! { "S" => "JavaScript", "JS" => Object::string_literal(code) }
 }
 
-/// A name for a field of the form; two of the same name would be ticked together.
+/// A name for a field of the form; two of the same name would be filled in together.
 fn field_name(wanted: &str, taken: &mut BTreeSet<String>) -> String {
     // A period would make it part of another field.
     let wanted = wanted.replace('.', " ");
@@ -102,19 +102,40 @@ fn field_name(wanted: &str, taken: &mut BTreeSet<String>) -> String {
     name
 }
 
-/// What a box to tick is on: its page, how high that is, and what its drawings use.
+/// What a field is on: its page, how high that is, and what its drawings use.
 struct Ground {
     page: ObjectId,
     height: f32,
     resources: ObjectId,
 }
 
-fn widget(doc: &mut Document, ground: &Ground, name: &str, tick: Tick) -> ObjectId {
+impl Ground {
+    /// Left, bottom, right and top of what is around the corners, measured from the foot.
+    fn around(&self, corners: [Point; 4]) -> [f32; 4] {
+        let (xs, ys) = (corners.map(|c| c.0), corners.map(|c| self.height - c.1));
+        let least = |v: [f32; 4]| v.into_iter().fold(f32::MAX, f32::min);
+        let most = |v: [f32; 4]| v.into_iter().fold(f32::MIN, f32::max);
+        [least(xs), least(ys), most(xs), most(ys)]
+    }
+}
+
+fn text_field(doc: &mut Document, ground: &Ground, name: &str, input: &Input) -> ObjectId {
+    let [r, g, b] = input.color;
+    // A size of 0 is one that fits.
+    let look = format!("/T{} 0 Tf {r:.3} {g:.3} {b:.3} rg", input.font);
+    doc.add_object(dictionary! {
+        "Type" => "Annot", "Subtype" => "Widget", "FT" => "Tx", "F" => 4, "P" => ground.page,
+        "T" => lopdf::text_string(name), "Rect" => numbers(ground.around(input.corners)),
+        "Q" => i64::from(input.centered), "DA" => Object::string_literal(look),
+    })
+}
+
+fn tick_field(doc: &mut Document, ground: &Ground, name: &str, tick: Tick) -> ObjectId {
     let xs = tick.corners.map(|c| c.0);
     let ys = tick.corners.map(|c| ground.height - c.1);
-    let least = |v: [f32; 4]| v.into_iter().fold(f32::MAX, f32::min) - 1.0;
-    let most = |v: [f32; 4]| v.into_iter().fold(f32::MIN, f32::max) + 1.0;
-    let (left, bottom, right, top) = (least(xs), least(ys), most(xs), most(ys));
+    let [left, bottom, right, top] = ground.around(tick.corners);
+    // With room for the line.
+    let (left, bottom, right, top) = (left - 1.0, bottom - 1.0, right + 1.0, top + 1.0);
     let mut appearance = |marked: bool| {
         let ([r, g, b], [lr, lg, lb]): (Rgb, Rgb) = (tick.mark, tick.line);
         let mut shape = format!("{r:.3} {g:.3} {b:.3} rg {lr:.3} {lg:.3} {lb:.3} RG 0.9 w ");
@@ -193,6 +214,15 @@ impl Canvas {
         });
         let (mut kids, mut fields) = (Vec::<ObjectId>::new(), Vec::<Object>::new());
         let mut names = BTreeSet::new();
+        let dingbats = doc.add_object(dictionary! {
+            "Type" => "Font", "Subtype" => "Type1", "BaseFont" => "ZapfDingbats",
+        });
+        let mut field_fonts = dictionary! { "ZaDb" => dingbats };
+        let inputs = self.pages.iter().flat_map(|page| &page.inputs);
+        for font in inputs.map(|input| input.font).collect::<BTreeSet<_>>() {
+            let whole = self.fonts[font].embed_whole(&mut doc, font);
+            field_fonts.set(format!("T{font}"), whole);
+        }
         for page in self.pages {
             let id = doc.new_object_id();
             let (wide, tall) = page.size;
@@ -204,7 +234,11 @@ impl Canvas {
             let first = fields.len();
             for tick in page.ticks {
                 let name = field_name(&tick.name, &mut names);
-                fields.push(widget(&mut doc, &ground, &name, tick).into());
+                fields.push(tick_field(&mut doc, &ground, &name, tick).into());
+            }
+            for input in &page.inputs {
+                let name = field_name(&input.name, &mut names);
+                fields.push(text_field(&mut doc, &ground, &name, input).into());
             }
             let content = doc.add_object(Stream::new(Dictionary::new(), page.content));
             let about = dictionary! {
@@ -223,9 +257,6 @@ impl Canvas {
             "Kids" => kids.into_iter().map(Object::from).collect::<Vec<_>>(),
         };
         doc.set_object(pages_id, about);
-        let dingbats = doc.add_object(dictionary! {
-            "Type" => "Font", "Subtype" => "Type1", "BaseFont" => "ZapfDingbats",
-        });
         let mut catalog = dictionary! {
             "Type" => "Catalog", "Pages" => pages_id,
             "OCProperties" => dictionary! {
@@ -234,7 +265,7 @@ impl Canvas {
             },
             "AcroForm" => dictionary! {
                 "Fields" => fields,
-                "DR" => dictionary! { "Font" => dictionary! { "ZaDb" => dingbats } },
+                "DR" => dictionary! { "Font" => field_fonts },
             },
             "OpenAction" => script(include_str!("highlight.js")),
             "AA" => dictionary! { "WC" => script("restoreHighlight();") },

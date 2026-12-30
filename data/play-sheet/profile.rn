@@ -378,6 +378,7 @@ fn credstick(c, themes, means, x, y, width) {
         let from = l + half;
         let to = l + wide - 6.0;
         c.polygon([(from, t), (to, t), (to, foot - 5.0), (to - 5.0, foot), (from, foot)], #{ fill: themes.page.outer, stroke: dark.accent, width: 0.6 });
+        c.input(label, (from + 2.0, t + 1.0, to - from - 6.0, foot - t - 2.0), letters("condensed", 15.0, themes.page.ink), true);
     }
 }
 

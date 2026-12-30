@@ -7,6 +7,9 @@ use std::collections::{BTreeMap, HashMap};
 use std::rc::Rc;
 use subsetter::GlyphRemapper;
 
+/// The letters from 0x80 to 0x9f in the WinAnsi encoding of PDF; all others are as in Unicode.
+const WIN_ANSI: &str = "€\0‚ƒ„…†‡ˆ‰Š‹Œ\0Ž\0\0‘’“”•–—˜™š›œ\0žŸ";
+
 pub struct Font {
     /// What the script calls it.
     pub alias: String,
@@ -104,22 +107,8 @@ impl Font {
     pub fn embed(&self, doc: &mut Document, number: usize) -> Read<ObjectId> {
         let subset = subsetter::subset(&self.data, 0, &self.glyphs)
             .map_err(|error| format!("font {:?}: {error}", self.alias))?;
-        let length = subset.len() as i64;
-        let file = doc.add_object(Stream::new(dictionary! { "Length1" => length }, subset));
         let name = format!("PERSNA+Font{number}");
-        let face = self.face();
-        let per_mille = |v: i16| (f32::from(v) * 1000.0 / self.units) as i64;
-        let bounds = face.global_bounding_box();
-        let bounds = [bounds.x_min, bounds.y_min, bounds.x_max, bounds.y_max];
-        let descriptor = doc.add_object(dictionary! {
-            "Type" => "FontDescriptor", "FontName" => name.as_str(), "Flags" => 4,
-            "FontBBox" => bounds.map(|v| Object::Integer(per_mille(v))).to_vec(),
-            "ItalicAngle" => 0,
-            "Ascent" => per_mille(face.ascender()),
-            "Descent" => per_mille(face.descender()),
-            "CapHeight" => face.capital_height().map_or(700, per_mille),
-            "StemV" => 90, "FontFile2" => file,
-        });
+        let descriptor = self.descriptor(doc, &name, 4, subset);
         let unicode = doc.add_object(Stream::new(Dictionary::new(), self.texts().into_bytes()));
         let widths = self.used.iter();
         let widths = widths.flat_map(|(code, (width, _))| {
@@ -139,6 +128,46 @@ impl Font {
             "Encoding" => "Identity-H", "DescendantFonts" => vec![descendant.into()],
             "ToUnicode" => unicode,
         }))
+    }
+
+    /// Whole, for what is typed into the file later: letters of Western Europe, as readers only
+    /// write simple encodings well.
+    pub fn embed_whole(&self, doc: &mut Document, number: usize) -> ObjectId {
+        let name = format!("Input{number}");
+        let descriptor = self.descriptor(doc, &name, 32, self.data.clone());
+        let face = self.face();
+        let widths = (32..=255u8).map(|code| {
+            let letter = match code {
+                0x80..=0x9f => WIN_ANSI.chars().nth(usize::from(code - 0x80)),
+                _ => Some(char::from(code)),
+            };
+            let glyph = letter.and_then(|letter| face.glyph_index(letter));
+            let width = glyph.and_then(|glyph| face.glyph_hor_advance(glyph));
+            Object::from(f32::from(width.unwrap_or(0)) * 1000.0 / self.units)
+        });
+        doc.add_object(dictionary! {
+            "Type" => "Font", "Subtype" => "TrueType", "BaseFont" => name.as_str(),
+            "Encoding" => "WinAnsiEncoding", "FirstChar" => 32, "LastChar" => 255,
+            "Widths" => widths.collect::<Vec<_>>(), "FontDescriptor" => descriptor,
+        })
+    }
+
+    fn descriptor(&self, doc: &mut Document, name: &str, flags: i64, file: Vec<u8>) -> ObjectId {
+        let length = file.len() as i64;
+        let file = doc.add_object(Stream::new(dictionary! { "Length1" => length }, file));
+        let face = self.face();
+        let per_mille = |v: i16| (f32::from(v) * 1000.0 / self.units) as i64;
+        let bounds = face.global_bounding_box();
+        let bounds = [bounds.x_min, bounds.y_min, bounds.x_max, bounds.y_max];
+        doc.add_object(dictionary! {
+            "Type" => "FontDescriptor", "FontName" => name, "Flags" => flags,
+            "FontBBox" => bounds.map(|v| Object::Integer(per_mille(v))).to_vec(),
+            "ItalicAngle" => 0,
+            "Ascent" => per_mille(face.ascender()),
+            "Descent" => per_mille(face.descender()),
+            "CapHeight" => face.capital_height().map_or(700, per_mille),
+            "StemV" => 90, "FontFile2" => file,
+        })
     }
 
     /// Which text each glyph stands for, to search and copy it.

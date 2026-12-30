@@ -330,6 +330,21 @@ mod tests {
         titles.collect()
     }
 
+    /// The names of the boxes to type in.
+    fn inputs(pdf: &lopdf::Document) -> Vec<String> {
+        let names = pdf.objects.values().filter_map(|object| {
+            let field = object.as_dict().ok()?;
+            field
+                .get(b"FT")
+                .ok()?
+                .as_name()
+                .ok()
+                .filter(|kind| *kind == b"Tx")?;
+            lopdf::decode_text_string(field.get(b"T").ok()?).ok()
+        });
+        names.collect()
+    }
+
     /// As a layout is told it.
     fn told(rules: &Rules, character: &Character) -> toml::Value {
         toml::Value::try_from(Sheet::of(rules, character)).unwrap()
@@ -447,7 +462,7 @@ mod tests {
                     assert!(known.is_some() || !needed, "no German for {english:?}");
                     known.unwrap_or(english).to_owned()
                 };
-                let mut found = Vec::new();
+                let (mut found, mut to_type) = (Vec::new(), Vec::new());
                 for character in characters {
                     let given = Given {
                         sheet: &Sheet::of(rules, character),
@@ -472,6 +487,7 @@ mod tests {
                     }
                     let pdf = lopdf::Document::load_mem(&pdf).unwrap();
                     found.extend(titles(&pdf));
+                    to_type.extend(inputs(&pdf));
                 }
                 for chapter in [
                     "At the table",
@@ -503,6 +519,10 @@ mod tests {
                     "Lifestyle",
                 ] {
                     assert!(found.contains(&tr(chapter)), "{chapter}: {found:?}");
+                }
+                let force = format!("{} 6: {}", tr("Spirit"), tr("Force"));
+                for name in [tr("Your score"), tr("Nuyen"), force] {
+                    assert!(to_type.contains(&name), "{name}: {to_type:?}");
                 }
             });
         };

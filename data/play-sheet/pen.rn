@@ -155,13 +155,19 @@ pub fn plate(c, theme, dice, x, y, mirrored) {
     centered(c, x + 14.0 * inward, y + 16.8, dice, letters("condensed", 16.0, theme.on_accent));
 }
 
-// A box with a cut corner, light or, not `solid`, an outline: for the pen, or a doubt.
+// A box with a cut corner, light or, not `solid`, an outline: for `to_write`, or a doubt.
 pub fn boxed(c, theme, value, x, y, wide, tall, solid) {
     let points = [(x, y), (x + wide, y), (x + wide, y + tall - 4.5), (x + wide - 4.5, y + tall), (x, y + tall)];
     c.polygon(points, if solid { #{ fill: theme.tint } } else { #{ fill: theme.outer, stroke: theme.accent, width: 0.8 } });
     if value != "" {
         centered(c, x + wide / 2.0, y + tall / 2.0 + 4.45, value, fitted(c, value, letters("condensed", 12.5, theme.ink), wide - 5.0));
     }
+}
+
+// The same outline, to write in with a pen or on a screen.
+pub fn to_write(c, theme, name, x, y, wide, tall) {
+    boxed(c, theme, "", x, y, wide, tall, false);
+    c.input(name, (x + 1.0, y + 1.0, wide - 2.0, tall - 2.0), letters("condensed", 12.5, theme.ink), true);
 }
 
 // Notes in two columns; returns where they end.

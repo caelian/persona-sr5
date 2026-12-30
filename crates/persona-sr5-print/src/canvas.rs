@@ -71,6 +71,15 @@ pub struct Tick {
     pub over: Vec<u8>,
 }
 
+/// A box to type in on a screen, of which nothing shows but what is typed.
+pub struct Input {
+    pub name: String,
+    pub corners: [Point; 4],
+    pub font: usize,
+    pub color: Rgb,
+    pub centered: bool,
+}
+
 /// Where less of a drawing shows: down to a rest, step by step in each list of nested shapes.
 #[derive(Default)]
 pub struct Veil {
@@ -106,6 +115,7 @@ pub struct Page {
     pub size: (f32, f32),
     pub content: Vec<u8>,
     pub ticks: Vec<Tick>,
+    pub inputs: Vec<Input>,
 }
 
 pub struct Canvas {
@@ -114,7 +124,7 @@ pub struct Canvas {
     /// In percent: all there are, and the one in force.
     pub(crate) alphas: BTreeSet<u8>,
     alpha: u8,
-    /// Where the drawing is moved to now, for boxes to tick, which are no drawing.
+    /// Where the drawing is moved to now, for boxes to tick or type in, which are no drawing.
     matrix: Matrix,
     pub(crate) masks: Vec<Mask>,
     pub(crate) sheens: Vec<Sheen>,
@@ -168,6 +178,7 @@ impl Canvas {
             size,
             content: Vec::new(),
             ticks: Vec::new(),
+            inputs: Vec::new(),
         });
         self.put(format_args!("1 0 0 -1 0 {} cm", size.1));
     }
@@ -463,6 +474,28 @@ impl Canvas {
             over,
         };
         self.page().ticks.push(tick);
+    }
+
+    /// A box the reader can type in, from its top left. Its text is as large as fits, so of the
+    /// style only the font and the color count.
+    pub fn input(
+        &mut self,
+        name: &str,
+        (x, y): Point,
+        (wide, tall): (f32, f32),
+        style: Style,
+        centered: bool,
+    ) {
+        let corners = [(x, y), (x + wide, y), (x + wide, y + tall), (x, y + tall)];
+        let input = Input {
+            name: name.into(),
+            corners: corners.map(|corner| put_at(self.matrix, corner)),
+            font: style.font,
+            color: self.toned(style.color),
+            centered,
+        };
+        self.weight += size_of::<Input>() + name.len();
+        self.page().inputs.push(input);
     }
 }
 
