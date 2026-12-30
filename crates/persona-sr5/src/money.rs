@@ -320,12 +320,18 @@ pub(super) fn money_since(rules: &Rules, before: &Character, after: &Character) 
 
 /// What is left of each other currency, for below the nuyen.
 pub(super) fn currency_lines(rules: &Rules, character: &Character, cx: &App) -> Vec<Div> {
-    let held = held(character).filter(|(_, left)| *left != 0);
-    let lines = held.map(|(currency, left)| {
-        let name = picked_name(rules, "currencies", currency);
-        line(name, with_minus(left, grouped), left < 0, cx)
-    });
+    let lines = currencies_left(rules, character);
+    let lines = lines.map(|(name, left)| line(name, with_minus(left, grouped), left < 0, cx));
     lines.collect()
+}
+
+/// The names of the other currencies the character has or owes, and how much.
+pub(super) fn currencies_left(
+    rules: &Rules,
+    character: &Character,
+) -> impl Iterator<Item = (String, i64)> {
+    let held = held(character).filter(|(_, left)| *left != 0);
+    held.map(|(currency, left)| (picked_name(rules, "currencies", currency), left))
 }
 
 /// Asks what is changed into which currency, or back, and for what fee.

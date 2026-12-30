@@ -442,7 +442,11 @@ pub fn entry_label(rules: &Rules, entry: &Entry) -> String {
             }
         }
     });
-    let what = what.or_else(|| entry.is_exchange().then(|| tr!("Exchange").to_owned()));
+    let what = what.or_else(|| {
+        entry
+            .is_exchange()
+            .then(|| tr!("Money exchange").to_owned())
+    });
     let note = Some(entry.note.clone()).filter(|n| !n.is_empty());
     let what: Vec<_> = what.into_iter().chain(note).collect();
     what.join(", ")

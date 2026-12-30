@@ -4,6 +4,9 @@ use std::ops::RangeInclusive;
 
 use super::*;
 
+/// Wide enough for the button of the currency in German.
+const LAST: f32 = 92.0;
+
 /// The width of the log's Karma and nuyen columns.
 const AMOUNT: f32 = 110.0;
 
@@ -108,7 +111,7 @@ fn log(rules: &Rules, character: &Character, career: &Career, cx: &mut Context<P
         .child(div().flex_1().child(tr!("Entry")))
         .child(amount(tr!("Karma").into()))
         .child(amount(tr!("Nuyen").into()))
-        .child(cell(REMOVE).flex_none());
+        .child(cell(LAST).flex_none());
     let row = |name: String, about: &str, karma: i64, nuyen: i64, cx: &App| {
         // One of the two is often none.
         let shown = |n: i64, text: fn(i64) -> String| (n != 0).then(|| text(n));
@@ -143,7 +146,7 @@ fn log(rules: &Rules, character: &Character, career: &Career, cx: &mut Context<P
         let about = about.chain(grades);
         let about: Vec<_> = about.chain(entry.training_text()).collect();
         let about = about.join(" · ");
-        let mut last = cell(REMOVE).flex_none();
+        let mut last = cell(LAST).flex_none();
         // What was bought is given back where it was bought.
         if entry.advance.is_none() {
             let remove = format!("log-{i}-remove");
@@ -175,9 +178,9 @@ fn log(rules: &Rules, character: &Character, career: &Career, cx: &mut Context<P
         };
         let nuyen = career.starting_nuyen(rules).into();
         let row = row(tr!("Starting nuyen").into(), &about, 0, nuyen, cx);
-        rows.push(row.child(cell(REMOVE).flex_none()));
+        rows.push(row.child(cell(LAST).flex_none()));
     }
-    rows.push(start.child(cell(REMOVE).flex_none()));
+    rows.push(start.child(cell(LAST).flex_none()));
     div().v_flex().child(head).children(rows)
 }
 

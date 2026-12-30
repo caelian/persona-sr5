@@ -21,6 +21,8 @@ const HEAD = 15.0;
 const VALUE = (27.0, 20.0);
 // How high the credstick is.
 const STICK = 30.0;
+// How many displays it has at most.
+const ON_STICK = 3;
 // Where the texts of a contact begin, beside its two values.
 const BESIDE = 69.0;
 // How many lines of notes stay with a contact; further ones can go on elsewhere.
@@ -109,6 +111,7 @@ fn file(c, sheet) {
     }).collect::<Vec>();
     e.looks = words::list(own, "looks").iter().map(|look| (look.label, look.value)).collect::<Vec>();
     e.cells = words::cells(own, [("nuyen_left", c.tr("Nuyen")), ("karma_left", c.tr("Karma")), ("career_karma", c.tr("Career Karma"))]);
+    e.cells.extend(words::list(own, "currencies").iter().map(|line| (line.label, line.value)).collect::<Vec>());
     e
 }
 
@@ -320,10 +323,15 @@ fn panel(c, sheet, section, number, x, top, width, draw) {
         foot += 3.0 + looks(c, theme, e.looks, x + 4.0, foot + 3.0, width - 8.0, draw);
     }
     let y = foot + 4.0;
-    if draw {
-        credstick(c, sheet.themes, e.cells, x + 4.0, y, width - 8.0);
+    let shown = 0;
+    while shown < e.cells.len() {
+        if draw {
+            credstick(c, sheet.themes, e.cells.iter().skip(shown).take(ON_STICK).collect::<Vec>(), x + 4.0, y, width - 8.0);
+        }
+        shown += ON_STICK;
+        y += STICK + 5.0;
     }
-    y + STICK + 1.0 - top
+    y - 4.0 - top
 }
 
 // One after the other; what is too long for a line goes on in the next. Returns their height.
