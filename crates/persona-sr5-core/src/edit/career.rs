@@ -44,12 +44,35 @@ pub fn set_starting_roll(c: &mut Character, roll: u8) {
 }
 
 /// Takes a reward or loss off the log; what was bought goes with what it bought.
-pub fn remove_reward(c: &mut Character, entry: usize) {
+pub fn remove_reward(rules: &Rules, c: &mut Character, entry: usize) {
     if let Some(career) = &mut c.career
         && career.log.get(entry).is_some_and(|e| e.advance.is_none())
     {
         career.log.remove(entry);
+        c.relive(rules);
     }
+}
+
+/// Logs Essence lost by other means than an implant, such as Essence Drain (Core p.396, GRW
+/// p.396): at most all that is left. Magic or Resonance go with it.
+pub fn lose_essence(
+    rules: &Rules,
+    c: &mut Character,
+    essence: Essence,
+    note: String,
+) -> Result<(), String> {
+    let left = c.essence(rules);
+    if essence <= Essence::default() || essence > left {
+        return Err(tr!("Essence lost: more than 0, at most {left}", left));
+    }
+    let loss = Entry {
+        note,
+        drained: essence,
+        ..Entry::default()
+    };
+    add_reward(c, loss);
+    c.relive(rules);
+    Ok(())
 }
 
 /// Logs Karma, nuyen and reputation that came in, or below zero, were lost.

@@ -209,7 +209,7 @@ impl CurrencyPicker {
             Choice::New => Picked::custom(text(&self.name)),
         };
         let rate = needs_rate(&self.rules, &chosen).then(|| {
-            let rate = parse_rate(&text(&self.rate));
+            let rate = parse_decimal(&text(&self.rate)).map(Rate::from);
             rate.ok_or_else(|| tr!("Enter how much of it 1 nuyen is worth").to_owned())
         });
         let fee = match (self.wanted, text(&self.fee)) {
@@ -279,14 +279,6 @@ fn own_rate(rules: &Rules, character: &Character, choice: &Choice) -> String {
         _ => None,
     };
     rate.map(|rate| decimal(rate.into())).unwrap_or_default()
-}
-
-/// A number with a point or comma for its decimals.
-fn parse_rate(text: &str) -> Option<Rate> {
-    let text = text.replace(',', ".");
-    let digits = text.chars().all(|c| c.is_ascii_digit() || c == '.');
-    let rate = digits.then(|| text.parse::<f64>().ok()).flatten()?;
-    Some(rate.into())
 }
 
 /// "+1,800 UCAS dollar"
@@ -456,7 +448,7 @@ mod tests {
 
     #[test]
     fn a_rate_is_a_number_with_decimals() {
-        let read = |text| parse_rate(text).map(f64::from);
+        let read = |text| parse_decimal(text).map(Rate::from).map(f64::from);
         assert_eq!([read("2.5"), read("0,9")], [Some(2.5), Some(0.9)]);
         for wrong in ["", ".", "-1", "1e5", "inf", "NaN", "1.000,5"] {
             assert_eq!(read(wrong), None, "{wrong}");

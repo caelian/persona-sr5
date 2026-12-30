@@ -99,8 +99,10 @@ impl Character {
     /// In play what an implant took stays lost when it goes.
     fn essence_lost(&self, rules: &Rules) -> Essence {
         let now = self.implants_essence(rules);
-        let career = self.career.as_ref();
-        career.map_or(now, |career| career.essence_lost(rules).max(now))
+        self.career.as_ref().map_or(now, |career| {
+            let least = Essence(now.0 + career.essence_drained().0);
+            career.essence_lost(rules).max(least)
+        })
     }
 
     /// Exact; 0 or less kills (Core p.52, GRW p.54).
@@ -111,7 +113,9 @@ impl Character {
     /// The Essence that implants gone in play have left for new ones to use up before any more
     /// is lost (ruling, user 2026-12-23; Bodyshop p.88).
     pub fn essence_hole(&self, rules: &Rules) -> Essence {
-        Essence(self.essence_lost(rules).0 - self.implants_essence(rules).0)
+        let career = self.career.as_ref();
+        let drained = career.map_or(Essence::default(), Career::essence_drained);
+        Essence(self.essence_lost(rules).0 - drained.0 - self.implants_essence(rules).0)
     }
 
     /// Points of Magic or Resonance gone, one for each started point of Essence

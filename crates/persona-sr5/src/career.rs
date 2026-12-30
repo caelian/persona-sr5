@@ -101,9 +101,16 @@ fn log(rules: &Rules, character: &Character, career: &Career, cx: &mut Context<P
         )
     });
     let month = add_button("month", tr!("Month passes…"), cx, ask_month);
-    let buttons = roll.into_iter().chain([exchange, month, add]);
-    let buttons = buttons.map(IntoElement::into_any_element).collect();
-    let head = list_head(tr!("Log"), String::new(), buttons, cx);
+    let essence = add_button("essence-loss", tr!("Essence loss…"), cx, ask_essence_loss);
+    // In German all five are too wide for a narrow window.
+    let buttons = div().h_flex().flex_wrap().justify_end().gap_2p5().py_1();
+    let buttons = buttons.children(roll.into_iter().chain([exchange, month, essence, add]));
+    let head = list_head(
+        tr!("Log"),
+        String::new(),
+        vec![buttons.into_any_element()],
+        cx,
+    );
     let amount = |text: String| cell(AMOUNT).flex_none().text_right().child(text);
     let titles = head_row(cx)
         .gap_2p5()
@@ -130,6 +137,7 @@ fn log(rules: &Rules, character: &Character, career: &Career, cx: &mut Context<P
         let kind = match entry.advance {
             Some(_) => "",
             None if entry.is_exchange() => "",
+            None if entry.drained > Essence::default() => tr!("Loss"),
             None if (entry.karma, entry.nuyen, money) == (0, 0, 0) => tr!("Reputation"),
             None if entry.karma < 0 || entry.nuyen < 0 || money < 0 => tr!("Loss"),
             None => tr!("Reward"),
@@ -151,7 +159,7 @@ fn log(rules: &Rules, character: &Character, career: &Career, cx: &mut Context<P
         if entry.advance.is_none() {
             let remove = format!("log-{i}-remove");
             last = last.child(remove_button(remove, cx, move |this, _, cx| {
-                this.edit(cx, |c| remove_reward(c, i))
+                edit_with_rules(this, cx, |r, c| remove_reward(r, c, i))
             }));
         } else if entry.price() != 0 {
             let change = Button::new(SharedString::from(format!("log-{i}-currency")))
@@ -290,6 +298,49 @@ fn ask_reward(this: &mut Persona, window: &mut Window, cx: &mut Context<Persona>
             });
         },
     );
+}
+
+/// Asks how much Essence was lost by other means than an implant and logs it.
+fn ask_essence_loss(this: &mut Persona, window: &mut Window, cx: &mut Context<Persona>) {
+    let (Ok(rules), Some(character)) = (&this.rules, &this.character) else {
+        return;
+    };
+    let (rules, character) = (rules.clone(), character.clone());
+    ask_fields(
+        tr!("Essence loss"),
+        (|_, _| None, [(tr!("Essence"), ""), (tr!("Cause"), "")]),
+        [tr!("Enter")],
+        move |texts, _| {
+            let typed = texts.iter().any(|text| !text.is_empty());
+            typed.then(|| read_essence_loss(&rules, &character, texts).map(|(_, text)| text))
+        },
+        window,
+        cx,
+        |this, _, cx, _, texts| {
+            edit_with_rules(this, cx, |r, c| {
+                // Only what the dialog accepts gets here.
+                if let Ok((after, _)) = read_essence_loss(r, c, &texts) {
+                    *c = after;
+                }
+            });
+        },
+    );
+}
+
+/// The character after the loss typed, and what it takes; or what is wrong with it.
+fn read_essence_loss(
+    rules: &Rules,
+    character: &Character,
+    [essence, note]: &[String; 2],
+) -> Result<(Character, String), String> {
+    let essence = parse_decimal(essence)
+        .ok_or_else(|| tr!("A number such as {example}", example = decimal(0.5)))?;
+    let mut after = character.clone();
+    lose_essence(rules, &mut after, essence.into(), note.clone())?;
+    let special = after.magic_start(rules).map(|(attribute, _)| attribute);
+    let toll = after.career.iter().flat_map(|c| c.tolls(rules)).last();
+    let text = toll.and_then(|toll| toll_text(toll, special));
+    Ok((after, text.unwrap_or_default()))
 }
 
 /// The reward typed, and how it is understood; or what is wrong with it.
@@ -569,6 +620,23 @@ mod tests {
         let texts = ["1", "500", "", "", "", ""].map(str::to_owned);
         let (reward, text) = read_reward(&rules, &c, &euro, &texts).unwrap();
         assert_eq!((reward.nuyen, &*text), (0, "+1 Karma, +500 Euro"));
+    }
+
+    #[test]
+    fn an_essence_loss_is_read_with_what_it_takes() {
+        let (rules, mut c) = rules_and_human();
+        c.career = Some(Career::new(c.clone()));
+        let read = |essence: &str| {
+            let texts = [essence, "Vampire"].map(str::to_owned);
+            read_essence_loss(&rules, &c, &texts).map(|(_, text)| text)
+        };
+        for text in ["0.5", "0,5"] {
+            assert_eq!(read(text).as_deref(), Ok("Essence -0.5"));
+        }
+        assert!(read("6").is_ok());
+        for text in ["", "0", "-1", "6.1", "x"] {
+            assert!(read(text).is_err(), "{text}");
+        }
     }
 
     #[test]

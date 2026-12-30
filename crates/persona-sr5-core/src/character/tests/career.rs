@@ -1,6 +1,6 @@
 use super::*;
 use crate::edit::{gear, *};
-use crate::names::entry_label;
+use crate::names::{entry_label, entry_text};
 
 /// Point-buy human with a group, a skill beside it and a spell to learn.
 fn started(rules: &Rules) -> Character {
@@ -714,6 +714,56 @@ fn essence_lost_in_play_stays_lost() {
         c.career
     );
     assert!(!c.to_toml().unwrap().contains("essence = 0.0"));
+}
+
+#[test]
+fn drained_essence_leaves_no_hole() {
+    let (rules, _) = rules_and_human();
+    let mut c = started(&rules);
+    implant(&rules, &mut c, EYES, 4);
+    c.change_in_play(&rules, InPlay::Given, |c| c.gear.clear());
+    let half = Essence::from(0.5);
+    // With the half point of the implant it is still the first.
+    lose_essence(&rules, &mut c, half, "Vampire".into()).unwrap();
+    assert_eq!(special(&rules, &c), (3, 5, "5".into()));
+    assert_eq!(c.essence_hole(&rules), half);
+    lose_essence(&rules, &mut c, half, String::new()).unwrap();
+    assert_eq!(special(&rules, &c), (2, 4, "4.5".into()));
+    // Only the hole of the implant is filled.
+    implant(&rules, &mut c, EYES, 4);
+    assert_eq!(special(&rules, &c), (2, 4, "4.5".into()));
+    assert_eq!(c.essence_hole(&rules), Essence::default());
+    implant(&rules, &mut c, RIG, 1);
+    assert_eq!(special(&rules, &c), (1, 3, "3.5".into()));
+    let log = &c.career.as_ref().unwrap().log;
+    let drained = log.iter().filter(|e| e.drained > Essence::default());
+    let texts: Vec<_> = drained.map(|e| entry_text(&rules, e)).collect();
+    assert_eq!(texts, ["Vampire (-0.5 Essence)", "-0.5 Essence"]);
+    let read = Character::from_toml(&c.to_toml().unwrap()).unwrap();
+    assert_eq!(read.career, c.career);
+
+    // All there is, but no more.
+    for refused in [0.0, -1.0, 3.6, f64::NAN] {
+        assert!(lose_essence(&rules, &mut c, refused.into(), String::new()).is_err());
+    }
+    lose_essence(&rules, &mut c, 3.5.into(), String::new()).unwrap();
+    assert_eq!(c.essence(&rules), Essence::default());
+    assert!(!c.problems(&rules).errors.is_empty());
+}
+
+#[test]
+fn an_essence_drain_off_the_log_never_was() {
+    let (rules, _) = rules_and_human();
+    let mut c = started(&rules);
+    lose_essence(&rules, &mut c, Essence::points(1), String::new()).unwrap();
+    let entry = c.career.as_ref().unwrap().log.len() - 1;
+    // The step leads from 3 to 4; without the loss to 5.
+    assert_eq!(raise(&rules, &mut c, 4), -20);
+    assert_eq!(
+        edited(&rules, &mut c, |c| remove_reward(&rules, c, entry)),
+        -5
+    );
+    assert_eq!(special(&rules, &c), (5, 6, "6".into()));
 }
 
 #[test]

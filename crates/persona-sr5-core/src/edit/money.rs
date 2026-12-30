@@ -244,8 +244,8 @@ mod tests {
             "Money exchange (-1000 nuyen, +1800 UCAS dollar)"
         );
         // Off the log, both are as before.
-        remove_reward(&mut c, 2);
-        remove_reward(&mut c, 1);
+        remove_reward(&rules, &mut c, 2);
+        remove_reward(&rules, &mut c, 1);
         assert_eq!((left(&rules, &c), of(&c, &dollars())), (start, 0));
         assert!(exchange(&rules, &mut c, &dollars(), Given::Nuyen(0), 0).is_err());
         assert!(exchange(&rules, &mut c, &dollars(), Given::Nuyen(10), 101).is_err());
