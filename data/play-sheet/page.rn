@@ -47,7 +47,6 @@ pub fn open(c, sheet) {
     c.page(place.width, place.height);
     if sheet.themes.is_night {
         rect(c, 0.0, 0.0, place.width, place.height, #{ fill: theme.outer });
-        c.art(|| c.glow((place.width / 2.0, 190.0), 520.0, theme.inner, theme.outer));
     }
     let ground = c.mark();
     c.art(|| bands(c, sheet));

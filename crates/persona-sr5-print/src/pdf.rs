@@ -187,7 +187,7 @@ impl Canvas {
         for (i, font) in used.filter(|(_, font)| font.is_used()) {
             fonts.set(format!("F{i}"), font.embed(&mut doc, i)?);
         }
-        let mut states = Dictionary::new();
+        let mut states = dictionary! { "L" => dictionary! { "BM" => "Screen" } };
         for alpha in &self.alphas {
             let value = f32::from(*alpha) / 100.0;
             let state = dictionary! { "ca" => value, "CA" => value };

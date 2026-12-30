@@ -301,6 +301,14 @@ fn groups(m: &mut Module) -> Result<(), ContextError> {
         };
         c.within(clip, draw, |c, ()| c.end())
     })?;
+    // As light on what is there: black changes nothing.
+    m.associated_function("lighting", |c: &Pen, draw: Function| {
+        let light = |c: &mut Canvas| {
+            c.light();
+            Ok(())
+        };
+        c.within(light, draw, |c, ()| c.end())
+    })?;
     m.associated_function(
         "fading",
         |c: &Pen, center: Value, between: Value, draw: Function| {
@@ -575,7 +583,7 @@ mod tests {
             part::shapes(c, square);
             c.beneath(mark, || c.polygon(square, #{ fill: ::draw::rgb(0x00ff00) }));
             c.veiled((50, 50), (10, 90), #{ shapes: [[square, square]], rest: 0.1 }, || {
-                c.glow((50, 50), 40, 0xffffff, (0.5, 0, 0));
+                c.lighting(|| c.glow((50, 50), 40, 0xffffff, (0.5, 0, 0)));
             });
             c.moved(100, 100, || c.turned(0.5, || c.scaled(-2, 2, || {
                 c.tick("box", square, 0, 0xff0000);
@@ -648,6 +656,8 @@ mod tests {
             let texts = texts.filter_map(|text| lopdf::decode_text_string(text).ok());
             texts.filter(|text| text == name).count()
         };
+        let lit = first.split_once("/L gs").unwrap().1;
+        assert!(lit.trim_start().starts_with("/G0 sh"), "{lit}");
         // Boxes of the same name are ticked one by one.
         assert_eq!((named(b"T", "box"), named(b"T", "box 2")), (1, 1));
         // One to type in too, with a font that has more letters than the sheet uses.
