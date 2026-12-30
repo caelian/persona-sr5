@@ -450,24 +450,24 @@ name = "Kompilieren"
 source = { book = "book/sr5-de", page = 143 }
 
 ["skill/compiling".specializations]
-data-sprites = "Datensprites"
-machine-sprites = "Maschinensprites"
+data-sprites = "Daten-Sprites"
+machine-sprites = "Maschinen-Sprites"
 
 ["skill/decompiling"]
 name = "Dekompilieren"
 source = { book = "book/sr5-de", page = 143 }
 
 ["skill/decompiling".specializations]
-courier-sprites = "Kuriersprites"
-fault-sprites = "Störsprites"
+courier-sprites = "Kurier-Sprites"
+fault-sprites = "Stör-Sprites"
 
 ["skill/registering"]
 name = "Registrieren"
 source = { book = "book/sr5-de", page = 143 }
 
 ["skill/registering".specializations]
-crack-sprites = "Infiltratorsprites"
-data-sprites = "Datensprites"
+crack-sprites = "Infiltrator-Sprites"
+data-sprites = "Daten-Sprites"
 
 ["skill/aeronautics-mechanic"]
 name = "Luftfahrtmechanik"
