@@ -184,7 +184,10 @@ pub(super) fn contacts(
 fn ask_contact(limits: (u8, u8), window: &mut Window, cx: &mut Context<Persona>) {
     let role = Rc::new(RefCell::new(None));
     let (chosen, entity) = (role.clone(), cx.entity());
-    let role_field = move |cx: &mut App| {
+    let role_field = move |place, cx: &mut App| {
+        if place > 0 {
+            return None;
+        }
         let choose = {
             let chosen = chosen.clone();
             move |role: Option<Picked>| -> MenuAction {
@@ -219,7 +222,7 @@ fn ask_contact(limits: (u8, u8), window: &mut Window, cx: &mut Context<Persona>)
             ],
         ),
         [tr!("Pay Karma"), tr!("Met in play")],
-        move |texts| {
+        move |texts, _| {
             Some(read_contact(texts, limits).map(|contact| {
                 let karma = contact.karma();
                 tr!("{karma} Karma, or none if met in play", karma)

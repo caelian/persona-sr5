@@ -353,7 +353,9 @@ fn group_list(rules: &Rules, character: &Character, cx: &mut Context<Persona>) -
             .label(tr!("Change…"))
             .small()
             .compact()
-            .on_click(cx.listener(move |this, _, window, cx| ask_group(this, Some(i), window, cx)));
+            .on_click(
+                cx.listener(move |this, _, window, cx| ask_group(this, Some(i), None, window, cx)),
+            );
         let missing = Stricture::ALL.into_iter();
         let missing = missing.filter(|s| !group.strictures.contains_key(s));
         let offers = missing.map(|stricture| {
@@ -377,12 +379,15 @@ fn group_list(rules: &Rules, character: &Character, cx: &mut Context<Persona>) -
             ruled_row(cx)
                 .gap_1p5()
                 .pl_2()
-                .child(name_cell(
-                    group.name.clone(),
-                    dues_text(rules, group),
-                    false,
-                    cx,
-                ))
+                .child(
+                    // Below each other, as the names of societies are long.
+                    div()
+                        .v_flex()
+                        .flex_1()
+                        .min_w_0()
+                        .child(group.name.clone())
+                        .child(note(dues_text(rules, group), cx)),
+                )
                 .children(add)
                 .child(change)
                 .child(cell(REMOVE).flex_none().child(leave)),
@@ -427,7 +432,7 @@ fn group_list(rules: &Rules, character: &Character, cx: &mut Context<Persona>) -
     };
     let join = tr!("Join group…");
     let join = add_button("group-add", join, cx, |this, window, cx| {
-        ask_group(this, None, window, cx)
+        ask_group(this, None, None, window, cx)
     });
     let societies = rules.magical_societies.iter();
     let societies = societies.filter(|s| allowed(rules, character, "magical-societies", &s.id));
@@ -440,13 +445,20 @@ fn group_list(rules: &Rules, character: &Character, cx: &mut Context<Persona>) -
         let notes = notes(rules, "magical-societies", &society.id).iter();
         let notes = notes.map(|n| (tr!("Also"), n.clone()));
         let source = source_text(rules, "magical-societies", &society.id);
+        let (name, note) = (group.name.clone(), dues_text(rules, &group));
+        let join = match check_dues(rules, character, &group) {
+            Ok(()) => rules_action(move |_, c| join_group(c, group.clone())),
+            // Its dues need a rate first.
+            Err(_) => Rc::new(
+                move |this: &mut Persona, window: &mut Window, cx: &mut Context<_>| {
+                    ask_group(this, None, Some(&group), window, cx)
+                },
+            ),
+        };
         Some(Offer {
-            note: dues_text(rules, &group),
+            note,
             about: notes.chain(source).collect(),
-            ..Offer::new(
-                group.name.clone(),
-                Pick::Add(rules_action(move |_, c| join_group(c, group.clone()))),
-            )
+            ..Offer::new(name, Pick::Add(join))
         })
     });
     let society = picker("society-add", tr!("Join society"), offers.collect(), cx);
@@ -457,13 +469,7 @@ fn group_list(rules: &Rules, character: &Character, cx: &mut Context<Persona>) -
 
 /// "100¥ a year" or "150 Euro a month"; nothing without dues.
 fn dues_text(rules: &Rules, group: &MagicalGroup) -> String {
-    let dues = match &group.currency {
-        Some(currency) => {
-            let currency = picked_name(rules, "currencies", currency);
-            format!("{} {currency}", grouped(group.dues))
-        }
-        None => nuyen(group.dues),
-    };
+    let dues = dues_amount(rules, group, group.dues);
     match (group.dues, group.dues_per_year) {
         (0, _) => String::new(),
         (_, true) => tr!("{dues} a year", dues),
@@ -471,13 +477,36 @@ fn dues_text(rules: &Rules, group: &MagicalGroup) -> String {
     }
 }
 
-/// Asks for the name and the dues of a group to join, or of the one at a place.
-fn ask_group(this: &Persona, place: Option<usize>, window: &mut Window, cx: &mut Context<Persona>) {
+/// So much in the currency of the group's dues.
+pub(super) fn dues_amount(rules: &Rules, group: &MagicalGroup, amount: u32) -> String {
+    match &group.currency {
+        Some(currency) => {
+            let currency = picked_name(rules, "currencies", currency);
+            format!("{} {currency}", grouped(amount))
+        }
+        None => nuyen(amount),
+    }
+}
+
+/// Asks for the name and the dues of a group to join, at first those `offered`, or of the one at
+/// a place.
+fn ask_group(
+    this: &Persona,
+    place: Option<usize>,
+    offered: Option<&MagicalGroup>,
+    window: &mut Window,
+    cx: &mut Context<Persona>,
+) {
     let (Ok(rules), Some(character)) = (this.rules.clone(), this.character.clone()) else {
         return;
     };
     let group = place.and_then(|i| character.magical_groups().get(i));
-    let group = group.cloned().unwrap_or_default();
+    let group = group.or(offered).cloned().unwrap_or_default();
+    let currency = (group.currency.as_ref(), 0);
+    let Some(picker) = CurrencyPicker::new(this, MoneyFor::Amount, currency, window, cx) else {
+        return;
+    };
+    let (above, shown) = (picker.clone(), picker.clone());
     let title = match place {
         Some(_) => tr!("Magical group"),
         None => tr!("Join a magical group"),
@@ -495,30 +524,36 @@ fn ask_group(this: &Persona, place: Option<usize>, window: &mut Window, cx: &mut
     ask_fields(
         title,
         (
-            |_| None,
-            [(tr!("Name"), &present.name), (tr!("Dues in nuyen"), &dues)],
+            move |place, cx| (place == 1).then(|| above.rows(cx)),
+            [(tr!("Name"), &present.name), (tr!("Dues"), &dues)],
         ),
         buttons.map(|(label, _)| label),
-        move |[name, dues]| {
+        move |[name, dues], cx| {
             let problem = character.magical_group_problem(&rules, name, place);
             let problem = problem.or(read_dues(dues).is_none().then(whole_nuyen));
-            problem.map(|p| Err(p.to_owned()))
+            let problem = problem.map(str::to_owned);
+            problem.or_else(|| shown.read(cx).err()).map(Err)
         },
         window,
         cx,
         move |this, _, cx, button, [name, dues]| {
-            let Some(dues) = read_dues(&dues) else {
+            let (Some(dues), Ok(payment)) = (read_dues(&dues), picker.read(cx)) else {
                 return;
             };
             let group = MagicalGroup {
                 name,
                 dues,
+                currency: payment.currency.clone(),
                 dues_per_year: buttons[button].1,
                 ..group.clone()
             };
-            this.edit(cx, |c| match place {
-                Some(place) => set_group(c, place, |g| *g = group),
-                None => join_group(c, group),
+            edit_with_rules(this, cx, |r, c| {
+                // Only what the dialog accepts gets here.
+                let _ = payment.keep_rate(r, c);
+                match place {
+                    Some(place) => set_group(c, place, |g| *g = group.clone()),
+                    None => join_group(c, group.clone()),
+                }
             });
         },
     );

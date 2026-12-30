@@ -76,7 +76,9 @@ fn debt(character: &Character, home: Option<usize>, cx: &mut Context<Persona>) -
     let pay = Button::new(SharedString::from(id))
         .label(tr!("Pay back…"))
         .small()
-        .on_click(cx.listener(move |_, _, window, cx| ask_pay_back(home, most, window, cx)));
+        .on_click(
+            cx.listener(move |this, _, window, cx| ask_pay_back(this, home, most, window, cx)),
+        );
     (most > 0).then(|| {
         div()
             .h_flex()
@@ -87,24 +89,46 @@ fn debt(character: &Character, home: Option<usize>, cx: &mut Context<Persona>) -
 }
 
 /// Asks how much of what is owed is paid back, at first all of it.
-fn ask_pay_back(home: Option<usize>, most: u32, window: &mut Window, cx: &mut Context<Persona>) {
+fn ask_pay_back(
+    this: &Persona,
+    home: Option<usize>,
+    most: u32,
+    window: &mut Window,
+    cx: &mut Context<Persona>,
+) {
+    let Some(picker) = CurrencyPicker::new(this, MoneyFor::Price, (None, 0), window, cx) else {
+        return;
+    };
+    let (below, shown) = (picker.clone(), picker.clone());
     let read = move |text: &str| parse_nuyen(text).filter(|n| (1..=most).contains(n));
-    ask_in(
+    ask_fields(
         tr!("Pay back rent"),
-        &most.to_string(),
-        tr!("Pay"),
-        move |text| {
+        (
+            move |place, cx| (place == 1).then(|| below.rows(cx)),
+            [(tr!("Nuyen"), &most.to_string())],
+        ),
+        [tr!("Pay")],
+        move |[text], cx| {
             Some(match read(text) {
-                Some(amount) => Ok(nuyen(amount)),
+                Some(amount) => {
+                    let price = i32::try_from(amount).unwrap_or(i32::MAX);
+                    let other = shown.priced(-price, cx);
+                    other.map(|text| match text.is_empty() {
+                        true => nuyen(amount),
+                        false => text,
+                    })
+                }
                 None => Err(tr!("From {min} to {max}", min = 1, max = nuyen(most))),
             })
         },
         window,
         cx,
-        move |this, _, cx, text| {
-            if let Some(amount) = read(&text) {
+        move |this, _, cx, _, [text]| {
+            if let (Some(amount), Ok(payment)) = (read(&text), picker.read(cx)) {
                 // Only what the dialog accepts gets here.
-                this.edit(cx, |c| drop(pay_debt(c, home, amount)));
+                edit_with_rules(this, cx, |r, c| {
+                    drop(payment.pay(r, c, |c| pay_debt(c, home, amount)));
+                });
             }
         },
     );

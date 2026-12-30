@@ -309,12 +309,13 @@ pub(super) fn costs_title(character: &Character) -> &'static str {
     }
 }
 
-/// What is left of the nuyen, for gear and lifestyles alike.
+/// What is left of the nuyen and below them of other currencies, for gear and lifestyles alike.
 pub(super) fn nuyen_gauge(rules: &Rules, character: &Character, cx: &App) -> Div {
     let (spent, budget) = (character.nuyen_spent(rules), character.nuyen(rules));
     let left = nuyen_left(rules, character);
     let (number, about) = left_of(left, nuyen(budget), |n| nuyen(n as u32));
     gauge(tr!("Nuyen"), number, about, spent.into(), budget.into(), cx)
+        .children(currency_lines(rules, character, cx))
 }
 
 /// The Karma turned into nuyen, which only creation does.
@@ -338,9 +339,15 @@ pub(super) fn nuyen_left(rules: &Rules, character: &Character) -> i64 {
     i64::from(character.nuyen(rules)) - i64::from(character.nuyen_spent(rules))
 }
 
-pub(super) fn signed_nuyen(amount: i64) -> String {
+/// The amount as `show` writes it, with a minus below zero.
+pub(super) fn with_minus(amount: i64, show: fn(u32) -> String) -> String {
     let sign = if amount < 0 { "-" } else { "" };
-    format!("{sign}{}", nuyen(amount.unsigned_abs() as u32))
+    let amount = u32::try_from(amount.unsigned_abs()).unwrap_or(u32::MAX);
+    format!("{sign}{}", show(amount))
+}
+
+pub(super) fn signed_nuyen(amount: i64) -> String {
+    with_minus(amount, nuyen)
 }
 
 /// The Essence left and what its loss takes from Magic or Resonance.

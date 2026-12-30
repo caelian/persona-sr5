@@ -86,9 +86,8 @@ fn ask_clear_name(window: &mut Window, cx: &mut Context<Persona>) {
 
 /// The entries, the newest first, down to what creation left.
 fn log(rules: &Rules, character: &Character, career: &Career, cx: &mut Context<Persona>) -> Div {
-    let add = add_button("reward-add", tr!("Add reward…"), cx, |_, window, cx| {
-        ask_reward(window, cx)
-    });
+    let add = add_button("reward-add", tr!("Add reward…"), cx, ask_reward);
+    let exchange = add_button("exchange", tr!("Exchange…"), cx, ask_exchange);
     let roll = career.starting_dice(rules).map(|dice| {
         let (dice, rolls, present) = (dice.dice, dice.rolls(), career.starting_roll);
         add_button(
@@ -99,7 +98,7 @@ fn log(rules: &Rules, character: &Character, career: &Career, cx: &mut Context<P
         )
     });
     let month = add_button("month", tr!("Month passes…"), cx, ask_month);
-    let buttons = roll.into_iter().chain([month, add]);
+    let buttons = roll.into_iter().chain([exchange, month, add]);
     let buttons = buttons.map(IntoElement::into_any_element).collect();
     let head = list_head(tr!("Log"), String::new(), buttons, cx);
     let amount = |text: String| cell(AMOUNT).flex_none().text_right().child(text);
@@ -137,7 +136,7 @@ fn log(rules: &Rules, character: &Character, career: &Career, cx: &mut Context<P
             name => (name, kind),
         };
         let kind = (!kind.is_empty()).then(|| kind.to_owned());
-        let money = entry.money.as_ref().map(|m| money_text(rules, m));
+        let money = entry.money.as_ref().map(|m| money_change(rules, m));
         let about = kind.into_iter().chain(money).chain(reputation_text(entry));
         let about = about.chain(toll_text(toll, special));
         let grades = (grades > 0).then(|| tr!("Initiate grade -{grades}", grades));
@@ -151,6 +150,13 @@ fn log(rules: &Rules, character: &Character, career: &Career, cx: &mut Context<P
             last = last.child(remove_button(remove, cx, move |this, _, cx| {
                 this.edit(cx, |c| remove_reward(c, i))
             }));
+        } else if entry.price() != 0 {
+            let change = Button::new(SharedString::from(format!("log-{i}-currency")))
+                .label(tr!("Currency…"))
+                .small()
+                .compact()
+                .on_click(cx.listener(move |this, _, w, cx| ask_pay_in(this, i, w, cx)));
+            last = last.child(change);
         }
         let row = row(name, &about, entry.karma.into(), entry.nuyen.into(), cx);
         rows.push(row.child(last));
@@ -236,15 +242,20 @@ fn read_roll(text: &str, rolls: &RangeInclusive<u8>) -> Option<u8> {
     text.parse().ok().filter(|n| *n == 0 || rolls.contains(n))
 }
 
-/// Asks for the Karma, nuyen and reputation of a reward or loss and logs it.
-fn ask_reward(window: &mut Window, cx: &mut Context<Persona>) {
+/// Asks for the Karma, money and reputation of a reward or loss and logs it.
+fn ask_reward(this: &mut Persona, window: &mut Window, cx: &mut Context<Persona>) {
+    let Some(picker) = CurrencyPicker::new(this, MoneyFor::Amount, (None, 0), window, cx) else {
+        return;
+    };
+    let (above, read) = (picker.clone(), picker.clone());
     ask_fields(
         tr!("Add reward"),
         (
-            |_| None,
+            // Above the amount.
+            move |place, cx| (place == 1).then(|| above.rows(cx)),
             [
                 (tr!("Karma"), ""),
-                (tr!("Nuyen"), ""),
+                (tr!("Amount"), ""),
                 (tr!("Street Cred"), ""),
                 (tr!("Notoriety"), ""),
                 (tr!("Public Awareness"), ""),
@@ -252,24 +263,44 @@ fn ask_reward(window: &mut Window, cx: &mut Context<Persona>) {
             ],
         ),
         [tr!("Add")],
-        |texts| Some(read_reward(texts).map(|(_, text)| text)),
+        move |texts, cx| {
+            let payment = read.read(cx);
+            let reward = payment.and_then(|payment| {
+                let c = read.with_rate(&payment)?;
+                read_reward(read.rules(), &c, &payment, texts)
+            });
+            Some(reward.map(|(_, text)| text))
+        },
         window,
         cx,
-        |this, _, cx, _, texts| {
-            if let Ok((reward, _)) = read_reward(&texts) {
-                this.edit(cx, |c| add_reward(c, reward));
-            }
+        move |this, _, cx, _, texts| {
+            let Ok(payment) = picker.read(cx) else {
+                return;
+            };
+            edit_with_rules(this, cx, |r, c| {
+                // Only what the dialog accepts gets here.
+                if payment.keep_rate(r, c).is_ok()
+                    && let Ok((reward, _)) = read_reward(r, c, &payment, &texts)
+                {
+                    add_reward(c, reward);
+                }
+            });
         },
     );
 }
 
 /// The reward typed, and how it is understood; or what is wrong with it.
-fn read_reward(texts: &[String; 6]) -> Result<(LogEntry, String), String> {
+fn read_reward(
+    rules: &Rules,
+    character: &Character,
+    payment: &Payment,
+    texts: &[String; 6],
+) -> Result<(LogEntry, String), String> {
     let [amounts @ .., note] = texts;
     let amounts = amounts.each_ref().map(|text| parse_change(text));
     let [
         Some(karma),
-        Some(nuyen),
+        Some(amount),
         Some(street_cred),
         Some(notoriety),
         Some(public_awareness),
@@ -277,24 +308,32 @@ fn read_reward(texts: &[String; 6]) -> Result<(LogEntry, String), String> {
     else {
         return Err(tr!("Whole numbers only, with a minus for a loss").into());
     };
+    let currency = payment.currency.clone().filter(|_| amount != 0);
+    let money = currency.map(|currency| {
+        let sum = Sum { currency, amount };
+        reward_money(rules, character, &sum)
+    });
+    let money = money.transpose()?;
     let reward = LogEntry {
         note: note.clone(),
         karma,
-        nuyen,
+        nuyen: if money.is_some() { 0 } else { amount },
+        money,
         street_cred,
         notoriety,
         public_awareness,
         ..LogEntry::default()
     };
     if amounts == [Some(0); 5] && texts.iter().any(|text| !text.is_empty()) {
-        return Err(tr!("Enter Karma, nuyen or reputation").into());
+        return Err(tr!("Enter Karma, money or reputation").into());
     }
     let karma = (karma != 0).then(|| {
         let karma = signed(karma.into());
         tr!("{karma} Karma", karma)
     });
-    let nuyen = (nuyen != 0).then(|| nuyen_change(nuyen.into()));
-    let text = karma.into_iter().chain(nuyen);
+    let nuyen = (reward.nuyen != 0).then(|| nuyen_change(reward.nuyen.into()));
+    let money = reward.money.as_ref().map(|m| money_change(rules, m));
+    let text = karma.into_iter().chain(nuyen).chain(money);
     let text: Vec<_> = text.chain(reputation_text(&reward)).collect();
     Ok((reward, text.join(", ")))
 }
@@ -324,7 +363,7 @@ pub(super) fn played_action(
             return;
         };
         if let Some(deal) = Deal::of(rules, character, &*set) {
-            return ask_deal(deal, set.clone(), window, cx);
+            return ask_deal(this, deal, set.clone(), window, cx);
         }
         let action = |how| in_play_action(how, set.clone());
         let ways = ways_in_play(rules, character, goes, &*set);
@@ -494,8 +533,11 @@ mod tests {
 
     #[test]
     fn a_reward_is_read_as_whole_amounts() {
-        let read = |karma: &str, nuyen: &str, note: &str| {
-            let read = read_reward(&[karma, nuyen, "", "", "", note].map(str::to_owned));
+        let (rules, c) = rules_and_human();
+        let nuyen = Payment::default();
+        let read = |karma: &str, amount: &str, note: &str| {
+            let texts = [karma, amount, "", "", "", note].map(str::to_owned);
+            let read = read_reward(&rules, &c, &nuyen, &texts);
             read.map(|(reward, text)| ((reward.karma, reward.nuyen), text))
         };
         let both = Ok(((5, 3000), "+5 Karma, +3,000¥".into()));
@@ -514,9 +556,16 @@ mod tests {
             assert!(read(karma, nuyen, note).is_err(), "{karma} {nuyen}");
         }
         let fame = ["", "", "1", "-1", "2", "On the news"].map(str::to_owned);
-        let (reward, text) = read_reward(&fame).unwrap();
+        let (reward, text) = read_reward(&rules, &c, &nuyen, &fame).unwrap();
         assert_eq!(text, "+1 Street Cred, -1 Notoriety, +2 Public Awareness");
         assert_eq!(reward.note, "On the news");
+        let euro = Payment {
+            currency: Some(Picked::listed("currency/euro")),
+            ..Payment::default()
+        };
+        let texts = ["1", "500", "", "", "", ""].map(str::to_owned);
+        let (reward, text) = read_reward(&rules, &c, &euro, &texts).unwrap();
+        assert_eq!((reward.nuyen, &*text), (0, "+1 Karma, +500 Euro"));
     }
 
     #[test]
