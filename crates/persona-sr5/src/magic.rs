@@ -160,7 +160,7 @@ fn tradition_values(rules: &Rules, character: &Character, cx: &App) -> Option<Di
     Some(div().v_flex().child(title).children(lines).children(more))
 }
 
-/// The spirits of other traditions that metamagics let the character summon.
+/// The spirits that metamagics and masteries let the character summon besides.
 pub(super) fn further_spirits(
     rules: &Rules,
     character: &Character,

@@ -411,15 +411,25 @@ SIOUX = ["sioux"]
 WICCA = ["wicca-goddess", "wicca-gardnerian"]
 WUXING = ["wuxing"]
 
-def mastery(id, karma, en, de, *requires, traditions=(), levels=1, aspected=None, discount=None, extra=None, note=None):
-    """`karma` per level; `requires` must all hold; `discount` is Karma off each spell."""
+def mastery(id, karma, en, de, *requires, traditions=(), levels=1, aspected=None, discount=None, extra=None, choices=None, note=None):
+    """`karma` per level; `requires` must all hold; `discount` is Karma off each spell; `choices`: what it lets choose."""
     cost = f"karma = {karma}" if levels == 1 else f"ratings = {[karma * n for n in range(1, levels + 1)]}"
     keys = [f"traditions = {toml_ids(f'tradition/{t}' for t in traditions)}"] if traditions else []
     keys += [f"aspected-karma = {aspected}"] if aspected else []
     keys += [f"spell-discount = {discount}"] if discount else []
     lines = ["mastery = { " + ", ".join(keys) + " }" if keys else "mastery = {}"] + ([extra] if extra else [])
+    lines += [f"choices = {{ {choices} }}"] if choices else []
     q(id, P, cost, (*en, "fa"), (*de, "vk"), extra="\n".join(lines), note=note,
       requires="{ all = [\n    " + ",\n    ".join([MAGIC, *requires]) + ",\n] }")
+
+def options(*ids):
+    """The `of` of choices; an option is an id, or an id and what it requires."""
+    pairs = [(o, None) if isinstance(o, str) else o for o in ids]
+    listed = [f'{{ id = "{id}"' + (f", requires = {needs}" if needs else "") + " }" for id, needs in pairs]
+    return "of = { options = [\n    " + ",\n    ".join(listed) + ",\n] }"
+
+SPIRITS = 'of = "spirits"'
+PER_LEVEL = 'count = "per-level"'
 
 NOT_YET = '"unavailable"'
 AURAS, HEALTH, MANIPULATION, COMBAT = ["aura-reading"], ["health-spells"], ["manipulation-spells"], ["combat-spells"]
@@ -433,6 +443,7 @@ mastery("alchemical-armorer", 15, ("Alchemical Armorer", 31), ("Alchemischer Waf
         note="Needs the Advanced Alchemy metamagic (stage 10). Brings the spell Alter Ballistics for free.")
 mastery("alchemical-bomb-maker", 10, ("Alchemical Bomb Maker", 31), ("Alchemischer Bombenbauer", 33),
         rated("alchemy", 4, specs=COMBAT), NOT_YET,
+        choices=options("command", "contact", "time"),
         note="Needs the Advanced Alchemy metamagic (stage 10). Bigger area preparations for Drain; -1 Drain for one trigger type.")
 mastery("animal-familiar", 5, ("Animal Familiar", 31), ("Tiervertrauter", 42), rated("animal-handling", 5),
         note="A mundane animal bonded as by Attune Animal. The Beast's Way costs 3 less.")
@@ -461,7 +472,7 @@ mastery("blood-necromancer", 15, ("Blood Necromancer", 33), ("Blutnekromant", 35
         rated("spellcasting", 6, specs=HEALTH), NOT_YET,
         note="Needs blood magic (stage 10). Revives the newly dead.")
 mastery("chain-breaker", 10, ("Chain Breaker", 33), ("Kettensprenger", 38), can("summoning"),
-        traditions=SHAMAN, aspected=5, extra=forbid("binding"),
+        traditions=SHAMAN, aspected=5, extra=forbid("binding"), choices=f"{SPIRITS}, count = {{ fixed = 2 }}",
         note="Two more spirit types to summon; Spirit Index counts differently.")
 mastery("chakra-interrupter", 10, ("Chakra Interrupter", 34), ("Chakra-Unterbrecher", 35),
         "# Or Unarmed Combat 6 (martial art) with the Dim Mak technique, once martial arts exist.\n    "
@@ -475,15 +486,18 @@ mastery("chosen-follower", 10, ("Chosen Follower", 35), ("Auserwählter Jünger"
         + either(*(f'{{ quality = "quality/{i}" }}' for i in ["mentor-spirit", "beasts-way", "spiritual-way"])),
         note="The mentor teaches at solstices and equinoxes (career).")
 mastery("close-combat-mage", 5, ("Close Combat Mage", 35), ("Zauberarchitekt", 43), rated("spellcasting", 4, 8, 12), NOT_YET,
-        levels=3, note="Needs the Spell Shaping metamagic (stage 10); one benefit to it per level.")
+        levels=3, choices=f"{options('radius', 'penalty', 'spared-area')}, {PER_LEVEL}", note="Needs the Spell Shaping metamagic (stage 10); one benefit to it per level.")
 mastery("dark-ally", 10, ("Dark Ally", 35), ("Unwilliger Verbündeter", 42), rated("binding", 7), rated("ritual-spellcasting", 9),
         note="`detail` names the spirit. Binds one specific kind of spirit after a Calling ritual.")
+DEALS_SPELLS = rated("spellcasting", 4, specs=COMBAT)
+DEALS_BLOWS = every(power("critical-strike"), "{ rating-max = 1 }")
 mastery("death-dealer", 15, ("Death Dealer", 35), ("Todbringer", 42),
-        "# Adepts only one level.\n    "
-        + either(rated("spellcasting", 4, specs=COMBAT), every(power("critical-strike"), "{ rating-max = 1 }")),
-        levels=3, note="Combat spells +1 damage and Drain per level; for adepts Critical Strike +1 damage.")
+        "# Adepts only one level.\n    " + either(DEALS_SPELLS, DEALS_BLOWS), levels=3,
+        choices=f"{options(('magician', DEALS_SPELLS), ('adept', DEALS_BLOWS))}, mystic-adepts = true",
+        note="Combat spells +1 damage and Drain per level; for adepts Critical Strike +1 damage.")
 mastery("dedicated-conjurer", 10, ("Dedicated Conjurer", 36), ("Leidenschaftlicher Beschwörer", 38), can("summoning"),
         aspected=5, extra=forbid("spellcasting"),
+        choices=f'{SPIRITS}, count = {{ per-ranks = {{ skill = "skill/summoning", ranks = 2 }} }}',
         note="One more spirit type per 2 ranks of Summoning; Magic +1 to tell Stun from Physical Drain when conjuring.")
 # DE drops EN's free spells for the Spellcasting ranks held on purchase; DE wins (ruling,
 # user 2026-12-22).
@@ -514,7 +528,8 @@ mastery("flesh-sculpter", 10, ("Flesh Sculpter", 37), ("Gestaltformer", 37), rat
 mastery("healer", 10, ("Healer", 37), ("Meisterheiler", 38), rated("spellcasting", 4, specs=HEALTH), rated("first-aid", 3),
         note="Health spells turn permanent faster; penalties for low Essence halved.")
 mastery("illusionist", 10, ("Illusionist", 37), ("Illusionist", 37), rated("spellcasting", 4, specs=["illusion-spells"]),
-        levels=3, note="Sustains one Illusion spell per level (Physical or Mana) without penalty.")
+        levels=3, choices=f"{options('physical', 'mana')}, {PER_LEVEL}, again = true",
+        note="Sustains one Illusion spell per level (Physical or Mana) without penalty.")
 mastery("items-of-power", 25, ("Items of Power", 38), ("Mächtige Gegenstände", 38), rated("artificing", 6),
         extra='effects = [{ modify = { stat = "focus-addiction", by = 3 } }]')
 mastery("mage-hunter", 15, ("Mage Hunter", 38), ("Magierjäger", 38), rated("spellcasting", 4, 7, 9, specs=COMBAT), levels=3,
@@ -791,6 +806,7 @@ def with_notoriety(id, extra):
 # text names: id, en, de.
 SEVERITY = [("severity", "Severity", "Schwere"), ("mild", "Mild", "Leicht"),
             ("moderate", "Moderate", "Mittel"), ("severe", "Severe", "Schwer")]
+FURTHER_SPIRIT = ("choice", "Further spirit type", "Weitere Geisterart")
 CHOICES = {
     "home-ground": [
         ("category", "Category", "Kategorie"),
@@ -847,9 +863,25 @@ CHOICES = {
         ("paranoia", "Paranoia/Anxiety", "Paranoia/Angstneurose")],
     "social-stress": [("detail", "Trigger", "Auslöser")],
     "wanted": [("detail", "Reason", "Grund"), ("drake", "Being a drake", "Drake zu sein")],
+    "alchemical-bomb-maker": [
+        ("choice", "Trigger", "Auslöser"), ("command", "Command", "Befehl"),
+        ("contact", "Contact", "Kontakt"), ("time", "Time", "Zeit")],
+    "animal-familiar": [("detail", "Animal", "Tier")],
+    "chain-breaker": [FURTHER_SPIRIT],
+    "close-combat-mage": [
+        ("choice", "Benefit", "Verbesserung"), ("radius", "Radius", "Radius"),
+        ("penalty", "Dice pool penalty", "Würfelpoolmalus"),
+        ("spared-area", "Area left out", "Ausgesparter Bereich")],
     "dark-ally": [("detail", "Spirit", "Geist")],
+    "death-dealer": [
+        ("choice", "Applies as", "Gilt als"), ("magician", "Magician", "Zauberer"),
+        ("adept", "Adept", "Adept")],
+    "dedicated-conjurer": [FURTHER_SPIRIT],
     "elemental-master": [("detail", "Element", "Element")],
     "elemental-focus": [("detail", "Element", "Element")],
+    "illusionist": [
+        ("choice", "Spell type", "Zauberart"), ("physical", "Physical", "Physisch"),
+        ("mana", "Mana", "Mana")],
     "practice-practice-practice": [("detail", "Skill", "Fertigkeit")],
 }
 TAKES_DETAIL = {id for id, names in CHOICES.items() if any(name[0] == "detail" for name in names)}
@@ -936,7 +968,7 @@ NOTES = {
     "shiva-arms": ["Holds and carries twice as many items, but still has only one main hand; more with Ambidextrous, taken again for each", "The extra hands can join in Multiple Attacks, with the dice pool split as usual"],
     "adept-healer": ["Empathic Healing: each hit heals 3 boxes of damage and costs the adept 2"],
     "alchemical-armorer": ["Brings the spell Alter Ballistics for free"],
-    "alchemical-bomb-maker": ["Preparations with an area in line of sight: +2 damage or +10 meters radius for each +1 Drain", "One type of trigger, chosen for good with the quality, causes 1 less Drain (at least 0)"],
+    "alchemical-bomb-maker": ["Preparations with an area in line of sight: +2 damage or +10 meters radius for each +1 Drain", "The chosen type of trigger causes 1 less Drain (at least 0); it can't be changed later"],
     "animal-familiar": ["Bonds with one mundane animal as by the ritual Attune [Animal], until one of them dies; for a new familiar the quality has to be bought again", "Shares emotions with the animal and commands it by thought; no other senses are shared", "Knows where the animal is within Magic × 50 meters", "The Beast's Way costs adepts with a familiar 3 Karma less"],
     "arcane-bodyguard": ["Twice as many spell defense dice, but at most a third of them (rounded up) for oneself, even with no one else to protect", "Protects twice as many people at the same time"],
     "arcane-improviser": ["Once a week, for 1 point of Edge: casts any spell the character hasn't learned, as a Complex Action but with the Drain of Reckless Spellcasting"],
@@ -949,9 +981,8 @@ NOTES = {
     "chakra-interrupter": ["Melee hits with Nerve Strike, or called shots to an arm or leg, also lower the target's Magic by 1 per 2 net hits, for as many Combat Turns as the character's Unarmed Combat rating", "Only against a target assensed before with at least 2 net hits"],
     "charlatan": ["While performing a mundane illusion, the rating in Performance or Palming is added to Spellcasting for the threshold to notice the character's spells", "Who watches gets that rating as a penalty to assense the character, their spells and magical gear, during the show and for Charisma minutes after"],
     "chosen-follower": ["At each solstice and equinox the mentor spirit grants one kind of help, each kind only once a year:", "Learning: two spells or rituals, a magical active skill from 1 to 3, or an Academic knowledge skill on magic from 1 to 4", "Training: half the time for a magical active skill, skill group or specialization, or for Magic", "Crafting one focus or sealing one ritual: glitches are ignored, critical glitches count as glitches", "Ally spirit formula: threshold only Force × 3"],
-    "close-combat-mage": ["For Spell Shaping, one of these per level, each only once:", "The radius changes by 2 meters instead of 1 for each -1 die", "The total dice pool penalty is 2 lower (at least 0)", "The area left out of the spell may have a radius of up to 3 meters"],
+    "close-combat-mage": ["Improves Spell Shaping, in another way with each level"],
     "dark-ally": ["Can bind this kind of spirit after calling it with its Calling ritual, which has to be learned as usual; Force at most Magic", "It counts toward the limit of bound spirits, and its services are only for Manipulation spells", "It resists being bound with the quality Restless"],
-    "death-dealer": ["Magicians, per level: Combat spells +1 damage and +1 Drain", "Adepts, only one level: attacks with a skill that Critical Strike applies to get another +1 damage", "Mystic adepts choose one of the two when taking the quality"],
     "dedicated-conjurer": ["Can summon and bind one more type of spirit for every 2 full ranks in Summoning, besides those of the tradition", "With Conjuring skills, Magic counts as 1 higher to tell whether Drain is Stun or Physical", "Ranks bought in the skill before stay as a Knowledge skill"],
     "dedicated-spellslinger": ["Learning a new spell costs 1 Karma less", "Each time Spellcasting is raised: a new spell for free; a new specialization brings one too, which has to fit it", "Ranks bought in these skills before stay as Knowledge skills"],
     "dual-natured-defender": ["Can stop perceiving astrally as a Free Action, for up to Magic minutes in 24 hours; every minute beyond costs 1 point of Magic for good", "Meanwhile -2 dice on everything and no powers, but others get -2 dice to perceive the character astrally", "Once unconscious, the character is back on the astral plane at once"],
@@ -1064,7 +1095,7 @@ NOTES_DE = {
     "shiva-arms": ["Hält und trägt doppelt so viele Gegenstände, hat aber weiterhin nur eine Haupthand; mehr mit Beidhändigkeit, je einmal pro Hand", "Die zusätzlichen Hände können an Mehrfachangriffen teilnehmen, mit wie üblich aufgeteiltem Würfelpool"],
     "adept-healer": ["Empathische Heilung: jeder Erfolg heilt 3 Kästchen Schaden und kostet den Adepten 2"],
     "alchemical-armorer": ["Bringt den Zauber Ballistik verändern kostenlos mit"],
-    "alchemical-bomb-maker": ["Erzeugnisse mit Reichweite BF (F): Schaden +2 oder Radius +10 Meter für je +1 Entzug", "Eine Art von Auslöser, mit dem Vorteil endgültig festgelegt, verursacht 1 weniger Entzug (mindestens 0)"],
+    "alchemical-bomb-maker": ["Erzeugnisse mit Reichweite BF (F): Schaden +2 oder Radius +10 Meter für je +1 Entzug", "Die gewählte Art von Auslöser verursacht 1 weniger Entzug (mindestens 0); sie kann später nicht geändert werden"],
     "animal-familiar": ["Bindet ein mundanes Tier wie mit dem Ritual [Tier] einstimmen, bis der Tod sie trennt; für einen neuen Tiervertrauten muss der Vorteil erneut gekauft werden", "Ist mit dem Tier emotional verbunden und befiehlt ihm in Gedanken; andere Sinne werden nicht geteilt", "Weiß, wo das Tier ist, solange es innerhalb von Magie × 50 Metern ist", "Der Weg des Tiers kostet Adepten mit Tiervertrautem 3 Karma weniger"],
     "arcane-bodyguard": ["Doppelt so viele Zauberabwehrwürfel, aber höchstens ein Drittel davon (aufgerundet) für sich selbst, auch wenn sonst niemand zu schützen ist", "Schützt doppelt so viele Personen gleichzeitig"],
     "arcane-improviser": ["Einmal pro Woche, für 1 Punkt Edge: wirkt einen beliebigen nicht erlernten Zauber, als Komplexe Handlung, aber mit dem Entzug von Schnellzaubern"],
@@ -1077,9 +1108,8 @@ NOTES_DE = {
     "chakra-interrupter": ["Nahkampftreffer mit Nervenschlag oder Angesagte Ziele auf Arm oder Bein senken auch die Magie des Ziels um 1 pro 2 Nettoerfolge, für so viele Kampfrunden wie die Stufe des Charakters in Waffenlosem Kampf", "Nur gegen ein Ziel, das zuvor mit mindestens 2 Nettoerfolgen askennt wurde"],
     "charlatan": ["Während einer mundanen Illusion zählt die Stufe in Vorführung oder Fingerfertigkeit zur Spruchzauberei hinzu, wenn der Schwellenwert zum Bemerken der eigenen Zauber bestimmt wird", "Wer zusieht, erhält diese Stufe als Würfelpoolmalus, um den Charakter, seine Zauber und seine magische Ausrüstung zu askennen, während der Vorführung und Charisma Minuten danach"],
     "chosen-follower": ["Zu jeder Sonnenwende und Tagundnachtgleiche gewährt der Schutzgeist eine Art von Hilfe, jede Art nur einmal im Jahr:", "Lernen: zwei Zauber oder Rituale, eine magische Aktionsfertigkeit von 1 auf 3 oder eine Akademische Wissensfertigkeit zu Magie von 1 auf 4", "Training: halbe Zeit für eine magische Aktionsfertigkeit, Fertigkeitsgruppe oder Spezialisierung, oder für die Magie", "Herstellen eines Fokus oder Besiegeln eines Rituals: Patzer werden ignoriert, Kritische Patzer gelten als Patzer", "Verbündetenformel: Schwellenwert nur Kraftstufe × 3"],
-    "close-combat-mage": ["Für Zauberformung, eine davon pro Stufe, jede nur einmal:", "Der Radius ändert sich um 2 Meter statt 1 pro -1 Würfel", "Der gesamte Würfelpoolmalus ist um 2 niedriger (mindestens 0)", "Der vom Zauber ausgesparte Bereich darf bis zu 3 Meter Radius haben"],
+    "close-combat-mage": ["Verbessert Zauberformung, mit jeder Stufe auf eine andere Art"],
     "dark-ally": ["Kann diese Unterart von Geist binden, nachdem er sie mit ihrem Ritual gerufen hat, das wie üblich erlernt werden muss; Kraftstufe höchstens Magie", "Der Geist zählt gegen das Maximum an gebundenen Geistern, und seine Dienste gelten nur für Manipulationszauber", "Beim Binden erhält er den Vorteil Rastlos"],
-    "death-dealer": ["Zauberer, pro Stufe: Kampfzauber Schaden +1 und Entzug +1", "Adepten, nur eine Stufe: Angriffe mit einer Fertigkeit, für die Kritischer Schlag gilt, erhalten weitere +1 Schaden", "Magieradepten wählen beim Erwerb eine der beiden Varianten"],
     "dedicated-conjurer": ["Kann für je 2 volle Stufen in Herbeirufen eine weitere Geisterart herbeirufen und binden, zusätzlich zu denen der Tradition", "Mit Fertigkeiten der Gruppe Beschwören gilt die Magie als um 1 höher, wenn es darum geht, ob Entzug Geistig oder Körperlich ist", "Bisherige Stufen in der Fertigkeit bleiben als Wissensfertigkeit"],
     "dedicated-spellslinger": ["Ein neuer Zauber kostet 1 Karma weniger", "Bei jeder Steigerung von Spruchzauberei: ein neuer Zauber gratis; auch eine neue Spezialisierung bringt einen, der zu ihr passen muss", "Bisherige Stufen in diesen Fertigkeiten bleiben als Wissensfertigkeiten"],
     "dual-natured-defender": ["Kann mit einer Freien Handlung aufhören, astral wahrzunehmen, bis zu Magie Minuten in 24 Stunden; jede Minute darüber kostet dauerhaft 1 Punkt Magie", "Währenddessen -2 Würfel auf alles und keine Kräfte, dafür erhalten andere -2 Würfel, um den Charakter astral wahrzunehmen", "Wird der Charakter bewusstlos, ist er sofort wieder mit der Astralebene verbunden"],
@@ -1122,6 +1152,15 @@ def by_sin(taxes):
     return {sin: [taxes.format(n)] for sin, n in {"national": 15, "criminal": 15, "corporate-limited": 20, "corporate": 10}.items()}
 FORGETS = ["After slotting a BTL chip: forgets it and makes another Withdrawal Test at once; on a failure craving and withdrawal are back", "After meeting IC: Memory test with a threshold 1 higher; on a failure gaps in memory"]
 CHOICE_NOTES = {
+    "close-combat-mage": {
+        "radius": ["The radius changes by 2 meters instead of 1 for each -1 die"],
+        "penalty": ["The total dice pool penalty is 2 lower (at least 0)"],
+        "spared-area": ["The area left out of the spell may have a radius of up to 3 meters"],
+    },
+    "death-dealer": {
+        "magician": ["Combat spells +1 damage and +1 Drain per level"],
+        "adept": ["Attacks with a skill that Critical Strike applies to get another +1 damage; only one level"],
+    },
     "code-of-honor": {
         "protected-group": ["When anyone tries to kill a member of the group: Charisma + Willpower (4) test; on a failure the character has to stop it at once", "Only nonlethal means against the group; the gamemaster rolls 1D6 each time, and a 1 brings a complication", "Each member killed: 1 Karma less for the adventure. Each one left alive who can remember the character: Public Awareness +1"],
         "assassins-creed": ["1 Karma less and Public Awareness +1 for each unpaid or unintended killing"],
@@ -1162,6 +1201,15 @@ CHOICE_NOTES = {
 }
 FORGETS_DE = ["Nach einem BTL-Chip: vergisst ihn und legt sofort eine weitere Entzugsprobe ab; misslingt sie, sind Verlangen und Entzug wieder da", "Nach Begegnung mit IC: Erinnerungsprobe mit um 1 höherem Schwellenwert; misslingt sie, Gedächtnislücken"]
 CHOICE_NOTES_DE = {
+    "close-combat-mage": {
+        "radius": ["Der Radius ändert sich um 2 Meter statt 1 pro -1 Würfel"],
+        "penalty": ["Der gesamte Würfelpoolmalus ist um 2 niedriger (mindestens 0)"],
+        "spared-area": ["Der vom Zauber ausgesparte Bereich darf bis zu 3 Meter Radius haben"],
+    },
+    "death-dealer": {
+        "magician": ["Kampfzauber Schaden +1 und Entzug +1 pro Stufe"],
+        "adept": ["Angriffe mit einer Fertigkeit, für die Kritischer Schlag gilt, erhalten weitere +1 Schaden; nur eine Stufe"],
+    },
     "code-of-honor": {
         "protected-group": ["Will jemand ein Mitglied der Gruppe töten: Probe auf Charisma + Willenskraft (4); misslingt sie, muss der Charakter sofort einschreiten", "Gegen die Gruppe nur nichttödliche Mittel; der Spielleiter würfelt jedes Mal 1W6, bei einer 1 gibt es eine Komplikation", "Jedes getötete Mitglied: 1 Karma weniger für den Run. Jedes überlebende, das sich an den Charakter erinnern kann: Prominenz +1"],
         "assassins-creed": ["1 Karma weniger und Prominenz +1 für jeden unbezahlten oder unabsichtlichen Mord"],

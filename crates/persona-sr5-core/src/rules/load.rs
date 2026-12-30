@@ -448,9 +448,17 @@ impl Rules {
             let by_option = q.karma_parts.values().flatten().any(|o| o.detail);
             let detail = (q.detail || by_option).then_some("detail");
             let details = q.details.iter().map(String::as_str);
+            let choices = q.choices.iter().flat_map(|c| {
+                let options = match &c.of {
+                    ChoiceOf::Spirits => &[][..],
+                    ChoiceOf::Options(options) => options,
+                };
+                let options = options.iter().map(|o| o.id.as_str());
+                std::iter::once("choice").chain(options)
+            });
             (
                 ("qualities", &*q.id),
-                parts.chain(detail).chain(details).collect(),
+                parts.chain(detail).chain(details).chain(choices).collect(),
             )
         });
         let contact_roles = self.contact_roles.iter();
@@ -1082,6 +1090,16 @@ impl Rules {
                 let mut seen = BTreeSet::new();
                 for option in options.iter().filter(|o| !seen.insert(&o.id)) {
                     problems.push(format!("karma part `{part}` lists `{}` twice", option.id));
+                }
+            }
+            if let Some(choices) = &q.choices {
+                if let ChoiceCount::PerRanks { skill, .. } = &choices.count {
+                    require(&index, "skills", skill, &mut problems);
+                }
+                if let ChoiceOf::Options(options) = &choices.of {
+                    for requires in options.iter().filter_map(|o| o.requires.as_ref()) {
+                        requirement_problems(requires, &index, &mut problems);
+                    }
                 }
             }
             if let Some(weapon) = &q.weapon {

@@ -1061,7 +1061,7 @@ fn make(
             c.contacts.remove(*contact);
         }
         Edit::AddQuality { pick, .. } => {
-            let quality = plain_quality(rules, pick)?;
+            let quality = plain_quality(rules, c, pick, None)?;
             if quality.creation_only && c.career.is_some() {
                 return Err(format!(
                     "quality `{}` is only to be had at creation",
@@ -1083,7 +1083,7 @@ fn make(
             if old.id != pick.id {
                 return Err(format!("the quality there is `{}`", old.id));
             }
-            let quality = plain_quality(rules, pick)?;
+            let quality = plain_quality(rules, c, pick, Some(*place))?;
             if qualities::clashes(c, Some(*place), pick, quality.repeatable) {
                 return Err(format!("quality `{}` is listed like that already", pick.id));
             }
@@ -1554,8 +1554,13 @@ fn mentor_quality(rules: &Rules, c: &Character) -> Option<String> {
     pick.map(|q| q.id.clone())
 }
 
-/// The pick's quality, unless it has edits of its own.
-fn plain_quality<'a>(rules: &'a Rules, pick: &QualityPick) -> Result<&'a Quality, String> {
+/// The pick's quality, unless it has edits of its own; `place` is where it is listed.
+fn plain_quality<'a>(
+    rules: &'a Rules,
+    c: &Character,
+    pick: &QualityPick,
+    place: Option<usize>,
+) -> Result<&'a Quality, String> {
     let id = &pick.id;
     let quality = rules.qualities.iter().find(|q| q.id == *id);
     let quality = quality.ok_or_else(|| format!("no `{id}` in qualities"))?;
@@ -1575,6 +1580,9 @@ fn plain_quality<'a>(rules: &'a Rules, pick: &QualityPick) -> Result<&'a Quality
     if pick.lacks_detail(quality) {
         let what = choice_name(rules, "qualities", id, "detail");
         return Err(format!("quality `{id}` needs a `detail`: {what}"));
+    }
+    if let Some(problem) = c.choices_problem(rules, pick, place) {
+        return Err(format!("quality `{id}`, `choices`: {problem}"));
     }
     Ok(quality)
 }

@@ -25,6 +25,7 @@ mod aids;
 mod autosofts;
 mod career;
 mod check;
+mod choices;
 mod convert;
 mod creation;
 mod defending;
@@ -236,6 +237,17 @@ impl Character {
 
     /// Whether the quality's `requires` holds at the pick's rating.
     pub fn meets_quality(&self, rules: &Rules, quality: &Quality, pick: &QualityPick) -> bool {
+        self.meets_at(rules, quality, pick, quality.requires.as_ref())
+    }
+
+    /// Whether what the quality or an option of it `requires` holds at the pick's rating.
+    fn meets_at(
+        &self,
+        rules: &Rules,
+        quality: &Quality,
+        pick: &QualityPick,
+        requires: Option<&Requirement>,
+    ) -> bool {
         let tradition = self.magic.as_ref().and_then(|m| m.tradition.as_ref());
         let eased = quality
             .mastery
@@ -251,7 +263,6 @@ impl Character {
             powers: own.as_deref(),
             ..Terms::default()
         };
-        let requires = quality.requires.as_ref();
         requires.is_none_or(|r| self.meets(rules, r, terms))
     }
 

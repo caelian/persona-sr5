@@ -92,8 +92,18 @@ impl Character {
 
     /// The types of spirits one can summon besides the tradition's.
     pub fn further_spirits<'a>(&self, rules: &'a Rules) -> Vec<&'a str> {
+        self.further_spirits_beside(rules, None)
+    }
+
+    /// The same without those chosen for the quality at `except`.
+    pub(super) fn further_spirits_beside<'a>(
+        &self,
+        rules: &'a Rules,
+        except: Option<usize>,
+    ) -> Vec<&'a str> {
         let learned = self.metamagics(rules);
-        learned.filter_map(|m| m.spirit.as_deref()).collect()
+        let learned = learned.filter_map(|m| m.spirit.as_deref());
+        learned.chain(self.chosen_spirits(rules, except)).collect()
     }
 
     /// Added to the Force for the Drain of the spell, cast with Spellcasting.

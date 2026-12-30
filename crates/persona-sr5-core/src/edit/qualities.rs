@@ -27,6 +27,18 @@ pub fn edit_at(
     }
 }
 
+/// The pick at another rating, without the choices of the levels it loses.
+pub fn at_rating(rules: &Rules, pick: &QualityPick, rating: u8) -> QualityPick {
+    let mut pick = pick.clone();
+    let quality = rules.qualities.iter().find(|q| q.id == pick.id);
+    let choices = quality.and_then(|q| q.choices.as_ref());
+    if choices.is_some_and(|c| matches!(c.count, ChoiceCount::PerLevel)) {
+        pick.choices.truncate(rating.into());
+    }
+    pick.rating = Some(rating);
+    pick
+}
+
 /// Removes the pick at `i` and what the Magic or Creation tab drops along with it.
 pub fn remove(rules: &Rules, c: &mut Character, i: usize) {
     let Some(pick) = c.qualities.get(i) else {
@@ -64,6 +76,19 @@ fn gear_with<'a>(rules: &'a Rules, pick: &QualityPick) -> &'a [GearPick] {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_lost_level_loses_its_choice() {
+        let (rules, _) = rules_and_human();
+        let pick = QualityPick {
+            id: "quality/illusionist".into(),
+            rating: Some(2),
+            choices: vec!["mana".into(), "physical".into()],
+            ..Default::default()
+        };
+        assert_eq!(at_rating(&rules, &pick, 1).choices, ["mana"]);
+        assert_eq!(at_rating(&rules, &pick, 3).choices, pick.choices);
+    }
 
     #[test]
     fn remove_cleans_up() {

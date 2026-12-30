@@ -6,7 +6,7 @@ use toml::{Table, Value};
 
 use crate::changes::document;
 use crate::character::{
-    Career, Character, CreationMethod, Initiation, NATURAL, Picked, Side, SkillPick,
+    Career, Character, CreationMethod, Initiation, NATURAL, Picked, QualityPick, Side, SkillPick,
 };
 use crate::edit::{Gone, attribute_start, found_losses};
 use crate::language::{in_sentence, translated};
@@ -348,6 +348,10 @@ impl Wording<'_> {
             ("parts", _, Some((_, entry))) => {
                 return choice_name(self.rules, "qualities", id(entry), text);
             }
+            (_, "choices", Some((_, entry))) => {
+                let pick: Option<QualityPick> = entry.clone().try_into().ok();
+                return pick.map_or(term(text), |p| p.choice_label(self.rules, text));
+            }
             (_, "advantage", Some((_, entry))) => {
                 let mentor = entry.get("mentor").and_then(Value::as_str);
                 return choice_name(self.rules, "mentor-spirits", mentor.unwrap_or(""), text);
@@ -601,6 +605,17 @@ mod tests {
         after.knowledge[0].name = Picked::custom("Pubs");
         let told = changes_in_words(&rules, &before, &after);
         assert_eq!(told, ["\"Bars\": Name \"Bars\" → \"Pubs\""]);
+
+        let breaker = |spirit: &str| {
+            let pick = format!("id = \"quality/chain-breaker\"\nchoices = [\"{spirit}\"]");
+            vec![toml::from_str(&pick).unwrap()]
+        };
+        let [mut before, mut after] = [before.clone(), before];
+        before.qualities = breaker("spirit/plant");
+        after.qualities = breaker("spirit/task");
+        let told = changes_in_words(&rules, &before, &after);
+        let lines = ["Removed choice Plant Spirits", "Added choice Task Spirits"];
+        assert_eq!(told, lines.map(|line| format!("Chain Breaker: {line}")));
     }
 
     #[test]

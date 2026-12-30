@@ -317,15 +317,13 @@ fn choices(
         }
     } else if max > 0 {
         let rating = pick.rating.unwrap_or(0);
-        let pick = pick.clone();
-        let at_rating = move |rating| QualityPick {
-            rating: Some(rating),
-            ..pick.clone()
-        };
         let id = format!("{id}-rating");
-        let up = priced(&at_rating(rating.saturating_add(1)));
+        let up = priced(&at_rating(rules, pick, rating.saturating_add(1)));
+        // A file may hold a rating above the maximum, to be lowered from there.
+        let picks = (0..=max.max(rating)).map(|to| at_rating(rules, pick, to));
+        let picks: Vec<_> = picks.collect();
         let set = move |this: &mut Persona, window: &mut Window, cx: &mut Context<Persona>, to| {
-            put_action(i, repeatable, at_rating(to))(this, window, cx)
+            put_action(i, repeatable, picks[usize::from(to)].clone())(this, window, cx)
         };
         let rating = steps_with(id, rating, 1..=max, up, cx, set);
         choices.push((tr!("Rating").into(), rating.into_any_element()));
@@ -388,7 +386,60 @@ fn choices(
         let control = menu(format!("{id}-choice"), current, options.collect(), cx);
         choices.push((title.into(), control));
     }
+    choices.extend(free_choices(rules, character, quality, pick, i, &id, cx));
     choices
+}
+
+/// A menu for each choice of a mastery and for the next one to make.
+fn free_choices(
+    rules: &Rules,
+    character: &Character,
+    quality: &Quality,
+    pick: &QualityPick,
+    i: Option<usize>,
+    id: &str,
+    cx: &mut Context<Persona>,
+) -> Vec<(String, AnyElement)> {
+    let (made, count) = (pick.choices.len(), character.choice_count(rules, pick));
+    let title = pick.choice_title(rules);
+    let options = |place| character.choice_options(rules, pick, i, place);
+    let next = made < count && !options(made).is_empty();
+    let menus = (0..made + usize::from(next)).map(|place| {
+        let options = options(place).into_iter();
+        let options = options.filter(|id| {
+            let spirit = rules.spirits.iter().any(|s| s.id == *id);
+            !spirit || allowed(rules, character, "spirits", id)
+        });
+        let options = options.map(|option| {
+            let mut other = pick.clone();
+            other.choices.truncate(place);
+            other.choices.push(option.to_owned());
+            other
+                .choices
+                .extend(pick.choices.iter().skip(place + 1).cloned());
+            let label = pick.choice_label(rules, option);
+            (label, put_action(i, quality.repeatable, other))
+        });
+        // Such as after a rank less in the skill it goes by.
+        let surplus = (made > count).then(|| {
+            let mut other = pick.clone();
+            other.choices.remove(place);
+            let remove = put_action(i, quality.repeatable, other);
+            (tr!("Remove").to_owned(), remove)
+        });
+        let options = options.chain(surplus).collect();
+        let current = pick.choices.get(place);
+        let current = current.map_or(tr!("Choose…").into(), |id| pick.choice_label(rules, id));
+        let label = match count.max(made) {
+            1 => title.clone(),
+            _ => format!("{title} {}", place + 1),
+        };
+        (
+            label,
+            menu(format!("{id}-choice-{place}"), current, options, cx),
+        )
+    });
+    menus.collect()
 }
 
 /// Whether what the addiction is to leaves its kind to the player.
@@ -826,6 +877,9 @@ fn finished(
     if chooses_dependency(&quality.effects) && pick.depends(rules).is_none() {
         return Err(not_chosen(tr!("Dependency")));
     }
+    if let Some(problem) = character.choices_problem(rules, &pick, None) {
+        return Err(problem);
+    }
     if clashes(character, None, &pick, quality.repeatable) {
         return Err(tr!("Already listed").into());
     }
@@ -1014,6 +1068,11 @@ mod tests {
                         // The text says nothing about the kind of an addiction.
                         pick.dependency = chooses_dependency(&quality.effects)
                             .then_some(Dependency::Psychological);
+                        while pick.choices.len() < c.choice_count(&rules, &pick) {
+                            let place = pick.choices.len();
+                            let options = c.choice_options(&rules, &pick, None, place);
+                            pick.choices.push(options[0].to_owned());
+                        }
                         let pick = finished(&rules, &c, quality, &pick, "x").unwrap();
                         let mut c = c.clone();
                         add(&rules, &mut c, pick, quality.repeatable);
