@@ -12,10 +12,8 @@ use persona_sr5_core::character::{
     BasePart, Defending, DefenseWay, Formula as CharacterFormula, SimMode, Unarmed,
 };
 use persona_sr5_core::rules::{
-    ComplexForm as MatrixForm, SkillLimit, SpellAttack, SpellDuration, Sprite as CharacterSprite,
-    Test as CharacterTest,
+    SkillLimit, SpellAttack, Sprite as CharacterSprite, Test as CharacterTest,
 };
-use std::collections::BTreeSet;
 
 #[derive(Debug, Serialize)]
 pub(super) struct Sheet {
@@ -49,8 +47,6 @@ pub(super) struct Sheet {
     enhancements: Vec<Listed>,
     groups: Vec<Listed>,
     complex_forms: Vec<ComplexForm>,
-    /// What their codes mean, by column.
-    form_codes: Vec<Line>,
     sprites: Vec<Sprite>,
     resonance_actions: Vec<Action>,
     /// `None` without a persona.
@@ -303,9 +299,8 @@ struct ComplexForm {
     /// To thread it.
     dice: Option<Dice>,
     target: String,
-    /// The code the books print, as is the Fading.
-    duration: &'static str,
-    /// "L - 3"
+    duration: String,
+    /// "Level - 3"
     fading: String,
 }
 
@@ -457,27 +452,6 @@ fn source(rules: &Rules, category: &str, id: &str) -> Option<String> {
     page_reference(rules, category, id, |book| &book.code)
 }
 
-/// A code as the books print it (Core p.282) and what it stands for: "S = Self". One without
-/// a meaning stands for itself.
-type Code = &'static str;
-
-fn code(code: Code) -> &'static str {
-    code.split_once(" = ").map_or(code, |(short, _)| short)
-}
-
-fn duration_code(duration: SpellDuration) -> Code {
-    match duration {
-        SpellDuration::Instant => tr!("I = Instant"),
-        SpellDuration::Sustained => tr!("S = Sustained"),
-        SpellDuration::Permanent => tr!("P = Permanent"),
-        SpellDuration::Special => tr!("Special"),
-    }
-}
-
-fn level_code() -> Code {
-    tr!("L = Level")
-}
-
 fn range(range: SpellRange) -> &'static str {
     match range {
         SpellRange::Touch => tr!("Touch"),
@@ -497,23 +471,6 @@ fn damage(spell: &Spell) -> Option<String> {
         Some(ap) => tr!("{damage}, AP {ap}", damage, ap),
         None => damage,
     })
-}
-
-/// What the codes of a column mean, each once.
-fn legend(label: &str, codes: impl Iterator<Item = Code>) -> Option<Line> {
-    let used: BTreeSet<_> = codes.filter(|c| c.contains(" = ")).collect();
-    let value = used.into_iter().collect::<Vec<_>>().join(", ");
-    (!value.is_empty()).then(|| line(label, value))
-}
-
-fn form_codes(forms: &[&MatrixForm]) -> Vec<Line> {
-    let durations = forms.iter().map(|f| duration_code(f.duration));
-    let level = forms.iter().map(|_| level_code());
-    let lines = [
-        legend(tr!("Duration"), durations),
-        legend(tr!("Fading"), level),
-    ];
-    lines.into_iter().flatten().collect()
 }
 
 /// "Direct: Against Body if Physical ..." of the rules that apply.
@@ -668,7 +625,6 @@ impl Sheet {
             Some((pick, forms.find(|f| f.id == pick.id)?))
         });
         let forms: Vec<_> = forms.collect();
-        let threaded: Vec<_> = forms.iter().map(|(_, form)| *form).collect();
         let forms = forms.iter().map(|(pick, form)| ComplexForm {
             listed: Listed {
                 name: form_label(rules, pick),
@@ -678,8 +634,8 @@ impl Sheet {
                 .threading_pool(rules, &pick.id)
                 .map(|pool| dice(rules, &pool)),
             target: target_text(form.target).into(),
-            duration: code(duration_code(form.duration)),
-            fading: level_text(code(level_code()), form.fading),
+            duration: duration_text(form.duration),
+            fading: level_text(tr!("Level"), form.fading),
         });
         // Their Level is the Resonance, which others don't have.
         let level = character.sprite_level(rules);
@@ -778,7 +734,6 @@ impl Sheet {
             enhancements: techniques("enhancements", magic.map(|m| &m.enhancements)),
             groups: groups.collect(),
             complex_forms: by_name(forms, |form| form.listed.name.clone()),
-            form_codes: form_codes(&threaded),
             sprites: by_name(sprites, |sprite| sprite.name.clone()),
             resonance_actions: by_name(actions, |action| action.listed.name.clone()),
             matrix: Matrix::of(rules, character),
