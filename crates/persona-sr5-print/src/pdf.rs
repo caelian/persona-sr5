@@ -87,6 +87,10 @@ fn sheen(sheen: &Sheen) -> Dictionary {
     }
 }
 
+fn script(code: &str) -> Dictionary {
+    dictionary! { "S" => "JavaScript", "JS" => Object::string_literal(code) }
+}
+
 /// A name for a field of the form; two of the same name would be ticked together.
 fn field_name(wanted: &str, taken: &mut BTreeSet<String>) -> String {
     // A period would make it part of another field.
@@ -134,10 +138,15 @@ fn widget(doc: &mut Document, ground: &Ground, name: &str, tick: Tick) -> Object
         doc.add_object(Stream::new(about, shape))
     };
     let (on, off) = (appearance(true), appearance(false));
+    // Where `highlight.js` doesn't run, Acrobat may draw the box itself, with a check mark if not
+    // told otherwise: "n" is a filled square.
+    let [r, g, b] = tick.mark;
     doc.add_object(dictionary! {
         "Type" => "Annot", "Subtype" => "Widget", "FT" => "Btn", "F" => 4, "P" => ground.page,
         "T" => lopdf::text_string(name), "Rect" => numbers([left, bottom, right, top]),
         "V" => "Off", "AS" => "Off",
+        "DA" => Object::string_literal(format!("/ZaDb 0 Tf {r:.3} {g:.3} {b:.3} rg")),
+        "MK" => dictionary! { "CA" => Object::string_literal("n") },
         "AP" => dictionary! { "N" => dictionary! { "On" => on, "Off" => off } },
     })
 }
@@ -214,13 +223,21 @@ impl Canvas {
             "Kids" => kids.into_iter().map(Object::from).collect::<Vec<_>>(),
         };
         doc.set_object(pages_id, about);
+        let dingbats = doc.add_object(dictionary! {
+            "Type" => "Font", "Subtype" => "Type1", "BaseFont" => "ZapfDingbats",
+        });
         let mut catalog = dictionary! {
             "Type" => "Catalog", "Pages" => pages_id,
             "OCProperties" => dictionary! {
                 "OCGs" => vec![art.into()],
                 "D" => dictionary! { "ON" => vec![art.into()], "Order" => vec![art.into()] },
             },
-            "AcroForm" => dictionary! { "Fields" => fields },
+            "AcroForm" => dictionary! {
+                "Fields" => fields,
+                "DR" => dictionary! { "Font" => dictionary! { "ZaDb" => dingbats } },
+            },
+            "OpenAction" => script(include_str!("highlight.js")),
+            "AA" => dictionary! { "WC" => script("restoreHighlight();") },
             "ViewerPreferences" => dictionary! { "DisplayDocTitle" => true },
         };
         if let Some(outline) = doc.build_outline() {
