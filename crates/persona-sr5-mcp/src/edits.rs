@@ -1,5 +1,6 @@
 use std::collections::BTreeMap;
 use std::ops::RangeInclusive;
+use std::path::PathBuf;
 
 mod gear_details;
 mod lifestyles;
@@ -8,8 +9,8 @@ mod magic;
 use persona_sr5_core::character::{
     Appearance, Career, Character, ComplexFormPick, Contact, Creation, CreationMethod, DrugPhase,
     Entry, Formula, GearPick, Grip, InPlay, Initiation, KnowledgeKind, Level, Loaded,
-    MENTOR_SPIRIT, MagicalGroup, MentorSide, Picked, PowerPick, Priority, QualityPick, RitualPick,
-    Side, SkillPick, SpritePick, Stricture, WeaponModification, is_way, unknown_detail,
+    MENTOR_SPIRIT, MagicalGroup, MentorSide, Picked, Portrait, PowerPick, Priority, QualityPick,
+    RitualPick, Side, SkillPick, SpritePick, Stricture, WeaponModification, is_way, unknown_detail,
 };
 use persona_sr5_core::edit::{self, gear, qualities};
 use persona_sr5_core::names::{choice_name, listed_specialization};
@@ -48,6 +49,12 @@ pub enum Edit {
     /// Replaces the text on the character's life so far, like `set-description`.
     SetBackground {
         text: String,
+    },
+    /// The picture of the character. It is cut to 4:5, where a wide one loses its sides and a tall
+    /// one its lower part, and kept with the character.
+    SetPortrait {
+        /// Full path of a JPEG, PNG or WebP file; absent for no picture.
+        file: Option<PathBuf>,
     },
     /// Ends creation, once the player says so and the `problems` have no errors. Tell the player
     /// about the warnings before: what is unspent can be lost. Its limits no longer apply, points and priorities
@@ -842,6 +849,12 @@ fn make(
         Edit::SetLook { look, text } => edit::set_look(c, *look, text.clone()),
         Edit::SetDescription { text } => c.description.clone_from(text),
         Edit::SetBackground { text } => c.background.clone_from(text),
+        Edit::SetPortrait { file } => {
+            let read = file.as_deref().map(|path| {
+                Portrait::read(path).map_err(|e| format!("couldn't open {}: {e}", path.display()))
+            });
+            c.portrait = read.transpose()?;
+        }
         Edit::StartCareer {} => {
             if c.career.is_some() {
                 return Err("the career has started already".into());

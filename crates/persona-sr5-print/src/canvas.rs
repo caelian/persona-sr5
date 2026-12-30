@@ -302,16 +302,17 @@ impl Canvas {
         self.put(format_args!("h W n /H{} sh Q", self.sheens.len() - 1));
     }
 
-    /// The place of a picture, which `read` gets if it is new.
+    /// The place of a picture, which `read` gets, with its mask, if it is new.
     pub fn find_picture(
         &mut self,
         file: &str,
-        read: impl FnOnce() -> Read<Vec<u8>>,
+        read: impl FnOnce() -> Read<(Vec<u8>, Option<Vec<u8>>)>,
     ) -> Read<usize> {
         if let Some(known) = self.pictures.iter().position(|p| p.file == file) {
             return Ok(known);
         }
-        let picture = Picture::new(file, read()?, self.grey)?;
+        let (data, mask) = read()?;
+        let picture = Picture::new(file, data, mask, self.grey)?;
         self.weight += picture.weight();
         self.pictures.push(picture);
         Ok(self.pictures.len() - 1)

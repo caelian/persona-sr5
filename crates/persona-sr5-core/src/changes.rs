@@ -2,11 +2,15 @@
 
 use toml::Value;
 
-use crate::character::Character;
+use crate::character::{Character, Portrait};
 
 /// The way from one character to another and back.
 #[derive(Debug)]
-pub struct Changes(Box<[Change]>);
+pub struct Changes {
+    places: Box<[Change]>,
+    /// Before and after, if it changed; not as text, but shared with the character.
+    portrait: Option<Box<[Option<Portrait>; 2]>>,
+}
 
 /// One place in the character's document and what it holds before and after. A key holds
 /// one value or none; in a list any number of entries give way to any other.
@@ -29,7 +33,11 @@ impl Changes {
         let mut found = Vec::new();
         let [b, a] = [before, after].map(document);
         compare(&mut Vec::new(), &b, &a, &mut found);
-        let changes = Changes(found.into());
+        let portraits = || Box::new([before, after].map(|c| c.portrait.clone()));
+        let changes = Changes {
+            places: found.into(),
+            portrait: (before.portrait != after.portrait).then(portraits),
+        };
         debug_assert_eq!(changes.back(after).as_ref(), Some(before));
         debug_assert_eq!(changes.forward(before).as_ref(), Some(after));
         changes
@@ -37,12 +45,29 @@ impl Changes {
 
     /// The character without the changes; `None` when it no longer has their places.
     pub fn back(&self, character: &Character) -> Option<Character> {
-        apply(character, &self.0, |c| (&c.after, &c.before))
+        self.apply(character, 0, |c| (&c.after, &c.before))
     }
 
     /// The character with the changes made again; `None` like for `back`.
     pub fn forward(&self, character: &Character) -> Option<Character> {
-        apply(character, &self.0, |c| (&c.before, &c.after))
+        self.apply(character, 1, |c| (&c.before, &c.after))
+    }
+
+    /// The character with the portrait and the places of one end.
+    fn apply(
+        &self,
+        character: &Character,
+        end: usize,
+        sides: fn(&Change) -> (&str, &str),
+    ) -> Option<Character> {
+        let portrait = match &self.portrait {
+            Some(ends) => &ends[end],
+            None => &character.portrait,
+        };
+        Some(Character {
+            portrait: portrait.clone(),
+            ..apply(character, &self.places, sides)?
+        })
     }
 }
 
@@ -57,8 +82,9 @@ impl Change {
     }
 }
 
+/// All but the portrait, which is too large to write out for each edit.
 pub(crate) fn document(character: &Character) -> Value {
-    Value::try_from(character).expect("a character can be written as TOML")
+    Value::try_from(character.without_portrait()).expect("a character can be written as TOML")
 }
 
 /// The copy of the followed profile changes by itself when the profile does, so it is
@@ -155,7 +181,7 @@ fn apply(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::character::{Contact, Profile};
+    use crate::character::{Contact, Profile, plain_portrait};
 
     fn character() -> Character {
         let text = r#"
@@ -187,7 +213,7 @@ mod tests {
         let changes = Changes::between(&before, &after);
         assert_eq!(changes.back(&after), Some(before.clone()));
         assert_eq!(changes.forward(&before), Some(after));
-        changes.0.len()
+        changes.places.len()
     }
 
     #[test]
@@ -220,6 +246,31 @@ mod tests {
                 .splice(0..2, [contact("Y"), contact("V"), contact("W")]);
         };
         assert_eq!(places(scattered), 6);
+    }
+
+    #[test]
+    fn portraits_are_shared_and_not_kept_as_text() {
+        let mut before = character();
+        before.portrait = Some(plain_portrait(0));
+        let mut after = before.clone();
+        after.portrait = Some(plain_portrait(200));
+        after.name = "B".into();
+        let changes = Changes::between(&before, &after);
+        assert_eq!(changes.places.len(), 1);
+        let same = |a: &Character, b: &Character| {
+            let [a, b] = [a, b].map(|c| c.portrait.as_ref().unwrap().jpeg_place());
+            a == b
+        };
+        assert!(same(&changes.back(&after).unwrap(), &before));
+        // Another edit leaves the picture as it is.
+        let mut renamed = after.clone();
+        renamed.name = "C".into();
+        let renaming = Changes::between(&after, &renamed);
+        assert!(renaming.portrait.is_none());
+        assert!(same(&renaming.back(&renamed).unwrap(), &after));
+        after.portrait = None;
+        let changes = Changes::between(&before, &after);
+        assert_eq!(changes.forward(&before).unwrap().portrait, None);
     }
 
     #[test]

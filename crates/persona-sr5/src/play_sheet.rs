@@ -427,6 +427,8 @@ mod tests {
         character.looks = Appearance::ALL
             .map(|look| (look, "neither here nor there".into()))
             .into();
+        let logo = concat!(env!("CARGO_MANIFEST_DIR"), "/assets/logo.png");
+        character.portrait = Some(Portrait::read(logo.as_ref()).unwrap());
         character.description = "Never seen without the hat.".into();
         // More than a page of it.
         character.background = "Went from one job to the next. ".repeat(40) + "\n";

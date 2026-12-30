@@ -306,7 +306,7 @@ impl Server {
     }
 
     /// Replaces the character with this whole document, exactly as given. What the
-    /// document leaves out, the character no longer has. Answers like edit_character.
+    /// document leaves out, the character no longer has, but the portrait stays. Answers like edit_character.
     #[tool(annotations(destructive_hint = false, open_world_hint = false))]
     async fn replace_character(&self, Parameters(args): Parameters<Replace>) -> Answer {
         self.at_desk(move |desk| {

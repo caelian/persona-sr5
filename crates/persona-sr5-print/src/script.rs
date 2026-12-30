@@ -3,6 +3,7 @@
 use crate::Read;
 use crate::canvas::{Canvas, Glow, Mask, Matrix, Sheen, Veil, rgb};
 use crate::values::*;
+use base64::prelude::{BASE64_STANDARD, Engine};
 use rune::runtime::{Function, VmError, budget};
 use rune::sync::Arc;
 use rune::termcolor::Buffer;
@@ -34,6 +35,10 @@ const LIMITS: Limits = Limits {
     memory: 256 << 20,
     drawn: 128 << 20,
 };
+
+/// What a picture in the data begins with, before its bytes in Base64.
+const GIVEN_JPEG: &str = "data:image/jpeg;base64,";
+const GIVEN_MASK: &str = " data:image/png;base64,";
 
 /// The smallest and largest page that every viewer shows, in points.
 const PAGE: std::ops::RangeInclusive<f32> = 3.0..=14_400.0;
@@ -112,6 +117,19 @@ impl Pen {
 
     fn placed(&self, matrix: Read<Matrix>, draw: Function) -> Result<(), VmError> {
         self.within(|c| Ok(c.place(matrix?)), draw, Canvas::unplace)
+    }
+
+    /// A picture of the layout, or one of the data: a JPEG as a data URL, and after a space perhaps
+    /// a PNG with what shows of it.
+    fn read_picture(&self, file: &str) -> Read<(Vec<u8>, Option<Vec<u8>>)> {
+        let Some(given) = file.strip_prefix(GIVEN_JPEG) else {
+            return Ok((self.read(file)?, None));
+        };
+        let decode = |data| BASE64_STANDARD.decode(data).map_err(|e| e.to_string());
+        match given.split_once(GIVEN_MASK) {
+            Some((jpeg, mask)) => Ok((decode(jpeg)?, Some(decode(mask)?))),
+            None => Ok((decode(given)?, None)),
+        }
     }
 
     /// A file of the layout: no script reads anything else.
@@ -238,7 +256,7 @@ fn shapes(m: &mut Module) -> Result<(), ContextError> {
     m.associated_function("picture_size", |c: &Pen, file: &str| {
         tell(|| {
             let mut canvas = c.canvas()?;
-            let picture = canvas.find_picture(file, || c.read(file))?;
+            let picture = canvas.find_picture(file, || c.read_picture(file))?;
             let (wide, tall) = canvas.pictures[picture].size;
             Ok((f64::from(wide), f64::from(tall)))
         })
@@ -246,7 +264,7 @@ fn shapes(m: &mut Module) -> Result<(), ContextError> {
     m.associated_function("picture", |c: &Pen, file: &str, at: Value, size: Value| {
         tell(|| {
             let mut canvas = c.on()?;
-            let picture = canvas.find_picture(file, || c.read(file))?;
+            let picture = canvas.find_picture(file, || c.read_picture(file))?;
             canvas.picture(picture, point(&at)?, extent(&size)?);
             Ok(())
         })
@@ -646,6 +664,27 @@ mod tests {
         assert_eq!(images.count(), 3);
     }
 
+    #[test]
+    fn a_picture_can_be_in_the_data() {
+        let photo = DynamicImage::new_rgb8(4, 5);
+        let file = |format| {
+            let mut file = std::io::Cursor::new(Vec::new());
+            photo.write_to(&mut file, format).unwrap();
+            BASE64_STANDARD.encode(file.into_inner())
+        };
+        let plain = GIVEN_JPEG.to_owned() + &file(ImageFormat::Jpeg);
+        let masked = format!("{plain}{GIVEN_MASK}{}", file(ImageFormat::Png));
+        for (url, masks) in [(plain, 0), (masked, 1)] {
+            let script = format!(
+                "c.page(9, 9); assert!(c.picture_size(\"{url}\") == (4.0, 5.0)); \
+                 c.picture(\"{url}\", (0, 0), (4, 5));"
+            );
+            let pdf = body("given", &script).draw(false);
+            let streams = pdf.objects.values().filter_map(|o| o.as_stream().ok());
+            assert_eq!(streams.filter(|s| s.dict.has(b"SMask")).count(), masks);
+        }
+    }
+
     /// On an e-reader a color could be too weak to read.
     #[test]
     fn grey_leaves_no_color() {
@@ -719,6 +758,10 @@ mod tests {
             ),
             ("c.picture_size(\"font.ttf\")".into(), "font.ttf: "),
             ("c.picture_size(\"none.png\")".into(), "none.png: "),
+            (
+                format!("c.picture_size(\"{GIVEN_JPEG}AAAA\")"),
+                "data:image/jpeg: ",
+            ),
             (
                 page("c.polygon([(1, 2, 3)], #{ fill: 0 })"),
                 "a point has two numbers",

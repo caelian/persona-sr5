@@ -9,11 +9,12 @@ pub fn start_career(rules: &Rules, c: &mut Character) -> Result<(), Vec<Problem>
     }
     if c.career.is_none() {
         c.career = Some(Career {
-            // Looks and texts belong to the character of today alone.
+            // Looks, texts and the portrait belong to the character of today alone.
             created: Box::new(Character {
                 looks: BTreeMap::new(),
                 description: String::new(),
                 background: String::new(),
+                portrait: None,
                 ..c.clone()
             }),
             log: Vec::new(),
@@ -23,7 +24,7 @@ pub fn start_career(rules: &Rules, c: &mut Character) -> Result<(), Vec<Problem>
 }
 
 /// Back to the character as creation left them; what the career brought is gone, but not the
-/// name, looks, texts and the rules played by.
+/// name, looks, texts, portrait and the rules played by.
 pub fn end_career(c: &mut Character) {
     if let Some(career) = c.career.take() {
         *c = Character {
@@ -31,6 +32,7 @@ pub fn end_career(c: &mut Character) {
             looks: std::mem::take(&mut c.looks),
             description: std::mem::take(&mut c.description),
             background: std::mem::take(&mut c.background),
+            portrait: c.portrait.take(),
             rules: std::mem::take(&mut c.rules),
             ..*career.created
         };

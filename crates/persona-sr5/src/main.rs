@@ -9,10 +9,10 @@ use std::sync::Arc;
 use gpui::{
     Action, Anchor, AnyElement, App, AppContext, AsyncWindowContext, Bounds, Context, Div, Entity,
     EntityId, EventEmitter, FocusHandle, Focusable, Hsla, Image, ImageFormat, InteractiveElement,
-    IntoElement, KeyBinding, Menu, MenuItem, ParentElement, PathPromptOptions, Pixels, QuitMode,
-    Render, ScrollHandle, SharedString, Stateful, StatefulInteractiveElement, StyleRefinement,
-    Styled, Task, TaskExt, WeakEntity, Window, WindowBounds, WindowOptions, actions, div, img,
-    prelude::FluentBuilder, px, relative, size,
+    IntoElement, KeyBinding, Menu, MenuItem, ObjectFit, ParentElement, PathPromptOptions, Pixels,
+    QuitMode, Render, ScrollHandle, SharedString, Stateful, StatefulInteractiveElement,
+    StyleRefinement, Styled, StyledImage, Task, TaskExt, WeakEntity, Window, WindowBounds,
+    WindowOptions, actions, div, img, prelude::FluentBuilder, px, relative, size,
 };
 use gpui_component::{
     ActiveTheme, Disableable, GlobalState, Icon, IconName, IndexPath, Root, Selectable, Sizable,
@@ -38,7 +38,7 @@ use persona_sr5_core::character::{
     CreationReport, Derived, DicePool, ESSENCE_MAX, Entry as LogEntry, Essence, Formula, GUNNERY,
     GearPick, Grip, InPlay, Initiative, KNOWLEDGE_POINTS, KnowledgeKind, KnowledgePick, LETTERS,
     Level, LifestyleCost, Loaded, MENTOR_SPIRIT, MYSTIC_ADEPT, Magic, MentorSide, NATURAL, Picked,
-    PowerPick, Priorities, Priority, Profile, QualityPick, RitualPick, RuleChoices,
+    Portrait, PowerPick, Priorities, Priority, Profile, QualityPick, RitualPick, RuleChoices,
     SPECIALIZATION_DICE, Side, SkillKey, SkillPick, Source, SourceBonus, SpritePick, Toll, Value,
     is_mastery, is_way, mentor_offers_skill, power_allows_skill, power_cost,
 };
@@ -168,6 +168,8 @@ struct Persona {
     /// One name input per contact, in list order.
     contact_names: Vec<Entity<InputState>>,
     contact_notes: Vec<Entity<TextareaState>>,
+    /// The character's, for the screen.
+    portrait: Option<Arc<Image>>,
     /// In the order of `Appearance::ALL`.
     looks: Vec<Entity<InputState>>,
     /// The description and the background.
@@ -282,6 +284,7 @@ impl Persona {
             name,
             contact_names: Vec::new(),
             contact_notes: Vec::new(),
+            portrait: None,
             looks: Vec::new(),
             texts: Vec::new(),
             path: None,
@@ -712,9 +715,8 @@ impl Render for Persona {
                         let inputs = (&self.contact_names[..], &self.contact_notes[..]);
                         contacts(rules, character, inputs, cx).into_any_element()
                     }
-                    Tab::Profile => {
-                        profile(&self.looks, &self.texts, window, cx).into_any_element()
-                    }
+                    Tab::Profile => profile(&self.portrait, &self.looks, &self.texts, window, cx)
+                        .into_any_element(),
                     Tab::Gear => gear(rules, character, self.gear_area, cx).into_any_element(),
                     Tab::Matrix => matrix(rules, character, cx).into_any_element(),
                     Tab::Lifestyle => lifestyles(rules, character, cx).into_any_element(),

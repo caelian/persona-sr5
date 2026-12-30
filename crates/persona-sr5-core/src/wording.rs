@@ -40,6 +40,9 @@ fn changes(rules: &Rules, before: &Character, after: &Character) -> Vec<Line> {
         document
     });
     wording.compare(&At::default(), "", Some(&b), Some(&a));
+    if before.portrait != after.portrait {
+        wording.tell(tr!("{title}: changed", title = tr!("Portrait")));
+    }
     let [b, a] = [before, after].map(|c| c.rules.profile.as_ref().map_or(tr!("none"), |p| &p.name));
     if b != a {
         wording.tell(tr!(
@@ -763,8 +766,13 @@ mod tests {
             told(&mut c, &|c| {
                 set_look(c, Appearance::Hair, "green".into());
                 c.background = "Long".into();
+                c.portrait = Some(plain_portrait(0));
             }),
-            ["Background: changed", "Looks: Hair none → \"green\""]
+            [
+                "Background: changed",
+                "Looks: Hair none → \"green\"",
+                "Portrait: changed",
+            ]
         );
         let role = |role: Picked| move |c: &mut Character| c.contacts[0].role = Some(role.clone());
         assert_eq!(
