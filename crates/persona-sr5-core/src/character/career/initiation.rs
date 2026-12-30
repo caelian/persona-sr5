@@ -15,8 +15,9 @@ impl Entry {
     /// The price of the grade, if it is one.
     pub(super) fn price_initiation(&mut self, rules: &Rules) {
         if let Some(Advance::Initiation { grade, initiation }) = &self.advance {
-            self.karma = below_zero(initiation.karma(rules, *grade));
-            self.nuyen = below_zero(initiation.nuyen(rules));
+            self.karma = signed(initiation.karma(rules, *grade), true);
+            let price = signed(initiation.nuyen(rules), true);
+            self.set_price(price);
         }
     }
 }

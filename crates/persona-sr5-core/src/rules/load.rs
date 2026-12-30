@@ -49,7 +49,7 @@ pub(super) const PRIORITY: &str = "build/priority.toml";
 /// Categories that only suggest what the player may also write freely: they cite no book.
 const SUGGESTIONS: [&str; 3] = ["addictions", "contact-roles", "knowledge-skills"];
 
-const CATEGORIES: [&str; 37] = [
+const CATEGORIES: [&str; 38] = [
     "metatypes",
     "magic-types",
     "skill-groups",
@@ -66,6 +66,7 @@ const CATEGORIES: [&str; 37] = [
     "enchantments",
     "enhancements",
     "magical-societies",
+    "currencies",
     "spell-rules",
     "rule-cards",
     "complex-forms",
@@ -168,6 +169,7 @@ impl Rules {
                 "magical-society",
                 &mut errors,
             ),
+            currencies: list(&mut files, "currencies.toml", "currency", &mut errors),
             spell_rules: list(&mut files, "spell-rules.toml", "spell-rule", &mut errors),
             rule_cards: list(&mut files, "rule-cards.toml", "rule-card", &mut errors),
             complex_forms: list(
@@ -487,6 +489,8 @@ impl Rules {
         let enhancements = enhancements.map(|e| (("enhancements", &*e.id), none()));
         let societies = self.magical_societies.iter();
         let societies = societies.map(|s| (("magical-societies", &*s.id), none()));
+        let currencies = self.currencies.iter();
+        let currencies = currencies.map(|c| (("currencies", &*c.id), none()));
         let spell_rules = self
             .spell_rules
             .iter()
@@ -579,6 +583,7 @@ impl Rules {
             .chain(enchantments)
             .chain(enhancements)
             .chain(societies)
+            .chain(currencies)
             .chain(spell_rules)
             .chain(rule_cards)
             .chain(complex_forms)
@@ -1740,6 +1745,7 @@ has_id!(
     Metamagic,
     Technique,
     MagicalSociety,
+    Currency,
     SpellRule,
     RuleCard,
     ComplexForm,

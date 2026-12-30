@@ -269,7 +269,6 @@ name = "Die Divinanten von Gold und Wasser (DGW)"
 source = { book = "book/sg-de", page = 69 }
 notes = [
     "Fachgebiete: Magie und Technik, Grenzwissenschaften, maritime Alchemie",
-    "Beiträge: 150 Proteus-Konzernscrip pro Monat; ein eigener Wechselkurs ist nicht abgedruckt",
 ]
 
 ["magical-society/blocksberggruppe"]

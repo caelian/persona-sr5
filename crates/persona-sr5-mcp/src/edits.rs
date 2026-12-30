@@ -82,6 +82,8 @@ pub enum Edit {
         karma: i32,
         #[serde(default)]
         nuyen: i32,
+        /// Money that isn't nuyen, on top of them.
+        other_currency: Option<edit::Sum>,
         #[serde(default)]
         street_cred: i32,
         #[serde(default)]
@@ -112,6 +114,35 @@ pub enum Edit {
         /// Its place in `lifestyle`; absent for the debt.
         lifestyle: Option<usize>,
         nuyen: u32,
+    },
+    /// Sets how much of a currency one nuyen is, which the character keeps. Only for the player's
+    /// own currencies and those of `currencies` without `per-nuyen`, and needed before their first
+    /// use; the player or the gamemaster names the rate. What is in the log keeps its rate.
+    SetRate {
+        /// Its id, or the player's own as `{ custom = "..." }`.
+        currency: Picked,
+        per_nuyen: f64,
+    },
+    /// Changes nuyen into another currency in play, or back, for a `fee` in percent off what one
+    /// gets. What is left from creation is changed like this too. `remove-reward` takes it back.
+    Exchange {
+        /// From `currencies`, or the player's own as `{ custom = "..." }`.
+        currency: Picked,
+        given: edit::Given,
+        #[serde(default)]
+        fee: u8,
+    },
+    /// Has the nuyen of a purchase, sale or bill in the log paid in another currency at its rate.
+    /// Scrip only pays at its own corporation; elsewhere `exchange` it for nuyen first.
+    PayIn {
+        /// Its place in the `log` of `career`; absent for the newest.
+        entry: Option<usize>,
+        /// From `currencies`, or the player's own as `{ custom = "..." }`; absent for nuyen after
+        /// all.
+        currency: Option<Picked>,
+        /// In percent, on top of what is paid or off what a sale brings.
+        #[serde(default)]
+        fee: u8,
     },
     /// Drops an entry of the log that is no purchase.
     RemoveReward {
@@ -269,7 +300,7 @@ pub enum Edit {
         group: MagicalGroup,
     },
     /// Bonds the character to a printed society, as `join-group` does: with its name and its dues.
-    /// Where the books name no amount in nuyen there are none; its notes tell what is due.
+    /// Where the books name no amount there are none; its notes tell what is due.
     JoinSociety {
         /// From `magical-societies`.
         id: String,
@@ -279,8 +310,11 @@ pub enum Edit {
         /// Its place in `group` of `magic`.
         group: usize,
         name: Option<String>,
-        /// Nuyen a month, or a year with `dues-per-year`.
+        /// A month, or a year with `dues-per-year`.
         dues: Option<u32>,
+        /// Of the `dues`, from `currencies` or the player's own as `{ custom = "..." }`; absent
+        /// beside them for nuyen.
+        currency: Option<Picked>,
         dues_per_year: Option<bool>,
         /// All of them; `true` for one that is broken and not atoned for. Each such adds 1 to
         /// the Drain of all magical skills.
@@ -908,11 +942,14 @@ fn make(
             note,
             karma,
             nuyen,
+            other_currency,
             street_cred,
             notoriety,
             public_awareness,
         } => {
             career_of(c)?;
+            let other = other_currency.as_ref().filter(|sum| sum.amount != 0);
+            let money = other.map(|sum| edit::reward_money(rules, c, sum));
             let nothing = Entry {
                 note: note.clone(),
                 ..Entry::default()
@@ -920,13 +957,14 @@ fn make(
             let reward = Entry {
                 karma: *karma,
                 nuyen: *nuyen,
+                money: money.transpose()?,
                 street_cred: *street_cred,
                 notoriety: *notoriety,
                 public_awareness: *public_awareness,
                 ..nothing.clone()
             };
             if reward == nothing {
-                return Err("a reward has Karma, nuyen or points of reputation".into());
+                return Err("a reward has Karma, money or points of reputation".into());
             }
             edit::add_reward(c, reward);
         }
@@ -954,6 +992,24 @@ fn make(
                 at(&c.lifestyles, *place, "lifestyle")?;
             }
             edit::pay_debt(c, *lifestyle, *nuyen)?;
+        }
+        Edit::SetRate {
+            currency,
+            per_nuyen,
+        } => edit::set_rate(rules, c, currency.clone(), (*per_nuyen).into())?,
+        Edit::Exchange {
+            currency,
+            given,
+            fee,
+        } => edit::exchange(rules, c, currency, *given, *fee)?,
+        Edit::PayIn {
+            entry,
+            currency,
+            fee,
+        } => {
+            let entries = career_of(c)?.log.len();
+            let entry = entry.unwrap_or(entries.saturating_sub(1));
+            edit::pay_in(rules, c, entry, currency.as_ref(), *fee)?;
         }
         Edit::RemoveReward { entry } => {
             if at(&career_of(c)?.log, *entry, "log entry")?
@@ -1098,6 +1154,7 @@ fn make(
             group: place,
             name,
             dues,
+            currency,
             dues_per_year,
             strictures,
         } => {
@@ -1106,11 +1163,16 @@ fn make(
                 name: name.as_ref().unwrap_or(&old.name).clone(),
                 dues: dues.unwrap_or(old.dues),
                 dues_per_year: dues_per_year.unwrap_or(old.dues_per_year),
+                currency: match dues {
+                    Some(_) => currency.clone(),
+                    None => currency.clone().or(old.currency),
+                },
                 strictures: strictures.as_ref().unwrap_or(&old.strictures).clone(),
             };
             if let Some(problem) = c.magical_group_problem(rules, &group.name, Some(*place)) {
                 return Err(problem.into());
             }
+            edit::check_dues(rules, c, &group)?;
             edit::set_group(c, *place, |g| *g = group);
         }
         Edit::LeaveGroup { group, .. } => {

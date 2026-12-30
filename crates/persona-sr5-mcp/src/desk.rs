@@ -420,6 +420,12 @@ fn state(rules: &Rules, c: &Character) -> Map<String, Value> {
         // New implants use it up before they cost more.
         budgets["essence-hole"] = json!(hole);
     }
+    let money = c.career.iter().flat_map(|career| career.currencies());
+    let money = money.map(|(currency, left)| json!({ "currency": currency, "left": left }));
+    let money: Vec<_> = money.collect();
+    if !money.is_empty() {
+        budgets["other-currencies"] = json!(money);
+    }
     if c.career.is_none() {
         let free = c.free_of_karma(rules).into_iter();
         let free =
@@ -757,7 +763,7 @@ fn values(rules: &Rules, c: &Character) -> Value {
     });
     let upkeep = c.upkeep(rules);
     let upkeep: u32 = upkeep.iter().map(|(_, cost)| cost).sum();
-    let upkeep = upkeep.saturating_add(c.group_dues());
+    let upkeep = upkeep.saturating_add(c.group_dues(rules));
     // For tests with them in place of the body's, on which the `dice` of skills are based.
     let limbs = limb_tests(rules, c).into_iter();
     let limbs = limbs.map(|(name, test)| {

@@ -52,6 +52,7 @@ pub fn new_character(rules: &Rules, profile: Option<Profile>) -> Option<Characte
         gear_karma: 0,
         gear: Vec::new(),
         lifestyles: Vec::new(),
+        currencies: Vec::new(),
         main_hand: Side::Right,
         qualities: Vec::new(),
         shifted: false,

@@ -2205,3 +2205,63 @@ fn an_unknown_detail_is_refused_and_own_text_is_marked() {
         edit(&server, json!([good]), false).unwrap();
     }
 }
+
+#[test]
+fn money_comes_in_other_currencies() {
+    let server = started();
+    let finished = include_str!("../../persona-sr5-core/src/character/tests/finished.psr5");
+    let finished = Character::parse(finished).unwrap();
+    let seen = revision(&server.desk(), None);
+    server.desk().replace(None, &seen, false, finished).unwrap();
+    let reward = |currency: Value, amount: i32| {
+        json!({
+            "edit": "add-reward",
+            "other-currency": { "currency": currency, "amount": amount },
+        })
+    };
+    let own = json!({ "custom": "Barter chips" });
+    let rate = json!({ "edit": "set-rate", "currency": own, "per-nuyen": 2.5 });
+    refused(&server, json!([reward(json!("currency/euro"), 5)]));
+    edit(&server, json!([{ "edit": "start-career" }]), false).unwrap();
+    // An own currency needs its rate first.
+    refused(&server, json!([reward(own.clone(), 100)]));
+    refused(&server, json!([reward(json!("currency/nope"), 100)]));
+    refused(
+        &server,
+        json!([{ "edit": "set-rate", "currency": "currency/euro", "per-nuyen": 2 }]),
+    );
+    let dollars = "currency/ucas-dollar";
+    let earned = json!([
+        { "edit": "add-reward", "nuyen": 1000 },
+        rate,
+        reward(own.clone(), 100),
+        { "edit": "exchange", "currency": dollars, "given": { "nuyen": 500 }, "fee": 10 },
+        { "edit": "exchange", "currency": own, "given": { "currency": 50 } },
+        { "edit": "buy-gear", "pick": { "id": "weapon/knife" }, "in-play": { "paid": 10 } },
+        { "edit": "pay-in", "currency": dollars, "fee": 5 },
+    ]);
+    let answer = edit(&server, earned, false).unwrap();
+    assert_eq!(
+        answer["budgets"]["other-currencies"],
+        json!([
+            { "currency": dollars, "left": 900 - 21 },
+            { "currency": own, "left": 50 },
+        ])
+    );
+    assert_eq!(answer["budgets"]["nuyen"]["spent"], 500);
+    let changes = answer["changes"].to_string();
+    assert!(changes.contains("(-21 UCAS dollar)"), "{changes}");
+    assert!(changes.contains("Barter chips"), "{changes}");
+    let proteus = json!({
+        "edit": "set-rate",
+        "currency": "currency/proteus-scrip",
+        "per-nuyen": 4,
+    });
+    let answer = edit(&server, json!([proteus]), false).unwrap();
+    assert_eq!(
+        answer["changes"],
+        json!(["Added currency Proteus scrip (per nuyen 4.0)"])
+    );
+    let no_price = json!([{ "edit": "pay-in", "entry": 0, "currency": dollars }]);
+    refused(&server, no_price);
+}

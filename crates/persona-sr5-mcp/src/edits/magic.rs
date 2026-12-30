@@ -126,6 +126,7 @@ pub fn join_group(rules: &Rules, c: &mut Character, group: &MagicalGroup) -> Res
     if let Some(problem) = c.magical_group_problem(rules, &group.name, None) {
         return Err(problem.into());
     }
+    edit::check_dues(rules, c, group)?;
     edit::join_group(c, group.clone());
     Ok(())
 }

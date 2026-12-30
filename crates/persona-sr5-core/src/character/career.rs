@@ -49,6 +49,9 @@ pub struct Entry {
     /// Below zero when paid.
     #[serde(default, skip_serializing_if = "is_zero_i32")]
     pub nuyen: i32,
+    /// In another currency than nuyen, beside them or, for a price, in their place.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub money: Option<Money>,
     /// Awarded, or below zero, given up.
     #[serde(default, rename = "street-cred", skip_serializing_if = "is_zero_i32")]
     pub street_cred: i32,
@@ -72,7 +75,7 @@ pub struct Entry {
     pub advance: Option<Advance>,
 }
 
-fn is_zero_i32(n: &i32) -> bool {
+pub(super) fn is_zero_i32(n: &i32) -> bool {
     *n == 0
 }
 
@@ -214,11 +217,6 @@ pub enum Bill {
     Debt,
 }
 
-/// As an amount paid.
-fn below_zero(karma: u32) -> i32 {
-    i32::try_from(karma).map_or(i32::MIN, |karma| -karma)
-}
-
 impl Career {
     pub fn new(created: Character) -> Self {
         Career {
@@ -232,7 +230,7 @@ impl Career {
     /// Logs a bill, `paid` with this many nuyen or not at all.
     pub(crate) fn log_bill(&mut self, bill: Bill, paid: Option<u32>) {
         self.log.push(Entry {
-            nuyen: below_zero(paid.unwrap_or(0)),
+            nuyen: signed(paid.unwrap_or(0), true),
             advance: Some(Advance::Bill {
                 bill,
                 paid: paid.is_some(),
@@ -328,7 +326,7 @@ impl Career {
 
     fn pay(&mut self, karma: u32, advance: Advance) {
         self.log.push(Entry {
-            karma: below_zero(karma),
+            karma: signed(karma, true),
             advance: Some(advance),
             ..Entry::default()
         });

@@ -1,0 +1,59 @@
+["currency/ucas-dollar"]
+name = "Dollar (UCAS)"
+source = { book = "book/sl-de", page = 178 }
+
+["currency/tir-ryal"]
+name = "Ryal (Tír Tairngire)"
+source = { book = "book/sl-de", page = 178 }
+
+["currency/southeast-asian-ringgit"]
+name = "Ringgit (Südostasien)"
+source = { book = "book/sl-de", page = 178 }
+
+["currency/aztlan-peso"]
+name = "Peso (Aztlan)"
+source = { book = "book/sl-de", page = 178 }
+
+["currency/euro"]
+name = "Euro"
+source = { book = "book/sl-de", page = 177 }
+
+["currency/saeder-krupp-scrip"]
+name = "Saeder-Krupp-Scrip"
+source = { book = "book/sl-de", page = 178 }
+
+["currency/shiawase-scrip"]
+name = "Shiawase-Scrip"
+source = { book = "book/sl-de", page = 178 }
+
+["currency/mct-scrip"]
+name = "MCT-Scrip"
+source = { book = "book/sl-de", page = 178 }
+
+["currency/wuxing-scrip"]
+name = "Wuxing-Scrip"
+source = { book = "book/sl-de", page = 178 }
+
+["currency/ares-scrip"]
+name = "Ares-Scrip"
+source = { book = "book/sl-de", page = 178 }
+
+["currency/evo-scrip"]
+name = "Evo-Scrip"
+source = { book = "book/sl-de", page = 178 }
+
+["currency/renraku-scrip"]
+name = "Renraku-Scrip"
+source = { book = "book/sl-de", page = 178 }
+
+["currency/horizon-scrip"]
+name = "Horizon-Scrip"
+source = { book = "book/sl-de", page = 178 }
+
+["currency/aztechnology-scrip"]
+name = "Aztechnology-Scrip"
+source = { book = "book/sl-de", page = 178 }
+
+["currency/proteus-scrip"]
+name = "Proteus-Scrip"
+source = { book = "book/sg-de", page = 69 }

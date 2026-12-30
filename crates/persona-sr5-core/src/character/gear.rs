@@ -590,7 +590,7 @@ impl Character {
         gear.saturating_add(self.lifestyle_nuyen(rules))
             .saturating_add(upkeep)
             .saturating_add(schooling)
-            .saturating_add(self.group_dues())
+            .saturating_add(self.group_dues(rules))
     }
 
     /// All gear, parts included, with its places; parts come before what they are in.
@@ -691,6 +691,7 @@ impl Character {
         self.autosoft_report(rules, report);
         self.program_report(rules, report);
         self.network_report(rules, report);
+        self.money_report(rules, &mut report.errors);
         let (spent, budget) = (self.nuyen_spent(rules), self.nuyen(rules));
         let carry = rules.creation.nuyen_carry_over_max;
         if spent > budget {

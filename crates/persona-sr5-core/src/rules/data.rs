@@ -943,11 +943,13 @@ pub struct Technique {
 #[serde(rename_all = "kebab-case", deny_unknown_fields)]
 pub struct MagicalSociety {
     pub id: String,
-    /// Nuyen a month, or a year. None when the books name no amount in nuyen; the notes tell.
+    /// A month, or a year. None when the books name no amount; the notes tell.
     #[serde(default)]
     pub dues: u32,
     #[serde(default)]
     pub dues_per_year: bool,
+    /// Of the dues; none for nuyen.
+    pub currency: Option<String>,
 }
 
 /// What a keyword, category, type or range means for the spells that have all it names, or for

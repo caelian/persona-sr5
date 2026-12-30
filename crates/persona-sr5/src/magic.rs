@@ -325,7 +325,11 @@ fn initiation_list(rules: &Rules, character: &Character, cx: &mut Context<Person
 }
 
 /// What a play sheet says of a magical group: its dues and strictures.
-pub(super) fn group_lines(character: &Character, group: &MagicalGroup) -> Vec<String> {
+pub(super) fn group_lines(
+    rules: &Rules,
+    character: &Character,
+    group: &MagicalGroup,
+) -> Vec<String> {
     let broken = character.broken_strictures(group);
     let strictures = group.strictures.keys().map(|s| match broken.contains(s) {
         true => tr!("{stricture} (broken)", stricture = stricture_name(*s)),
@@ -334,7 +338,9 @@ pub(super) fn group_lines(character: &Character, group: &MagicalGroup) -> Vec<St
     let strictures = strictures.collect::<Vec<_>>().join(", ");
     let drain = i32::try_from(broken.len()).unwrap_or(i32::MAX);
     let drain = (drain > 0).then(|| tr!("+{drain} Drain for broken strictures", drain));
-    let lines = [dues_text(group), strictures].into_iter().chain(drain);
+    let lines = [dues_text(rules, group), strictures]
+        .into_iter()
+        .chain(drain);
     lines.filter(|line| !line.is_empty()).collect()
 }
 
@@ -371,7 +377,12 @@ fn group_list(rules: &Rules, character: &Character, cx: &mut Context<Persona>) -
             ruled_row(cx)
                 .gap_1p5()
                 .pl_2()
-                .child(name_cell(group.name.clone(), dues_text(group), false, cx))
+                .child(name_cell(
+                    group.name.clone(),
+                    dues_text(rules, group),
+                    false,
+                    cx,
+                ))
                 .children(add)
                 .child(change)
                 .child(cell(REMOVE).flex_none().child(leave)),
@@ -430,7 +441,7 @@ fn group_list(rules: &Rules, character: &Character, cx: &mut Context<Persona>) -
         let notes = notes.map(|n| (tr!("Also"), n.clone()));
         let source = source_text(rules, "magical-societies", &society.id);
         Some(Offer {
-            note: dues_text(&group),
+            note: dues_text(rules, &group),
             about: notes.chain(source).collect(),
             ..Offer::new(
                 group.name.clone(),
@@ -444,9 +455,15 @@ fn group_list(rules: &Rules, character: &Character, cx: &mut Context<Persona>) -
     magic_list(head, rows, tr!("In no magical group"), cx)
 }
 
-/// "100¥ a year"; nothing without dues.
-fn dues_text(group: &MagicalGroup) -> String {
-    let dues = nuyen(group.dues);
+/// "100¥ a year" or "150 Euro a month"; nothing without dues.
+fn dues_text(rules: &Rules, group: &MagicalGroup) -> String {
+    let dues = match &group.currency {
+        Some(currency) => {
+            let currency = picked_name(rules, "currencies", currency);
+            format!("{} {currency}", grouped(group.dues))
+        }
+        None => nuyen(group.dues),
+    };
     match (group.dues, group.dues_per_year) {
         (0, _) => String::new(),
         (_, true) => tr!("{dues} a year", dues),
