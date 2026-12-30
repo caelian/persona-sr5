@@ -192,7 +192,9 @@ pub(super) fn stats(rules: &Rules, character: &Character, cx: &App) -> Div {
         (of.total() > 0).then(|| value(label, of))
     };
     combat.extend(combat_extras().into_iter().filter_map(some));
-    tests.extend(some((tr!("Notoriety"), Stat::Notoriety)));
+    let known = reputation(rules, character).into_iter();
+    let known = known.filter(|(_, of)| of.total() > 0);
+    tests.extend(known.map(|(label, of)| value(label, of)));
     let situational = character.situational_dice(rules);
     if !situational.is_empty() {
         let label = tr!("Situational dice");

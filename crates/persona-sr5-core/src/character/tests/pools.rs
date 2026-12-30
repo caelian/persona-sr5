@@ -397,6 +397,14 @@ fn karma_part_dice() {
         dice(&[("condition/evading-on-home-ground", 2)])
     );
 
+    let known = brick("both", "you-know-a-guy");
+    let talks = known.dice_pool(&rules, "skill/negotiation", None).unwrap();
+    let limit = talks.bonuses.iter().find(|b| b.kind == BonusKind::Limit);
+    assert_eq!(
+        limit.map(|b| (b.when, b.by)),
+        Some((Some("condition/negotiating-on-home-ground"), 2))
+    );
+
     let toxins = brick("toxins", "astral-acclimation");
     assert_eq!(toxin(&toxins), 1);
     assert_eq!(situational(&toxins), vec![]);
@@ -807,7 +815,9 @@ edge = 3
             wound_boxes_ignored: 0,
             wound_boxes_shared: 0,
             no_wound_modifiers: false,
+            street_cred: 0,
             notoriety: 0,
+            public_awareness: 0,
             sustain_free: 0,
         }
     );

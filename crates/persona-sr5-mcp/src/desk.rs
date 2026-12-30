@@ -504,7 +504,9 @@ fn derived(rules: &Rules, c: &Character) -> Value {
             "wound-boxes-shared",
             c.stat_value(rules, Stat::WoundBoxesShared),
         ),
-        ("notoriety", c.stat_value(rules, Stat::Notoriety)),
+        ("street-cred", c.street_cred()),
+        ("notoriety", c.notoriety(rules)),
+        ("public-awareness", c.public_awareness()),
     ];
     for (key, value) in made_of {
         values[key] = explained_as(rules, values[key].take(), &value);

@@ -427,7 +427,13 @@ impl Character {
                 _ => Some(scope),
             }
         };
+        let known = self
+            .known_by_name()
+            .filter(|_| s.category == SkillCategory::Social);
         let mut learned = learned.map(|base| self.pool(rules, base, scope));
+        if let Some(pool) = &mut learned {
+            pool.bonuses.extend(known.clone());
+        }
         let mut picks = self.skills.iter();
         let pick = picks.find(|p| p.id == s.id && p.detail.as_ref() == detail && p.rating > 0);
         let special = pick.map_or_else(Vec::new, |p| specialized(p, against));
@@ -451,6 +457,7 @@ impl Character {
             Source::Power(p) if p.pick.id == IMPROVED_ABILITY => None,
             _ => scope(target, pick),
         });
+        chipped.bonuses.extend(known);
         // As good, the learned skill has Edge on its side.
         if let Some(learned) = learned {
             let ahead = learned.total() - chipped.total();
@@ -969,7 +976,9 @@ impl Character {
             wound_boxes_ignored: stat(self.high_pain_tolerance(rules), Stat::WoundBoxesIgnored),
             wound_boxes_shared: stat(0, Stat::WoundBoxesShared),
             no_wound_modifiers: stat(0, Stat::NoWoundModifiers) > 0,
-            notoriety: stat(0, Stat::Notoriety),
+            street_cred: self.street_cred().total(),
+            notoriety: self.notoriety(rules).total(),
+            public_awareness: self.public_awareness().total(),
             sustain_free: stat(0, Stat::SustainFree),
         }
     }
@@ -1017,7 +1026,9 @@ pub struct Derived {
     /// More of them, on one monitor or split between the two.
     pub wound_boxes_shared: u8,
     pub no_wound_modifiers: bool,
+    pub street_cred: u8,
     pub notoriety: u8,
+    pub public_awareness: u8,
     /// Highest Force or level sustained once without the penalty; 0 = none.
     pub sustain_free: u8,
 }
@@ -1343,6 +1354,14 @@ pub enum BasePart {
     /// Of the device or living persona.
     Matrix(MatrixAttribute),
     DeviceRating,
+    /// A tenth of it, rounded down.
+    KarmaEarned,
+    /// By the gamemaster.
+    Awarded,
+    /// Lost or given up.
+    Removed,
+    /// Makes up for qualities that would take the start below 0.
+    StartsAtZero,
 }
 
 /// What one source adds to a test or limit.

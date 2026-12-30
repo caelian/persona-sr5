@@ -1833,6 +1833,22 @@ fn a_career_logs_what_edits_buy() {
     ] {
         assert!(edit(&server, json!([refused]), false).is_err(), "{refused}");
     }
+    let known = json!([
+        { "edit": "add-reward", "note": "Left them behind", "notoriety": 2, "public-awareness": 1 },
+        { "edit": "clear-name" },
+    ]);
+    let answer = edit(&server, known, false).unwrap();
+    let changes = json!([
+        "Logged: Left them behind (+2 Notoriety, +1 Public Awareness)",
+        "Logged: -2 Street Cred, -1 Notoriety",
+    ]);
+    assert_eq!(answer["changes"], changes);
+    let c = only(&server.desk());
+    let scores = [c.street_cred().total(), c.public_awareness().total()];
+    assert_eq!(scores, [2, 1]);
+    let twice = json!([{ "edit": "clear-name" }, { "edit": "clear-name" }]);
+    assert!(edit(&server, twice, false).is_err());
+
     let met = json!([
         { "edit": "add-contact", "name": "Fixer", "connection": 9, "loyalty": 3, "in-play": "given" },
         { "edit": "add-quality", "pick": { "id": "quality/gremlins", "rating": 1 } },

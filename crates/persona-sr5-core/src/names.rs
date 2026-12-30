@@ -537,11 +537,23 @@ fn with_end(label: String, less: bool, nuyen: i32) -> String {
     }
 }
 
+/// The changes to the reputation in the entry: "+1 Notoriety".
+pub fn reputation_text(entry: &Entry) -> impl Iterator<Item = String> {
+    let changes = [
+        (entry.street_cred, tr!("Street Cred")),
+        (entry.notoriety, tr!("Notoriety")),
+        (entry.public_awareness, tr!("Public Awareness")),
+    ];
+    let changes = changes.into_iter().filter(|(n, _)| *n != 0);
+    changes.map(|(n, of)| format!("{n:+} {of}"))
+}
+
 /// What was bought in play or came in, with its price: "Body 4 (-20 Karma)".
 pub fn entry_text(rules: &Rules, entry: &Entry) -> String {
     let sums = [(entry.karma, tr!("Karma")), (entry.nuyen, "nuyen")];
     let sums = sums.into_iter().filter(|(n, _)| *n != 0);
-    let sums: Vec<_> = sums.map(|(n, of)| format!("{n:+} {of}")).collect();
+    let sums = sums.map(|(n, of)| format!("{n:+} {of}"));
+    let sums: Vec<_> = sums.chain(reputation_text(entry)).collect();
     let what = entry_label(rules, entry);
     match (what.is_empty(), sums.is_empty()) {
         (true, _) => sums.join(", "),
@@ -813,6 +825,10 @@ fn base_part(part: BasePart, n: i32) -> String {
         BasePart::Armor => tr!("Armor {n}", n),
         BasePart::Accessories => tr!("Accessories {n}", n),
         BasePart::Pilot => tr!("Pilot {n}", n),
+        BasePart::KarmaEarned => tr!("Karma earned {n}", n),
+        BasePart::Awarded => tr!("Awarded {n}", n),
+        BasePart::Removed => tr!("Removed {n}", n),
+        BasePart::StartsAtZero => tr!("{n} as it starts at 0 or more", n),
     }
 }
 

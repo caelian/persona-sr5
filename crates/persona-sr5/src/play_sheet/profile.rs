@@ -9,8 +9,9 @@ pub(super) const FAKE_SIN: &str = "identity/fake-sin";
 
 #[derive(Debug, PartialEq, Serialize)]
 pub(super) struct Reputation {
-    street_cred: i64,
+    street_cred: u8,
     notoriety: u8,
+    public_awareness: u8,
 }
 
 #[derive(Debug, PartialEq, Serialize)]
@@ -52,11 +53,10 @@ struct Level {
 
 impl Reputation {
     pub(super) fn of(rules: &Rules, character: &Character) -> Self {
-        let earned = character.career.as_ref().map_or(0, |c| c.karma_earned());
         Self {
-            // Core p.368, GRW p.371.
-            street_cred: earned / 10,
-            notoriety: character.derived(rules).notoriety,
+            street_cred: character.street_cred().total(),
+            notoriety: character.notoriety(rules).total(),
+            public_awareness: character.public_awareness().total(),
         }
     }
 }
@@ -189,7 +189,11 @@ mod tests {
             created: Box::new(character.clone()),
             log: Vec::new(),
         });
-        persona_sr5_core::edit::add_reward(&mut character, "Run".into(), 29, 0);
+        let run = persona_sr5_core::character::Entry {
+            karma: 29,
+            ..Default::default()
+        };
+        persona_sr5_core::edit::add_reward(&mut character, run);
         assert_eq!(Reputation::of(&rules, &character).street_cred, 2);
     }
 

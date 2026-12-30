@@ -13,8 +13,17 @@ fn started(rules: &Rules) -> Character {
     c.attributes.insert(Attribute::Magic, 4);
     rate_group(rules, &mut c, FIREARMS, 3);
     begin(&mut c);
-    add_reward(&mut c, "Run".into(), 500, 1000);
+    add_reward(&mut c, reward("Run".into(), 500, 1000));
     c
+}
+
+fn reward(note: String, karma: i32, nuyen: i32) -> Entry {
+    Entry {
+        note,
+        karma,
+        nuyen,
+        ..Entry::default()
+    }
 }
 
 /// Starts the career whatever there is left to fix.
@@ -184,7 +193,7 @@ fn creation_ends_and_can_be_gone_back_to() {
     let (spent, budget) = created.karma_budget(&rules);
     assert_eq!(c.karma_budget(&rules), (0, budget - spent));
     assert!(errors(&c).starts_with("Karma: 0 spent"), "{}", errors(&c));
-    add_reward(&mut c, String::new(), 1000, 0);
+    add_reward(&mut c, reward(String::new(), 1000, 0));
     assert_eq!(errors(&c), "");
     let read = Character::from_toml(&c.to_toml().unwrap()).unwrap();
     assert_eq!(read, c);
@@ -221,7 +230,7 @@ fn only_so_much_carries_over() {
     let nuyen = c.nuyen(&rules);
     assert!(nuyen > 5000);
     begin(&mut c);
-    add_reward(&mut c, "Run".into(), 5, 300);
+    add_reward(&mut c, reward("Run".into(), 5, 300));
     assert_eq!(c.karma_budget(&rules), (0, 12));
     assert_eq!(c.nuyen(&rules), 5300);
 }
@@ -564,7 +573,7 @@ fn spent_gear_returns_nothing_and_counts_against_the_budget() {
     assert_eq!((purse(&rules, &c), log(&rules, &c).len()), (had - 500, 3));
 
     // A loss of more than there is shows, too.
-    add_reward(&mut c, "Robbed".into(), 0, -90_000);
+    add_reward(&mut c, reward("Robbed".into(), 0, -90_000));
     assert_eq!(purse(&rules, &c), had - 90_500);
     let errors = c.problems(&rules).errors.texts();
     assert!(errors.iter().any(|e| e.starts_with("gear: ")), "{errors:?}");
@@ -822,7 +831,7 @@ fn qualities_and_homes_change_the_training_from_then_on() {
 fn earned_karma_is_not_less_for_losses() {
     let (rules, _) = rules_and_human();
     let mut c = started(&rules);
-    add_reward(&mut c, "Fined".into(), -20, 0);
+    add_reward(&mut c, reward("Fined".into(), -20, 0));
     edited(&rules, &mut c, |c| {
         c.attributes.insert(Attribute::Body, 4);
     });
@@ -1524,4 +1533,77 @@ fn magical_groups_cost_karma_and_dues() {
     let (karma, nuyen) = spent(&new);
     join_group(&mut new, group("ASPS"));
     assert_eq!(spent(&new), (karma + 5, nuyen + 9));
+}
+
+#[test]
+fn reputation_is_earned_awarded_and_given_up() {
+    let (rules, _) = rules_and_human();
+    let mut c = started(&rules);
+    let scores = |c: &Character| {
+        let all = [c.street_cred(), c.notoriety(&rules), c.public_awareness()];
+        all.map(|value| value.total())
+    };
+    assert_eq!(scores(&c), [50, 0, 0]);
+    add_reward(&mut c, reward(String::new(), 9, 0));
+    assert_eq!(scores(&c), [50, 0, 0]);
+    assert!(!c.can_clear_name(&rules));
+
+    // A good start doesn't make up for what comes later.
+    c.qualities = vec![QualityPick {
+        id: "quality/lucky".into(),
+        ..QualityPick::default()
+    }];
+    assert_eq!(scores(&c), [50, 0, 0]);
+    let scandal = Entry {
+        street_cred: 1,
+        notoriety: 1,
+        public_awareness: 2,
+        ..Entry::default()
+    };
+    add_reward(&mut c, scandal);
+    assert_eq!(scores(&c), [51, 1, 2]);
+    clear_name(&rules, &mut c);
+    assert_eq!(scores(&c), [49, 0, 2]);
+    let log = c.career.as_ref().unwrap().log.len();
+    clear_name(&rules, &mut c);
+    assert_eq!(c.career.as_ref().unwrap().log.len(), log);
+
+    // That of Bad Rep only goes with the quality.
+    c.qualities[0].id = "quality/bad-rep".into();
+    assert_eq!(scores(&c), [49, 3, 2]);
+    assert!(!c.can_clear_name(&rules));
+    // Lucky has made up for one of its 3, so the awarded one can go.
+    c.qualities.push(QualityPick {
+        id: "quality/lucky".into(),
+        ..QualityPick::default()
+    });
+    add_reward(
+        &mut c,
+        Entry {
+            notoriety: 1,
+            ..Entry::default()
+        },
+    );
+    assert_eq!(scores(&c), [49, 3, 2]);
+    clear_name(&rules, &mut c);
+    assert_eq!(scores(&c), [47, 2, 2]);
+    assert!(!c.can_clear_name(&rules));
+    end_career(&mut c);
+    assert_eq!(scores(&c), [0, 0, 0]);
+}
+
+#[test]
+fn street_cred_raises_social_limits_where_known() {
+    let (rules, _) = rules_and_human();
+    let c = started(&rules);
+    let limits = |skill: &str| -> Vec<_> {
+        let pool = c.dice_pool(&rules, skill, None).unwrap();
+        let limits = pool.bonuses.iter().filter(|b| b.kind == BonusKind::Limit);
+        limits.map(|b| (b.when, b.by)).collect()
+    };
+    assert_eq!(
+        limits("skill/etiquette"),
+        [(Some("condition/known-by-name"), 50)]
+    );
+    assert_eq!(limits("skill/pistols"), []);
 }

@@ -69,8 +69,7 @@ fn file(c, sheet) {
     let own = sheet.own;
     let e = words::entry(sheet.name);
     e.sub = words::joined([words::shown(own, "metatype"), words::shown(own, "kind")].iter().filter(|part| part.is_some()).map(|part| part.unwrap()).collect::<Vec>(), "  ·  ");
-    // The app does not have the last one: a field for the pen.
-    e.scores = [("street-cred", `${own.reputation.street_cred}`), ("notoriety", `${own.reputation.notoriety}`), ("public-awareness", "")].iter().map(|(id, value)| {
+    e.scores = [("street-cred", `${own.reputation.street_cred}`), ("notoriety", `${own.reputation.notoriety}`), ("public-awareness", `${own.reputation.public_awareness}`)].iter().map(|(id, value)| {
         let card = words::card(own.rules.profile, id);
         (card.name, value, words::rules(card))
     }).collect::<Vec>();
@@ -124,14 +123,12 @@ fn card(c, sheet, l, y) {
     barcode(c, sheet.name, l + 7.0, y + 4.5, r - l - 14.0, 11.0, FRAME);
 }
 
-// A box with a number; without one it is for the pen.
+// A box with a number.
 fn score(c, theme, value, x, y) {
     let (w, h) = VALUE;
     let points = [(x, y), (x + w, y), (x + w, y + h - 6.0), (x + w - 6.0, y + h), (x, y + h)];
-    c.polygon(points, if value == "" { #{ fill: theme.outer, stroke: theme.accent, width: 0.8 } } else { #{ fill: theme.tint } });
-    if value != "" {
-        centered(c, x + w / 2.0, y + 15.2, value, fitted(c, value, letters("condensed", 15.0, theme.ink), w - 6.0));
-    }
+    c.polygon(points, #{ fill: theme.tint });
+    centered(c, x + w / 2.0, y + 15.2, value, fitted(c, value, letters("condensed", 15.0, theme.ink), w - 6.0));
 }
 
 // The right half of a figure in parts of its frame, mirrored to the left; how dark each facet is at
