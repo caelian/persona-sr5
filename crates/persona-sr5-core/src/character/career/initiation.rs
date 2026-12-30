@@ -67,6 +67,38 @@ impl Career {
         })
     }
 
+    /// The Ways each grade may still go by though the character has left them: those it was taken
+    /// on, once a Way came that keeps their metamagics.
+    pub(crate) fn kept_ways(&self, rules: &Rules) -> Vec<Vec<&str>> {
+        let created = self.created.qualities.iter();
+        let ways = created.filter(|q| is_way(rules, q)).map(|q| &*q.id);
+        let mut on: Vec<&str> = ways.collect();
+        // With whether they are kept.
+        let mut grades = vec![(on.clone(), false); self.created.initiations().len()];
+        for (entry, lost) in self.log.iter().zip(self.grades_lost(rules)) {
+            grades.truncate(grades.len().saturating_sub(lost.into()));
+            match &entry.advance {
+                Some(Advance::Initiation { .. }) => grades.push((on.clone(), false)),
+                Some(Advance::Quality { before, after }) => {
+                    if let Some(old) = before {
+                        on.retain(|id| *id != old.id);
+                    }
+                    let new = after.as_deref();
+                    if let Some((new, way)) = new.and_then(|q| Some((q, way_of(rules, q)?))) {
+                        on.push(&new.id);
+                        for (_, kept) in &mut grades {
+                            *kept |= way.keeps_metamagics;
+                        }
+                    }
+                }
+                _ => {}
+            }
+        }
+        let grades = grades.into_iter();
+        let kept = grades.map(|(ways, kept)| if kept { ways } else { Vec::new() });
+        kept.collect()
+    }
+
     /// How many grades each entry of the log took, the oldest entry first.
     pub fn grades_lost(&self, rules: &Rules) -> Vec<u8> {
         let mut course = Course::of(&self.created, rules);

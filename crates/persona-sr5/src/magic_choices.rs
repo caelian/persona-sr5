@@ -331,7 +331,7 @@ mod tests {
         assert_eq!(powers[1], "Every power but Improved Reflexes: ");
         let burnout = way("quality/burnouts-way");
         assert!(lines(&burnout, "Powers it can discount").is_empty());
-        assert_eq!(lines(&burnout, "Effects").len(), 1);
+        assert_eq!(lines(&burnout, "Effects").len(), 2);
     }
 
     /// The picker finds an entry by its name, and no effect is left out or shown by its

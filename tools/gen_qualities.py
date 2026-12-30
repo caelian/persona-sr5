@@ -333,7 +333,7 @@ way("beasts-way", 20, ("The Beast's Way", 176), ("Der Weg des Tiers", 209),
     { dice = { pool = { skill = "skill/animal-handling" }, by = 4, when = "condition/handling-mentors-animal" } },
 ]''')
 way("burnouts-way", 15, ("The Burnout's Way", 177), ("Der Weg des Ausgebrannten", 207),
-    after="standard-as-alphaware = true", note="Lost after +2 Magic (stage 10).")
+    after="standard-as-alphaware = true\nway.keeps-metamagics = true", note="Lost after +2 Magic (stage 10).")
 way("invisible-way", 20, ("The Invisible Way", 177), ("Der Unsichtbare Weg", 209),
     ["blind-fighting", "combat-sense", "critical-strike", "enhanced-perception", "killing-hands",
      "motion-sense", "nerve-strike", "skate", "three-dimensional-memory", "traceless-walk", "wall-running"],

@@ -502,6 +502,9 @@ pub fn way_texts(rules: &Rules, quality: &Quality) -> Vec<String> {
     let alphaware = way
         .standard_as_alphaware
         .then(|| tr!("Standard implants cost the Essence of alphaware").to_owned());
+    let metamagics = way
+        .keeps_metamagics
+        .then(|| tr!("Keeps the metamagics learned on the Way before it").to_owned());
     let foci = way.foci.iter().map(|id| display_name(rules, "gear", id));
     let qi = (!way.qi_foci.is_empty()).then(|| {
         let ability = display_name(rules, "adept-powers", IMPROVED_ABILITY);
@@ -518,7 +521,8 @@ pub fn way_texts(rules: &Rules, quality: &Quality) -> Vec<String> {
             karma = WAY_DISCOUNT
         )
     });
-    mentor.into_iter().chain(alphaware).chain(bonding).collect()
+    let kept = alphaware.into_iter().chain(metamagics);
+    mentor.into_iter().chain(kept).chain(bonding).collect()
 }
 
 /// The powers a Way can discount.

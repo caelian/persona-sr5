@@ -438,6 +438,45 @@ fn war_makes_combat_skills_cheaper_in_play() {
 }
 
 #[test]
+fn a_burnout_keeps_the_metamagics_of_the_way_before() {
+    let (rules, _) = rules_and_human();
+    let mut c = started(&rules);
+    c.rules.books = vec!["book/sg".into()];
+    c.magic.as_mut().unwrap().kind = ADEPT.into();
+    let unmet = |c: &Character| {
+        let errors = c.problems(&rules).errors.texts();
+        let unmet = errors.iter().filter(|e| e.starts_with("metamagic `"));
+        unmet.count()
+    };
+    let way = |c: &mut Character, id| {
+        c.change_in_play(&rules, InPlay::Bought, |c| set_way(&rules, c, Some(id)));
+    };
+    let prowess = |c: &mut Character| initiate(c, initiation("supernatural-prowess"));
+    way(&mut c, "quality/athletes-way");
+    edited(&rules, &mut c, prowess);
+    assert_eq!(unmet(&c), 0);
+    // Another true Way does not keep it.
+    let mut warrior = c.clone();
+    way(&mut warrior, "quality/warriors-way");
+    assert_eq!(unmet(&warrior), 1);
+    let before = c.clone();
+    way(&mut c, "quality/burnouts-way");
+    assert_eq!(unmet(&c), 0);
+    // Also once Magic has risen again and the Burnout's Way is lost.
+    c.change_in_play(&rules, InPlay::Given, |c| set_way(&rules, c, None));
+    assert_eq!(unmet(&c), 0);
+    // But it opens none.
+    let mut late = before;
+    edited(&rules, &mut late, take_back_initiation);
+    way(&mut late, "quality/burnouts-way");
+    let metamagic = |id: &str| rules.metamagics.iter().find(|m| m.id == id).unwrap();
+    let prowess_id = "metamagic/supernatural-prowess";
+    assert!(!late.may_learn_metamagic(&rules, metamagic(prowess_id)));
+    edited(&rules, &mut late, prowess);
+    assert_eq!(unmet(&late), 1);
+}
+
+#[test]
 fn a_drake_pays_the_difference_and_its_debt() {
     let (rules, _) = rules_and_human();
     let mut c = started(&rules);

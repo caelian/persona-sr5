@@ -413,6 +413,9 @@ pub struct Way {
     /// Standard implants cost the Essence of alphaware (SG p.177, SG-DE p.207).
     #[serde(default)]
     pub standard_as_alphaware: bool,
+    /// Who came from another Way keeps the metamagics learned on it (SG p.177, SG-DE p.208).
+    #[serde(default)]
+    pub keeps_metamagics: bool,
     /// One discount may go to a power from another Way's `powers`.
     #[serde(default)]
     pub other_way: bool,
