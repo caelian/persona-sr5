@@ -414,9 +414,15 @@ pub(super) fn action_row(
         let n = n.unwrap_or("–".into_any_element());
         cell(NUMBER).flex_none().font_semibold().child(n)
     });
-    ruled_row(cx)
-        .child(name_cell(name, about, false, cx))
-        .children(numbers)
+    // What is told about an action can be long: it wraps, the name doesn't.
+    let title = div()
+        .h_flex()
+        .flex_1()
+        .min_w_0()
+        .gap_2()
+        .child(div().flex_none().child(name))
+        .child(note(about, cx).flex_initial().min_w_0());
+    ruled_row(cx).child(title).children(numbers)
 }
 
 pub(super) fn action_limit(
