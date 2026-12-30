@@ -618,6 +618,27 @@ mod tests {
         };
         // Boxes of the same name are ticked one by one.
         assert_eq!((named(b"T", "box"), named(b"T", "box 2")), (1, 1));
+        // What a sheet switches off in the reader it puts back.
+        let code = |script: &lopdf::Object| {
+            let code = script.as_dict().and_then(|script| script.get(b"JS"));
+            String::from_utf8(code.and_then(|code| code.as_str()).unwrap().into()).unwrap()
+        };
+        let catalog = pdf.catalog().unwrap();
+        let opened = code(catalog.get(b"OpenAction").unwrap());
+        let closing = catalog.get(b"AA").and_then(|on| on.as_dict()?.get(b"WC"));
+        assert!(opened.contains("app.runtimeHighlight = false;"));
+        assert!(opened.contains("var restoreHighlight = "));
+        assert_eq!(code(closing.unwrap()), "restoreHighlight();");
+        // Acrobat's own drawing of a box is a square in the color of the mark.
+        let boxes = pdf.objects.values().filter_map(|o| o.as_dict().ok());
+        let boxes: Vec<_> = boxes.filter(|d| d.has(b"MK")).collect();
+        assert_eq!(boxes.len(), 2);
+        for one in boxes {
+            let sign = one.get(b"MK").and_then(|mk| mk.as_dict()?.get(b"CA"));
+            assert_eq!(sign.and_then(|sign| sign.as_str()).unwrap(), b"n");
+            let look = one.get(b"DA").and_then(|look| look.as_str()).unwrap();
+            assert_eq!(look, b"/ZaDb 0 Tf 1.000 0.000 0.000 rg");
+        }
         assert_eq!(named(b"Title", "Übersicht"), 1);
         // The picture, what shows of it, and the photo.
         let streams = pdf.objects.values().filter_map(|o| o.as_stream().ok());
