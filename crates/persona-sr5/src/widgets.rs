@@ -434,25 +434,58 @@ pub(super) fn remove_button(
 }
 
 /// Which list a row input belongs to: its inputs and how to rename row `i`.
-pub(super) type RowList = (
-    fn(&Persona) -> &[Entity<InputState>],
+pub(super) type RowList<T = InputState> = (
+    fn(&Persona) -> &[Entity<T>],
     fn(&mut Character, usize, String),
 );
 
+/// What an input for one line and one for a text of any length have in common.
+pub(super) trait TextInput: EventEmitter<InputEvent> + Sized {
+    fn empty(window: &mut Window, cx: &mut Context<Self>) -> Self;
+    fn text(&self) -> SharedString;
+    fn set_text(&mut self, text: &str, window: &mut Window, cx: &mut Context<Self>);
+}
+
+/// The library has one type for all of these, but doesn't name it.
+macro_rules! text_input {
+    ($state:ty, $empty:expr) => {
+        impl TextInput for $state {
+            fn empty(window: &mut Window, cx: &mut Context<Self>) -> Self {
+                $empty(window, cx)
+            }
+
+            fn text(&self) -> SharedString {
+                self.value()
+            }
+
+            fn set_text(&mut self, text: &str, window: &mut Window, cx: &mut Context<Self>) {
+                self.set_value(text.to_owned(), window, cx);
+            }
+        }
+    };
+}
+
+text_input!(InputState, InputState::new);
+// Grows with its text.
+text_input!(TextareaState, |window: &mut Window, cx: &mut Context<_>| {
+    TextareaState::new(window, cx).auto_grow(1, 24)
+});
+text_input!(EditorState, paragraphs_input);
+
 /// A name input whose edits go to the row it currently sits at in `list`.
-pub(super) fn row_input(
-    (inputs, rename): RowList,
+pub(super) fn row_input<T: TextInput>(
+    (inputs, rename): RowList<T>,
     window: &mut Window,
     cx: &mut Context<Persona>,
-) -> Entity<InputState> {
-    let input = cx.new(|cx| InputState::new(window, cx));
+) -> Entity<T> {
+    let input = cx.new(|cx| T::empty(window, cx));
     cx.subscribe(&input, move |this: &mut Persona, input, event, cx| {
         if let InputEvent::Change = event
             && let Some(i) = inputs(this)
                 .iter()
                 .position(|e| e.entity_id() == input.entity_id())
         {
-            let value = input.read(cx).value().to_string();
+            let value = input.read(cx).text().to_string();
             this.edit_from(Some(input.entity_id()), cx, |c| rename(c, i, value));
         }
     })

@@ -36,6 +36,11 @@ pub fn half(title, kind, entries) {
     section(title, kind, entries, false)
 }
 
+// How wide a column of those is.
+pub fn half_width(sheet) {
+    (sheet.place.wide - GUTTER) / 2.0
+}
+
 // The kind of a section that has all it shows in its entries.
 pub fn bare(row) {
     #{ top: 0.0, row, head: |c, sheet, section, opening, x, y, width| {}, paired: false, grouped: false }

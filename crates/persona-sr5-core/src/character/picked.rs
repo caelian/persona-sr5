@@ -241,6 +241,7 @@ mod tests {
             name: name.into(),
             connection: 1,
             loyalty: 1,
+            notes: String::new(),
         };
         let names = [
             "Fixer",

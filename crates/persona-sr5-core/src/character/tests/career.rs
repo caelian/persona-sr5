@@ -188,6 +188,8 @@ fn creation_ends_and_can_be_gone_back_to() {
     let created = c.clone();
     let errors = |c: &Character| c.problems(&rules).errors.texts().join("\n");
     assert!(errors(&c).contains("only one physical or mental attribute"));
+    c.looks = [(Appearance::Hair, "green".to_owned())].into();
+    c.description = "Loud".into();
     begin(&mut c);
     // Only what creation overspent stays.
     let (spent, budget) = created.karma_budget(&rules);
@@ -198,9 +200,13 @@ fn creation_ends_and_can_be_gone_back_to() {
     let read = Character::from_toml(&c.to_toml().unwrap()).unwrap();
     assert_eq!(read, c);
     c.name = "B".into();
+    c.background = "Long".into();
     end_career(&mut c);
     let renamed = Character {
         name: "B".into(),
+        looks: [(Appearance::Hair, "green".to_owned())].into(),
+        description: "Loud".into(),
+        background: "Long".into(),
         ..created
     };
     assert_eq!(c, renamed);
@@ -216,8 +222,14 @@ fn a_career_starts_without_errors() {
     // Only a warning: the Karma left is lost.
     c.skills[0].rating = 5;
     assert_eq!(c.problems(&rules).warnings.len(), 1);
+    let created = c.clone();
+    c.looks = [(Appearance::Hair, "green".to_owned())].into();
+    c.background = "Long".into();
     assert_eq!(start_career(&rules, &mut c), Ok(()));
     assert_eq!(c.karma_budget(&rules), (0, 0));
+    // The texts are not kept twice.
+    assert_eq!(*c.career.as_ref().unwrap().created, created);
+    assert_eq!(c.background, "Long");
 }
 
 #[test]
@@ -370,12 +382,17 @@ fn contacts_are_paid_when_new_and_free_after() {
         connection: 3,
         loyalty: 2,
         role: None,
+        notes: String::new(),
     };
     let add = |name: &str| {
         let contact = contact(name);
         move |c: &mut Character| c.contacts.push(contact)
     };
     assert_eq!(edited(&rules, &mut c, add("Fixr")), -5);
+    // Notes are not logged, and nothing gets lost over them.
+    let noted = |c: &mut Character| c.contacts[0].notes = "Owes me".into();
+    assert_eq!(edited(&rules, &mut c, noted), 0);
+    assert_eq!(log(&rules, &c).len(), 1);
     assert_eq!(edited(&rules, &mut c, |c| c.contacts[0].loyalty = 3), 0);
     // Every entry of it takes the new name.
     let rename = |c: &mut Character| c.contacts[0].name = "Fixer".into();

@@ -5,6 +5,14 @@ use crate::rules::{GearCategory, LifestyleCategory, Weapon};
 #[serde(rename_all = "kebab-case", deny_unknown_fields)]
 pub struct Character {
     pub name: String,
+    /// What others see, in the player's own words.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub looks: BTreeMap<Appearance, String>,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub description: String,
+    /// The life so far.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub background: String,
     pub metatype: String,
     pub creation: Creation,
     #[serde(default, skip_serializing_if = "RuleChoices::is_empty")]
@@ -525,6 +533,9 @@ pub struct Contact {
     pub name: String,
     pub connection: u8,
     pub loyalty: u8,
+    /// The player's own; the career log goes without them.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub notes: String,
 }
 
 /// A lifestyle, paid for in advance.
@@ -675,6 +686,9 @@ pub struct GearPick {
     /// Not worn, or an implant, focus or soft that is switched off.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub stowed: bool,
+    /// Of a fake SIN: it was checked and found out (Core p.364 / GRW p.367).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub burned: bool,
     /// Of a drug, what a dose of it does to the character; absent = none is taken. Of several
     /// entries of a drug only the first one counts.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -739,6 +753,44 @@ pub enum DrugPhase {
     InEffect,
     /// It has worn off, which has effects of its own.
     Afterwards,
+}
+
+#[derive(
+    Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Deserialize, Serialize, JsonSchema,
+)]
+#[serde(rename_all = "kebab-case")]
+pub enum Appearance {
+    Sex,
+    Age,
+    Height,
+    Weight,
+    Hair,
+    Eyes,
+    Skin,
+}
+
+impl Appearance {
+    pub const ALL: [Appearance; 7] = [
+        Appearance::Sex,
+        Appearance::Age,
+        Appearance::Height,
+        Appearance::Weight,
+        Appearance::Hair,
+        Appearance::Eyes,
+        Appearance::Skin,
+    ];
+
+    pub fn name(self) -> &'static str {
+        match self {
+            Appearance::Sex => tr!("Sex"),
+            Appearance::Age => tr!("Age"),
+            Appearance::Height => tr!("Height"),
+            Appearance::Weight => tr!("Weight"),
+            Appearance::Hair => tr!("Hair"),
+            Appearance::Eyes => tr!("Eyes"),
+            Appearance::Skin => tr!("Skin"),
+        }
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Serialize, JsonSchema)]

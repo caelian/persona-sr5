@@ -214,6 +214,7 @@ mod tests {
                 connection: 1,
                 loyalty: 1,
                 role: None,
+                notes: String::new(),
             };
             c.contacts
                 .splice(0..2, [contact("Y"), contact("V"), contact("W")]);

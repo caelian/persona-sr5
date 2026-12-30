@@ -258,7 +258,7 @@ impl Character {
                 continue;
             }
             let karma = new.filter(|_| old.is_none()).map_or(0, Contact::karma);
-            let [before, after] = [old, new].map(Option::<&_>::cloned);
+            let [before, after] = [old, new].map(|c| c.map(Contact::without_notes));
             career.change(Advance::Contact { before, after }, karma, how);
         }
     }
@@ -396,6 +396,16 @@ impl Contact {
     pub fn karma(&self) -> u32 {
         u32::from(self.connection) + u32::from(self.loyalty)
     }
+
+    /// As the log has it.
+    fn without_notes(&self) -> Contact {
+        Contact {
+            notes: String::new(),
+            role: self.role.clone(),
+            name: self.name.clone(),
+            ..*self
+        }
+    }
 }
 
 impl Advance {
@@ -433,7 +443,7 @@ impl Career {
 
     /// Its entries, from the newest back to when it came, are about the new name and role.
     fn rename_contact(&mut self, old: &Contact, new: &Contact) {
-        let mut now = old.clone();
+        let mut now = old.without_notes();
         let rename = |c: &mut Contact| {
             c.name.clone_from(&new.name);
             c.role.clone_from(&new.role);

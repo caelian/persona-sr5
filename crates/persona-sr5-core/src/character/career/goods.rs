@@ -45,6 +45,7 @@ impl GearPick {
             modifications: Vec::new(),
             bonded: false,
             stowed: false,
+            burned: false,
             taken: None,
             offline: false,
             slaved: false,

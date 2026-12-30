@@ -5,8 +5,6 @@ use super::*;
 use persona_sr5_core::character::LifestylePick;
 use persona_sr5_core::rules::LifestyleCategory;
 
-pub(super) const FAKE_SIN: &str = "identity/fake-sin";
-
 #[derive(Debug, PartialEq, Serialize)]
 pub(super) struct Reputation {
     street_cred: u8,
@@ -22,6 +20,7 @@ pub(super) struct Identity {
     name: String,
     /// `None` for a real one.
     rating: Option<u8>,
+    burned: bool,
     licenses: Vec<License>,
 }
 
@@ -61,6 +60,17 @@ impl Reputation {
     }
 }
 
+/// What there is to say about the looks.
+pub(super) fn looks(character: &Character) -> Vec<Line> {
+    let looks = character.looks.iter();
+    looks.map(|(look, text)| line(look.name(), text)).collect()
+}
+
+pub(super) fn paragraphs(text: &str) -> Vec<String> {
+    let lines = text.lines().map(str::trim).filter(|line| !line.is_empty());
+    lines.map(str::to_owned).collect()
+}
+
 pub(super) fn identities(rules: &Rules, character: &Character) -> Vec<Identity> {
     let sinner = "quality/sinner-layered";
     let real = character.qualities.iter().filter(|q| q.id == sinner);
@@ -77,6 +87,7 @@ pub(super) fn identities(rules: &Rules, character: &Character) -> Vec<Identity> 
                 detail_name(rules, ("qualities", sinner), d)
             }),
             rating: None,
+            burned: false,
             licenses: Vec::new(),
         }
     });
@@ -84,11 +95,12 @@ pub(super) fn identities(rules: &Rules, character: &Character) -> Vec<Identity> 
         let name = gear_detail(rules, pick).unwrap_or_default();
         times_text(name, pick.amount(rules))
     };
-    let fakes = known_gear(rules, character).filter(|(_, gear)| gear.id == FAKE_SIN);
+    let fakes = known_gear(rules, character).filter(|(pick, _)| pick.is_fake_sin());
     let fakes = fakes.map(|(pick, _)| Identity {
-        kind: display_name(rules, "gear", FAKE_SIN),
+        kind: display_name(rules, "gear", &pick.id),
         name: name(pick),
         rating: Some(pick.rating.unwrap_or(1)),
+        burned: pick.burned,
         licenses: pick
             .with
             .iter()
@@ -162,7 +174,7 @@ mod tests {
     #[test]
     fn identities_have_their_licenses() {
         let (rules, mut character) = with_gear(
-            r#"gear = [{ id = "identity/fake-sin", rating = 4, detail = { custom = "Jane Doe" }, with = [
+            r#"gear = [{ id = "identity/fake-sin", rating = 4, burned = true, detail = { custom = "Jane Doe" }, with = [
                 { id = "identity/fake-license", rating = 3, detail = "firearms" }] }]"#,
         );
         let sinner = "id = \"quality/sinner-layered\"\ndetail = { custom = \"UCAS\" }\nparts.sin = \"criminal\"";
@@ -172,6 +184,7 @@ mod tests {
         };
         assert_eq!((&*real.kind, &*real.name), ("SIN: Criminal", "UCAS"));
         assert_eq!((&*fake.name, fake.rating), ("Jane Doe", Some(4)));
+        assert!(fake.burned && !real.burned);
         let license = &fake.licenses[0];
         assert_eq!(
             (&*license.name, license.rating),

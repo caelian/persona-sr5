@@ -40,7 +40,7 @@ fn role_menu(
 pub(super) fn contacts(
     rules: &Rules,
     character: &Character,
-    names: &[Entity<InputState>],
+    (names, notes): (&[Entity<InputState>], &[Entity<TextareaState>]),
     cx: &mut Context<Persona>,
 ) -> impl IntoElement {
     let limits = &rules.creation;
@@ -65,7 +65,8 @@ pub(super) fn contacts(
             .child(cell(REMOVE));
         rows.push(head);
     }
-    for (i, (contact, name)) in character.contacts.iter().zip(names).enumerate() {
+    let inputs = names.iter().zip(notes);
+    for (i, (contact, (name, notes))) in character.contacts.iter().zip(inputs).enumerate() {
         let edit = |f: fn(&mut Contact, u8)| {
             move |_: &Rules, c: &mut Character, v: u8| {
                 if let Some(contact) = c.contacts.get_mut(i) {
@@ -82,33 +83,54 @@ pub(super) fn contacts(
         };
         let role = contact.role.as_ref();
         let role = role_menu(format!("contact-{i}-role"), rules, role, cx, set_role);
+        // Below the name.
+        let notes = div()
+            .h_flex()
+            .items_start()
+            .gap_2p5()
+            .pb_1()
+            .child(
+                cell(ROLE)
+                    .flex_none()
+                    .child(note(tr!("Notes").into(), cx).text_right()),
+            )
+            .child(div().flex_1().min_w_0().child(Textarea::new(notes)));
         rows.push(
-            ruled_row(cx)
-                .gap_2p5()
-                .child(cell(ROLE).flex_none().child(role))
-                .child(name_input_cell(name))
-                .child(cell(STEPPER).flex_none().child(stepper(
-                    format!("contact-{i}-connection"),
-                    contact.connection,
-                    1..=max(limits.connection_max, contact.loyalty),
-                    cx,
-                    edit(|c, v| c.connection = v),
-                )))
-                .child(cell(STEPPER).flex_none().child(stepper(
-                    format!("contact-{i}-loyalty"),
-                    contact.loyalty,
-                    1..=max(limits.loyalty_max, contact.connection),
-                    cx,
-                    edit(|c, v| c.loyalty = v),
-                )))
-                .child(cell(REMOVE).flex_none().child(remove_button(
-                    format!("contact-{i}-remove"),
-                    cx,
-                    move |this, window, cx| {
-                        let remove = move |_: &Rules, c: &mut Character| drop(c.contacts.remove(i));
-                        played_action(true, remove)(this, window, cx)
-                    },
-                ))),
+            div()
+                .v_flex()
+                .child(
+                    ruled_row(cx)
+                        .border_b_0()
+                        .gap_2p5()
+                        .child(cell(ROLE).flex_none().child(role))
+                        .child(name_input_cell(name))
+                        .child(cell(STEPPER).flex_none().child(stepper(
+                            format!("contact-{i}-connection"),
+                            contact.connection,
+                            1..=max(limits.connection_max, contact.loyalty),
+                            cx,
+                            edit(|c, v| c.connection = v),
+                        )))
+                        .child(cell(STEPPER).flex_none().child(stepper(
+                            format!("contact-{i}-loyalty"),
+                            contact.loyalty,
+                            1..=max(limits.loyalty_max, contact.connection),
+                            cx,
+                            edit(|c, v| c.loyalty = v),
+                        )))
+                        .child(cell(REMOVE).flex_none().child(remove_button(
+                            format!("contact-{i}-remove"),
+                            cx,
+                            move |this, window, cx| {
+                                let remove =
+                                    move |_: &Rules, c: &mut Character| drop(c.contacts.remove(i));
+                                played_action(true, remove)(this, window, cx)
+                            },
+                        ))),
+                )
+                .child(notes)
+                .border_b_1()
+                .border_color(cx.theme().border),
         );
     }
     let label = if playing {
@@ -130,6 +152,7 @@ pub(super) fn contacts(
                 ..Contact::default()
             })
         });
+        this.show_names(window, cx);
     });
     let about = if playing {
         tr!(
@@ -222,6 +245,7 @@ fn read_contact(
         connection: rating(tr!("Connection"), connection, connection_max)?,
         loyalty: rating(tr!("Loyalty"), loyalty, loyalty_max)?,
         role: None,
+        notes: String::new(),
     })
 }
 
@@ -230,6 +254,15 @@ pub(super) const CONTACT_NAME: RowList = (
     |c, i, value| {
         if let Some(k) = c.contacts.get_mut(i) {
             k.name = value
+        }
+    },
+);
+
+pub(super) const CONTACT_NOTES: RowList<TextareaState> = (
+    |p| &p.contact_notes,
+    |c, i, value| {
+        if let Some(k) = c.contacts.get_mut(i) {
+            k.notes = value
         }
     },
 );

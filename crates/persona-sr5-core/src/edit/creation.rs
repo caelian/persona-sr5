@@ -22,6 +22,9 @@ pub fn new_character(rules: &Rules, profile: Option<Profile>) -> Option<Characte
         .collect();
     let mut character = Character {
         name: "New character".into(),
+        looks: BTreeMap::new(),
+        description: String::new(),
+        background: String::new(),
         metatype: human.id.clone(),
         creation: Creation::Priority {
             level: None,

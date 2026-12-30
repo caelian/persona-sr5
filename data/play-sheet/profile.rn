@@ -1,12 +1,14 @@
-// Who the character is: reputation and what is left to spend, contacts, identities as ID cards,
-// and homes.
+// Who the character is: looks, reputation and what is left to spend, the texts of the player,
+// contacts, identities as ID cards, and homes.
 
 use crate::cards::general;
 use crate::look::FRAME;
-use crate::pen::{barcode, centered, column, display, fitted, letters, line, mix, note, noted, paper_on_board, rect, right, shadow, slivers, tracked};
+use crate::pen::{barcode, centered, column, display, fitted, inline, letters, line, mix, note, noted, paper_on_board, rect, right, shadow, slivers, tracked};
 use crate::{cards, flow, tables, words};
 
 const LINE = 9.8;
+// From one line of a longer text to the next.
+const TEXT = 11.0;
 // Below a card.
 const APART = 9.0;
 // The dark head of the file, with the name.
@@ -29,6 +31,9 @@ pub fn chapter(c, sheet) {
     let kind = |row| cards::drawn(row, |c, name, x, y, r, color| {}, "", false);
     let identities = flow::half(c.tr("Identities"), kind(identity), all_identities(c, sheet));
     identities.apart = true;
+    let description = told(c, sheet, c.tr("Description"), "description");
+    description.apart = true;
+    let background = told(c, sheet, c.tr("Background"), "background");
     let homes = flow::half(c.tr("Lifestyle"), kind(home), words::list(own, "homes").iter().map(|value| {
         let e = words::entry(words::shown(value, "name").unwrap_or(value.lifestyle));
         e.about = if e.name == value.lifestyle { "" } else { value.lifestyle };
@@ -46,15 +51,40 @@ pub fn chapter(c, sheet) {
     }).collect::<Vec>());
     #{
         title: c.tr("Profile"),
-        about: c.tr("reputation · qualities · contacts · identities · lifestyle"),
+        about: c.tr("looks · reputation · qualities · contacts · identities · lifestyle"),
         sections: [
             flow::whole(c.tr("Runner file"), filed(), [file(c, sheet)]),
+            description, background,
             flow::whole(c.tr("Qualities"), tables::paper(), qualities),
             flow::half(c.tr("Contacts"), kind(contact), contacts(c, own)),
             identities, homes, expenses,
         ],
         ornament: card,
     }
+}
+
+// A text of the player's. Each line is an entry, so that it can go on in another column or page.
+fn told(c, sheet, title, key) {
+    let style = letters("regular", 8.2, 0);
+    let lines = [];
+    for text in words::list(sheet.own, key) {
+        for (i, line) in c.wrap(text, style, flow::half_width(sheet)).iter().enumerate() {
+            let e = words::entry(line);
+            e.begins = i == 0 && !lines.is_empty();
+            lines.push(e);
+        }
+    }
+    flow::half(title, cards::drawn(text_line, |c, name, x, y, r, color| {}, "", false), lines)
+}
+
+fn text_line(c, sheet, section, number, x, top, width, draw) {
+    let e = section.entries[number];
+    // Between paragraphs.
+    let y = if e.begins { top + 4.0 } else { top };
+    if draw {
+        c.text(x, y + 8.4, e.name, letters("regular", 8.2, sheet.themes.page.ink));
+    }
+    y + TEXT - top
 }
 
 // The dark head and the paper below it.
@@ -73,6 +103,7 @@ fn file(c, sheet) {
         let card = words::card(own.rules.profile, id);
         (card.name, value, words::rules(card))
     }).collect::<Vec>();
+    e.looks = words::list(own, "looks").iter().map(|look| (look.label, look.value)).collect::<Vec>();
     e.cells = words::cells(own, [("nuyen_left", c.tr("Nuyen")), ("karma_left", c.tr("Karma")), ("career_karma", c.tr("Career Karma"))]);
     e
 }
@@ -92,6 +123,7 @@ fn contacts(c, own) {
         e.scores = [(c.tr("Conn"), `${value.connection}`), (c.tr("Loy"), `${value.loyalty}`)];
         let told = [meaning(own, "connection", value.connection), meaning(own, "loyalty", value.loyalty)];
         e.about = words::joined(told.iter().filter(|text| text != "").collect::<Vec>(), "  ·  ");
+        e.notes = value.notes;
         e
     }).collect::<Vec>();
     if !all.is_empty() {
@@ -107,7 +139,8 @@ fn all_identities(c, sheet) {
         e.kind = value.kind;
         e.figure = words::shown(value, "rating");
         e.licenses = value.licenses;
-        e.about = if e.figure.is_some() { meaning(own, "fake-sin", value.rating) } else { c.tr("Your own identity, in the Global SIN Registry") };
+        e.burned = words::holds(value, "burned");
+        e.about = if e.burned { c.tr("Found out in a check: every further use fails, at least in that country") } else if e.figure.is_some() { meaning(own, "fake-sin", value.rating) } else { c.tr("Your own identity, in the Global SIN Registry") };
         e
     }).collect::<Vec>();
     if all.iter().any(|e| e.figure.is_some()) {
@@ -259,11 +292,30 @@ fn panel(c, sheet, section, number, x, top, width, draw) {
         }
         foot = foot.max(column(c, theme, told, l, start + VALUE.1 + 3.0, wide, small, draw) + 1.0);
     }
+    if !e.looks.is_empty() {
+        foot += 3.0 + looks(c, theme, e.looks, x + 4.0, foot + 3.0, width - 8.0, draw);
+    }
     let y = foot + 4.0;
     if draw {
         credstick(c, sheet.themes, e.cells, x + 4.0, y, width - 8.0);
     }
     y + STICK + 1.0 - top
+}
+
+// One after the other; what is too long for a line goes on in the next. Returns their height.
+fn looks(c, theme, all, x, y, room, draw) {
+    let short = [];
+    let long = [];
+    let small = letters("regular", 7.4, theme.muted);
+    for (label, value) in all {
+        if c.measure(value, letters("bold", 8.0, theme.ink)) + c.measure(label, small) + 2.5 > room {
+            long.push(`${label}: ${value}`);
+        } else {
+            short.push((label, value));
+        }
+    }
+    let foot = if short.is_empty() { y } else { y + inline(c, theme, short, x, y, room, draw) };
+    column(c, theme, long, x, foot, room, letters("regular", 7.8, theme.ink), draw) - y
 }
 
 // What is left to spend, on the displays of a credstick, each with a field for the pen.
@@ -352,8 +404,15 @@ fn identity(c, sheet, section, number, x, top, width, draw) {
         c.art(|| barcode(c, e.name, x + 9.0, y, if fake { width - 72.0 } else { width - 18.0 }, 9.0, theme.ink));
         if fake {
             let l = r - 18.0;
-            right(c, l - 5.0, y + 7.6, c.tr("Burned"), plain);
-            c.tick("box", [(l + 1.1, y), (l + 9.0, y), (l + 7.9, y + 9.0), (l, y + 9.0)], theme.ink, theme.accent);
+            // Nothing to tick once it is.
+            if e.burned {
+                let word = c.tr("Burned").to_uppercase();
+                rect(c, r - 59.0, y - 1.5, 50.0, 12.0, #{ fill: theme.accent });
+                centered(c, r - 34.0, y + 7.6, word, fitted(c, word, tracked("condensed", 9.0, theme.on_accent, 0.6), 46.0));
+            } else {
+                right(c, l - 5.0, y + 7.6, c.tr("Burned"), plain);
+                c.tick("box", [(l + 1.1, y), (l + 9.0, y), (l + 7.9, y + 9.0), (l, y + 9.0)], theme.ink, theme.accent);
+            }
         }
     }
     y += 17.0;
@@ -466,7 +525,11 @@ fn contact(c, sheet, section, number, x, top, width, draw) {
             c.text(left, y + LINE * i as f64, text, small);
         }
     }
-    let y = (top + 35.0).max(y + 6.0 - LINE + LINE * told.len() as f64) + 2.0;
+    let y = y + 6.0 - LINE + LINE * told.len() as f64;
+    if !e.notes.is_empty() {
+        y = column(c, theme, e.notes, left, y - 2.5, room, letters("regular", 7.8, theme.ink), draw) + 1.0;
+    }
+    let y = (top + 35.0).max(y) + 2.0;
     if draw {
         line(c, (x, y), (x + width, y), theme.rule, 0.5);
     }

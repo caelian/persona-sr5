@@ -8,10 +8,10 @@ use std::sync::Arc;
 
 use gpui::{
     Action, Anchor, AnyElement, App, AppContext, AsyncWindowContext, Bounds, Context, Div, Entity,
-    EntityId, FocusHandle, Focusable, Hsla, Image, ImageFormat, InteractiveElement, IntoElement,
-    KeyBinding, Menu, MenuItem, ParentElement, PathPromptOptions, Pixels, QuitMode, Render,
-    ScrollHandle, SharedString, Stateful, StatefulInteractiveElement, StyleRefinement, Styled,
-    Task, TaskExt, WeakEntity, Window, WindowBounds, WindowOptions, actions, div, img,
+    EntityId, EventEmitter, FocusHandle, Focusable, Hsla, Image, ImageFormat, InteractiveElement,
+    IntoElement, KeyBinding, Menu, MenuItem, ParentElement, PathPromptOptions, Pixels, QuitMode,
+    Render, ScrollHandle, SharedString, Stateful, StatefulInteractiveElement, StyleRefinement,
+    Styled, Task, TaskExt, WeakEntity, Window, WindowBounds, WindowOptions, actions, div, img,
     prelude::FluentBuilder, px, relative, size,
 };
 use gpui_component::{
@@ -20,7 +20,10 @@ use gpui_component::{
     button::{Button, ButtonVariants},
     checkbox::Checkbox,
     dialog::DialogFooter,
-    input::{Input, InputEvent, InputState, Redo, Undo},
+    input::{
+        Editor, EditorState, Input, InputEvent, InputState, Redo, Spacer, SpacerProvider, Textarea,
+        TextareaState, Undo,
+    },
     list::{List, ListDelegate, ListItem, ListState},
     menu::{AppMenuBar, DropdownMenu, PopupMenu, PopupMenuItem},
     notification::Notification,
@@ -30,11 +33,11 @@ use gpui_component::{
     tooltip::Tooltip,
 };
 use persona_sr5_core::character::{
-    ADEPT, Area, AttackValues, BasePart, Bonus, BonusKind, BonusTo, CLEARING_COST, Career,
-    Character, ComplexFormPick, Contact, CostPart, Creation, CreationMethod, CreationReport,
-    Derived, DicePool, ESSENCE_MAX, Entry as LogEntry, Essence, Formula, GUNNERY, GearPick, Grip,
-    InPlay, Initiative, KNOWLEDGE_POINTS, KnowledgeKind, KnowledgePick, LETTERS, Level,
-    LifestyleCost, Loaded, MENTOR_SPIRIT, MYSTIC_ADEPT, Magic, MentorSide, NATURAL, Picked,
+    ADEPT, Appearance, Area, AttackValues, BasePart, Bonus, BonusKind, BonusTo, CLEARING_COST,
+    Career, Character, ComplexFormPick, Contact, CostPart, Creation, CreationMethod,
+    CreationReport, Derived, DicePool, ESSENCE_MAX, Entry as LogEntry, Essence, Formula, GUNNERY,
+    GearPick, Grip, InPlay, Initiative, KNOWLEDGE_POINTS, KnowledgeKind, KnowledgePick, LETTERS,
+    Level, LifestyleCost, Loaded, MENTOR_SPIRIT, MYSTIC_ADEPT, Magic, MentorSide, NATURAL, Picked,
     PowerPick, Priorities, Priority, Profile, QualityPick, RitualPick, RuleChoices,
     SPECIALIZATION_DICE, Side, SkillKey, SkillPick, Source, SourceBonus, SpritePick, Toll, Value,
     is_mastery, is_way, mentor_offers_skill, power_allows_skill, power_cost,
@@ -78,6 +81,7 @@ mod overview;
 mod panel;
 mod picker;
 mod play_sheet;
+mod profile;
 mod profiles;
 mod qualities;
 mod resonance;
@@ -111,6 +115,7 @@ use overview::*;
 use panel::*;
 use picker::*;
 use play_sheet::*;
+use profile::*;
 use profiles::*;
 use qualities::*;
 use resonance::*;
@@ -162,6 +167,11 @@ struct Persona {
     name: Entity<InputState>,
     /// One name input per contact, in list order.
     contact_names: Vec<Entity<InputState>>,
+    contact_notes: Vec<Entity<TextareaState>>,
+    /// In the order of `Appearance::ALL`.
+    looks: Vec<Entity<InputState>>,
+    /// The description and the background.
+    texts: Vec<Entity<EditorState>>,
     path: Option<PathBuf>,
     /// The character as in its file, or as created.
     saved: Option<Character>,
@@ -204,6 +214,7 @@ enum Tab {
     Matrix,
     Lifestyle,
     Contacts,
+    Profile,
 }
 
 impl Tab {
@@ -223,6 +234,7 @@ impl Tab {
             Tab::Matrix => tr!("Matrix"),
             Tab::Lifestyle => tr!("Lifestyle"),
             Tab::Contacts => tr!("Contacts"),
+            Tab::Profile => tr!("Profile"),
         }
     }
 
@@ -269,6 +281,9 @@ impl Persona {
             character: None,
             name,
             contact_names: Vec::new(),
+            contact_notes: Vec::new(),
+            looks: Vec::new(),
+            texts: Vec::new(),
             path: None,
             saved: None,
             trail: Trail::default(),
@@ -590,7 +605,7 @@ fn shown_tabs(rules: &Rules, character: &Character) -> Vec<Tab> {
     if character.persona(rules).is_some() {
         shown.push(Tab::Matrix);
     }
-    shown.extend([Tab::Lifestyle, Tab::Contacts]);
+    shown.extend([Tab::Lifestyle, Tab::Contacts, Tab::Profile]);
     shown
 }
 
@@ -694,7 +709,11 @@ impl Render for Persona {
                     }
                     Tab::Qualities => qualities(rules, character, cx).into_any_element(),
                     Tab::Contacts => {
-                        contacts(rules, character, &self.contact_names, cx).into_any_element()
+                        let inputs = (&self.contact_names[..], &self.contact_notes[..]);
+                        contacts(rules, character, inputs, cx).into_any_element()
+                    }
+                    Tab::Profile => {
+                        profile(&self.looks, &self.texts, window, cx).into_any_element()
                     }
                     Tab::Gear => gear(rules, character, self.gear_area, cx).into_any_element(),
                     Tab::Matrix => matrix(rules, character, cx).into_any_element(),

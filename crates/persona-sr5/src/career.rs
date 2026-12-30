@@ -492,6 +492,7 @@ mod tests {
             connection: 1,
             loyalty: 1,
             role: None,
+            notes: String::new(),
         }];
         let lost = |_: &Rules, c: &mut Character| c.contacts.clear();
         assert_eq!(ways(&c, true, &lost), [(InPlay::Edited, 0)]);
