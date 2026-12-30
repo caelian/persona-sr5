@@ -1,0 +1,205 @@
+// What can be compiled, for looking up, then the registered sprites and cards for the pen.
+
+use crate::cards::titled;
+use crate::pen::{boxes_in, centered, fitted, letters, line, mix, monitor, monitor_height, to_write, tracked};
+use crate::{cards, flow, resonance, rules, spirits, tables, words};
+
+// Empty cards: three rows of them, together with the registered ones.
+const BLANKS = 6;
+// Where boxes begin beside their titles.
+const TITLES = 66.0;
+// The signs of the types, in bits.
+const SIGNS = #{
+    courier: ["...#...", "....#..", "#.####.", ".######", "#.####.", "....#..", "...#..."],
+    crack: ["##.#.##", "#..#..#", "...#...", "##...##", "...#...", "#..#..#", "##.#.##"],
+    data: ["#######", ".......", "####.##", ".......", "##.####", ".......", "#######"],
+    fault: ["#.....#", ".#...#.", "..#.#..", "...#...", "..#.#..", ".#...#.", "#.....#"],
+    machine: [".#.#.#.", "#######", ".#...#.", "###.###", ".#...#.", "#######", ".#.#.#."],
+};
+// The upper half of the sprite taking shape, down to its middle line: full bits #, fainter ones o and +.
+const SPRITE = [
+    "...........#...........",
+    ".........#.#.#.........",
+    "..#.......###.......#..",
+    "...#.o.....#.....o.#...",
+    "....##....o#o....##....",
+    "...o##..o#####o..##o...",
+    "......##+oo#oo+##......",
+    "......##.......##......",
+    ".....o+.........+o.....",
+    ".#...#o.........o#...#.",
+    "..#.o#o.........o#o.#..",
+    "#######.........#######",
+];
+
+pub fn chapter(c, sheet) {
+    let sections = [];
+    if let Some(sprites) = words::part(sheet.own, "compiling") {
+        let types = sprites.types.iter().map(|one| of_type(c, sprites, one)).collect::<Vec>();
+        sections = [
+            flow::whole(c.tr("Compiling and registering"), flow::bare(spirits::panel), [compiling(c, sheet, sprites)]),
+            flow::half(c.tr("Sprites by Level"), spirits::kind(spirits::card), types),
+        ];
+    }
+    #{ title: c.tr("Sprites"), about: c.tr("compiling · values by Level"), sections, ornament: |c, sheet, from, y| resonance::pixels(c, sheet, "Sprites", from, y) }
+}
+
+pub fn service(c, sheet) {
+    let own = sheet.own;
+    let registered = registered(c, own);
+    let sprites = words::part(own, "compiling");
+    let about = c.tr("registered");
+    let sections = [];
+    if sprites.is_some() || !registered.is_empty() {
+        let tasks = words::entry("");
+        tasks.blocks = rules::entries(c, own.rules.sprite_tasks, #{}).iter().map(|e| (e.name, spirits::told(e))).collect::<Vec>();
+        sections = [
+            flow::whole(c.tr("Tasks"), flow::bare(spirits::services_panel), [tasks]),
+            flow::half(c.tr("Registered"), cards::plain(resonance::sign, c.tr("Dice")), registered),
+        ];
+    }
+    if let Some(sprites) = sprites {
+        about = c.tr("registered · compiled in play");
+        let blank = words::entry("");
+        blank.tracks = [(c.tr("Tasks"), 10), (c.tr("Matrix monitor"), sprites.boxes)];
+        let count = (BLANKS - registered.len()).max(2);
+        sections.push(flow::half(c.tr("Compiled in play"), spirits::kind(empty), (0..count).iter().map(|_| blank.clone()).collect::<Vec>()));
+    }
+    #{ title: c.tr("Sprites in service"), about, sections, ornament: |c, sheet, from, y| resonance::pixels(c, sheet, "Sprites in service", from, y) }
+}
+
+fn registered(c, own) {
+    words::list(own, "sprites").iter().map(|sprite| {
+        let e = words::thing(c, sprite, [("level", c.tr("Level")), ("tasks", c.tr("Tasks")), ("initiative", c.tr("Initiative"))]);
+        e.cells.extend(attributes(c).iter().enumerate().map(|(i, name)| (name, `${sprite.attributes[i]}`)).collect::<Vec>());
+        // The dice are for these skills.
+        e.notes = [words::joined(sprite.skills, ", ")];
+        e.notes.extend(sprite.powers.clone());
+        e.tracks = [sprite.monitor];
+        e
+    }).collect::<Vec>()
+}
+
+// See `spirits::panel`; the notes and the `rows` below hold for all types.
+fn compiling(c, sheet, sprites) {
+    let e = words::entry("");
+    e.emblem = |c, theme, x, y| taking_shape(c, theme, (x, y), `${sprites.highest}`);
+    e.lit = `${sprites.resonance}`;
+    e.blocks = [];
+    for one in rules::entries(c, sheet.own.rules.compiling, #{}) {
+        let notes = spirits::told(one);
+        if let Some(own) = words::part(sprites, one.sign) {
+            notes.extend(own.remarks.clone());
+            e.blocks.push((own.name, `${own.dice}`, c.tr("Dice [{limit}]").replace("{limit}", own.limit), notes));
+        } else {
+            e.name = one.name;
+            e.notes = notes;
+        }
+    }
+    e.heads = [(c.tr("Level"), 50.0), (c.tr("Dice"), 60.0), (c.tr("Matrix monitor"), 100.0), (c.tr("Fading"), 80.0)];
+    let registers = words::part(sprites, "registering").is_some();
+    if registers {
+        e.heads.push((c.tr("To register it"), 90.0));
+    }
+    let (physical, stun) = (c.tr("Physical"), c.tr("Stun"));
+    e.rows = sprites.levels.iter().map(|one| [
+        `${one.level}`, `${one.dice}`, `${one.monitor}`, if one.physical_fading { physical } else { stun },
+        c.tr("{hours} h").replace("{hours}", `${one.level}`),
+    ]).collect::<Vec>();
+    e
+}
+
+fn of_type(c, sprites, one) {
+    let e = words::entry(one.name);
+    e.source = words::shown(one, "source");
+    e.helps = [one.id];
+    e.mark = |c, theme, id, x, y| {
+        resonance::chip(c, (x, y), 10.5, #{ fill: theme.accent });
+        sign(c, id, x, y, 6.0, theme.on_accent);
+    };
+    e.sub = one.skills;
+    e.notes = one.powers.clone();
+    e.lit = `${sprites.resonance}`;
+    e.heads = [(c.tr("Level"), 32.0)];
+    e.heads.extend(attributes(c).iter().map(|name| (name, 43.0)).collect::<Vec>());
+    e.heads.push((c.tr("Initiative"), 48.0));
+    e.rows = one.levels.iter().map(|values| {
+        let row = [`${values.level}`];
+        row.extend(values.attributes.iter().map(|n| `${n}`).collect::<Vec>());
+        row.push(values.initiative);
+        row
+    }).collect::<Vec>();
+    e
+}
+
+pub fn attributes(c) {
+    [c.tr("Attack"), c.tr("Sleaze"), c.tr("Data Proc"), c.tr("Firewall")]
+}
+
+fn sign(c, id, x, y, r, color) {
+    if let Some(bits) = SIGNS.get(id) {
+        resonance::bits(c, bits, (x, y), 2.0 * r / 7.0, |_| color);
+    }
+}
+
+// A sprite taking shape around the highest Level: whole bits only, none cut by the space for the Level.
+fn taking_shape(c, theme, at, level) {
+    let lines = SPRITE.iter().collect::<Vec>();
+    lines.extend(SPRITE.iter().rev().skip(1).collect::<Vec>());
+    resonance::bits(c, lines, at, 4.75, |kind| {
+        let faint = match kind { '#' => 0.0, 'o' => 0.3, _ => 0.6 };
+        mix(theme.accent, theme.ground, faint)
+    });
+    let small = tracked("condensed", 7.4, theme.accent, 0.3);
+    centered(c, at.0, at.1 - 10.5, c.tr("up to").to_uppercase(), small);
+    centered(c, at.0, at.1 + 7.6, level, fitted(c, level, letters("condensed", 23.0, theme.ink), 34.0));
+    centered(c, at.0, at.1 + 17.0, c.tr("Level").to_uppercase(), small);
+}
+
+// An empty card: a chip for the Level, then what it owes, what it can take and its values.
+fn empty(c, sheet, section, number, x, top, width, draw) {
+    let theme = sheet.themes.page;
+    let e = section.entries[number];
+    let mark = if draw { c.mark() } else { 0 };
+    let left = x + 8.0;
+    let r = x + width - 8.0;
+    let title = tracked("condensed", 8.4, theme.muted, 0.4);
+    // What a field is for, as each card has the same.
+    let named = |field| `${c.tr("Sprite")} ${number + 1}: ${field}`;
+    if draw {
+        resonance::chip(c, (x + 20.0, top + 20.0), 13.5, #{ fill: theme.inner, stroke: theme.accent, width: 1.6 });
+        let ink = letters("condensed", 12.5, theme.ink);
+        c.input(named(c.tr("Level")), (x + 10.0, top + 12.0, 20.0, 16.0), ink, true);
+        for (name, y) in [(c.tr("Type"), top + 16.0), (c.tr("Powers"), top + 34.0)] {
+            c.text(x + 40.0, y, name.to_uppercase(), fitted(c, name.to_uppercase(), title, 38.0));
+            line(c, (x + 80.0, y + 1.5), (r, y + 1.5), theme.rule, 0.7);
+            c.input(named(name), (x + 80.0, y - 11.0, r - x - 80.0, 12.5), ink, false);
+        }
+    }
+    let y = top + 41.0;
+    for (name, count) in e.tracks {
+        let in_row = boxes_in(r - left - TITLES, tables::COUNTED);
+        if draw {
+            c.text(left, y + 8.4, name.to_uppercase(), fitted(c, name.to_uppercase(), title, TITLES - 3.0));
+            monitor(c, theme, theme.ink, count, left + TITLES, y, in_row, tables::COUNTED);
+        }
+        y += monitor_height(count, in_row) + 3.0;
+    }
+    y += 2.0;
+    if draw {
+        let heads = attributes(c);
+        heads.extend([c.tr("Initiative"), c.tr("Dice"), c.tr("Overwatch")]);
+        let own = (r - left) / heads.len() as f64;
+        let small = tracked("condensed", 8.0, theme.muted, 0.3);
+        for (i, head) in heads.iter().enumerate() {
+            let x = left + own * i as f64;
+            centered(c, x + own / 2.0, y + 8.0, head.to_uppercase(), fitted(c, head.to_uppercase(), small, own - 2.0));
+            to_write(c, theme, named(head), x + 1.0, y + 10.4, own - 2.0, 16.0);
+        }
+    }
+    y += 32.0;
+    if draw {
+        cards::ground(c, theme, mark, x, top, x + width, y);
+    }
+    y + 8.0 - top
+}

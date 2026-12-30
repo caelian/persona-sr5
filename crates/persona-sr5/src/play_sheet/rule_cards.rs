@@ -38,6 +38,10 @@ pub(super) struct RuleCards {
     astral_space: Vec<Card>,
     conjuring: Vec<Card>,
     spirit_services: Vec<Card>,
+    /// Fading, threading and the living persona.
+    resonance: Vec<Card>,
+    compiling: Vec<Card>,
+    sprite_tasks: Vec<Card>,
     matrix: Vec<Card>,
     /// What holds for vehicles and drones, and for foci.
     gear: Vec<Card>,
@@ -92,6 +96,9 @@ impl RuleCards {
             astral_space: cards(CardSection::AstralSpace),
             conjuring: cards(CardSection::Conjuring),
             spirit_services: cards(CardSection::SpiritServices),
+            resonance: cards(CardSection::Resonance),
+            compiling: cards(CardSection::Compiling),
+            sprite_tasks: cards(CardSection::SpriteTasks),
             matrix: cards(CardSection::Matrix),
             gear: cards(CardSection::Gear),
             profile: cards(CardSection::Profile),
@@ -203,8 +210,9 @@ fn values(rules: &Rules, character: &Character) -> BTreeMap<&'static str, String
         Some(tr!("{dice} dice [{limit}]", dice, limit))
     };
     let own = |dice: Option<String>| dice.map_or(String::new(), |dice| format!(": {dice}"));
-    let [magic, charisma, intuition, logic] = [
+    let [magic, resonance, charisma, intuition, logic] = [
         Attribute::Magic,
+        Attribute::Resonance,
         Attribute::Charisma,
         Attribute::Intuition,
         Attribute::Logic,
@@ -255,6 +263,8 @@ fn values(rules: &Rules, character: &Character) -> BTreeMap<&'static str, String
             if both.is_empty() { both } else { yours(both) },
         ),
         ("magic", magic.to_string()),
+        ("resonance", resonance.to_string()),
+        ("thrice-resonance", (resonance * 3).to_string()),
         ("safe-force", character.foci(rules).safe_force.to_string()),
         ("twice-magic", (magic * 2).to_string()),
         ("manifest", (magic * 5).to_string()),

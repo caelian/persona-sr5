@@ -125,21 +125,28 @@ pub fn grade(c, sheet, section, number, x, top, width, draw) {
     y - top
 }
 
-// The tradition with all that belongs to it: `magic`, `dice` and `drain` to resist it, `helped`
-// (category, spirits, whether they are further ones) and the blocks beside the stone, `left` and
-// `right`: (name, source, notes).
+// The tradition with all that belongs to it.
 fn middle(c, own, tradition) {
     let e = words::thing(c, tradition, []);
     let magic = words::list(own.form, "special_attributes").iter().find(|a| a.short == c.tr("MAG"));
-    e.magic = magic.map(|a| `${a.value}`).unwrap_or("–");
+    e.emblem = |c, theme, x, y| {
+        crystal(c, theme, x, y, 48.0, true);
+        centered(c, x, y + 7.0, magic.map(|a| `${a.value}`).unwrap_or("–"), letters("condensed", 32.0, theme.ink));
+        centered(c, x, y + 17.5, c.tr("Magic").to_uppercase(), tracked("condensed", 9.0, theme.accent, 0.8));
+    };
+    e.node = |c, theme, category, x, y, around| {
+        c.polygon(stone(x, y, 14.0), around);
+        sign(c, category, x, y, 6.4, theme.accent);
+    };
+    e.resist = c.tr("Resist Drain");
     let drain = words::list(own.form, "combat_tests").iter().find(|test| test.label == c.tr("Drain"));
     e.dice = drain.map(|test| `${test.dice.total}`);
     e.notes.extend(drain.map(|test| test.dice.remarks).unwrap_or([]));
-    e.drain = "";
+    e.by = "";
     e.helped = [];
     for one in tradition.lines {
         if one.label == c.tr("Drain") {
-            e.drain = one.value;
+            e.by = one.value;
         } else if one.label == c.tr("Further spirits") {
             // Each with a stone of its own.
             e.helped.extend(one.value.split(", ").map(|spirit| (one.label, spirit, true)).collect::<Vec>());
@@ -147,7 +154,6 @@ fn middle(c, own, tradition) {
             e.helped.push((one.label, one.value, false));
         }
     }
-    let block = |e| (e.name, e.source.unwrap_or(""), e.notes);
     e.right = words::things(c, own, "mentors", []).iter().map(|e| block(e)).collect::<Vec>();
     if !words::list(own, "spells").is_empty() || !words::list(own, "preparations").is_empty() {
         for card in rules::entries(c, own.rules.casting, #{}) {
@@ -159,7 +165,16 @@ fn middle(c, own, tradition) {
     e
 }
 
-fn heart(c, sheet, section, number, x, top, width, draw) {
+// A title beside the emblem of a heart, and what stands below it.
+pub fn block(e) {
+    (e.name, e.source.unwrap_or(""), e.notes)
+}
+
+// Where something comes from, around an `emblem`: |c, theme, x, y|. Beside it the `dice` to
+// `resist` and what these are made of, `by`, and the blocks at the `left` and `right`:
+// (name, source, notes). Below it hang the nodes for all it `helped`: (name, what is below it,
+// whether it is a further one); `node` draws one: |c, theme, name, x, y, its outline|.
+pub fn heart(c, sheet, section, number, x, top, width, draw) {
     let e = section.entries[number];
     let theme = sheet.themes.panel;
     let middle = x + width / 2.0;
@@ -192,8 +207,8 @@ fn heart(c, sheet, section, number, x, top, width, draw) {
             plate(c, theme, dice, left, y, false);
             at += 35.0;
         }
-        c.text(at, y + 9.2, c.tr("Resist Drain"), letters("bold", 9.0, theme.ink));
-        c.text(at, y + 19.2, e.drain, plain);
+        c.text(at, y + 9.2, e.resist, letters("bold", 9.0, theme.ink));
+        c.text(at, y + 19.2, e.by, plain);
     }
     let ends = [told(e.notes, left, y + 27.0) + 16.0, top + 19.0];
     for (side, x, blocks) in [(0, left, e.left), (1, other, e.right)] {
@@ -223,15 +238,12 @@ fn heart(c, sheet, section, number, x, top, width, draw) {
             }
         });
         board(c, theme, mark, x, top, width, foot);
-        crystal(c, theme, middle, heart, 48.0, true);
-        centered(c, middle, heart + 7.0, e.magic, letters("condensed", 32.0, theme.ink));
-        centered(c, middle, heart + 17.5, c.tr("Magic").to_uppercase(), tracked("condensed", 9.0, theme.accent, 0.8));
+        (e.emblem)(c, theme, middle, heart);
         for (i, (category, spirits, further)) in e.helped.iter().enumerate() {
             let x = at(i);
             let around = #{ fill: theme.ground, stroke: theme.accent, width: 1.2 };
             if further { around.dash = (3.0, 2.2); }
-            c.polygon(stone(x, level, 14.0), around);
-            sign(c, category, x, level, 6.4, theme.accent);
+            (e.node)(c, theme, category, x, level, around);
             centered(c, x, level + 23.5, category.to_uppercase(), tracked("condensed", 9.0, theme.accent, 0.6));
             centered(c, x, level + 33.5, spirits, fitted(c, spirits, letters("bold", 8.4, theme.ink), wide - 4.0));
         }

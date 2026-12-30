@@ -61,21 +61,21 @@ fn stones(c, sheet, title, from, y) {
     }
 }
 
-fn kind(row) {
+pub fn kind(row) {
     #{ top: 23.0, row, head: titled, paired: false, grouped: false }
 }
 
 // The rows of a card of rules as notes.
-fn told(e) {
+pub fn told(e) {
     let notes = e.cells.iter().map(|row| `${row.0}: ${row.1}`).collect::<Vec>();
     notes.extend(e.notes.clone());
     notes
 }
 
-// `blocks`: (name, dice, notes) of the summoner; the notes and the `rows` below hold for all types.
+// See `panel`; the notes and the `rows` below hold for all types.
 fn conjuring(c, all, spirits) {
     let e = words::entry("");
-    e.highest = `${spirits.highest}`;
+    e.emblem = |c, theme, x, y| circle(c, theme, (x, y), `${spirits.highest}`);
     e.lit = `${spirits.magic}`;
     e.blocks = [];
     let binds = words::part(spirits, "binding");
@@ -87,8 +87,8 @@ fn conjuring(c, all, spirits) {
         } else {
             let notes = told(one);
             e.blocks.push(match skill {
-                Some(skill) => { notes.extend(skill.remarks.clone()); (skill.name, `${skill.dice}`, notes) }
-                None => (one.name, "", notes),
+                Some(skill) => { notes.extend(skill.remarks.clone()); (skill.name, `${skill.dice}`, c.tr("Dice [Force]"), notes) }
+                None => (one.name, "", "", notes),
             });
         }
     }
@@ -127,6 +127,10 @@ fn of_type(c, spirits, one) {
         }
     }
     e.notes.extend(one.notes.clone());
+    e.mark = |c, theme, spells, x, y| {
+        c.polygon(stone(x, y, 10.5), #{ fill: theme.accent });
+        magic::sign(c, spells, x, y, 5.2, theme.on_accent);
+    };
     e.lit = `${spirits.magic}`;
     let head = tracked("condensed", 8.0, 0, 0.3);
     e.heads = [(shorter(c, c.tr("Force"), c.tr("F"), head, 26.0), 26.0)];
@@ -145,12 +149,13 @@ fn attributes(c) {
     [c.tr("BOD"), c.tr("AGI"), c.tr("REA"), c.tr("STR"), c.tr("WIL"), c.tr("LOG"), c.tr("INT"), c.tr("CHA")].iter().map(|short| (short, 16.0)).collect::<Vec>()
 }
 
-fn wide(heads) {
+pub fn wide(heads) {
     heads.iter().fold(0.0, |all, head| all + head.1)
 }
 
-// The dice of the summoner beside the circle, and below them what all spirits have.
-fn panel(c, sheet, section, number, x, top, width, draw) {
+// The dice of who calls them beside an `emblem`: |c, theme, x, y|, and below them what all have.
+// `blocks`: (name, dice, what the dice are, notes), at the left and right in turns.
+pub fn panel(c, sheet, section, number, x, top, width, draw) {
     let theme = sheet.themes.panel;
     let e = section.entries[number];
     let left = x + 4.0;
@@ -159,27 +164,29 @@ fn panel(c, sheet, section, number, x, top, width, draw) {
     let plain = letters("regular", 7.8, theme.ink);
     let mark = if draw { c.mark() } else { 0 };
     let foot = top + 2.0 * CLEAR + 2.0 * CIRCLE - 24.5;
-    for (i, (name, dice, notes)) in e.blocks.iter().enumerate() {
-        let at = left + (room + MIDDLE) * i as f64;
-        let y = top + 19.0;
+    let feet = [top + 19.0, top + 19.0];
+    for (i, (name, dice, key, notes)) in e.blocks.iter().enumerate() {
         // The one at the right mirrors the one at the left; only its notes read on from the left.
-        let mirrored = i == 1;
+        let mirrored = i % 2 == 1;
+        let at = if mirrored { left + room + MIDDLE } else { left };
+        let y = feet[i % 2];
         let beside = if dice == "" { 0.0 } else { 35.0 };
         if draw {
             headline(c, theme, name, at, y, room, mirrored);
             if dice != "" {
-                let key = c.tr("Dice [Force]");
                 let small = letters("regular", 7.4, theme.muted);
                 if mirrored { c.text(at, y, key, small); } else { right(c, at + room, y, key, small); }
                 plate(c, theme, dice, if mirrored { at + room } else { at }, y + 10.0, mirrored);
             }
         }
-        foot = foot.max(column(c, theme, notes, if mirrored { at } else { at + beside }, y + 9.0, room - beside, plain, draw));
+        let end = column(c, theme, notes, if mirrored { at } else { at + beside }, y + 9.0, room - beside, plain, draw);
+        foot = foot.max(end);
+        feet[i % 2] = end + 18.0;
     }
     let y = foot + 20.0;
     if draw {
         headline(c, theme, e.name, left, y, across, false);
-        circle(c, theme, (x + width / 2.0, y + 4.5 - CLEAR - CIRCLE), e.highest);
+        (e.emblem)(c, theme, x + width / 2.0, y + 4.5 - CLEAR - CIRCLE);
     }
     y += 9.0;
     let lit = theme.clone();
@@ -229,8 +236,8 @@ fn circle(c, theme, at, force) {
     centered(c, at.0, at.1 + 14.6, shorter(c, c.tr("Force"), c.tr("F"), small, 24.0).to_uppercase(), small);
 }
 
-// What a service buys.
-fn services_panel(c, sheet, section, number, x, top, width, draw) {
+// What a service or task buys.
+pub fn services_panel(c, sheet, section, number, x, top, width, draw) {
     let theme = sheet.themes.panel;
     let e = section.entries[number];
     let left = x + 4.0;
@@ -257,8 +264,9 @@ fn services_panel(c, sheet, section, number, x, top, width, draw) {
     foot - top + 1.0
 }
 
-// A type of spirits: led by the signs of the spells it helps with.
-fn card(c, sheet, section, number, x, top, width, draw) {
+// A type of spirits or sprites: led by the signs of what it helps with, which `e.mark` draws:
+// |c, theme, name, x, y|.
+pub fn card(c, sheet, section, number, x, top, width, draw) {
     let theme = sheet.themes.page;
     let e = section.entries[number];
     let small = letters("regular", 7.4, theme.muted);
@@ -266,8 +274,7 @@ fn card(c, sheet, section, number, x, top, width, draw) {
     if draw {
         for (i, spells) in e.helps.iter().enumerate() {
             let at = x + 15.0 + 22.0 * i as f64;
-            c.polygon(stone(at, top + 14.5, 10.5), #{ fill: theme.accent });
-            magic::sign(c, spells, at, top + 14.5, 5.2, theme.on_accent);
+            (e.mark)(c, theme, spells, at, top + 14.5);
         }
         let left = x + 10.0 + 22.0 * e.helps.len() as f64;
         c.text(left, top + 12.0, e.name, letters("bold", 9.4, theme.ink));

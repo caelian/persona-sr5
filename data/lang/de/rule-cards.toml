@@ -616,6 +616,94 @@ aid = "Hilfe: Seine Kraftstufe in Würfeln für einen Zauber, ein Präparat oder
 sustain = "Aufrechterhalten: Einen Zauber für dich, so viele Kampfrunden wie seine Kraftstufe"
 bind = "Zauber binden: Erhält ihn ohne Ende aufrecht, verliert aber jeden Tag für immer 1 Kraftstufe"
 
+["rule-card/fading"]
+name = "Schwund"
+source = { book = "book/sr5-de", page = 250 }
+
+["rule-card/fading".choices]
+least = "Mindestens: 2, wie niedrig die Stufe auch ist"
+heals = "Heilt: Nur mit Ruhe, nicht durch Erste Hilfe oder Medizin"
+
+["rule-card/threading"]
+name = "Weben"
+source = { book = "book/sr5-de", page = 249 }
+
+["rule-card/threading".choices]
+level = "Stufe: Du wählst sie, bis zu {thrice-resonance}; sie ist das Limit der Probe"
+damage = "Schwund: Geistig, aber Körperlich, wenn mehr als {resonance} deiner Erfolge zählen"
+sustained = "Aufrechterhalten: -2 Würfel auf alles für jede Form, die du hältst; alle enden, wenn du bewusstlos wirst"
+permanent = "Permanent: Hält von selbst, sobald du sie so viele Kampfrunden aufrechterhalten hast wie ihre Stufe"
+target = "Ziel: Du musst es entdeckt haben; Rauschen und andere Gitter kosten Würfel"
+
+["rule-card/living-persona"]
+name = "Lebende Persona"
+source = { book = "book/sr5-de", page = 249 }
+
+["rule-card/living-persona".choices]
+only = "Resonanz: Wirkt nur mit dieser Persona, nicht mit einer auf einem Kommlink oder Cyberdeck"
+damage = "Schaden: Matrixschaden trifft dich als Geistiger Schaden"
+no-device = "Kein Gerät: Keine Programme, kein PAN, und ihre Attribute lassen sich nicht tauschen"
+
+["rule-card/compiling"]
+name = "Kompilieren"
+source = { book = "book/sr5-de", page = 252 }
+
+["rule-card/compiling".choices]
+test = "Probe: Eine Komplexe Handlung, gegen die Stufe"
+tasks = "Aufgaben: Eine je Nettoerfolg; bei 0 ist es fort"
+at-a-time = "Zugleich: Ein kompiliertes Sprite; registrierte zählen nicht"
+overwatch = "Overwatch: Es hat einen eigenen Wert, der alle 15 Minuten um 2W6 steigt; wird es gefunden, ist es fort"
+
+["rule-card/registering"]
+name = "Registrieren"
+source = { book = "book/sr5-de", page = 253 }
+
+["rule-card/registering".choices]
+test = "Probe: Dauert so viele Stunden wie seine Stufe, dann gegen das Doppelte der Stufe; ihr beide könnt sonst nichts tun"
+tasks = "Aufgaben: Eine mehr je Nettoerfolg; sein Overwatch-Wert wird gelöscht"
+at-a-time = "Zugleich: Bis zu {logic} registriert (Logik); eine Einfache Handlung ruft oder entlässt eines"
+
+["rule-card/decompiling"]
+name = "Dekompilieren"
+source = { book = "book/sr5-de", page = 253 }
+
+["rule-card/decompiling".choices]
+test = "Probe: Eine Komplexe Handlung, gegen seine Stufe, dazu die Resonanz des Besitzers, wenn es registriert ist"
+tasks = "Aufgaben: Jeder Nettoerfolg nimmt ihm eine; bei 0 ist es fort"
+
+["rule-card/all-sprites"]
+name = "Alle Sprites"
+source = { book = "book/sr5-de", page = 252 }
+
+["rule-card/all-sprites".choices]
+fading = "Schwund all dieser Proben: Das Doppelte seiner Erfolge, mindestens 2, auch wenn du scheiterst"
+attributes = "Gerätestufe und Resonanz: Wie seine Stufe"
+command = "Befehl: Eine Einfache Handlung, und eine seiner Aufgaben"
+link = "Verbindung: Ihr sprecht in Gedanken, solange du online bist"
+tracked = "Aufgespürt: Wer herausfindet, wo es ist, findet dich"
+
+["rule-card/tasks-of-any-sprite"]
+name = "Aufgaben jedes Sprites"
+source = { book = "book/sr5-de", page = 253 }
+
+["rule-card/tasks-of-any-sprite".choices]
+power = "Kraft: Ein Einsatz einer seiner Kräfte; sie aufrechtzuerhalten kostet nichts weiter"
+actions = "Matrixhandlungen: Eine Kampfrunde lang, für dieselbe Sache"
+combat = "Matrixkampf: Ein ganzer Kampf"
+remote = "Fernaufgabe: In einem anderen Gitter oder in einem Host ohne dich; ein Sprite, das nicht registriert ist, ist danach fort"
+
+["rule-card/registered-sprites-also"]
+name = "Registrierte Sprites auch"
+source = { book = "book/sr5-de", page = 253 }
+
+["rule-card/registered-sprites-also".choices]
+threading = "Hilfe beim Weben: Seine Stufe in Würfeln für eine Probe"
+study = "Lernhilfe: Seine Stufe in Würfeln, um eine neue Komplexe Form zu lernen"
+sustain = "Aufrechterhalten: Eine Komplexe Form für dich, so viele Kampfrunden wie seine Stufe"
+standby = "Standby: Wartet sicher und ungesehen in der Resonanz, bis du es rufst"
+again = "Neu registrieren: Zählt die Nettoerfolge zu seinen Aufgaben"
+loan = "Verleihen: Gehorcht jemand anderem für so viele Aufgaben, wie du sagst"
+
 ["rule-card/ar"]
 name = "AR"
 source = { book = "book/sr5-de", page = 226 }

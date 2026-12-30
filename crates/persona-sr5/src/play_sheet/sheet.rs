@@ -7,6 +7,7 @@ use super::matrix::{Devices, Matrix};
 use super::profile::{Home, Identity, Reputation};
 use super::rule_cards::RuleCards;
 use super::spirits::Spirits;
+use super::sprites::Sprites;
 use super::*;
 use persona_sr5_core::character::{
     BasePart, Defending, DefenseWay, Formula as CharacterFormula, SimMode, Unarmed,
@@ -48,8 +49,14 @@ pub(super) struct Sheet {
     powers: Vec<Power>,
     enhancements: Vec<Listed>,
     groups: Vec<Listed>,
+    /// Attack, Sleaze, Data Processing and Firewall of the living persona.
+    living_persona: Option<Vec<u8>>,
     complex_forms: Vec<ComplexForm>,
+    /// What can be compiled.
+    compiling: Option<Sprites>,
+    /// The registered ones.
     sprites: Vec<Sprite>,
+    /// But for those with their dice in `compiling`.
     resonance_actions: Vec<Action>,
     /// `None` without a persona.
     matrix: Option<Matrix>,
@@ -673,13 +680,15 @@ impl Sheet {
                 dice: CharacterSprite::dice(level),
                 monitor: CharacterSprite::monitor(level),
                 skills: skills.map(|id| display_name(rules, "skills", id)).collect(),
-                powers: sprite_power_lines(rules, sprite, level),
+                powers: sprite_power_lines(rules, sprite, Some(level)),
             })
         });
-        let actions = character
-            .living_persona(rules)
-            .map(|_| resonance_tests(rules));
-        let actions = actions.into_iter().flatten().map(|(_, id, test)| Action {
+        let compiling = Sprites::of(rules, character);
+        let living = character.living_persona(rules);
+        let actions = living.iter().flat_map(|_| resonance_tests(rules));
+        let told = |action: &str| compiling.as_ref().is_some_and(|s| s.tells(action));
+        let actions = actions.filter(|(_, id, _)| !told(id));
+        let actions = actions.map(|(_, id, test)| Action {
             listed: listed(rules, "resonance-actions", id),
             test: resonance_test_text(rules, test),
             dice: character
@@ -752,9 +761,15 @@ impl Sheet {
             powers: powers(rules, character),
             enhancements: techniques("enhancements", magic.map(|m| &m.enhancements)),
             groups: groups.collect(),
+            living_persona: living.as_ref().map(|persona| {
+                let values = MatrixAttribute::ALL.into_iter();
+                let values = values.filter_map(|a| persona.attribute(rules, a));
+                values.map(|value| value.total()).collect()
+            }),
             complex_forms: by_name(forms, |form| form.listed.name.clone()),
             sprites: by_name(sprites, |sprite| sprite.name.clone()),
             resonance_actions: by_name(actions, |action| action.listed.name.clone()),
+            compiling,
             matrix: Matrix::of(rules, character),
             devices: Devices::of(rules, character),
             positive_qualities: qualities(rules, character, QualityKind::Positive),

@@ -1,23 +1,120 @@
-// Complex forms, sprites and what else comes from Resonance, on the cards of the magic chapter.
+// What comes from Resonance: the living persona in the middle, complex forms, actions, submersion.
 
-use crate::pen::rect;
-use crate::{cards, flow, magic, words};
+use crate::pen::{centered, fitted, letters, mix, polar, rect, ring, tracked, TAU};
+use crate::{cards, flow, magic, rules, sprites, words};
+
+// The streams around the Resonance: how many, and how many steps of bits each ends in.
+const ARMS = 4;
+const STEPS = 17;
 
 pub fn chapter(c, sheet) {
     let own = sheet.own;
-    let dice = cards::plain(magic::sign, c.tr("Dice"));
-    let grades = cards::drawn(magic::grade, magic::sign, c.tr("Grade"), true);
+    let dice = cards::plain(sign, c.tr("Dice"));
+    let grades = cards::drawn(magic::grade, sign, c.tr("Grade"), true);
     #{
         title: c.tr("Resonance"),
-        about: c.tr("complex forms · sprites · submersion · actions"),
+        about: c.tr("living persona · complex forms · submersion · actions"),
         sections: [
+            flow::whole(c.tr("Living persona and Fading"), flow::bare(magic::heart), middle(c, own)),
             flow::half(c.tr("Complex forms"), dice, forms(c, own)),
             flow::half(c.tr("Resonance actions"), dice, actions(c, own)),
-            flow::half(c.tr("Registered sprites"), dice, sprites(c, own)),
             flow::half(c.tr("Submersion"), grades, magic::numbered(c, own, "submersions")),
         ],
-        ornament: pixels,
+        ornament: |c, sheet, from, y| pixels(c, sheet, "Resonance", from, y),
     }
+}
+
+// The entry of the heart, if there is a living persona.
+fn middle(c, own) {
+    let values = words::list(own, "living_persona");
+    if values.is_empty() {
+        return [];
+    }
+    let all = rules::entries(c, own.rules.resonance, #{});
+    for card in all {
+        card.notes.extend(card.cells.iter().map(|row| `${row.0}: ${row.1}`).collect::<Vec>());
+    }
+    let named = |id| all.iter().find(|card| card.sign == id).unwrap();
+    let e = named("fading");
+    let resonance = words::list(own.form, "special_attributes").iter().find(|a| a.short == "RES").map(|a| `${a.value}`).unwrap_or("–");
+    e.emblem = |c, theme, x, y| {
+        streams(c, theme, x, y);
+        centered(c, x, y + 6.0, resonance, fitted(c, resonance, letters("condensed", 30.0, theme.ink), 44.0));
+        centered(c, x, y + 15.5, c.tr("Resonance").to_uppercase(), tracked("condensed", 7.6, theme.accent, 0.2));
+    };
+    let by_name = #{};
+    for (i, name) in sprites::attributes(c).iter().enumerate() {
+        by_name[name] = `${values[i]}`;
+    }
+    e.node = |c, theme, name, x, y, around| {
+        chip(c, (x, y), 14.0, around);
+        centered(c, x, y + 6.2, by_name[name], letters("condensed", 17.0, theme.ink));
+    };
+    e.resist = c.tr("Resist Fading");
+    e.by = c.tr("RES + WIL");
+    let fading = words::list(own.form, "combat_tests").iter().find(|test| test.label == c.tr("Fading"));
+    e.dice = fading.map(|test| `${test.dice.total}`);
+    e.notes.extend(fading.map(|test| test.dice.remarks).unwrap_or([]));
+    let from = [c.tr("Charisma"), c.tr("Intuition"), c.tr("Logic"), c.tr("Willpower")];
+    e.helped = sprites::attributes(c).iter().enumerate().map(|(i, name)| (name, from[i], false)).collect::<Vec>();
+    e.left = [magic::block(named("living-persona"))];
+    e.right = [magic::block(named("threading"))];
+    [e]
+}
+
+// Bits of a drawing in lines of text around a point; `color`: |kind of bit|.
+pub fn bits(c, lines, at, size, color) {
+    let wide = lines[0].chars().count() as f64;
+    for (row, text) in lines.iter().enumerate() {
+        for (column, kind) in text.chars().enumerate() {
+            if kind == '.' { continue; }
+            let (u, v) = (column as f64 - (wide - 1.0) / 2.0, row as f64 - (lines.len() as f64 - 1.0) / 2.0);
+            let side = size * 0.86;
+            rect(c, at.0 + u * size - side / 2.0, at.1 + v * size - side / 2.0, side, side, #{ fill: color(kind) });
+        }
+    }
+}
+
+// A square with its corners cut off.
+pub fn chip(c, at, r, paint) {
+    let cut = r * 0.6;
+    c.polygon([(-cut, -r), (cut, -r), (r, -cut), (r, cut), (cut, r), (-cut, r), (-r, cut), (-r, -cut)].iter().map(|p| (at.0 + p.0, at.1 + p.1)).collect::<Vec>(), paint);
+}
+
+// Streams of Resonance that wind out of every second corner of an octagon.
+fn streams(c, theme, x, y) {
+    let corner = TAU / 16.0;
+    for arm in 0..ARMS {
+        // The same for each, so that all arms are alike.
+        let chance = ::draw::chance("streams");
+        let start = corner + TAU * arm as f64 / ARMS as f64;
+        // Each is a broad stream and a fainter one behind it.
+        for (behind, broad, lanes, faint, solid) in [(0.0, 9.0, 3, 0.0, 0.42), (0.42, 5.0, 2, 0.3, 0.3)] {
+            // `along` the stream and `across` it, both up to 1.
+            let at = |along, across| polar((x, y), 31.0 + 22.0 * along + across * broad * (1.0 - 0.55 * along), start + behind + 2.0 * along);
+            let outline = (0..=12).iter().map(|k| at(solid * k as f64 / 12.0, 1.0)).collect::<Vec>();
+            outline.extend((0..=12).iter().rev().map(|k| at(solid * k as f64 / 12.0, 0.0)).collect::<Vec>());
+            c.polygon(outline, #{ fill: mix(theme.accent, theme.ground, faint) });
+            // It breaks up into bits, fewer and fewer.
+            let long = (1.0 - solid) / STEPS as f64;
+            for step in 0..STEPS {
+                let from = solid + 0.012 + long * step as f64;
+                let to = from + long * 0.72;
+                let fill = mix(theme.accent, theme.ground, faint + (0.6 - faint) * step as f64 / STEPS as f64);
+                for lane in 0..lanes {
+                    if chance.draw() < (step as f64 - 1.0) / 19.0 { continue; }
+                    let (low, high) = ((lane as f64 + 0.06) / lanes as f64, (lane as f64 + 0.88) / lanes as f64);
+                    c.polygon([at(from, low), at(to, low), at(to, high), at(from, high)], #{ fill });
+                }
+            }
+        }
+    }
+    c.polygon(ring((x, y), 31.6, 8, corner), #{ fill: theme.ground, stroke: theme.accent, width: 1.6 });
+}
+
+// Stands for what has no sign of its own.
+pub fn sign(c, name, x, y, r, color) {
+    bits(c, ["..#..", ".#.#.", "#...#", ".#.#.", "..#.."], (x, y), r * 0.4, |_| color);
 }
 
 fn forms(c, own) {
@@ -38,21 +135,8 @@ fn actions(c, own) {
     }).collect::<Vec>()
 }
 
-fn sprites(c, own) {
-    words::list(own, "sprites").iter().map(|sprite| {
-        let e = words::thing(c, sprite, [("level", c.tr("Level")), ("tasks", c.tr("Tasks")), ("initiative", c.tr("Initiative"))]);
-        let names = [c.tr("Attack"), c.tr("Sleaze"), c.tr("Data Proc"), c.tr("Firewall")];
-        e.cells.extend(names.iter().enumerate().map(|(i, name)| (name, `${sprite.attributes[i]}`)).collect::<Vec>());
-        // The dice are for these skills.
-        e.notes = [words::joined(sprite.skills, ", ")];
-        e.notes.extend(sprite.powers.clone());
-        e.tracks = [sprite.monitor];
-        e
-    }).collect::<Vec>()
-}
-
-fn pixels(c, sheet, from, y) {
-    let chance = ::draw::chance(`${sheet.name}Resonance`);
+pub fn pixels(c, sheet, title, from, y) {
+    let chance = ::draw::chance(`${sheet.name}${title}`);
     let dark = sheet.themes.dark;
     for i in 0..90 {
         let part = i as f64 / 90.0;

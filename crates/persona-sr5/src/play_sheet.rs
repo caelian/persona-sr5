@@ -19,6 +19,7 @@ mod profile;
 mod rule_cards;
 mod sheet;
 mod spirits;
+mod sprites;
 use sheet::Sheet;
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Serialize, Deserialize)]
@@ -448,12 +449,26 @@ mod tests {
         drake.qualities = vec![toml::from_str(quality).unwrap()];
         assert!(drake.check(&rules).is_empty(), "{:?}", drake.check(&rules));
 
+        // With more registered sprites than there are cards for the pen.
+        let (_, mut technomancer) = rules_and_human();
+        let sprite = "[[sprite]]\nid = \"sprite/fault\"\ntasks = 2\n";
+        let kind = "type = \"magic-type/technomancer\"\n".to_owned() + &sprite.repeat(7);
+        technomancer.magic = Some(toml::from_str(&kind).unwrap());
+        technomancer.attributes.insert(Attribute::Resonance, 6);
+        for id in ["skill/compiling", "skill/registering", "skill/decompiling"] {
+            technomancer.skills.push(SkillPick {
+                id: id.into(),
+                rating: 4,
+                ..Default::default()
+            });
+        }
+
         let drawn = [
             ("technomancer", Look::Day, Paper::A4, Language::English),
             ("mage", Look::Night, Paper::Letter, Language::German),
             ("face", Look::Ink, Paper::Legal, Language::German),
         ];
-        let (rules, characters) = (&rules, [&character, &drake]);
+        let (rules, characters) = (&rules, [&character, &drake, &technomancer]);
         let draw = |(trade, look, paper, language): (_, _, Paper, Language)| {
             language.during(|| {
                 let tr = |english: &str| {
@@ -501,6 +516,11 @@ mod tests {
                     "Skills",
                     "Magic",
                     "Resonance",
+                    "Living persona and Fading",
+                    "Compiling and registering",
+                    "Sprites by Level",
+                    "Registered",
+                    "Compiled in play",
                     "Dracoform",
                     "Persona",
                     "Matrix actions",
@@ -521,7 +541,8 @@ mod tests {
                     assert!(found.contains(&tr(chapter)), "{chapter}: {found:?}");
                 }
                 let force = format!("{} 6: {}", tr("Spirit"), tr("Force"));
-                for name in [tr("Your score"), tr("Nuyen"), force] {
+                let level = format!("{} 2: {}", tr("Sprite"), tr("Level"));
+                for name in [tr("Your score"), tr("Nuyen"), force, level] {
                     assert!(to_type.contains(&name), "{name}: {to_type:?}");
                 }
             });
