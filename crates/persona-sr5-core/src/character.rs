@@ -292,6 +292,7 @@ impl Character {
             Requirement::Quality(id) => {
                 let own = rules.metatype(&self.metatype);
                 self.qualities.iter().any(|q| q.id == *id)
+                    || terms.ways.contains(&&**id)
                     || own.is_some_and(|m| grants(rules, &m.effects, id))
             }
             Requirement::QualityOption { id, options } => {
@@ -434,6 +435,8 @@ struct Terms<'a> {
     powers: Option<&'a [ActivePower<'a>]>,
     /// The grades of initiation that count; absent = all.
     initiations: Option<&'a [Initiation]>,
+    /// Ways that count though the character has left them.
+    ways: &'a [&'a str],
 }
 
 impl Default for Terms<'_> {
@@ -443,6 +446,7 @@ impl Default for Terms<'_> {
             relief: 0,
             powers: None,
             initiations: None,
+            ways: &[],
         }
     }
 }

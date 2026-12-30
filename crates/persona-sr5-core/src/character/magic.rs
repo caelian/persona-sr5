@@ -349,9 +349,7 @@ impl Character {
 
     /// The Way the character follows (SG p.176).
     pub fn way<'a>(&self, rules: &'a Rules) -> Option<&'a Way> {
-        self.qualities
-            .iter()
-            .find_map(|p| quality(rules, p)?.way.as_ref())
+        self.qualities.iter().find_map(|p| way_of(rules, p))
     }
 
     /// The Drake quality's pick and rules.
@@ -567,7 +565,11 @@ fn quality<'a>(rules: &'a Rules, pick: &QualityPick) -> Option<&'a Quality> {
 
 /// Whether the quality is a Way; a mentor it brings gives both advantages.
 pub fn is_way(rules: &Rules, pick: &QualityPick) -> bool {
-    quality(rules, pick).is_some_and(|q| q.way.is_some())
+    way_of(rules, pick).is_some()
+}
+
+pub(super) fn way_of<'a>(rules: &'a Rules, pick: &QualityPick) -> Option<&'a Way> {
+    quality(rules, pick)?.way.as_ref()
 }
 
 pub fn is_mastery(rules: &Rules, pick: &QualityPick) -> bool {

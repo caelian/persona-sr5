@@ -196,12 +196,15 @@ impl Character {
                 tr!("initiate grade: {grade}, at most Magic {max}", grade, max),
             );
         }
+        let career = self.career.as_ref();
+        let kept = career.map_or(Vec::new(), |c| c.kept_ways(rules));
         for (i, initiation) in self.initiations().iter().enumerate() {
             let requires = initiation
                 .metamagic(rules)
                 .and_then(|m| m.requires.as_ref());
             let terms = Terms {
                 initiations: Some(&self.initiations()[..i]),
+                ways: kept.get(i).map_or(&[], Vec::as_slice),
                 ..Terms::default()
             };
             if requires.is_some_and(|r| !self.meets(rules, r, terms)) {

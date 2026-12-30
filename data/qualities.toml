@@ -624,6 +624,7 @@ kind = "positive"
 karma = 15
 requires = { any = [{ magic-type = "magic-type/adept" }, { magic-type = "magic-type/mystic-adept" }] }
 way.standard-as-alphaware = true
+way.keeps-metamagics = true
 # Lost after +2 Magic (stage 10).
 unmodelled = true
 
