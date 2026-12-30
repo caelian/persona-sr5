@@ -14,14 +14,17 @@ pub struct Toll {
 
 impl Career {
     /// What each entry took, the oldest first: implants fill the hole that others left before
-    /// they cost more.
+    /// they cost more. What was drained leaves none.
     pub fn tolls(&self, rules: &Rules) -> impl Iterator<Item = Toll> {
         let mut needed = self.created.implants_essence(rules);
+        let mut implants = needed;
         let mut lost = needed;
         self.log.iter().map(move |entry| {
             needed.0 += entry.essence.0;
             let before = lost;
-            lost = lost.max(needed);
+            let more = needed.max(implants).0 - implants.0;
+            implants.0 += more;
+            lost.0 += more + entry.drained.0;
             Toll {
                 essence: Essence(lost.0 - before.0),
                 points: lost.points_lost() - before.points_lost(),
@@ -32,6 +35,11 @@ impl Career {
     pub(in crate::character) fn essence_lost(&self, rules: &Rules) -> Essence {
         let tolls = self.tolls(rules).map(|toll| toll.essence.0);
         Essence(self.created.implants_essence(rules).0 + tolls.sum::<i64>())
+    }
+
+    /// What was lost by other means than implants.
+    pub(in crate::character) fn essence_drained(&self) -> Essence {
+        Essence(self.log.iter().map(|entry| entry.drained.0).sum())
     }
 
     /// Writes what the last change did to the Essence the implants `need` to its entry.

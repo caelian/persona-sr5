@@ -8,7 +8,7 @@ mod magic;
 
 use persona_sr5_core::character::{
     Appearance, Career, Character, ComplexFormPick, Contact, Creation, CreationMethod, DrugPhase,
-    Entry, Formula, GearPick, Grip, InPlay, Initiation, KnowledgeKind, Level, Loaded,
+    Entry, Essence, Formula, GearPick, Grip, InPlay, Initiation, KnowledgeKind, Level, Loaded,
     MENTOR_SPIRIT, MagicalGroup, MentorSide, Picked, Portrait, PowerPick, Priority, QualityPick,
     RitualPick, Side, SkillPick, SpritePick, Stricture, WeaponModification, is_way, unknown_detail,
 };
@@ -143,6 +143,15 @@ pub enum Edit {
         /// In percent, on top of what is paid or off what a sale brings.
         #[serde(default)]
         fee: u8,
+    },
+    /// Logs Essence lost in play by other means than an implant, such as Essence Drain; Magic or
+    /// Resonance go with it. New implants can't use it up. `remove-reward` takes it back.
+    LoseEssence {
+        /// What took it.
+        #[serde(default)]
+        note: String,
+        /// In points, at most `essence-left`.
+        essence: Essence,
     },
     /// Drops an entry of the log that is no purchase.
     RemoveReward {
@@ -1018,7 +1027,11 @@ fn make(
             {
                 return Err("that was bought: take back what it bought instead".into());
             }
-            edit::remove_reward(c, *entry);
+            edit::remove_reward(rules, c, *entry);
+        }
+        Edit::LoseEssence { note, essence } => {
+            career_of(c)?;
+            edit::lose_essence(rules, c, *essence, note.clone())?;
         }
         Edit::AllowBook { id, on } => {
             let book = rules.books.iter().find(|b| b.id == *id);

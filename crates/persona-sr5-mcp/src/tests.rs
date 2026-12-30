@@ -1998,6 +1998,20 @@ fn a_career_logs_what_edits_buy() {
     let c = only(&server.desk());
     let scores = [c.street_cred().total(), c.public_awareness().total()];
     assert_eq!(scores, [2, 1]);
+
+    let drained = json!([{ "edit": "lose-essence", "note": "Vampire", "essence": 0.5 }]);
+    let answer = edit(&server, drained, false).unwrap();
+    assert_eq!(answer["budgets"]["essence-left"], 5.5);
+    assert_eq!(answer["budgets"]["essence-hole"], Value::Null);
+    let logged = json!("Logged: Vampire (-0.5 Essence)");
+    assert!(answer["changes"].as_array().unwrap().contains(&logged));
+    let more = json!([{ "edit": "lose-essence", "essence": 5.6 }]);
+    assert!(edit(&server, more, false).is_err());
+    let entry = only(&server.desk()).career.unwrap().log.len() - 1;
+    let back = json!([{ "edit": "remove-reward", "entry": entry }]);
+    let answer = edit(&server, back, false).unwrap();
+    assert_eq!(answer["budgets"]["essence-left"], 6.0);
+
     let twice = json!([{ "edit": "clear-name" }, { "edit": "clear-name" }]);
     assert!(edit(&server, twice, false).is_err());
 

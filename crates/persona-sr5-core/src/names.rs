@@ -618,7 +618,9 @@ pub fn entry_text(rules: &Rules, entry: &Entry) -> String {
     let sums = sums.into_iter().filter(|(n, _)| *n != 0);
     let sums = sums.map(|(n, of)| format!("{n:+} {of}"));
     let sums = sums.chain(entry.money.as_ref().map(|money| money_text(rules, money)));
-    let sums: Vec<_> = sums.chain(reputation_text(entry)).collect();
+    let drained = (entry.drained > Essence::default())
+        .then(|| format!("-{} {}", entry.drained, tr!("Essence")));
+    let sums: Vec<_> = sums.chain(reputation_text(entry)).chain(drained).collect();
     let what = entry_label(rules, entry);
     match (what.is_empty(), sums.is_empty()) {
         (true, _) => sums.join(", "),

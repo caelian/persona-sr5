@@ -849,6 +849,13 @@ pub(super) fn parse_nuyen(text: &str) -> Option<u32> {
     digits.then(|| text.parse().ok()).flatten()
 }
 
+/// A number with a point or comma for its decimals.
+pub(super) fn parse_decimal(text: &str) -> Option<f64> {
+    let text = text.replace(',', ".");
+    let digits = text.chars().all(|c| c.is_ascii_digit() || c == '.');
+    digits.then(|| text.parse().ok()).flatten()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

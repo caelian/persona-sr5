@@ -67,6 +67,14 @@ pub struct Entry {
     /// where they need more than ever before.
     #[serde(default, skip_serializing_if = "is_zero_essence")]
     pub essence: Essence,
+    /// Essence lost by other means than implants, such as Essence Drain: no new implant can use
+    /// it up.
+    #[serde(
+        default,
+        rename = "essence-drained",
+        skip_serializing_if = "is_zero_essence"
+    )]
+    pub drained: Essence,
     /// Days it took to learn, as it was then; for spells and complex forms still to be divided
     /// by the hits of the test.
     #[serde(default, skip_serializing_if = "is_zero_u32")]
@@ -464,6 +472,11 @@ impl Character {
         self.log_goods(before, rules, &mut career, how);
         career.log_essence(self.implants_essence(rules), rules);
         self.career = Some(career);
+        self.relive(rules);
+    }
+
+    /// Works out anew what hangs on the order of the log's entries.
+    pub(crate) fn relive(&mut self, rules: &Rules) {
         self.relive_magic(rules);
         self.log_training(rules);
     }
