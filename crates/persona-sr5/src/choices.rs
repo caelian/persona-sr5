@@ -20,8 +20,9 @@ pub(super) struct Entry<'a> {
     pub(super) unmodelled: bool,
 }
 
-/// An offer whose details `entry` gathers once it is selected.
+/// An offer whose details `entry` gathers once it is selected; `free` as for a `played_action`.
 pub(super) fn offer(
+    free: Free,
     rules: &Rules,
     category: &'static str,
     id: &str,
@@ -29,7 +30,7 @@ pub(super) fn offer(
     entry: impl for<'a> Fn(&'a Rules, &Character, &str) -> Option<Entry<'a>> + 'static,
 ) -> Offer {
     let (chosen, shown) = (id.to_owned(), id.to_owned());
-    let action = rules_action(move |r, c| set(r, c, &chosen));
+    let action = played_action(free, move |r, c| set(r, c, &chosen));
     Offer::new(
         display_name(rules, category, id),
         Pick::Show {

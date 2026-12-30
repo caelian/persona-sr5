@@ -805,7 +805,7 @@ pub(super) fn none_select<'a>(
 /// A menu action that edits the character, asking first how that came about in play, where
 /// this makes a difference, and if it drops anything else.
 pub(super) fn rules_action(set: impl Fn(&Rules, &mut Character) + 'static) -> MenuAction {
-    played_action(false, set)
+    played_action(Free::Never, set)
 }
 
 /// `rules_action` for something that is settled in play already.

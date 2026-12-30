@@ -916,7 +916,8 @@ fn row(
                 let bond = move |_: &Rules, c: &mut Character| {
                     edit_at(c, &place, |p| p.bonded = on);
                 };
-                played_action(!on, bond)(this, window, cx)
+                let free = if on { Free::Never } else { Free::Lost };
+                played_action(free, bond)(this, window, cx)
             });
             choices = choices.child(on.label(title));
         }

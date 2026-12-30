@@ -925,6 +925,7 @@
 "{what}: from 1 to {max}" = "{what}: von 1 bis {max}"
 "Connection at most {connection}, Loyalty at most {loyalty}" = "Einfluss höchstens {connection}, Loyalität höchstens {loyalty}"
 "Given by the gamemaster" = "Vom Spielleiter gegeben"
+"Given by the gamemaster: costs nothing." = "Vom Spielleiter gegeben: kostet nichts."
 "Karma to buy it off" = "Karma zum Ablösen"
 "{price} Karma for another" = "{price} Karma für einen anderen"
 

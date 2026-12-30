@@ -134,7 +134,7 @@ pub(super) fn contacts(
                             move |this, window, cx| {
                                 let remove =
                                     move |_: &Rules, c: &mut Character| drop(c.contacts.remove(i));
-                                played_action(true, remove)(this, window, cx)
+                                played_action(Free::Lost, remove)(this, window, cx)
                             },
                         ))),
                 )

@@ -71,7 +71,7 @@ pub(super) fn metatype_chooser(
             parent: display_name(rules, "metatypes", base),
             stage: tr!("Metavariant"),
         }),
-        ..offer(rules, "metatypes", &m.id, set, metatype_entry)
+        ..offer(Free::Never, rules, "metatypes", &m.id, set, metatype_entry)
     });
     let chosen = display_name(rules, "metatypes", &character.metatype);
     chooser("metatype", Some(chosen), offers.collect(), None, cx)
@@ -113,7 +113,14 @@ pub(super) fn magic_type_chooser(
     let set = |r: &Rules, c: &mut Character, id: &str| set_magic_type(r, c, Some(id.into()));
     let offers = types.map(|t| Offer {
         note: magic_type_price(rules, character, t).0,
-        ..offer(rules, "magic-types", &t.id, set, magic_type_entry)
+        ..offer(
+            Free::Never,
+            rules,
+            "magic-types",
+            &t.id,
+            set,
+            magic_type_entry,
+        )
     });
     let current = character.magic.as_ref();
     let chosen = current.map(|m| display_name(rules, "magic-types", &m.kind));

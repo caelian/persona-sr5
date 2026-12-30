@@ -391,6 +391,26 @@ fn a_new_mentor_is_paid_twice() {
 }
 
 #[test]
+fn the_gamemaster_gives_mentors_and_ways() {
+    let (rules, _) = rules_and_human();
+    let mut c = started(&rules);
+    c.magic.as_mut().unwrap().kind = ADEPT.into();
+    let spent = |c: &Character| c.karma_budget(&rules).0;
+    let before = spent(&c);
+    for mentor in ["mentor/shark", "mentor/war"] {
+        let mentor = Some(mentor.to_owned());
+        c.change_in_play(&rules, InPlay::Given, |c| {
+            set_mentor(&rules, c, MENTOR_SPIRIT, mentor)
+        });
+    }
+    let mut way = |how, id| c.change_in_play(&rules, how, |c| set_way(&rules, c, Some(id)));
+    way(InPlay::Given, "quality/warriors-way");
+    way(InPlay::Bought, "quality/athletes-way");
+    // Only the last one.
+    assert_eq!(spent(&c), before + 40);
+}
+
+#[test]
 fn a_drake_pays_the_difference_and_its_debt() {
     let (rules, _) = rules_and_human();
     let mut c = started(&rules);
