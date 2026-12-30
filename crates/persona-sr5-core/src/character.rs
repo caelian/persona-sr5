@@ -47,6 +47,7 @@ mod modifications;
 mod network;
 mod picked;
 mod pools;
+mod portrait;
 mod problem;
 mod programs;
 mod reputation;
@@ -82,6 +83,9 @@ pub use modifications::WeaponModification;
 pub use network::DeviceDefense;
 pub use picked::Picked;
 pub use pools::*;
+pub use portrait::Portrait;
+#[cfg(test)]
+pub(crate) use portrait::plain_portrait;
 pub use problem::{Area, Problem};
 pub use programs::Agent;
 pub use reputation::CLEARING_COST;
@@ -120,6 +124,13 @@ impl Character {
 
     pub fn to_toml(&self) -> Result<String, toml::ser::Error> {
         toml::to_string(self)
+    }
+
+    pub fn without_portrait(&self) -> Self {
+        Character {
+            portrait: None,
+            ..self.clone()
+        }
     }
 
     /// The play level's rules; `None` for point-buy, which has no play levels.

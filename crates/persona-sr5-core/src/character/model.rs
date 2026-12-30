@@ -54,6 +54,10 @@ pub struct Character {
     /// Present once creation is over.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub career: Option<Career>,
+    /// Agents only learn that there is one.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[schemars(skip)]
+    pub portrait: Option<Portrait>,
     /// Only set by [`Character::dracoform`]: the dracoform's effects apply.
     #[serde(skip)]
     pub shifted: bool,

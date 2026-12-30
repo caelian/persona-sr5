@@ -262,13 +262,21 @@ fn nobody(c, themes, x, y, w, h) {
     }
 }
 
-// The place of a picture, in a frame with cut corners: a figure, and a band that says there is none.
-fn picture(c, themes, x, y, size) {
+// The portrait in a frame with cut corners; without one a figure, and a band that says there is none.
+fn picture(c, sheet, x, y, size) {
     let (w, h) = size;
+    let themes = sheet.themes;
     let theme = themes.page;
     let cut = w * 0.09;
     let frame = [(x, y), (x + w - cut, y), (x + w, y + cut), (x + w, y + h), (x + cut, y + h), (x, y + h - cut)];
     c.polygon(frame, #{ fill: theme.tint });
+    if let Some(portrait) = words::shown(sheet.own, "portrait") {
+        let (wide, tall) = c.picture_size(portrait);
+        let scale = (w / wide).max(h / tall);
+        c.clipped(frame, || c.picture(portrait, (x + (w - wide * scale) / 2.0, y), (wide * scale, tall * scale)));
+        c.polygon(frame, #{ stroke: theme.accent, width: 0.9 });
+        return;
+    }
     c.clipped(frame, || nobody(c, themes, x, y, w, h));
     // A small one has no room for more.
     let told = if w < 60.0 { c.tr("No image") } else { c.tr("No image on file") }.to_uppercase();
@@ -293,7 +301,7 @@ fn panel(c, sheet, section, number, x, top, width, draw) {
         let name = e.name.to_uppercase();
         let style = display(c, name, 15.0, dark.accent, 0.6);
         c.text(x + 4.0, top + 19.0, name, fitted(c, name, style, width - 30.0 - c.measure(e.sub, about)));
-        picture(c, sheet.themes, x + 4.0, start, PORTRAIT);
+        picture(c, sheet, x + 4.0, start, PORTRAIT);
     }
     // The reputation, a column for each score.
     let gap = 12.0;
@@ -381,7 +389,7 @@ fn identity(c, sheet, section, number, x, top, width, draw) {
     let fits = c.wrap(e.about, plain, r - 9.0 - left);
     if draw {
         c.text(x + 9.0, top + 10.8, e.kind.to_uppercase(), tracked("condensed", 9.4, dark.ink, 0.8));
-        picture(c, sheet.themes, x + 9.0, start, PHOTO);
+        picture(c, sheet, x + 9.0, start, PHOTO);
         let end = r - 9.0;
         if let Some(rating) = e.figure {
             end -= VALUE.0;

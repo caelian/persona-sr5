@@ -12,6 +12,7 @@ gpui = "=0.3.0"
 gpui_platform = "=0.3.0"
 gpui-component = "=1.0.0"
 gpui-kit-assets = "=1.0.0"
+base64 = "0.23"
 embed-resource = "3.0.12"
 getrandom = "0.4"
 hyper = { version = "1", features = ["http1", "server"] }
@@ -36,6 +37,12 @@ tokio = "1"
 opt-level = 2
 
 [profile.dev.package.rustybuzz]
+opt-level = 2
+
+[profile.dev.package.image]
+opt-level = 2
+
+[profile.dev.package.zune-jpeg]
 opt-level = 2
 
 [profile.dev.package.lopdf]

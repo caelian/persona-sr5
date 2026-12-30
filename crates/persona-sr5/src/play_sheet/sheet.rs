@@ -71,6 +71,8 @@ pub(super) struct Sheet {
     /// All that was earned, once in play.
     career_karma: Option<i64>,
     contacts: Vec<Contact>,
+    /// As data URLs: a JPEG, and what shows of it.
+    portrait: Option<String>,
     looks: Vec<Line>,
     /// Their paragraphs.
     description: Vec<String>,
@@ -783,6 +785,7 @@ impl Sheet {
             contacts: by_name(contacts, |contact| &contact.name),
             reputation: Reputation::of(rules, character),
             identities: profile::identities(rules, character),
+            portrait: character.portrait.as_ref().map(Portrait::data_urls),
             looks: profile::looks(character),
             description: profile::paragraphs(&character.description),
             background: profile::paragraphs(&character.background),

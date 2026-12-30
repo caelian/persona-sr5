@@ -190,6 +190,7 @@ fn creation_ends_and_can_be_gone_back_to() {
     assert!(errors(&c).contains("only one physical or mental attribute"));
     c.looks = [(Appearance::Hair, "green".to_owned())].into();
     c.description = "Loud".into();
+    c.portrait = Some(plain_portrait(0));
     begin(&mut c);
     // Only what creation overspent stays.
     let (spent, budget) = created.karma_budget(&rules);
@@ -207,6 +208,7 @@ fn creation_ends_and_can_be_gone_back_to() {
         looks: [(Appearance::Hair, "green".to_owned())].into(),
         description: "Loud".into(),
         background: "Long".into(),
+        portrait: Some(plain_portrait(0)),
         ..created
     };
     assert_eq!(c, renamed);
@@ -225,9 +227,19 @@ fn a_career_starts_without_errors() {
     let created = c.clone();
     c.looks = [(Appearance::Hair, "green".to_owned())].into();
     c.background = "Long".into();
+    c.portrait = Some(plain_portrait(0));
     assert_eq!(start_career(&rules, &mut c), Ok(()));
     assert_eq!(c.karma_budget(&rules), (0, 0));
-    // The texts are not kept twice.
+    // The picture is the last in the file: all else stays easy to read.
+    let text = c.to_toml().unwrap();
+    assert!(
+        text.trim_end()
+            .lines()
+            .last()
+            .unwrap()
+            .starts_with("jpeg = ")
+    );
+    // The texts and the picture are not kept twice.
     assert_eq!(*c.career.as_ref().unwrap().created, created);
     assert_eq!(c.background, "Long");
 }

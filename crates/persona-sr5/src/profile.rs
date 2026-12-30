@@ -6,18 +6,25 @@ const LOOKS_WIDTH: f32 = 440.0;
 /// The most rows a text shows at once.
 const ROWS: usize = 60;
 
+/// The size of the portrait.
+const PORTRAIT: (f32, f32) = (160.0, 200.0);
+
 /// Who the character is, in the player's own words; no rule goes by it.
 pub(super) fn profile(
+    portrait: &Option<Arc<Image>>,
     looks: &[Entity<InputState>],
     texts: &[Entity<EditorState>],
     window: &mut Window,
     cx: &mut Context<Persona>,
 ) -> Div {
+    let portrait = portrait_row(portrait, cx);
     let fields = Appearance::ALL.iter().zip(looks);
     let fields = fields.map(|(look, input)| field(look.name(), Input::new(input).small(), cx));
     let left = div()
         .v_flex()
         .gap_2()
+        .child(heading(tr!("Portrait"), cx))
+        .child(portrait.mb_4())
         .child(heading(tr!("Looks"), cx))
         .children(fields);
     let titles = [tr!("Description"), tr!("Background")];
@@ -31,6 +38,100 @@ pub(super) fn profile(
     });
     let right = div().v_flex().gap_6().children(texts);
     columns(LOOKS_WIDTH, left, right)
+}
+
+fn portrait_row(portrait: &Option<Arc<Image>>, cx: &mut Context<Persona>) -> Div {
+    let frame = div()
+        .flex_none()
+        .w(px(PORTRAIT.0))
+        .h(px(PORTRAIT.1))
+        .rounded(cx.theme().radius)
+        .overflow_hidden()
+        .bg(cx.theme().muted);
+    let frame = match portrait {
+        Some(image) => frame.child(img(image.clone()).size_full().object_fit(ObjectFit::Cover)),
+        None => {
+            let nothing = muted(tr!("No image on file"), cx).text_sm();
+            frame.h_flex().justify_center().child(nothing)
+        }
+    };
+    let choose = Button::new("choose-portrait")
+        .label(tr!("Choose picture…"))
+        .small()
+        .on_click(cx.listener(|this, _, window, cx| this.choose_portrait(window, cx)));
+    let remove = portrait.is_some().then(|| {
+        Button::new("remove-portrait")
+            .label(tr!("Remove"))
+            .small()
+            .on_click(cx.listener(|this, _, window, cx| this.set_portrait(None, window, cx)))
+    });
+    let cut = tr!("Cut to 4:5: a wide picture loses its sides, a tall one its lower part");
+    let beside = div()
+        .v_flex()
+        .flex_1()
+        .min_w_0()
+        .items_start()
+        .gap_2()
+        .child(choose)
+        .children(remove)
+        .child(muted(cut, cx).w_full().text_xs());
+    div()
+        .h_flex()
+        .items_start()
+        .gap_4()
+        .child(frame)
+        .child(beside)
+}
+
+pub(super) fn screen_image(portrait: &Portrait) -> Arc<Image> {
+    let (format, file) = portrait.picture();
+    let format = ImageFormat::from_mime_type(format.to_mime_type());
+    Arc::new(Image::from_bytes(format.unwrap_or(ImageFormat::Jpeg), file))
+}
+
+impl Persona {
+    fn set_portrait(
+        &mut self,
+        portrait: Option<Portrait>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        self.edit(cx, |c| c.portrait = portrait);
+        self.show_names(window, cx);
+    }
+
+    fn choose_portrait(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let number = self.number;
+        let paths = cx.prompt_for_paths(PathPromptOptions {
+            files: true,
+            directories: false,
+            multiple: false,
+            prompt: None,
+        });
+        cx.spawn_in(window, async move |this, cx| {
+            let Ok(Ok(Some(paths))) = paths.await else {
+                return;
+            };
+            let Some(path) = paths.into_iter().next() else {
+                return;
+            };
+            let file = path.clone();
+            // A large photo takes a moment.
+            let read = cx.background_spawn(async move { Portrait::read(&file) });
+            let read = read.await;
+            this.update_in(cx, |this, window, cx| match read {
+                // Another character may be here by now.
+                Ok(_) if this.number != number => {}
+                Ok(portrait) => this.set_portrait(Some(portrait), window, cx),
+                Err(e) => {
+                    let message = tr!("Couldn't open {file}: {e}", file = file_name(&path), e);
+                    window.push_notification(Notification::error(message), cx);
+                }
+            })
+            .ok();
+        })
+        .detach();
+    }
 }
 
 pub(super) const LOOKS: RowList = (

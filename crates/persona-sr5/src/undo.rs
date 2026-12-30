@@ -185,12 +185,13 @@ impl Persona {
         inputs.any(|input| input.is_focused(window))
     }
 
-    /// Makes the name and text inputs show what the character has.
+    /// Makes the name and text inputs, and the portrait, show what the character has.
     pub(super) fn show_names(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let Some(c) = &self.character else {
             return;
         };
         show_text(&self.name, &c.name, window, cx);
+        self.portrait = c.portrait.as_ref().map(screen_image);
         let names = c.contacts.iter().map(|k| k.name.as_str());
         self.contact_names = row_inputs(&self.contact_names, names, CONTACT_NAME, window, cx);
         let notes = c.contacts.iter().map(|k| k.notes.as_str());

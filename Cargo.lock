@@ -4540,6 +4540,8 @@ dependencies = [
 name = "persona-sr5-core"
 version = "0.1.0"
 dependencies = [
+ "base64 0.23.1",
+ "image",
  "schemars",
  "serde",
  "serde_json",
@@ -4565,6 +4567,7 @@ dependencies = [
 name = "persona-sr5-print"
 version = "0.1.0"
 dependencies = [
+ "base64 0.23.1",
  "image",
  "lopdf",
  "rune",

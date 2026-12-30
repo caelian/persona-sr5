@@ -2,6 +2,7 @@
 
 use crate::Read;
 use image::codecs::jpeg::JpegEncoder;
+use image::imageops::FilterType;
 use image::{DynamicImage, GenericImageView, ImageDecoder, ImageFormat, ImageReader};
 use lopdf::{Dictionary, Document, Object, ObjectId, Stream, dictionary};
 use std::io::Cursor;
@@ -21,11 +22,19 @@ pub struct Picture {
 }
 
 impl Picture {
-    pub fn new(file: &str, data: Vec<u8>, grey: bool) -> Read<Self> {
-        Self::read(file, data, grey).map_err(|error| format!("{file}: {error}"))
+    /// With a `mask`, a grey picture says how much of each pixel shows.
+    pub fn new(file: &str, data: Vec<u8>, mask: Option<Vec<u8>>, grey: bool) -> Read<Self> {
+        // Of a data URL only what kind it is.
+        let name = file.split(";base64,").next().unwrap_or(file);
+        Self::read(file, data, mask, grey).map_err(|error| format!("{name}: {error}"))
     }
 
-    fn read(file: &str, data: Vec<u8>, grey: bool) -> image::ImageResult<Self> {
+    fn read(
+        file: &str,
+        data: Vec<u8>,
+        mask: Option<Vec<u8>>,
+        grey: bool,
+    ) -> image::ImageResult<Self> {
         // It limits the memory for a picture by itself.
         let reader = ImageReader::new(Cursor::new(&data)).with_guessed_format()?;
         let jpeg = reader.format() == Some(ImageFormat::Jpeg);
@@ -36,6 +45,17 @@ impl Picture {
         let alpha = image.color().has_alpha();
         let alpha = alpha.then(|| image.to_rgba8().pixels().map(|p| p.0[3]).collect());
         let size = image.dimensions();
+        let alpha = match mask {
+            Some(mask) => {
+                let mask = image::load_from_memory(&mask)?;
+                Some(
+                    mask.resize_exact(size.0, size.1, FilterType::Triangle)
+                        .into_luma8()
+                        .into_raw(),
+                )
+            }
+            None => alpha,
+        };
         let image = match grey {
             true => DynamicImage::from(image.to_luma8()),
             false => image.to_rgb8().into(),
@@ -96,7 +116,7 @@ mod tests {
         DynamicImage::new_rgb8(4, 2)
             .write_with_encoder(encoder)
             .unwrap();
-        let picture = Picture::new("photo.jpg", photo, false).unwrap();
+        let picture = Picture::new("photo.jpg", photo, None, false).unwrap();
         assert_eq!(picture.size, (2, 4));
     }
 }

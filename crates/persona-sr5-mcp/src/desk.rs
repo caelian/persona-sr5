@@ -252,7 +252,9 @@ impl Desk {
         let mut answer = state(rules, c);
         answer.insert("handle".into(), handle.into());
         answer.insert("revision".into(), revision(c).into());
-        answer.insert("character".into(), json!(c));
+        // Too long to read, and nothing an agent could see.
+        answer.insert("character".into(), json!(c.without_portrait()));
+        answer.insert("has-portrait".into(), c.portrait.is_some().into());
         answer.insert("file".into(), json!(open.file.as_ref().map(|f| &f.path)));
         answer.insert("unsaved".into(), open.unsaved.into());
         // They assume valid references.
@@ -282,13 +284,15 @@ impl Desk {
         handle: Option<u32>,
         revision: &str,
         dry_run: bool,
-        character: Character,
+        mut character: Character,
     ) -> Result<Value, String> {
         self.check_revision(handle, revision)?;
         self.change(handle, dry_run, |rules, c| {
             if c.career.is_none() && character.career.is_some() {
                 return Err("a career only starts with the edit start-career".into());
             }
+            // The document an agent gets leaves it out.
+            character.portrait.clone_from(&c.portrait);
             let before = std::mem::replace(c, character);
             c.settle(&before, rules);
             Ok(())

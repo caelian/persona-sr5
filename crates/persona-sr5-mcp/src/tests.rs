@@ -1029,6 +1029,36 @@ fn refused(server: &Server, edits: Value) {
 }
 
 #[test]
+fn a_portrait_is_set_from_a_file_and_only_told_of() {
+    let server = started();
+    let logo = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../persona-sr5/assets/logo.png"
+    );
+    let set = |file: Value| json!([{ "edit": "set-portrait", "file": file }]);
+    let answer = edit(&server, set(json!(logo)), false).unwrap();
+    assert_eq!(answer["changes"], json!(["Portrait: changed"]));
+    let read = server.desk().read(None).unwrap();
+    assert_eq!(read["has-portrait"], json!(true));
+    assert_eq!(read["character"].get("portrait"), None);
+    // The document without it doesn't take it away.
+    let mut document = read["character"].clone();
+    document["name"] = json!("Ann");
+    let document = serde_json::from_value(document).unwrap();
+    let revision = read["revision"].as_str().unwrap();
+    server
+        .desk()
+        .replace(None, revision, false, document)
+        .unwrap();
+    let c = only(&server.desk());
+    assert_eq!((&*c.name, c.portrait.is_some()), ("Ann", true));
+    let missing = edit(&server, set(json!("none.png")), false);
+    assert!(missing.unwrap_err().contains("none.png"));
+    edit(&server, set(Value::Null), false).unwrap();
+    assert_eq!(only(&server.desk()).portrait, None);
+}
+
+#[test]
 fn edits_of_the_basics() {
     let server = started();
     let edits = json!([

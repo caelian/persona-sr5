@@ -25,6 +25,7 @@ pub fn new_character(rules: &Rules, profile: Option<Profile>) -> Option<Characte
         looks: BTreeMap::new(),
         description: String::new(),
         background: String::new(),
+        portrait: None,
         metatype: human.id.clone(),
         creation: Creation::Priority {
             level: None,
