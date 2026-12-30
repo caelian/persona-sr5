@@ -909,6 +909,8 @@ mod tests {
         for shown in ["50¥ a month", "Secrecy (broken)"] {
             assert!(group.contains(shown), "{shown}: {group}");
         }
+        let dues = with(&sheet["expenses"], "label", "Dues of Lodge")[0];
+        assert_eq!(dues["value"].as_str(), Some("50¥ a month"));
     }
 
     #[test]
