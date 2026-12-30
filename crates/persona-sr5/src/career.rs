@@ -10,6 +10,9 @@ const LAST: f32 = 92.0;
 /// The width of the log's Karma and nuyen columns.
 const AMOUNT: f32 = 110.0;
 
+/// The least width of Karma and reputation side by side, in German.
+const SCORES: f32 = 412.0;
+
 /// The nuyen left, where the Karma came from, and the log.
 pub(super) fn career_tab(
     rules: &Rules,
@@ -26,13 +29,17 @@ pub(super) fn career_tab(
     ];
     let karma = karma.map(|(label, n)| (label.to_owned(), signed(n).into_any_element()));
     let karma = titled_lines(tr!("Karma"), karma.into(), cx);
-    let budgets = div()
-        .h_flex()
-        .items_start()
-        .gap_8()
-        .child(nuyen_gauge(rules, character, cx).flex_none().w(px(300.0)))
+    let columns = || div().h_flex().items_start().gap_8();
+    // Below the nuyen where a narrow window would cut them off.
+    let scores = columns()
+        .flex_1()
+        .min_w(px(SCORES))
         .child(karma.flex_1())
         .child(reputation_section(rules, character, cx).flex_1());
+    let budgets = columns()
+        .flex_wrap()
+        .child(nuyen_gauge(rules, character, cx).flex_none().w(px(300.0)))
+        .child(scores);
     div()
         .v_flex()
         .gap_6()
