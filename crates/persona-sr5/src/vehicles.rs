@@ -1,7 +1,7 @@
 //! What vehicles and drones are like, in the words of the book tables.
 
 use super::*;
-use persona_sr5_core::character::{AutopilotTest, DeviceDefense, VehicleMatrix};
+use persona_sr5_core::character::{AutopilotTest, DeviceDefense, SimMode, VehicleMatrix};
 use persona_sr5_core::rules::Autosoft;
 
 /// "Handling 4/5 (limit 3/4)": the printed values stay, as a drone by itself goes by them.
@@ -41,6 +41,30 @@ pub(super) fn driver_defense_text<'a>(
     })
 }
 
+/// "Initiative 9 + 4D6 by cable · 5 + 3D6 in cold-sim · …", then the dice of hot-sim, which no pool
+/// counts. `None` without a control rig.
+pub(super) fn jumped_in_text(rules: &Rules, character: &Character) -> Option<String> {
+    let cable = character.jumped_in_by_cable(rules)?;
+    let cable = initiative_text(&SimMode::HotSim.initiative(&cable));
+    let vr = character.virtual_reality(rules);
+    let vr = vr.iter().flat_map(|vr| {
+        vr.modes.iter().map(|mode| {
+            let initiative = initiative_text(&vr.initiative_in(*mode));
+            match mode {
+                SimMode::ColdSim => tr!("{initiative} in cold-sim", initiative),
+                SimMode::HotSim => tr!("{initiative} in hot-sim", initiative),
+            }
+        })
+    });
+    let mut parts = vec![tr!("Initiative {cable} by cable", cable)];
+    parts.extend(vr);
+    parts.push(tr!(
+        "Vehicle actions +{dice} dice by cable or in hot-sim",
+        dice = SimMode::HotSim.action_dice()
+    ));
+    Some(parts.join(" · "))
+}
+
 /// The lines "Pilot Aircraft · Handling 4 · Speed 3 · Acceleration 2" and "Body 1 · Armor 0 · …"
 /// with the dice of `character` to drive it.
 pub(super) fn vehicle_text<'a>(
@@ -70,9 +94,12 @@ pub(super) fn vehicle_text<'a>(
             acceleration = vehicle.acceleration
         ),
     ];
+    let mut lines = vec![driving.join(" · "), rest.join(" · ")];
+    let jumped_in = jumped_in_text(rules, character).filter(|_| pick.is_rigged(rules));
+    lines.extend(jumped_in.map(|text| tr!("Jumped in: {text}", text)));
     Some(AttackText {
         title,
-        lines: vec![driving.join(" · "), rest.join(" · ")],
+        lines,
         pool: character.vehicle_pool(rules, pick),
         counted: &[],
     })
@@ -282,6 +309,34 @@ mod tests {
             "Evasive driving +3 · Interrupt Action · Initiative -10 · Not against ramming";
         assert_eq!(text.lines, ["Defense · Handling 4/5", evasive]);
         assert_eq!(text.pool.unwrap().total(), 7);
+    }
+
+    #[test]
+    fn who_can_jump_in_sees_the_initiative() {
+        let (rules, mut c) = rules_and_human();
+        c.attributes.insert(Attribute::Reaction, 4);
+        c.attributes.insert(Attribute::Intuition, 3);
+        let pick = |gear: &str| toml::from_str::<GearPick>(gear).unwrap();
+        let last = |c: &Character, gear: &str| {
+            let text = vehicle_text(&rules, c, &pick(gear)).unwrap();
+            text.lines.last().unwrap().clone()
+        };
+        let drone = "id = \"drone/mct-fly-spy\"";
+        assert!(last(&c, drone).starts_with("Body"));
+        c.gear = vec![pick("id = \"cyber/control-rig\"\nrating = 1")];
+        let cable = "Jumped in: Initiative 7 + 4D6 by cable";
+        let dice = "Vehicle actions +2 dice by cable or in hot-sim";
+        assert_eq!(last(&c, drone), format!("{cable} · {dice}"));
+        // It has no rigger interface.
+        assert!(last(&c, "id = \"vehicle/ford-americar\"").starts_with("Body"));
+        c.gear.push(pick("id = \"device/maersk-spider\""));
+        let vr = c.virtual_reality(&rules).unwrap();
+        let [cold, hot] =
+            [SimMode::ColdSim, SimMode::HotSim].map(|m| initiative_text(&vr.initiative_in(m)));
+        assert_eq!(
+            last(&c, drone),
+            format!("{cable} · {cold} in cold-sim · {hot} in hot-sim · {dice}")
+        );
     }
 
     #[test]

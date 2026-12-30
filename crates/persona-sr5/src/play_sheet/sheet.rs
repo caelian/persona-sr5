@@ -9,7 +9,7 @@ use super::rule_cards::RuleCards;
 use super::spirits::Spirits;
 use super::*;
 use persona_sr5_core::character::{
-    BasePart, Defending, DefenseWay, Formula as CharacterFormula, Unarmed,
+    BasePart, Defending, DefenseWay, Formula as CharacterFormula, SimMode, Unarmed,
 };
 use persona_sr5_core::rules::{
     ComplexForm as MatrixForm, SkillLimit, SpellAttack, SpellDuration, Sprite as CharacterSprite,
@@ -143,6 +143,8 @@ struct Form {
     initiative: String,
     /// Only with Magic.
     astral_initiative: Option<String>,
+    /// Over a direct connection, only with a control rig.
+    jumped_in: Option<String>,
     armor: String,
     /// Defense, the resistances, Drain.
     combat_tests: Vec<Test>,
@@ -848,6 +850,9 @@ impl Form {
             essence: character.essence(rules).to_string(),
             initiative: initiative_text(&d.initiative),
             astral_initiative: d.astral_initiative.as_ref().map(initiative_text),
+            jumped_in: character
+                .jumped_in_by_cable(rules)
+                .map(|value| initiative_text(&SimMode::HotSim.initiative(&value))),
             armor: armor_text(&d),
             combat_tests: combat.map(|(label, dice)| pool(&label, &dice)).collect(),
             attribute_tests: others.map(|(label, dice)| pool(&label, &dice)).collect(),

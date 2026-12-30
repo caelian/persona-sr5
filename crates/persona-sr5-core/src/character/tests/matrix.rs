@@ -371,3 +371,27 @@ fn matrix_initiative_goes_by_data_processing_and_the_mode() {
     );
     assert_eq!(initiative(&c, SimMode::HotSim), (2, 4));
 }
+
+#[test]
+fn a_cable_to_a_vehicle_is_hot_sim_with_reaction() {
+    let rules = rules();
+    let of = |c: &Character| {
+        let value = c.jumped_in_by_cable(&rules)?;
+        let Initiative { base, dice } = SimMode::HotSim.initiative(&value);
+        Some((base, dice))
+    };
+    // Neither a persona nor a module for hot-sim is needed.
+    let rig = "[[gear]]\nid = \"cyber/control-rig\"\nrating = 1\n";
+    let mut c = with(rig);
+    c.attributes.insert(Attribute::Reaction, 5);
+    c.attributes.insert(Attribute::Intuition, 4);
+    assert!(c.virtual_reality(&rules).is_none());
+    assert_eq!(of(&c), Some((9, 4)));
+    // Its Reaction counts, its Initiative Dice don't.
+    let reflexes = "id = \"cyber/wired-reflexes\"\nrating = 1";
+    c.gear.push(toml::from_str(reflexes).unwrap());
+    assert_eq!(of(&c), Some((10, 4)));
+    c.shifted = true;
+    assert_eq!(of(&c), None);
+    assert_eq!(of(&with(&device("cyber/datajack"))), None);
+}

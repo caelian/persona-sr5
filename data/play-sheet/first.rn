@@ -305,6 +305,9 @@ fn fighting(c, own) {
     if !online.is_empty() {
         rows.push(row("cells", online, 29.0));
     }
+    if let Some(rigging) = words::shown(form, "jumped_in") {
+        rows.push(row("cells", [(c.tr("Jumped in, by cable"), short(rigging))], 29.0));
+    }
     let more = [(c.tr("Armor"), form.armor)];
     more.extend(form.combat_values.iter().map(|v| (v.label, v.value)));
     rows.extend(in_rows(more, 2, 29.0));

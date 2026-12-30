@@ -825,6 +825,34 @@ fn the_persona_runs_on_a_device() {
 }
 
 #[test]
+fn a_control_rig_tells_what_jumping_in_gives() {
+    let server = started();
+    let values = || server.desk().read(None).unwrap()["values"].take();
+    assert_eq!(values()["jumped-in"], Value::Null);
+    let gear = json!([
+        { "edit": "buy-gear", "pick": { "id": "cyber/control-rig", "rating": 1 } },
+        { "edit": "buy-gear", "pick": { "id": "device/hermes-ikon" } },
+        { "edit": "buy-gear", "pick": { "id": "drone/mct-fly-spy" } },
+        { "edit": "buy-gear", "pick": { "id": "vehicle/ford-americar" } },
+    ]);
+    edit(&server, gear, false).unwrap();
+    let values = values();
+    let way = |mode, initiative, base, dice| {
+        json!({ "mode": mode, "initiative": { "total": initiative, "base": base },
+            "vehicle-action-dice": dice })
+    };
+    let expected = json!({
+        "by-cable": way("hot-sim", "2 + 4D6", "Reaction 1 + Intuition 1", 2),
+        // The rig's own sim module has no hot-sim.
+        "over-the-matrix": [way("cold-sim", "6 + 3D6", "Data Processing 5 + Intuition 1", 0)],
+    });
+    assert_eq!(values["jumped-in"], expected);
+    let vehicles = values["vehicles"].as_array().unwrap();
+    let rigged: Vec<_> = vehicles.iter().map(|v| &v["rigger-interface"]).collect();
+    assert_eq!(rigged, [&json!(true), &json!(false)]);
+}
+
+#[test]
 fn tests_come_with_what_is_in_their_totals_and_what_is_not() {
     let server = started();
     let quality = |id: &str| json!({ "edit": "add-quality", "pick": { "id": id } });

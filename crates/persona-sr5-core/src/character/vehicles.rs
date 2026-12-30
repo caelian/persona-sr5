@@ -117,7 +117,7 @@ impl GearPick {
     }
 
     /// Whether someone can jump into it; drones always have the interface.
-    pub(super) fn is_rigged(&self, rules: &Rules) -> bool {
+    pub fn is_rigged(&self, rules: &Rules) -> bool {
         let built_in = self.gear(rules);
         built_in.is_some_and(|g| g.includes.iter().any(|id| id == RIGGER_INTERFACE))
             || self.with.iter().any(|p| p.id == RIGGER_INTERFACE)

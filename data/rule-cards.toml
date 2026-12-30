@@ -615,6 +615,7 @@ section = "gear"
 rows = [
     { id = "damage" },
     { id = "evasive-driving" },
+    { id = "jumped-in", if = [{ gear = "cyber/control-rig" }] },
 ]
 
 [[rule-card]]

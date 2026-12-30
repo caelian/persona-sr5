@@ -275,6 +275,10 @@ fn values(rules: &Rules, character: &Character) -> BTreeMap<&'static str, String
                 .astral_initiative
                 .map_or(String::new(), |i| initiative_text(&i)),
         ),
+        (
+            "jumped-in",
+            jumped_in_text(rules, character).unwrap_or_default(),
+        ),
         ("press-through", (magic + charisma).to_string()),
         ("astral-limit", astral),
         page("page:edge-and-healing"),
@@ -315,6 +319,19 @@ mod tests {
         let card = cards.iter().find(|card| card.id == id).unwrap();
         let row = card.rows.iter().find(|line| line.label == row)?;
         Some(&row.value)
+    }
+
+    #[test]
+    fn who_can_jump_in_is_told_what_it_gives() {
+        let (rules, mut character) = rules_and_human();
+        let row = |character: &Character| {
+            let cards = RuleCards::of(&rules, character);
+            told(&cards.gear, "vehicles-and-drones", "Jumped in").map(String::from)
+        };
+        assert_eq!(row(&character), None);
+        let rig = "id = \"cyber/control-rig\"\nrating = 1";
+        character.gear.push(toml::from_str(rig).unwrap());
+        assert_eq!(row(&character), jumped_in_text(&rules, &character));
     }
 
     #[test]
