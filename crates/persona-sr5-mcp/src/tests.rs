@@ -1860,10 +1860,7 @@ fn a_month_passes_with_bills_paid_or_not() {
          [[lifestyle]]\nid = \"lifestyle/middle\"\n[[lifestyle]]\nid = \"lifestyle/low\"",
     )
     .unwrap();
-    let make = |c: &mut Character, edits: Value| {
-        let edits: Vec<Edit> = serde_json::from_value(edits).unwrap();
-        crate::edits::apply(&rules, &Ok(Profiles::default()), c, &edits)
-    };
+    let make = |c: &mut Character, edits: Value| make(&rules, c, edits);
     let month = json!([{ "edit": "pass-month" }]);
     assert!(make(&mut c, month.clone()).is_err());
     c.career = Some(persona_sr5_core::character::Career::new(c.clone()));
@@ -1910,6 +1907,32 @@ fn a_month_passes_with_bills_paid_or_not() {
     assert_eq!(c.lifestyles.len(), 1);
     make(&mut c, pay(None, 1000)).unwrap();
     assert_eq!(c.career.as_ref().unwrap().debt, 500);
+}
+
+/// Makes the edits on a character of its own.
+fn make(rules: &Rules, c: &mut Character, edits: Value) -> Result<(), String> {
+    let edits: Vec<Edit> = serde_json::from_value(edits).unwrap();
+    crate::edits::apply(rules, &Ok(Profiles::default()), c, &edits)
+}
+
+#[test]
+fn the_gamemaster_gives_ways_and_mentors() {
+    let rules = rules_as_written();
+    let finished = include_str!("../../persona-sr5-core/src/character/tests/finished.psr5");
+    let mut c = Character::parse(finished).unwrap();
+    let make = |c: &mut Character, edits: Value| make(&rules, c, edits);
+    let way = json!([{ "edit": "set-way", "id": "quality/warriors-way", "in-play": "given" }]);
+    assert!(make(&mut c, way.clone()).is_err());
+    c.career = Some(persona_sr5_core::character::Career::new(c.clone()));
+    let spent = |c: &Character| c.karma_budget(&rules).0;
+    let before = spent(&c);
+    make(&mut c, way).unwrap();
+    let mentor =
+        |id: &str, how: Option<&str>| json!([{ "edit": "set-mentor", "id": id, "in-play": how }]);
+    make(&mut c, mentor("mentor/shark", Some("given"))).unwrap();
+    assert_eq!(spent(&c), before);
+    make(&mut c, mentor("mentor/bear", None)).unwrap();
+    assert_eq!(spent(&c), before + 20);
 }
 
 #[test]

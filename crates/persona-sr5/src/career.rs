@@ -412,10 +412,20 @@ fn parse_change(text: &str) -> Option<i32> {
     Some(sign * amount)
 }
 
+/// What a change in play can have been that took no Karma.
+#[derive(Clone, Copy, PartialEq)]
+pub(super) enum Free {
+    Never,
+    /// What goes was lost.
+    Lost,
+    /// What comes is the gamemaster's gift.
+    Given,
+}
+
 /// A `rules_action` that first asks how it came about in play, where that makes a difference:
-/// taken back, paid for or, for what `goes`, without Karma; of goods, for how many nuyen.
+/// taken back, paid for or `free`; of goods, for how many nuyen.
 pub(super) fn played_action(
-    goes: bool,
+    free: Free,
     set: impl Fn(&Rules, &mut Character) + 'static,
 ) -> MenuAction {
     let set: Change = Rc::new(set);
@@ -427,7 +437,7 @@ pub(super) fn played_action(
             return ask_deal(this, deal, set.clone(), window, cx);
         }
         let action = |how| in_play_action(how, set.clone());
-        let ways = ways_in_play(rules, character, goes, &*set);
+        let ways = ways_in_play(rules, character, free != Free::Never, &*set);
         if ways.len() < 2 {
             return action(InPlay::Edited)(this, window, cx);
         }
@@ -435,11 +445,17 @@ pub(super) fn played_action(
         let mut actions = Vec::new();
         for (how, karma) in ways {
             let (label, about) = match how {
+                InPlay::Given if free == Free::Given => (
+                    tr!("Given by the gamemaster"),
+                    tr!("Given by the gamemaster: costs nothing.").to_owned(),
+                ),
                 InPlay::Given => (
                     tr!("Lost in play"),
                     tr!("Lost in play: costs nothing and returns nothing.").to_owned(),
                 ),
-                _ if karma < 0 && goes => (tr!("Buy off"), tr!("Buy off: {n} Karma.", n = -karma)),
+                _ if karma < 0 && free == Free::Lost => {
+                    (tr!("Buy off"), tr!("Buy off: {n} Karma.", n = -karma))
+                }
                 _ if karma < 0 => (tr!("Pay Karma"), tr!("Pay Karma: {n} Karma.", n = -karma)),
                 _ if karma > 0 => (
                     tr!("Take back"),
@@ -471,7 +487,7 @@ pub(super) fn in_play_action(how: InPlay, set: Change) -> MenuAction {
 fn ways_in_play(
     rules: &Rules,
     character: &Character,
-    goes: bool,
+    free: bool,
     set: &dyn Fn(&Rules, &mut Character),
 ) -> Vec<(InPlay, i64)> {
     if character.career.is_none() {
@@ -486,7 +502,7 @@ fn ways_in_play(
         let fits = match how {
             InPlay::Edited => true,
             InPlay::Bought => karma < 0,
-            _ => goes,
+            _ => free,
         };
         if fits && ways.iter().all(|(_, _, other)| *other != after) {
             ways.push((how, karma, after));
@@ -681,6 +697,9 @@ mod tests {
         let better = |_: &Rules, c: &mut Character| c.qualities = gremlins(1);
         let both = [(InPlay::Edited, 0), (InPlay::Bought, -8)];
         assert_eq!(ways(&c, false, &better), both);
+        let warrior = |r: &Rules, c: &mut Character| set_way(r, c, Some("quality/warriors-way"));
+        let both = [(InPlay::Edited, -40), (InPlay::Given, 0)];
+        assert_eq!(ways(&c, true, &warrior), both);
         // Nothing to ask about what creation gave.
         c.contacts = vec![Contact {
             name: "Fixer".into(),

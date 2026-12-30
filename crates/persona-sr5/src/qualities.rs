@@ -244,7 +244,9 @@ fn row(
     let remove = remove_button(
         format!("quality-{i}-remove"),
         cx,
-        move |this, window, cx| played_action(true, move |r, c| remove(r, c, i))(this, window, cx),
+        move |this, window, cx| {
+            played_action(Free::Lost, move |r, c| remove(r, c, i))(this, window, cx)
+        },
     );
     row.child(cell(REMOVE).flex_none().child(remove))
 }

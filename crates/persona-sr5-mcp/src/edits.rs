@@ -455,11 +455,17 @@ pub enum Edit {
     /// An adept's Way (a quality); absent for none.
     SetWay {
         id: Option<String>,
+        /// In play only: `given` when the gamemaster gave it or it was lost, else a new one costs
+        /// Karma. `bought` pays for it and keeps the log of one that was gained in play.
+        in_play: Option<InPlay>,
     },
     /// Of the Way that brings one, else of the Mentor Spirit quality, which this adds or
     /// removes.
     SetMentor {
         id: Option<String>,
+        /// In play only: `given` when the gamemaster gave it or it was lost, else a new one costs
+        /// Karma. `bought` pays for it and keeps the log of one that was gained in play.
+        in_play: Option<InPlay>,
     },
     /// The mentor advantage a mystic adept chose.
     SetMentorSide {
@@ -803,6 +809,8 @@ fn in_play(c: &Character, edit: &Edit) -> Result<InPlay, String> {
         | Edit::AddQuality { in_play, .. }
         | Edit::SetQuality { in_play, .. }
         | Edit::RemoveQuality { in_play, .. }
+        | Edit::SetWay { in_play, .. }
+        | Edit::SetMentor { in_play, .. }
         | Edit::BondFocus { in_play, .. } => (*in_play, false),
         Edit::BuyGear { in_play, .. }
         | Edit::SetFocusPower { in_play, .. }
@@ -1314,7 +1322,7 @@ fn make(
                 }
             }
         }
-        Edit::SetWay { id } => {
+        Edit::SetWay { id, .. } => {
             let way = |id: &String| {
                 rules
                     .qualities
@@ -1326,7 +1334,7 @@ fn make(
             }
             edit::set_way(rules, c, id.as_deref());
         }
-        Edit::SetMentor { id } => {
+        Edit::SetMentor { id, .. } => {
             if let Some(id) = id {
                 known(rules, "mentor-spirits", id)?;
             }

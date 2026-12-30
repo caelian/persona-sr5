@@ -373,7 +373,7 @@ fn group_list(rules: &Rules, character: &Character, cx: &mut Context<Persona>) -
             cx,
         );
         let leave = remove_button(format!("group-{i}-remove"), cx, move |this, window, cx| {
-            played_action(true, move |_, c| leave_group(c, i))(this, window, cx)
+            played_action(Free::Lost, move |_, c| leave_group(c, i))(this, window, cx)
         });
         rows.push(
             ruled_row(cx)

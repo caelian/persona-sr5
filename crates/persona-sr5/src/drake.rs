@@ -18,7 +18,14 @@ pub(super) fn dracomorphosis_chooser(
             Offer {
                 note: problem.map_or(karma, str::to_owned),
                 problem: problem.map(str::to_owned),
-                ..offer(rules, "qualities", &q.id, set, dracomorphosis_entry)
+                ..offer(
+                    Free::Never,
+                    rules,
+                    "qualities",
+                    &q.id,
+                    set,
+                    dracomorphosis_entry,
+                )
             }
         })
         .collect();
@@ -92,7 +99,14 @@ fn drake_type_chooser(
     let offers = types.map(|d| {
         let quality = pick.id.clone();
         let set = move |r: &Rules, c: &mut Character, id: &str| set_drake_type(r, c, &quality, id);
-        offer(rules, "drake-types", &d.id, set, drake_type_entry)
+        offer(
+            Free::Never,
+            rules,
+            "drake-types",
+            &d.id,
+            set,
+            drake_type_entry,
+        )
     });
     let kind = pick.drake_type.as_ref();
     let chosen = kind.map(|id| display_name(rules, "drake-types", id));

@@ -15,7 +15,14 @@ pub(super) fn tradition_chooser<'a>(
         Offer {
             note: drain.clone().unwrap_or_default(),
             group: drain,
-            ..offer(rules, "traditions", &t.id, set, tradition_entry)
+            ..offer(
+                Free::Never,
+                rules,
+                "traditions",
+                &t.id,
+                set,
+                tradition_entry,
+            )
         }
     });
     let chosen = current.map(|id| display_name(rules, "traditions", id));
@@ -33,6 +40,7 @@ pub(super) fn mentor_chooser<'a>(
     let offers = mentors.map(|m| {
         let (set, shown) = (quality.to_owned(), quality.to_owned());
         offer(
+            Free::Given,
             rules,
             "mentor-spirits",
             &m.id,
@@ -42,7 +50,7 @@ pub(super) fn mentor_chooser<'a>(
     });
     let chosen = current.map(|id| display_name(rules, "mentor-spirits", id));
     let quality = quality.to_owned();
-    let clear = played_action(true, move |r, c| set_mentor(r, c, &quality, None));
+    let clear = played_action(Free::Lost, move |r, c| set_mentor(r, c, &quality, None));
     chooser("mentor", chosen, offers.collect(), Some(clear), cx)
 }
 
@@ -56,10 +64,10 @@ pub(super) fn way_chooser(
     let set = |r: &Rules, c: &mut Character, id: &str| set_way(r, c, Some(id));
     let offers = ways.into_iter().map(|q| Offer {
         note: tr!("{karma} Karma", karma = way_karma(rules, character, q)),
-        ..offer(rules, "qualities", &q.id, set, way_entry)
+        ..offer(Free::Given, rules, "qualities", &q.id, set, way_entry)
     });
     let chosen = current.map(|id| display_name(rules, "qualities", id));
-    let clear = played_action(true, |r, c| set_way(r, c, None));
+    let clear = played_action(Free::Lost, |r, c| set_way(r, c, None));
     chooser("way", chosen, offers.collect(), Some(clear), cx)
 }
 
