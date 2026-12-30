@@ -92,6 +92,7 @@ impl LifestylePick {
         LifestylePick {
             name: String::new(),
             rolled: 1,
+            comforts_change: 0,
             missed: 0,
             owed: 0,
             ..self.clone()
@@ -189,7 +190,7 @@ impl Character {
             |c: &Character| -> Vec<_> { c.lifestyles.iter().map(LifestylePick::goods).collect() };
         for (old, new) in changed(&homes(before), &homes(self), same) {
             let cost = |pick: Option<&LifestylePick>| {
-                let costs = self.costs_of_homes(rules, pick.map_or(&[], std::slice::from_ref));
+                let costs = self.costs_of_homes(rules, pick.map_or(&[], std::slice::from_ref), 0);
                 i64::from(costs.first().map_or(0, |c| c.total))
             };
             let worth = cost(new) - cost(old);

@@ -6,6 +6,7 @@ pub fn set_lifestyle(rules: &Rules, c: &mut Character, at: usize, id: String) {
         return;
     };
     c.lifestyles[at].id = id;
+    c.lifestyles[at].comforts_change = 0;
     let after = c.clone();
     // What was wrong before is not the new lifestyle's doing.
     let misfit =

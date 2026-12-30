@@ -733,12 +733,19 @@ fn values(rules: &Rules, c: &Character) -> Value {
                 let level = pick.level(rules, category);
                 (
                     category,
-                    json!({ "level": level.level, "maximum": level.max }),
+                    json!({
+                        "level": level.level,
+                        "maximum": level.max,
+                    }),
                 )
             });
             let fatigue = c.fatigue(rules, pick);
             let response = pick.response_time(rules);
             home["levels"] = json!(BTreeMap::from(levels));
+            if pick.comforts_change != 0 {
+                let now = pick.level_now(rules, LifestyleCategory::Comforts);
+                home["comforts-this-month"] = json!(now);
+            }
             home["points-spent"] = json!(points.spent);
             home["points-available"] = json!(points.available);
             home["fatigue-stun-damage"] = json!(fatigue.damage);

@@ -126,7 +126,7 @@ pub(super) fn homes(rules: &Rules, character: &Character) -> Vec<Home> {
             let (short, about) = category_text(rules, character, pick, category);
             Level {
                 label: category.name(),
-                level: pick.level(rules, category).level.max(0),
+                level: pick.level_now(rules, category),
                 about: std::iter::once(short)
                     .chain(about.lines().map(str::to_owned))
                     .collect(),

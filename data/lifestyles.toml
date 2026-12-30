@@ -3,7 +3,8 @@
 # p.139), `levels`: level and maximum, `level-cost`: of a raised level instead of 10%,
 # `covers-upkeep`: pays for what symbiotes need (Core p.460 / GRW p.466), `special`: what
 # it pays for is free with no other lifestyle, `without`: what it can't have, `provides`:
-# what comes with it for no nuyen and points.
+# what comes with it for no nuyen and points, `hit-saves`: nuyen less rent for each hit
+# of the monthly test.
 
 [[lifestyle]]
 id = "lifestyle/street"
@@ -97,3 +98,4 @@ tier = 3
 levels = { comforts = [3, 4], security = [3, 7], neighborhood = [4, 6] }
 points = 4
 special = true
+hit-saves = 1000

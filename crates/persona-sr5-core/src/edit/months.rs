@@ -1,5 +1,68 @@
 use super::*;
 
+/// What the player and the gamemaster say about the month to come.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Month {
+    /// The places of the homes that [ask for it](asks_if_used) and are used.
+    pub used: Vec<usize>,
+    pub rolls: Vec<HomeRolls>,
+    pub unpaid: Unpaid,
+}
+
+/// What was rolled for a home, of its [`MonthTests`].
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Deserialize, JsonSchema)]
+#[serde(rename_all = "kebab-case", deny_unknown_fields)]
+pub struct HomeRolls {
+    /// Its place in `lifestyle`.
+    pub lifestyle: usize,
+    /// Only for a lifestyle with `hit-saves` whose rent is due: the hits of Charisma + Etiquette
+    /// (Corporate) [Social], each of which lowers the rent.
+    #[serde(default)]
+    pub business: u8,
+    /// Needed for a lifestyle with `rolls-points`: 1D6, its lifestyle points this month.
+    #[serde(default)]
+    pub points: u8,
+    /// Only with an entertainment that has `hunting`: the hits of Survival + Willpower without
+    /// Edge, at most its points. Those above the level of Comforts & Necessities raise it this
+    /// month, up to its maximum.
+    #[serde(default)]
+    pub hunting: u8,
+    /// If that test was a glitch, which lowers Comforts & Necessities.
+    #[serde(default)]
+    pub glitch: Option<Glitch>,
+    /// Needed for a lifestyle option with `breaks`: the gamemaster's 1D6. A 5 or 6 lowers
+    /// Comforts & Necessities by so many levels this month.
+    #[serde(default)]
+    pub gremlins: u8,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, JsonSchema)]
+#[serde(rename_all = "kebab-case")]
+pub enum Glitch {
+    /// Lowers it by 1.
+    Normal,
+    /// Lowers it by 2, and has no hits.
+    Critical,
+}
+
+/// What is rolled for a home when a month begins.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct MonthTests {
+    /// Nuyen less rent for each hit.
+    pub business: Option<u32>,
+    /// 1D6 lifestyle points.
+    pub points: bool,
+    pub hunting: Option<Hunting>,
+    /// The levels of comforts lost at a 5 or 6.
+    pub gremlins: Option<u8>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Hunting {
+    pub limit: u8,
+    pub threshold: i16,
+}
+
 /// What the character doesn't pay when a month passes.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Deserialize, JsonSchema)]
 #[serde(default, rename_all = "kebab-case", deny_unknown_fields)]
@@ -56,16 +119,111 @@ pub fn asks_if_used(rules: &Rules, pick: &LifestylePick) -> bool {
     !pick.permanent && pick.lifestyle(rules).is_some_and(|l| l.unused_is_free)
 }
 
-/// The bills of the month to come: not for homes paid in advance or for good. `used` are the
-/// places of those that [ask for it](asks_if_used) and were.
-pub fn bills(rules: &Rules, c: &Character, used: &[usize]) -> Bills {
-    let homes = c.lifestyles.iter().zip(c.lifestyle_costs(rules));
-    let rent = homes.enumerate().filter_map(|(i, (pick, cost))| {
-        let due = match asks_if_used(rules, pick) {
-            true => used.contains(&i) && pick.months == 0,
-            false => !pick.permanent && pick.months <= 1,
-        };
-        (due && cost.month > 0).then_some((i, cost.month))
+/// Whether the home, used or not, has to be paid for the month: not in advance nor for good.
+fn is_due(rules: &Rules, pick: &LifestylePick, used: bool) -> bool {
+    match asks_if_used(rules, pick) {
+        true => used && pick.months == 0,
+        false => !pick.permanent && pick.months <= 1,
+    }
+}
+
+/// What is rolled for the home, `used` or not, for the month to come.
+pub fn month_tests(rules: &Rules, pick: &LifestylePick, used: bool) -> MonthTests {
+    let lifestyle = pick.lifestyle(rules);
+    let saves = lifestyle.map_or(0, |l| l.hit_saves);
+    let mut fun = pick.entertainments.iter();
+    let hunting = fun.find_map(|e| {
+        let listed = e.entertainment(rules).filter(|e| e.hunting)?;
+        Some(Hunting {
+            limit: e.points.unwrap_or(listed.points),
+            threshold: pick.level(rules, LifestyleCategory::Comforts).level.max(0),
+        })
+    });
+    let options = pick.options.iter();
+    let breaks = options.filter_map(|id| lifestyle_option(rules, id).map(|o| o.breaks));
+    MonthTests {
+        business: (saves > 0 && is_due(rules, pick, used)).then_some(saves),
+        points: lifestyle.is_some_and(|l| l.rolls_points),
+        hunting,
+        gremlins: breaks.max().filter(|n| *n > 0),
+    }
+}
+
+impl Month {
+    /// What was rolled for the home; nothing when it has no entry.
+    pub fn rolls_for(&self, home: usize) -> HomeRolls {
+        let rolls = self.rolls.iter().find(|r| r.lifestyle == home);
+        rolls.copied().unwrap_or_default()
+    }
+
+    fn check_rolls(&self, rules: &Rules, c: &Character) -> Result<(), String> {
+        for (n, rolls) in self.rolls.iter().enumerate() {
+            let place = rolls.lifestyle;
+            let twice = self.rolls[..n].iter().any(|r| r.lifestyle == place);
+            if twice || place >= c.lifestyles.len() {
+                return Err(tr!("lifestyle {place}: has no such roll", place));
+            }
+        }
+        for (place, pick) in c.lifestyles.iter().enumerate() {
+            let tests = month_tests(rules, pick, self.used.contains(&place));
+            let rolls = self.rolls_for(place);
+            let hunted = rolls.hunting > 0 || rolls.glitch.is_some();
+            if rolls.business > 0 && tests.business.is_none()
+                || rolls.points > 0 && !tests.points
+                || hunted && tests.hunting.is_none()
+                || rolls.gremlins > 0 && tests.gremlins.is_none()
+            {
+                return Err(tr!("lifestyle {place}: has no such roll", place));
+            }
+            let is_die = |roll: u8| (1..=6).contains(&roll);
+            if tests.points && !is_die(rolls.points)
+                || tests.gremlins.is_some() && !is_die(rolls.gremlins)
+            {
+                return Err(tr!("lifestyle {place}: needs a roll of 1 to 6", place));
+            }
+            let limit = match rolls.glitch {
+                Some(Glitch::Critical) => 0,
+                _ => tests.hunting.map_or(0, |h| h.limit),
+            };
+            if rolls.hunting > limit {
+                return Err(tr!("lifestyle {place}: at most {limit} hits", place, limit));
+            }
+        }
+        Ok(())
+    }
+}
+
+/// How many levels the rolls change the comforts by: hunting raises them up to their maximum
+/// (ruling, user 2026-12-30), then what went wrong lowers them, not below 0.
+fn comforts_change(rules: &Rules, pick: &LifestylePick, rolls: &HomeRolls) -> i8 {
+    let CategoryLevel { level, max } = pick.level(rules, LifestyleCategory::Comforts);
+    let level = level.max(0);
+    let room = (max - level).max(0);
+    let raised = (i16::from(rolls.hunting) - level).clamp(0, room);
+    let glitch = match rolls.glitch {
+        None => 0,
+        Some(Glitch::Normal) => 1,
+        Some(Glitch::Critical) => 2,
+    };
+    let broken = match rolls.gremlins {
+        5.. => month_tests(rules, pick, false).gremlins.unwrap_or(0),
+        _ => 0,
+    };
+    let now = (level + raised - glitch - i16::from(broken)).max(0);
+    i8::try_from(now - level).unwrap_or(0)
+}
+
+/// The bills of the month to come; only its `used` and `rolls` count.
+pub fn bills(rules: &Rules, c: &Character, month: &Month) -> Bills {
+    let homes = c.lifestyles.iter().enumerate();
+    let homes = homes.filter(|(i, pick)| is_due(rules, pick, month.used.contains(i)));
+    let rent = homes.filter_map(|(i, pick)| {
+        let hits = month.rolls_for(i).business;
+        let costs = c.costs_of_homes(rules, std::slice::from_ref(pick), hits);
+        costs
+            .first()
+            .filter(|cost| cost.month > 0)
+            .map(|cost| (i, cost.month))
     });
     let food = c.upkeep(rules).iter().map(|(_, cost)| cost).sum();
     let groups = c.magical_groups().iter().enumerate();
@@ -78,13 +236,9 @@ pub fn bills(rules: &Rules, c: &Character, used: &[usize]) -> Bills {
 }
 
 /// A month passes in play: all bills are paid but for the `unpaid` ones, and each is logged.
-/// `used` as for [`bills`]. Changes nothing when that is not possible.
-pub fn pass_month(
-    rules: &Rules,
-    c: &mut Character,
-    used: &[usize],
-    unpaid: &Unpaid,
-) -> Result<(), String> {
+/// Changes nothing when that is not possible.
+pub fn pass_month(rules: &Rules, c: &mut Character, month: &Month) -> Result<(), String> {
+    let Month { used, unpaid, .. } = month;
     if c.career.is_none() {
         return Err(tr!("the character's career has not started").into());
     }
@@ -92,8 +246,22 @@ pub fn pass_month(
     if let Some(place) = used.iter().find(|i| !asks(**i)) {
         return Err(tr!("lifestyle {place}: costs the same used or not", place));
     }
-    let bills = bills(rules, c, used);
+    month.check_rolls(rules, c)?;
+    let bills = bills(rules, c, month);
     check_unpaid(c, &bills, unpaid)?;
+
+    for (i, pick) in c.lifestyles.iter_mut().enumerate() {
+        let rolls = month.rolls_for(i);
+        pick.comforts_change = comforts_change(rules, pick, &rolls);
+        if rolls.points > 0 {
+            pick.rolled = rolls.points;
+        }
+        // Its hits paid all of the rent.
+        let billed = bills.rent.iter().any(|(home, _)| *home == i);
+        if !billed && is_due(rules, pick, used.contains(&i)) {
+            pick.missed = 0;
+        }
+    }
 
     c.change_in_play(rules, InPlay::Given, |c| {
         for (i, pick) in c.lifestyles.iter_mut().enumerate() {
@@ -254,15 +422,124 @@ mod tests {
         (rules, c)
     }
 
-    fn missed(lifestyle: usize, roll: u8, debt: u32) -> Unpaid {
-        Unpaid {
+    fn missed(lifestyle: usize, roll: u8, debt: u32) -> Month {
+        without(Unpaid {
             rent: vec![MissedRent {
                 lifestyle,
                 roll,
                 debt,
             }],
             ..Unpaid::default()
+        })
+    }
+
+    fn without(unpaid: Unpaid) -> Month {
+        Month {
+            unpaid,
+            ..Month::default()
         }
+    }
+
+    fn using(used: &[usize]) -> Month {
+        Month {
+            used: used.into(),
+            ..Month::default()
+        }
+    }
+
+    fn rolled(rolls: HomeRolls) -> Month {
+        Month {
+            rolls: vec![rolls],
+            ..Month::default()
+        }
+    }
+
+    #[test]
+    fn hits_lower_the_rent_of_a_business() {
+        let (rules, mut c) = living(&["lifestyle/commercial"]);
+        let hits = |business| {
+            rolled(HomeRolls {
+                business,
+                ..HomeRolls::default()
+            })
+        };
+        assert_eq!(bills(&rules, &c, &hits(3)).rent, [(0, 5000)]);
+        // Before it is split: half of 5,000 and 10% more.
+        c.lifestyles[0].people = 2;
+        assert_eq!(bills(&rules, &c, &hits(3)).rent, [(0, 2750)]);
+        c.lifestyles[0].people = 1;
+        c.lifestyles[0].missed = 1;
+        pass_month(&rules, &mut c, &hits(9)).unwrap();
+        assert_eq!(c.lifestyles[0].missed, 0);
+        assert!(log(&rules, &c).is_empty());
+        // Paid in advance, there is no rent to lower.
+        c.lifestyles[0].months = 2;
+        assert!(pass_month(&rules, &mut c, &hits(1)).is_err());
+    }
+
+    #[test]
+    fn a_traveler_rolls_points_each_month() {
+        let (rules, mut c) = living(&["lifestyle/traveler"]);
+        let points = |points| {
+            rolled(HomeRolls {
+                points,
+                ..HomeRolls::default()
+            })
+        };
+        assert!(pass_month(&rules, &mut c, &Month::default()).is_err());
+        assert!(pass_month(&rules, &mut c, &points(7)).is_err());
+        pass_month(&rules, &mut c, &points(5)).unwrap();
+        assert_eq!(c.lifestyles[0].rolled, 5);
+        assert_eq!(log(&rules, &c), ["Rent of Traveler (-3000 nuyen)"]);
+        c.lifestyles[0].id = "lifestyle/low".into();
+        assert!(pass_month(&rules, &mut c, &points(5)).is_err());
+    }
+
+    #[test]
+    fn hunting_and_gremlins_change_the_comforts_for_a_month() {
+        let (rules, mut c) = living(&["lifestyle/low"]);
+        // Comforts 2, at most 3.
+        let home = &mut c.lifestyles[0];
+        home.options = vec!["lifestyle-option/household-gremlins-2".into()];
+        let mut hunting = EntertainmentPick::new("entertainment/hunting-gathering".into());
+        hunting.points = Some(4);
+        home.entertainments = vec![hunting];
+        let month = |hunting, glitch, gremlins| {
+            rolled(HomeRolls {
+                hunting,
+                glitch,
+                gremlins,
+                ..HomeRolls::default()
+            })
+        };
+        for (hits, glitch, gremlins, now) in [
+            (0, None, 1, 2),
+            (2, None, 4, 2),
+            (4, None, 4, 3),
+            (4, None, 5, 1),
+            (3, Some(Glitch::Normal), 1, 2),
+            (0, Some(Glitch::Critical), 1, 0),
+            (0, Some(Glitch::Critical), 6, 0),
+        ] {
+            pass_month(&rules, &mut c, &month(hits, glitch, gremlins)).unwrap();
+            let home = &c.lifestyles[0];
+            let level = home.level_now(&rules, LifestyleCategory::Comforts);
+            assert_eq!(level, now, "{hits} {glitch:?} {gremlins}");
+            assert_eq!(i16::from(c.fatigue(&rules, home).damage), 6 - 2 * now);
+        }
+        let read = Character::from_toml(&c.to_toml().unwrap()).unwrap();
+        assert_eq!(read, c);
+        let before = c.clone();
+        for wrong in [
+            month(5, None, 1),
+            month(1, Some(Glitch::Critical), 1),
+            month(1, None, 0),
+        ] {
+            assert!(pass_month(&rules, &mut c, &wrong).is_err(), "{wrong:?}");
+        }
+        assert_eq!(c, before);
+        set_lifestyle(&rules, &mut c, 0, "lifestyle/middle".into());
+        assert_eq!(c.lifestyles[0].comforts_change, 0);
     }
 
     fn log(rules: &Rules, c: &Character) -> Vec<String> {
@@ -277,7 +554,7 @@ mod tests {
         c.lifestyles[2].permanent = true;
         c.lifestyles
             .push(LifestylePick::new("lifestyle/bolt-hole".into()));
-        pass_month(&rules, &mut c, &[], &Unpaid::default()).unwrap();
+        pass_month(&rules, &mut c, &Month::default()).unwrap();
         assert_eq!(c.lifestyles[1].months, 2);
         assert_eq!(c.lifestyles[3].months, 1);
         assert_eq!(
@@ -295,45 +572,53 @@ mod tests {
     fn a_bolt_hole_is_paid_in_months_it_is_used() {
         let (rules, mut c) = living(&["lifestyle/street", "lifestyle/bolt-hole"]);
         let months = |c: &Character| c.lifestyles[1].months;
-        pass_month(&rules, &mut c, &[], &Unpaid::default()).unwrap();
+        pass_month(&rules, &mut c, &Month::default()).unwrap();
         assert_eq!(months(&c), 1);
         // First what was paid in advance, then it is due like any other.
-        pass_month(&rules, &mut c, &[1], &Unpaid::default()).unwrap();
+        pass_month(&rules, &mut c, &using(&[1])).unwrap();
         assert_eq!(months(&c), 0);
-        assert_eq!(bills(&rules, &c, &[]).rent, []);
-        assert_eq!(bills(&rules, &c, &[1]).rent, [(1, 1000)]);
-        pass_month(&rules, &mut c, &[1], &Unpaid::default()).unwrap();
+        assert_eq!(bills(&rules, &c, &Month::default()).rent, []);
+        assert_eq!(bills(&rules, &c, &using(&[1])).rent, [(1, 1000)]);
+        pass_month(&rules, &mut c, &using(&[1])).unwrap();
         assert_eq!(months(&c), 0);
         assert_eq!(log(&rules, &c)[1..], ["Rent of Bolt Hole (-1000 nuyen)"]);
-        pass_month(&rules, &mut c, &[1], &missed(1, 6, 0)).unwrap();
+        pass_month(
+            &rules,
+            &mut c,
+            &Month {
+                used: vec![1],
+                ..missed(1, 6, 0)
+            },
+        )
+        .unwrap();
         assert_eq!(c.lifestyles[1].owed, 1000);
-        assert!(pass_month(&rules, &mut c, &[0], &Unpaid::default()).is_err());
-        assert!(pass_month(&rules, &mut c, &[], &missed(1, 6, 0)).is_err());
+        assert!(pass_month(&rules, &mut c, &using(&[0])).is_err());
+        assert!(pass_month(&rules, &mut c, &missed(1, 6, 0)).is_err());
     }
 
     #[test]
     fn missed_rent_is_owed_until_the_dice_fail() {
         let (rules, mut c) = living(&["lifestyle/middle", "lifestyle/low"]);
         // The first month is lost only at a 1.
-        pass_month(&rules, &mut c, &[], &missed(0, 2, 0)).unwrap();
+        pass_month(&rules, &mut c, &missed(0, 2, 0)).unwrap();
         assert_eq!((c.lifestyles[0].missed, c.lifestyles[0].owed), (1, 5000));
         // A month paid resets the count, not what is owed.
         let mut paid = c.clone();
-        pass_month(&rules, &mut paid, &[], &Unpaid::default()).unwrap();
+        pass_month(&rules, &mut paid, &Month::default()).unwrap();
         assert_eq!(
             (paid.lifestyles[0].missed, paid.lifestyles[0].owed),
             (0, 5000)
         );
 
-        assert!(pass_month(&rules, &mut c.clone(), &[], &missed(0, 2, 10_001)).is_err());
-        assert!(pass_month(&rules, &mut c.clone(), &[], &missed(0, 3, 1)).is_err());
-        pass_month(&rules, &mut c, &[], &missed(0, 2, 6000)).unwrap();
+        assert!(pass_month(&rules, &mut c.clone(), &missed(0, 2, 10_001)).is_err());
+        assert!(pass_month(&rules, &mut c.clone(), &missed(0, 3, 1)).is_err());
+        pass_month(&rules, &mut c, &missed(0, 2, 6000)).unwrap();
         let primary = &c.lifestyles[0];
         assert_eq!(primary.id, "lifestyle/low");
         assert_eq!((primary.missed, primary.owed, primary.months), (0, 0, 1));
         assert_eq!(owed(&c, None), 6000);
 
-        pass_month(&rules, &mut c, &[], &missed(1, 1, 0)).unwrap();
+        pass_month(&rules, &mut c, &missed(1, 1, 0)).unwrap();
         assert_eq!(c.lifestyles.len(), 1);
         assert_eq!(
             log(&rules, &c),
@@ -355,7 +640,7 @@ mod tests {
         let (rules, mut c) = living(&["lifestyle/street", "lifestyle/low"]);
         let before = c.clone();
         let twice = Unpaid {
-            rent: [missed(1, 5, 0).rent, missed(1, 5, 0).rent].concat(),
+            rent: [missed(1, 5, 0).unpaid.rent, missed(1, 5, 0).unpaid.rent].concat(),
             ..Unpaid::default()
         };
         let food = Unpaid {
@@ -368,22 +653,19 @@ mod tests {
         };
         for wrong in [missed(0, 5, 0), missed(7, 5, 0), missed(1, 7, 0)]
             .into_iter()
-            .chain([twice, food, dues])
+            .chain([twice, food, dues].map(without))
         {
-            assert!(
-                pass_month(&rules, &mut c, &[], &wrong).is_err(),
-                "{wrong:?}"
-            );
+            assert!(pass_month(&rules, &mut c, &wrong).is_err(), "{wrong:?}");
         }
         assert_eq!(c, before);
         c.career = None;
-        assert!(pass_month(&rules, &mut c, &[], &Unpaid::default()).is_err());
+        assert!(pass_month(&rules, &mut c, &Month::default()).is_err());
     }
 
     #[test]
     fn debts_are_paid_back() {
         let (rules, mut c) = living(&["lifestyle/low"]);
-        pass_month(&rules, &mut c, &[], &missed(0, 6, 0)).unwrap();
+        pass_month(&rules, &mut c, &missed(0, 6, 0)).unwrap();
         assert!(pay_debt(&mut c, Some(0), 2001).is_err());
         assert!(pay_debt(&mut c, None, 1).is_err());
         pay_debt(&mut c, Some(0), 500).unwrap();
@@ -414,16 +696,18 @@ mod tests {
             ..Default::default()
         });
         let essence = c.implants_essence(&rules);
-        pass_month(&rules, &mut c, &[], &Unpaid::default()).unwrap();
-        let hungry = |food| Unpaid {
-            food: Some(food),
-            dues: vec![0],
-            ..Unpaid::default()
+        pass_month(&rules, &mut c, &Month::default()).unwrap();
+        let hungry = |food| {
+            without(Unpaid {
+                food: Some(food),
+                dues: vec![0],
+                ..Unpaid::default()
+            })
         };
-        pass_month(&rules, &mut c, &[], &hungry(Unfed::Survive)).unwrap();
+        pass_month(&rules, &mut c, &hungry(Unfed::Survive)).unwrap();
         assert!(!c.gear[0].dead);
         assert_eq!(c.stricture_drain(), 1);
-        pass_month(&rules, &mut c, &[], &hungry(Unfed::Die)).unwrap();
+        pass_month(&rules, &mut c, &hungry(Unfed::Die)).unwrap();
         assert!(c.gear[0].dead);
         assert!(c.upkeep(&rules).is_empty());
         assert_eq!(c.implants_essence(&rules), essence);

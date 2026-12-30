@@ -580,6 +580,9 @@ pub struct LifestylePick {
     /// The 1D6 lifestyle points rolled this month, for a lifestyle that rolls them.
     #[serde(default = "one", skip_serializing_if = "is_one")]
     pub rolled: u8,
+    /// How many levels hunting and things that broke change Comforts & Necessities by this month.
+    #[serde(default, skip_serializing_if = "is_zero_i8")]
+    pub comforts_change: i8,
     /// Levels bought with a lifestyle point each (Run Faster p.216).
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub raised: BTreeMap<LifestyleCategory, u8>,
@@ -636,6 +639,7 @@ impl LifestylePick {
             people: 1,
             options: Vec::new(),
             rolled: 1,
+            comforts_change: 0,
             raised: BTreeMap::new(),
             entertainments: Vec::new(),
         }
@@ -1069,6 +1073,10 @@ impl SkillPick {
             None => tr!("skill `{id}`", id = self.id),
         }
     }
+}
+
+fn is_zero_i8(n: &i8) -> bool {
+    *n == 0
 }
 
 pub(super) fn is_zero(n: &u8) -> bool {
