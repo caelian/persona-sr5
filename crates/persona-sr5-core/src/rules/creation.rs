@@ -58,11 +58,13 @@ pub struct CreationRules {
     pub power_point_in_play: u16,
     /// What a test with the whole body averages the Strength and Agility of.
     pub whole_body: Vec<LimbPlace>,
-    /// Karma for a grade of initiation: this and `initiation_per_grade` x the grade.
+    /// Karma for a grade of initiation or submersion: this and `initiation_per_grade` x the grade.
     pub initiation_base: u16,
     pub initiation_per_grade: u16,
-    /// Off that for each of a group, an ordeal and schooling.
+    /// Off that for each of a group, an ordeal and schooling, and for a submersion group.
     pub initiation_discount_percent: u8,
+    /// Off that for a submersion task.
+    pub submersion_task_percent: u8,
     pub initiation_schooling_nuyen: u32,
     /// Karma for the bond to a magical group, and to be free of it again.
     pub group_bond: u16,

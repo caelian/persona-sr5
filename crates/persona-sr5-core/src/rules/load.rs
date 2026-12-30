@@ -49,7 +49,7 @@ pub(super) const PRIORITY: &str = "build/priority.toml";
 /// Categories that only suggest what the player may also write freely: they cite no book.
 const SUGGESTIONS: [&str; 3] = ["addictions", "contact-roles", "knowledge-skills"];
 
-const CATEGORIES: [&str; 38] = [
+const CATEGORIES: [&str; 39] = [
     "metatypes",
     "magic-types",
     "skill-groups",
@@ -63,6 +63,7 @@ const CATEGORIES: [&str; 38] = [
     "spells",
     "rituals",
     "metamagics",
+    "echoes",
     "enchantments",
     "enhancements",
     "magical-societies",
@@ -161,6 +162,7 @@ impl Rules {
             spells: list(&mut files, "spells.toml", "spell", &mut errors),
             rituals: list(&mut files, "rituals.toml", "ritual", &mut errors),
             metamagics: list(&mut files, "metamagics.toml", "metamagic", &mut errors),
+            echoes: list(&mut files, "echoes.toml", "echo", &mut errors),
             enchantments: list(&mut files, "enchantments.toml", "enchantment", &mut errors),
             enhancements: list(&mut files, "enhancements.toml", "enhancement", &mut errors),
             magical_societies: list(
@@ -483,6 +485,7 @@ impl Rules {
             .metamagics
             .iter()
             .map(|m| (("metamagics", &*m.id), none()));
+        let echoes = self.echoes.iter().map(|e| (("echoes", &*e.id), none()));
         let enchantments = self.enchantments.iter();
         let enchantments = enchantments.map(|e| (("enchantments", &*e.id), none()));
         let enhancements = self.enhancements.iter();
@@ -580,6 +583,7 @@ impl Rules {
             .chain(spells)
             .chain(rituals)
             .chain(metamagics)
+            .chain(echoes)
             .chain(enchantments)
             .chain(enhancements)
             .chain(societies)
@@ -714,7 +718,9 @@ impl Rules {
             }
             report(errors, "rituals.toml", &ritual.id, problems);
         }
-        for metamagic in &self.metamagics {
+        let metamagics = self.metamagics.iter().map(|m| ("metamagics.toml", m));
+        let echoes = self.echoes.iter().map(|e| ("echoes.toml", e));
+        for (file, metamagic) in metamagics.chain(echoes) {
             let mut problems = Vec::new();
             if let Some(requires) = &metamagic.requires {
                 requirement_problems(requires, &index, &mut problems);
@@ -725,8 +731,11 @@ impl Rules {
             if let Some(spirit) = &metamagic.spirit {
                 require(&index, "spirits", spirit, &mut problems);
             }
+            if let Some(gear) = &metamagic.gear {
+                require(&index, "gear", gear, &mut problems);
+            }
             grade_effect_problems(&metamagic.effects, &index, &mut problems);
-            report(errors, "metamagics.toml", &metamagic.id, problems);
+            report(errors, file, &metamagic.id, problems);
         }
         for (file, techniques) in [
             ("enchantments.toml", &self.enchantments),

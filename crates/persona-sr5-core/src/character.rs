@@ -97,6 +97,7 @@ pub use vehicles::FactoryPart;
 pub use virtual_reality::{SimMode, VirtualReality};
 pub use weapons::{AttackValues, Control, Mounted, Striking, Unarmed, UnarmedKind};
 
+pub(crate) use initiation::gift_category;
 pub(crate) use magic::IMPROVED_ABILITY;
 use magic::*;
 pub use magic::{
@@ -337,7 +338,7 @@ impl Character {
             }
             Requirement::Gear(id) => {
                 let mut picks = self.gear.iter().flat_map(GearPick::all);
-                picks.any(|p| p.id == *id)
+                picks.any(|p| p.id == *id) || self.echoed_rating(rules, id) > 0
             }
             Requirement::GearOf(category) => {
                 let mut picks = self.gear.iter().flat_map(GearPick::all);
@@ -401,8 +402,8 @@ impl Character {
     }
 
     /// Natural maximum after metatype and quality effects, for Magic and Resonance
-    /// the creation maximum less the Essence loss, and for Magic the initiate grade on top
-    /// (Core p.325 / GRW p.324); `None` for an unknown metatype.
+    /// the creation maximum less the Essence loss, and the grade of initiation or submersion
+    /// on top (Core p.257, p.325 / GRW p.256, p.324); `None` for an unknown metatype.
     pub fn attribute_max(&self, rules: &Rules, attribute: Attribute) -> Option<u8> {
         let metatype = rules.metatype(&self.metatype)?;
         let base = match attribute {
@@ -410,7 +411,7 @@ impl Character {
             _ => metatype.attributes.get(attribute)?.max,
         };
         let grade = match attribute {
-            Attribute::Magic => self.initiate_grade(),
+            Attribute::Magic | Attribute::Resonance => self.initiate_grade(),
             _ => 0,
         };
         let bonus = self.modifier(rules, |stat, pick| match stat {

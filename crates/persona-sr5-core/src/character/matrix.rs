@@ -9,6 +9,7 @@ const MATRIX_PERCEPTION: &str = "matrix-action/matrix-perception";
 /// What the character acts in the Matrix with.
 #[derive(Debug)]
 pub struct MatrixPersona<'a> {
+    pub(super) character: &'a Character,
     /// The device it runs on and its place in the gear; `None` for a living persona.
     pub device: Option<(Vec<usize>, &'a GearPick)>,
     pub device_rating: u8,
@@ -24,7 +25,7 @@ impl<'a> MatrixPersona<'a> {
         self.device.as_ref().map(|_| matrix_monitor(rating))
     }
 
-    /// With what the programs add.
+    /// With what the programs or echoes add.
     pub fn attribute(&self, rules: &'a Rules, attribute: MatrixAttribute) -> Option<Value<'a>> {
         let value = self.values[attribute as usize]?;
         Some(Value {
@@ -106,6 +107,7 @@ impl Character {
         };
         let gear = pick.gear(rules)?;
         Some(MatrixPersona {
+            character: self,
             device: Some((place, pick)),
             device_rating: gear.device_rating_at(pick.rating)?,
             values: MatrixAttribute::ALL.map(|a| pick.matrix_value(gear, a)),
@@ -123,14 +125,15 @@ impl Character {
             Attribute::Willpower,
         ];
         (resonance && device_rating > 0).then(|| MatrixPersona {
+            character: self,
             device: None,
             device_rating,
             values: values.map(|a| Some(self.attribute(rules, a))),
         })
     }
 
-    /// What the persona adds to tests of the Matrix action: programs, or for a living one
-    /// 2 dice (Core p.251, GRW p.249).
+    /// What the persona adds to tests of the Matrix action: programs, or for a living one echoes
+    /// and 2 dice (Core p.251, GRW p.249).
     pub(super) fn persona_bonuses<'a>(&'a self, rules: &'a Rules, action: &str) -> Vec<Bonus<'a>> {
         let Some(persona) = self.persona(rules) else {
             return Vec::new();

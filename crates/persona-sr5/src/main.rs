@@ -600,10 +600,10 @@ fn shown_tabs(rules: &Rules, character: &Character) -> Vec<Tab> {
                 || !m.enchantments.is_empty()
                 || !m.enhancements.is_empty()
                 || !m.powers.is_empty()
-                || !m.initiations.is_empty()
                 || !m.groups.is_empty()
                 || m.power_points.is_some()
         })
+        || attribute != Some(Attribute::Resonance) && leftover(|m| !m.initiations.is_empty())
     {
         shown.push(Tab::Magic);
     }

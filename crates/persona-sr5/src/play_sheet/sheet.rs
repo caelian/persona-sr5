@@ -12,7 +12,7 @@ use persona_sr5_core::character::{
     BasePart, Defending, DefenseWay, Formula as CharacterFormula, SimMode, Unarmed,
 };
 use persona_sr5_core::rules::{
-    SkillLimit, SpellAttack, Sprite as CharacterSprite, Test as CharacterTest,
+    Metamagic, SkillLimit, SpellAttack, Sprite as CharacterSprite, Test as CharacterTest,
 };
 
 #[derive(Debug, Serialize)]
@@ -43,6 +43,8 @@ pub(super) struct Sheet {
     enchantments: Vec<Listed>,
     /// What each initiate grade gave.
     initiations: Vec<Listed>,
+    /// What each grade of submersion gave.
+    submersions: Vec<Listed>,
     powers: Vec<Power>,
     enhancements: Vec<Listed>,
     groups: Vec<Listed>,
@@ -514,6 +516,17 @@ fn other_keywords(
     keyword_text(rules, &others, applies)
 }
 
+/// What a grade that gives the echo adds.
+fn echo_texts(rules: &Rules, echo: &Metamagic) -> Vec<String> {
+    let source = Source::learned(echo.category(), &echo.id, 1);
+    let effects = echo.effects.iter().chain(echo.copied_effects(rules));
+    let bonuses = effects.filter_map(|effect| SourceBonus::of(effect, source));
+    let bonuses: Vec<_> = bonuses.collect();
+    let mut texts = bonus_texts(rules, &bonuses);
+    texts.extend(feature_names(rules, echo.features(rules)));
+    texts
+}
+
 pub(super) fn listed(rules: &Rules, category: &str, id: &str) -> Listed {
     Listed {
         name: display_name(rules, category, id),
@@ -613,12 +626,17 @@ impl Sheet {
         let initiations = (1..)
             .zip(character.initiations())
             .map(|(grade, i): (u8, _)| {
-                let metamagic = listed(rules, "metamagics", &i.metamagic);
-                Listed {
-                    name: format!("{grade}: {}", metamagic.name),
-                    ..metamagic
+                let mut gift = listed(rules, i.category(), &i.metamagic);
+                gift.name = format!("{grade}: {}", gift.name);
+                if let Some(echo) = rules.echoes.iter().find(|e| e.id == i.metamagic) {
+                    gift.remarks.extend(echo_texts(rules, echo));
                 }
+                gift
             });
+        let (submersions, initiations) = match character.submerges(rules) {
+            true => (initiations.collect(), Vec::new()),
+            false => (Vec::new(), initiations.collect()),
+        };
         let forms = magic.iter().flat_map(|m| &m.complex_forms);
         let forms = forms.filter_map(|pick| {
             let mut forms = rules.complex_forms.iter();
@@ -729,7 +747,8 @@ impl Sheet {
             casting_terms: casting_terms(rules, &cast),
             rituals: by_name(rituals, |ritual| ritual.name.clone()),
             enchantments: techniques("enchantments", magic.map(|m| &m.enchantments)),
-            initiations: initiations.collect(),
+            initiations,
+            submersions,
             powers: powers(rules, character),
             enhancements: techniques("enhancements", magic.map(|m| &m.enhancements)),
             groups: groups.collect(),
@@ -821,7 +840,8 @@ impl Form {
             astral_initiative: d.astral_initiative.as_ref().map(initiative_text),
             jumped_in: character
                 .jumped_in_by_cable(rules)
-                .map(|value| initiative_text(&SimMode::HotSim.initiative(&value))),
+                .map(|value| character.sim_initiative(rules, SimMode::HotSim, &value))
+                .map(|initiative| initiative_text(&initiative)),
             armor: armor_text(&d),
             combat_tests: combat.map(|(label, dice)| pool(&label, &dice)).collect(),
             attribute_tests: others.map(|(label, dice)| pool(&label, &dice)).collect(),

@@ -737,8 +737,8 @@ fn what_magic_leaves_out_is_noted() {
     let mentors = mentors.map(|m| ("mentor-spirits", &m.id, m.unmodelled));
     let powers = rules.adept_powers.iter();
     let powers = powers.map(|p| ("adept-powers", &p.id, p.unmodelled));
-    let metamagics = rules.metamagics.iter();
-    let metamagics = metamagics.map(|m| ("metamagics", &m.id, m.unmodelled));
+    let metamagics = rules.metamagics.iter().chain(&rules.echoes);
+    let metamagics = metamagics.map(|m| (m.category(), &m.id, m.unmodelled));
     let enhancements = rules.enhancements.iter();
     let enhancements = enhancements.map(|e| ("enhancements", &e.id, e.unmodelled));
     let enchantments = rules.enchantments.iter();
@@ -753,6 +753,18 @@ fn what_magic_leaves_out_is_noted() {
         // Its areas of expertise, and what is due when that is no amount in nuyen.
         let lines = if society.dues > 0 { 1 } else { 2 };
         assert_eq!(notes.len(), lines, "{}", society.id);
+    }
+}
+
+/// Core p.258: a common or hacking program, which an agent isn't.
+#[test]
+fn every_program_has_an_echo() {
+    let rules = Rules::from_files(data()).unwrap();
+    let programs = rules.gear.iter().filter(|g| g.is_program());
+    for program in programs.filter(|g| g.id != "software/agent") {
+        let mut echoes = rules.echoes.iter();
+        let copied = echoes.any(|e| e.gear.as_ref() == Some(&program.id));
+        assert!(copied, "{}: run tools/gen_echoes.py", program.id);
     }
 }
 

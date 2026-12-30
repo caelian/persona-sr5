@@ -295,8 +295,20 @@ pub enum Edit {
         #[serde(default)]
         schooling: bool,
     },
+    /// Reaches the next grade of a technomancer's submersion: at most Resonance, for
+    /// 10 + grade x 3 Karma. At creation only like `initiate`.
+    Submerge {
+        /// From `echoes`.
+        echo: String,
+        /// With a submersion group, also called virtual tribe: 10 % off. Not stored as a group.
+        #[serde(default)]
+        group: bool,
+        /// After a submersion task, a Resonance Realm Search: 20 % off.
+        #[serde(default)]
+        task: bool,
+    },
     /// Changes what made a grade cheaper, and with it what was paid; in play not of those from
-    /// creation.
+    /// creation. For submersion `ordeal` is the task, and there is no schooling.
     SetInitiation {
         grade: u8,
         group: Option<bool>,
@@ -336,7 +348,7 @@ pub enum Edit {
         /// itself is over, else joining it is taken back.
         in_play: Option<InPlay>,
     },
-    /// Takes back the newest initiate grade, Karma and nuyen included; in play none from creation.
+    /// Takes back the newest grade of initiation or submersion, Karma and nuyen included; in play none from creation.
     TakeBackInitiation {},
     SetAttribute {
         attribute: Attribute,
@@ -1155,6 +1167,15 @@ fn make(
             };
             magic::initiate(rules, c, initiation)?;
         }
+        Edit::Submerge { echo, group, task } => {
+            let initiation = Initiation {
+                metamagic: echo.clone(),
+                group: *group,
+                ordeal: *task,
+                ..Initiation::default()
+            };
+            magic::initiate(rules, c, initiation)?;
+        }
         Edit::SetInitiation {
             grade,
             group,
@@ -1162,12 +1183,15 @@ fn make(
             schooling,
         } => {
             within("the grade", *grade, magic::initiation_range(rules, c)?)?;
-            magic::check_discount(c, *group == Some(true))?;
-            edit::set_initiation(c, *grade, |i| {
-                i.group = group.unwrap_or(i.group);
-                i.ordeal = ordeal.unwrap_or(i.ordeal);
-                i.schooling = schooling.unwrap_or(i.schooling);
-            });
+            let is_echo = c.submerges(rules);
+            magic::check_discount(c, *group == Some(true) && !is_echo)?;
+            checked(rules, c, |c| {
+                edit::set_initiation(c, *grade, |i| {
+                    i.group = group.unwrap_or(i.group);
+                    i.ordeal = ordeal.unwrap_or(i.ordeal);
+                    i.schooling = schooling.unwrap_or(i.schooling);
+                });
+            })?;
         }
         Edit::JoinGroup { group } => magic::join_group(rules, c, group)?,
         Edit::JoinSociety { id } => magic::join_society(rules, c, id)?,

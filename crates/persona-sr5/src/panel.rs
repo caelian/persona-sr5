@@ -108,7 +108,13 @@ fn karma(rules: &Rules, character: &Character, cx: &App) -> Div {
         (tr!("Knowledge skills"), karma.knowledge),
         (tr!("Spells"), karma.spells),
         (tr!("Power Points"), karma.power_points),
-        (tr!("Initiation"), karma.initiation),
+        (
+            match character.submerges(rules) {
+                true => tr!("Submersion"),
+                false => tr!("Initiation"),
+            },
+            karma.initiation,
+        ),
         (tr!("Magical groups"), karma.magical_groups),
         (tr!("Enhancements"), karma.enhancements),
         (tr!("Complex forms"), karma.complex_forms),

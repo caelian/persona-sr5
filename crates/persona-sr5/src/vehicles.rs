@@ -42,22 +42,35 @@ pub(super) fn driver_defense_text<'a>(
 }
 
 /// "Initiative 9 + 4D6 by cable · 5 + 3D6 in cold-sim · …", then the dice of hot-sim, which no pool
-/// counts. `None` without a control rig.
+/// counts. `None` without a control rig or an echo like one, or without a way in.
 pub(super) fn jumped_in_text(rules: &Rules, character: &Character) -> Option<String> {
-    let cable = character.jumped_in_by_cable(rules)?;
-    let cable = initiative_text(&SimMode::HotSim.initiative(&cable));
+    if !character.jumps_in(rules) {
+        return None;
+    }
+    let initiative_in =
+        |mode, value: &Value| initiative_text(&character.sim_initiative(rules, mode, value));
+    let cable = character.jumped_in_by_cable(rules).map(|cable| {
+        let cable = initiative_in(SimMode::HotSim, &cable);
+        tr!("Initiative {cable} by cable", cable)
+    });
     let vr = character.virtual_reality(rules);
     let vr = vr.iter().flat_map(|vr| {
         vr.modes.iter().map(|mode| {
-            let initiative = initiative_text(&vr.initiative_in(*mode));
+            let initiative = initiative_in(*mode, &vr.initiative);
             match mode {
                 SimMode::ColdSim => tr!("{initiative} in cold-sim", initiative),
                 SimMode::HotSim => tr!("{initiative} in hot-sim", initiative),
             }
         })
     });
-    let mut parts = vec![tr!("Initiative {cable} by cable", cable)];
-    parts.extend(vr);
+    let vr: Vec<_> = vr.collect();
+    // Which one the first is of has to be told.
+    let mut parts: Vec<_> = match cable {
+        Some(cable) => std::iter::once(cable).chain(vr).collect(),
+        // An echo without a port for a cable, the persona on a device without a way into VR.
+        None if vr.is_empty() => return None,
+        None => vec![tr!("Initiative {vr}", vr = vr.join(" · "))],
+    };
     parts.push(tr!(
         "Vehicle actions +{dice} dice by cable or in hot-sim",
         dice = SimMode::HotSim.action_dice()
@@ -331,12 +344,25 @@ mod tests {
         assert!(last(&c, "id = \"vehicle/ford-americar\"").starts_with("Body"));
         c.gear.push(pick("id = \"device/maersk-spider\""));
         let vr = c.virtual_reality(&rules).unwrap();
-        let [cold, hot] =
-            [SimMode::ColdSim, SimMode::HotSim].map(|m| initiative_text(&vr.initiative_in(m)));
+        let [cold, hot] = [SimMode::ColdSim, SimMode::HotSim]
+            .map(|m| initiative_text(&c.sim_initiative(&rules, m, &vr.initiative)));
         assert_eq!(
             last(&c, drone),
             format!("{cable} · {cold} in cold-sim · {hot} in hot-sim · {dice}")
         );
+        // An echo like a rig jumps in with the living persona alone.
+        let magic = r#"
+            type = "magic-type/technomancer"
+            initiation = [{ metamagic = "echo/mind-over-machine" }]
+        "#;
+        c.magic = Some(toml::from_str(magic).unwrap());
+        c.attributes.insert(Attribute::Resonance, 1);
+        c.gear.clear();
+        let living = last(&c, drone);
+        assert!(living.starts_with("Jumped in: Initiative "), "{living}");
+        assert!(living.ends_with(&format!("4D6 in hot-sim · {dice}")));
+        c.gear = vec![pick("id = \"device/meta-link\"\npersona = true")];
+        assert!(last(&c, drone).starts_with("Body"));
     }
 
     #[test]

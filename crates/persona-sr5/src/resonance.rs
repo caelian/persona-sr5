@@ -6,6 +6,8 @@ pub(super) fn resonance(rules: &Rules, character: &Character, cx: &mut Context<P
     let Some(magic) = character.magic.as_ref() else {
         return div();
     };
+    let submersion = character.may_have_initiations(rules) || !magic.initiations.is_empty();
+    let submersion = submersion && character.submerges(rules);
     // Learned forms stay listed after a type change so they can be removed.
     let available = character.magic_attribute(rules) == Some(Attribute::Resonance);
     let forms = complex_forms(rules, character, available, &magic.complex_forms, cx);
@@ -18,6 +20,7 @@ pub(super) fn resonance(rules: &Rules, character: &Character, cx: &mut Context<P
         .children(free_skills(rules, character, Attribute::Resonance, cx))
         .child(forms)
         .child(sprites(rules, character, available, &magic.sprites, cx))
+        .children(submersion.then(|| initiation_list(rules, character, cx)))
         .children(available.then(|| actions(rules, character, cx)))
 }
 

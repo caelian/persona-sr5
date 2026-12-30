@@ -157,7 +157,10 @@ fn log(rules: &Rules, character: &Character, career: &Career, cx: &mut Context<P
         let money = entry.money.as_ref().map(|m| money_change(rules, m));
         let about = kind.into_iter().chain(money).chain(reputation_text(entry));
         let about = about.chain(toll_text(toll, special));
-        let grades = (grades > 0).then(|| tr!("Initiate grade -{grades}", grades));
+        let grades = (grades > 0).then(|| match special {
+            Some(Attribute::Resonance) => tr!("Submersion grade -{grades}", grades),
+            _ => tr!("Initiate grade -{grades}", grades),
+        });
         let about = about.chain(grades);
         let about: Vec<_> = about.chain(entry.training_text()).collect();
         let about = about.join(" · ");

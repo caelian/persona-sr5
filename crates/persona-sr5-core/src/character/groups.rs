@@ -103,7 +103,9 @@ impl Character {
             let problem = tr!("magical groups: only one can have exclusive membership");
             errors.add(Area::Magic, problem.to_owned());
         }
-        if self.initiations().iter().any(|i| i.group) && !self.had_magical_group() {
+        let mut initiations = self.initiations().iter();
+        let with_group = initiations.any(|i| i.group && i.category() == "metamagics");
+        if with_group && !self.had_magical_group() {
             let problem = tr!("initiation with a group: needs the bond to a magical group");
             errors.add(Area::Magic, problem.to_owned());
         }

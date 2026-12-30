@@ -352,7 +352,10 @@ fn virtual_reality_needs_a_neural_interface_and_a_sim_module() {
 fn matrix_initiative_goes_by_data_processing_and_the_mode() {
     let rules = rules();
     let initiative = |c: &Character, mode| {
-        let Initiative { base, dice } = c.virtual_reality(&rules).unwrap().initiative_in(mode);
+        let Initiative { base, dice } = {
+            let vr = c.virtual_reality(&rules).unwrap();
+            c.sim_initiative(&rules, mode, &vr.initiative)
+        };
         (base, dice)
     };
     let mut c = with(&device("device/hermes-chariot"));
@@ -373,11 +376,115 @@ fn matrix_initiative_goes_by_data_processing_and_the_mode() {
 }
 
 #[test]
+fn echoes_change_the_living_persona() {
+    let rules = rules();
+    let techno = "type = \"magic-type/technomancer\"";
+    let techno = magical(BRICK, techno, "resonance = 6\n");
+    let submerged = |echoes: &[&str]| {
+        let mut c = Character::from_toml(&techno).unwrap();
+        c.magic.as_mut().unwrap().initiations = echoes
+            .iter()
+            .map(|echo| Initiation {
+                metamagic: format!("echo/{echo}"),
+                ..Initiation::default()
+            })
+            .collect();
+        c
+    };
+    let plain = submerged(&[]);
+    let c = submerged(&[
+        "attack-upgrade",
+        "attack-upgrade",
+        "resonance-encryption",
+        "resonance-armor",
+        "resonance-exploit",
+        "neurofilter",
+        "overclocking",
+    ]);
+    let added = |of: &dyn Fn(&Character) -> i32| of(&c) - of(&plain);
+    let rules = &rules;
+    let value = |a| move |c: &Character| i32::from(values(rules, c).1[a as usize].unwrap());
+    assert_eq!(added(&value(MatrixAttribute::Attack)), 2);
+    assert_eq!(added(&value(MatrixAttribute::Sleaze)), 0);
+    assert_eq!(added(&value(MatrixAttribute::Firewall)), 1);
+    let test = |test| move |c: &Character| c.test_pool(rules, test).total();
+    // The Firewall and 2 dice, or 1 for the NeuroFilter.
+    assert_eq!(added(&test(Test::MatrixDamage)), 1 + 2);
+    assert_eq!(added(&test(Test::BiofeedbackDamage)), 1 + 1);
+    let hack = "matrix-action/hack-on-the-fly";
+    let limit = |c: &Character| c.matrix_limit(rules, hack).unwrap().total().into();
+    assert_eq!(added(&limit), 2);
+    let dice = |c: &Character| {
+        let vr = c.virtual_reality(rules).unwrap();
+        let of = |mode| c.sim_initiative(rules, mode, &vr.initiative).dice;
+        [SimMode::ColdSim, SimMode::HotSim].map(of)
+    };
+    assert_eq!((dice(&plain), dice(&c)), ([3, 4], [3, 5]));
+
+    // On a deck only the NeuroFilter is left.
+    let on_deck = |c: &Character| {
+        let mut c = c.clone();
+        c.gear = with(&device("device/hermes-chariot")).gear;
+        run_persona(&mut c, Some(&vec![0]));
+        c
+    };
+    let (deck, plain) = (on_deck(&c), on_deck(&plain));
+    assert_eq!(values(rules, &deck), values(rules, &plain));
+    let added = |test| {
+        let [with, without] = [&deck, &plain].map(|c| c.test_pool(rules, test).total());
+        with - without
+    };
+    assert_eq!(added(Test::MatrixDamage), 0);
+    assert_eq!(added(Test::BiofeedbackDamage), 1);
+}
+
+#[test]
+fn mind_over_machine_is_a_control_rig() {
+    let rules = rules();
+    let techno = "type = \"magic-type/technomancer\"";
+    let mut c = Character::from_toml(&magical(BRICK, techno, "resonance = 6\n")).unwrap();
+    let echo = Initiation {
+        metamagic: "echo/mind-over-machine".into(),
+        ..Initiation::default()
+    };
+    let rig = Requirement::Gear("cyber/control-rig".into());
+    assert!(!c.jumps_in(&rules) && !c.meets_requires(&rules, Some(&rig)));
+    c.magic.as_mut().unwrap().initiations = vec![echo; 2];
+    assert!(c.jumps_in(&rules) && c.meets_requires(&rules, Some(&rig)));
+    let jumped_in = |c: &Character| {
+        let pool = c
+            .dice_pool(&rules, "skill/pilot-ground-craft", None)
+            .unwrap();
+        let bonuses = pool.bonuses.iter();
+        let bonuses = bonuses.filter(|b| b.when == Some("condition/jumped-in"));
+        let dice = bonuses.filter(|b| b.kind == BonusKind::Dice);
+        dice.map(|b| b.by).sum::<i32>()
+    };
+    assert_eq!(jumped_in(&c), 2);
+    // The cable takes an implant; trodes don't do for a living persona, worn or in a helmet.
+    assert!(c.jumped_in_by_cable(&rules).is_none());
+    let helmet = "[[gear]]\nid = \"armor/helmet\"\n[[gear.with]]\nid = \"device/trodes\"\n";
+    for trodes in [device("device/trodes"), helmet.to_owned()] {
+        c.gear = with(&trodes).gear;
+        assert!(c.has_neural_interface(&rules));
+        assert!(c.jumped_in_by_cable(&rules).is_none());
+    }
+    c.gear = with(&device("cyber/datajack")).gear;
+    assert!(c.jumped_in_by_cable(&rules).is_some());
+    // A real one adds up with it no more than another would.
+    for (rating, dice) in [(1, 2), (3, 3)] {
+        let real = format!("[[gear]]\nid = \"cyber/control-rig\"\nrating = {rating}\n");
+        c.gear = with(&real).gear;
+        assert_eq!(jumped_in(&c), dice);
+    }
+}
+
+#[test]
 fn a_cable_to_a_vehicle_is_hot_sim_with_reaction() {
     let rules = rules();
     let of = |c: &Character| {
         let value = c.jumped_in_by_cable(&rules)?;
-        let Initiative { base, dice } = SimMode::HotSim.initiative(&value);
+        let Initiative { base, dice } = c.sim_initiative(&rules, SimMode::HotSim, &value);
         Some((base, dice))
     };
     // Neither a persona nor a module for hot-sim is needed.

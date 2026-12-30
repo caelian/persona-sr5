@@ -397,8 +397,11 @@ pub fn entry_label(rules: &Rules, entry: &Entry) -> String {
         Advance::ComplexForm { pick } => form_label(rules, pick),
         Advance::PowerPoint { points } => tr!("Power Point {points}", points),
         Advance::Initiation { grade, initiation } => {
-            let metamagic = display_name(rules, "metamagics", &initiation.metamagic);
-            tr!("Initiate grade {grade}: {metamagic}", grade, metamagic)
+            let gift = display_name(rules, initiation.category(), &initiation.metamagic);
+            match initiation.category() {
+                "echoes" => tr!("Submersion grade {grade}: {gift}", grade, gift),
+                _ => tr!("Initiate grade {grade}: {gift}", grade, gift),
+            }
         }
         Advance::Quality { before, after } => {
             quality_change(rules, before.as_deref(), after.as_deref())

@@ -77,7 +77,8 @@ pub(super) fn magic(
     if powers {
         left = left.children(power_bonuses(rules, character, cx));
     }
-    if character.may_have_initiations(rules) || !magic.initiations.is_empty() {
+    let initiates = character.may_have_initiations(rules) || !magic.initiations.is_empty();
+    if initiates && !character.submerges(rules) {
         right = right.child(initiation_list(rules, character, cx));
     }
     if character.magic_attribute(rules) == Some(Attribute::Magic) || !magic.groups.is_empty() {
@@ -223,21 +224,38 @@ fn bought_points(rules: &Rules, character: &Character, cx: &mut Context<Persona>
     .into_any_element()
 }
 
-/// The initiate grades with what they gave and what made them cheaper; the newest can go.
-fn initiation_list(rules: &Rules, character: &Character, cx: &mut Context<Persona>) -> Div {
-    let name = |id: &str| display_name(rules, "metamagics", id);
+/// The grades of initiation or submersion with what they gave and what made them cheaper; the
+/// newest can go.
+pub(super) fn initiation_list(
+    rules: &Rules,
+    character: &Character,
+    cx: &mut Context<Persona>,
+) -> Div {
+    let submerges = character.submerges(rules);
     let grade = character.initiate_grade();
     let changeable = initiation_range(rules, character);
-    let discounts: [(&str, &str, Discount); 3] = [
-        ("group", tr!("Group"), |i| &mut i.group),
-        ("ordeal", tr!("Ordeal"), |i| &mut i.ordeal),
-        ("schooling", tr!("Schooling"), |i| &mut i.schooling),
-    ];
+    // Of initiation, or of submersion.
+    let discounts = |echo| -> Vec<(&str, &str, Discount)> {
+        match echo {
+            true => vec![
+                ("group", tr!("Submersion group"), |i| &mut i.group),
+                ("ordeal", tr!("Submersion task"), |i| &mut i.ordeal),
+            ],
+            false => vec![
+                ("group", tr!("Group"), |i| &mut i.group),
+                ("ordeal", tr!("Ordeal"), |i| &mut i.ordeal),
+                ("schooling", tr!("Schooling"), |i| &mut i.schooling),
+            ],
+        }
+    };
     let discount =
         |place: u8, i: &Initiation, (id, label, field): (&str, &str, Discount), cx: &mut _| {
-            let mut only = Initiation::default();
+            let mut only = Initiation {
+                metamagic: i.metamagic.clone(),
+                ..Initiation::default()
+            };
             *field(&mut only) = true;
-            let percent = rules.creation.initiation_discount_percent;
+            let percent = only.percent_off(rules);
             let about = match only.nuyen(rules) {
                 0 => tr!("{percent} % less Karma", percent),
                 price => {
@@ -245,7 +263,7 @@ fn initiation_list(rules: &Rules, character: &Character, cx: &mut Context<Person
                     tr!("{percent} % less Karma for {price}", percent, price)
                 }
             };
-            let needs_group = id == "group";
+            let needs_group = id == "group" && i.category() == "metamagics";
             let id = format!("initiation-{place}-{id}");
             let on = *field(&mut i.clone());
             let tick = checkbox(id.clone(), on, cx, move |_, c, on| {
@@ -268,7 +286,9 @@ fn initiation_list(rules: &Rules, character: &Character, cx: &mut Context<Person
                 this.edit(cx, take_back_initiation)
             })
         });
-        let name = format!("{place}: {}", name(&i.metamagic));
+        let name = display_name(rules, i.category(), &i.metamagic);
+        let name = format!("{place}: {name}");
+        let discounts = discounts(i.category() == "echoes").into_iter();
         ruled_row(cx)
             .gap_1p5()
             .pl_2()
@@ -279,10 +299,10 @@ fn initiation_list(rules: &Rules, character: &Character, cx: &mut Context<Person
     });
     let rows: Vec<_> = rows.collect();
     let problem = character.initiation_problem(rules);
-    let offers = rules
-        .metamagics
+    let offers = character
+        .gifts_of_grades(rules)
         .iter()
-        .filter(|m| problem.is_none() && allowed(rules, character, "metamagics", &m.id))
+        .filter(|m| problem.is_none() && allowed(rules, character, m.category(), &m.id))
         .filter(|m| character.may_learn_metamagic(rules, m))
         .map(|m| {
             let metamagic = m.id.clone();
@@ -298,21 +318,27 @@ fn initiation_list(rules: &Rules, character: &Character, cx: &mut Context<Person
             });
             let ritual = m.ritual.iter();
             let ritual = ritual.map(|id| (tr!("Ritual"), display_name(rules, "rituals", id)));
+            let of = (m.category(), &*m.id);
+            let next = grade.saturating_add(1);
+            let copied = m.copied_effects(rules);
+            let copies = character.times_learned(m).saturating_add(1);
+            let copied = effects_told(rules, of, copied, copies);
+            let features = feature_names(rules, m.features(rules));
             Offer {
                 about: ritual
-                    .chain(what_it_does(
-                        rules,
-                        ("metamagics", &m.id),
-                        &m.effects,
-                        grade.saturating_add(1),
-                        m.unmodelled,
-                    ))
-                    .chain(source_text(rules, "metamagics", &m.id))
+                    .chain(what_it_does(rules, of, &m.effects, next, m.unmodelled))
+                    .chain(copied)
+                    .chain(features.map(|feature| (tr!("Also"), feature)))
+                    .chain(source_text(rules, m.category(), &m.id))
                     .collect(),
-                ..Offer::new(name(&m.id), Pick::Add(add))
+                ..Offer::new(display_name(rules, m.category(), &m.id), Pick::Add(add))
             }
         });
-    let add = picker("initiation-add", tr!("Initiate"), offers.collect(), cx);
+    let (title, verb, none) = match submerges {
+        true => (tr!("Submersion"), tr!("Submerge"), tr!("Not submerged yet")),
+        false => (tr!("Initiation"), tr!("Initiate"), tr!("No initiate yet")),
+    };
+    let add = picker("initiation-add", verb, offers.collect(), cx);
     let about = match problem {
         Some(problem) => problem.to_owned(),
         None => {
@@ -320,8 +346,8 @@ fn initiation_list(rules: &Rules, character: &Character, cx: &mut Context<Person
             tr!("next grade: {karma} Karma", karma)
         }
     };
-    let head = list_head(tr!("Initiation"), about, add.into_iter().collect(), cx);
-    magic_list(head, rows, tr!("No initiate yet"), cx)
+    let head = list_head(title, about, add.into_iter().collect(), cx);
+    magic_list(head, rows, none, cx)
 }
 
 /// What a play sheet says of a magical group: its dues and strictures.
@@ -575,14 +601,24 @@ fn what_it_does(
     grade: u8,
     unmodelled: bool,
 ) -> Vec<(&'static str, String)> {
-    let source = Source::learned(category, id, grade);
-    let bonuses = effect_lines(rules, effects, source, &[]).into_iter();
-    let bonuses = bonuses.map(|(to, by)| (tr!("Bonus"), format!("{to}: {by}")));
+    let bonuses = effects_told(rules, (category, id), effects, grade);
     let notes = notes(rules, category, id);
     let unnoted = unmodelled && notes.is_empty();
     let unnoted = unnoted.then(|| tr!("Does more, not calculated by the app").to_owned());
     let also = notes.iter().cloned().chain(unnoted);
     bonuses.chain(also.map(|n| (tr!("Also"), n))).collect()
+}
+
+/// The effects, a line each.
+fn effects_told(
+    rules: &Rules,
+    (category, id): (&'static str, &str),
+    effects: &[Effect],
+    level: u8,
+) -> impl Iterator<Item = (&'static str, String)> {
+    let source = Source::learned(category, id, level);
+    let bonuses = effect_lines(rules, effects, source, &[]).into_iter();
+    bonuses.map(|(to, by)| (tr!("Bonus"), format!("{to}: {by}")))
 }
 
 /// What an initiation has of one thing that makes it cheaper.

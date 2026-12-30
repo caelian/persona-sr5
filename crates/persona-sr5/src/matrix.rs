@@ -87,17 +87,18 @@ fn initiative(rules: &Rules, character: &Character, cx: &App) -> Option<Div> {
             SimMode::ColdSim => tr!("VR, cold-sim"),
             SimMode::HotSim => tr!("VR, hot-sim"),
         };
-        row(label, &vr.initiative_in(*mode), &vr.initiative)
+        let initiative = character.sim_initiative(rules, *mode, &vr.initiative);
+        row(label, &initiative, &vr.initiative)
     });
     let cable = character.jumped_in_by_cable(rules);
-    let jumped_in = cable.as_ref().map(|_| {
+    let jumped_in = character.jumps_in(rules).then(|| {
         tr!(
             "Jumped into a vehicle or drone: +{dice} dice on Vehicle actions in hot-sim, which a cable always is.",
             dice = SimMode::HotSim.action_dice()
         )
     });
     let cable = cable.map(|value| {
-        let initiative = SimMode::HotSim.initiative(&value);
+        let initiative = character.sim_initiative(rules, SimMode::HotSim, &value);
         row(tr!("Jumped in, by cable"), &initiative, &value)
     });
     let hot = vr.modes.contains(&SimMode::HotSim).then(|| {

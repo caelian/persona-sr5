@@ -45,6 +45,7 @@ pub struct Rules {
     pub spells: Vec<Spell>,
     pub rituals: Vec<Ritual>,
     pub metamagics: Vec<Metamagic>,
+    pub echoes: Vec<Metamagic>,
     pub enchantments: Vec<Technique>,
     pub enhancements: Vec<Technique>,
     pub magical_societies: Vec<MagicalSociety>,

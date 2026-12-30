@@ -41,7 +41,7 @@ m("centering", ("Centering", 325), ("Zentrierung", 325), MAGICIAN)
 m("fixation", ("Fixation", 325), ("Fixierung", 324), MAGICIAN)
 m("flexible-signature", ("Flexible Signature", 325), ("Flexible Signatur", 324))
 m("masking", ("Masking", 326), ("Maskierung", 325))
-m("power-point", ("Power Point", 326), ("Kraftpunkt", 325), ADEPT, ("repeatable", "power-point"))
+m("power-point", ("Power Point", 326), ("Kraftpunkt", 325), ADEPT, ("times = 255", "power-point = true"))
 m("quickening", ("Quickening", 326), ("Intensivierung", 325), MAGICIAN)
 m("shielding", ("Shielding", 326), ("Abschirmung", 324), MAGICIAN)
 m("spell-shaping", ("Spell Shaping", 326), ("Zauberformung", 325), MAGICIAN)
@@ -539,15 +539,15 @@ def effects(id):
 
 entries = ["# Metamagics (Core p.325-326, GRW p.324-325; Street Grimoire p.145-159, SG-DE p.169-185;\n"
            "# Forbidden Arcana p.44-46, VK p.44-46), one per grade of initiation.\n"
-           "# `requires` = who may learn it; `repeatable` = at more than one grade; `power-point` = it is a\n"
-           "# Power Point instead of a metamagic; `ritual` = it is the first ritual of an art instead;\n"
+           "# `requires` = who may learn it; `times` = how many grades can give it, 255 for any number; `power-point` = it\n"
+           "# is a Power Point instead of a metamagic; `ritual` = it is the first ritual of an art instead;\n"
            "# `spirit` = a further type one can summon; `drain` = added to that of Spellcasting;\n"
            "# `effects` `per-level` = per initiate grade."]
 for id, _, _, requires, flags, ritual in M:
     lines = ["[[metamagic]]", f"id = {q('metamagic/' + id)}"]
     if requires:
         lines.append(f"requires = {requires}")
-    lines += [f"{flag} = true" for flag in flags]
+    lines += flags
     if ritual:
         lines.append(f"ritual = {q('ritual/' + ritual)}")
     if id in SPIRITS:

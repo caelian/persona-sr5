@@ -295,7 +295,7 @@ fn magic_losses(rules: &Rules, old: &Magic, new: Option<&Magic>) -> Vec<Loss> {
         }
     }
     for initiation in old.initiations.iter().skip(kept.initiations.len()) {
-        let label = name("metamagics", &initiation.metamagic);
+        let label = name(initiation.category(), &initiation.metamagic);
         lost.push(Loss::entry("initiation", label));
     }
     let groups = |m: &Magic| {

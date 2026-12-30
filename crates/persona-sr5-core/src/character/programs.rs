@@ -1,5 +1,5 @@
 use super::*;
-use crate::rules::Gear;
+use crate::rules::{Effect, Gear};
 
 const AGENT: &str = "software/agent";
 
@@ -60,31 +60,43 @@ impl GearPick {
 
     /// What the programs running on it add to `to`.
     pub(super) fn program_bonuses<'a>(&'a self, rules: &'a Rules, to: BonusTo) -> Vec<Bonus<'a>> {
-        let programs = self.programs(rules).flat_map(|(pick, _)| {
-            let bonuses = pick.bonuses(rules).into_iter();
-            bonuses.map(move |b| (pick, b))
-        });
-        let bonuses = programs.filter(|(_, b)| b.to == to);
-        let bonuses = bonuses.map(|(pick, b)| Bonus {
-            kind: b.kind,
-            scope: Scope::All,
-            when: b.when,
-            by: b.by,
-            source: Source::Gear {
+        let effects = self.programs(rules).flat_map(|(pick, gear)| {
+            let source = Source::Gear {
                 pick,
                 host: Some(self),
                 device: true,
-            },
+            };
+            gear.effects.iter().map(move |effect| (effect, source))
         });
-        bonuses.collect()
+        effect_bonuses(effects, to)
     }
 }
 
+/// What the effects of programs, or of echoes like them, add to `to`.
+pub(super) fn effect_bonuses<'a>(
+    effects: impl Iterator<Item = (&'a Effect, Source<'a>)>,
+    to: BonusTo,
+) -> Vec<Bonus<'a>> {
+    let bonuses = effects.filter_map(|(effect, source)| {
+        let bonus = SourceBonus::of(effect, source).filter(|b| b.to == to)?;
+        Some(Bonus {
+            kind: bonus.kind,
+            scope: Scope::All,
+            when: bonus.when,
+            by: bonus.by,
+            source,
+        })
+    });
+    bonuses.collect()
+}
+
 impl<'a> MatrixPersona<'a> {
-    /// What the programs running beside it add to `to`.
+    /// What the programs running beside it, or the echoes of a living one, add to `to`.
     pub(super) fn program_bonuses(&self, rules: &'a Rules, to: BonusTo) -> Vec<Bonus<'a>> {
-        let device = self.device.as_ref();
-        device.map_or(Vec::new(), |(_, device)| device.program_bonuses(rules, to))
+        match &self.device {
+            Some((_, device)) => device.program_bonuses(rules, to),
+            None => self.character.echo_bonuses(rules, to),
+        }
     }
 
     /// The agent running beside it.
