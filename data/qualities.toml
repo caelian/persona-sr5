@@ -775,6 +775,11 @@ requires = { all = [
     "unavailable",
 ] }
 mastery = {}
+choices = { of = { options = [
+    { id = "command" },
+    { id = "contact" },
+    { id = "time" },
+] } }
 # Needs the Advanced Alchemy metamagic (stage 10). Bigger area preparations for Drain; -1 Drain for one trigger type.
 unmodelled = true
 
@@ -786,6 +791,7 @@ requires = { all = [
     "magic",
     { skill-rating = { id = "skill/animal-handling", min = [5] } },
 ] }
+detail = true
 mastery = {}
 # A mundane animal bonded as by Attune Animal. The Beast's Way costs 3 less.
 unmodelled = true
@@ -909,6 +915,7 @@ requires = { all = [
 ] }
 mastery = { traditions = ["tradition/shamanic", "tradition/shamanic-traditionalist", "tradition/shamanic-ancestor"], aspected-karma = 5 }
 effects = [{ forbid-skills = { skill = "skill/binding" } }]
+choices = { of = "spirits", count = { fixed = 2 } }
 # Two more spirit types to summon; Spirit Index counts differently.
 unmodelled = true
 
@@ -969,6 +976,11 @@ requires = { all = [
     "unavailable",
 ] }
 mastery = {}
+choices = { of = { options = [
+    { id = "radius" },
+    { id = "penalty" },
+    { id = "spared-area" },
+] }, count = "per-level" }
 # Needs the Spell Shaping metamagic (stage 10); one benefit to it per level.
 unmodelled = true
 
@@ -999,6 +1011,10 @@ requires = { all = [
     ] },
 ] }
 mastery = {}
+choices = { of = { options = [
+    { id = "magician", requires = { skill-rating = { id = "skill/spellcasting", min = [4], specializations = ["combat-spells"] } } },
+    { id = "adept", requires = { all = [{ adept-power = "adept-power/critical-strike" }, { rating-max = 1 }] } },
+] }, mystic-adepts = true }
 # Combat spells +1 damage and Drain per level; for adepts Critical Strike +1 damage.
 unmodelled = true
 
@@ -1012,6 +1028,7 @@ requires = { all = [
 ] }
 mastery = { aspected-karma = 5 }
 effects = [{ forbid-skills = { skill = "skill/spellcasting" } }]
+choices = { of = "spirits", count = { per-ranks = { skill = "skill/summoning", ranks = 2 } } }
 # One more spirit type per 2 ranks of Summoning; Magic +1 to tell Stun from Physical Drain when conjuring.
 unmodelled = true
 
@@ -1108,6 +1125,10 @@ requires = { all = [
     { skill-rating = { id = "skill/spellcasting", min = [4], specializations = ["illusion-spells"] } },
 ] }
 mastery = {}
+choices = { of = { options = [
+    { id = "physical" },
+    { id = "mana" },
+] }, count = "per-level", again = true }
 # Sustains one Illusion spell per level (Physical or Mana) without penalty.
 unmodelled = true
 

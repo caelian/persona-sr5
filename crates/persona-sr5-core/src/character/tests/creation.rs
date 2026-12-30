@@ -2203,3 +2203,99 @@ fn a_metavariant_counts_as_its_metatype() {
     c.metatype = "metatype/dryad".into();
     assert!(c.creation_report(&rules).errors.texts().contains(&unmet));
 }
+
+#[test]
+fn masteries_require_their_choices() {
+    let rules = rules();
+    let character = |magic: &str, summoning: u8, quality: &str| {
+        let text = format!(
+            "name = \"A\"\nmetatype = \"metatype/human\"\ncreation.method = \"point-buy\"\n\
+             magic = {{ type = \"magic-type/{magic}\", tradition = \"tradition/hermetic\" }}\n\
+             [[skill]]\nid = \"skill/summoning\"\nrating = {summoning}\n\
+             [[quality]]\nid = \"quality/{quality}\n"
+        );
+        Character::from_toml(&text).unwrap()
+    };
+    let problem = |c: &Character| c.choices_problem(&rules, &c.qualities[0], Some(0));
+    let told = |magic: &str, summoning: u8, quality: &str| {
+        let c = character(magic, summoning, quality);
+        assert_eq!(c.qualities[0].unknown_choice(&rules), None, "{quality}");
+        problem(&c).unwrap_or_default()
+    };
+    let mage = |quality: &str| told("magician", 1, quality);
+
+    let bomb = "alchemical-bomb-maker\"\n";
+    assert_eq!(mage(bomb), "Trigger missing");
+    assert_eq!(mage(&format!("{bomb}choices = [\"time\"]")), "");
+    let report = character("magician", 1, bomb).creation_report(&rules);
+    let missing = "quality `quality/alchemical-bomb-maker`: Trigger missing";
+    assert!(report.errors.texts().iter().any(|e| e == missing));
+
+    // One per level, the same type again; close combat mages improve another thing each time.
+    let illusionist = "illusionist\"\nrating = 2\n";
+    let one = format!("{illusionist}choices = [\"mana\"]");
+    assert_eq!(mage(&one), "Spell type: 1 of 2 chosen");
+    assert_eq!(
+        mage(&format!("{illusionist}choices = [\"mana\", \"mana\"]")),
+        ""
+    );
+    let shaper = "close-combat-mage\"\nrating = 2\nchoices = [\"radius\", \"radius\"]";
+    assert_eq!(mage(shaper), "Benefit: Radius can't be chosen");
+
+    // Only types that the tradition doesn't have.
+    let breaker = "chain-breaker\"\nchoices = [\"spirit/plant\", \"spirit/fire\"]";
+    let fire = "Further spirit type: Spirits of Fire can't be chosen";
+    assert_eq!(mage(breaker), fire);
+    let breaker = breaker.replace("fire", "task");
+    assert_eq!(mage(&breaker), "");
+    let c = character("magician", 1, &breaker);
+    assert_eq!(c.further_spirits(&rules), ["spirit/plant", "spirit/task"]);
+
+    // One for every two full ranks; more than that can't be summoned.
+    let conjurer = "dedicated-conjurer\"\nchoices = [\"spirit/plant\", \"spirit/task\"]";
+    let summoning = |rating| told("magician", rating, conjurer);
+    assert_eq!(summoning(5), "");
+    assert_eq!(summoning(6), "Further spirit type: 2 of 3 chosen");
+    assert_eq!(summoning(3), "Further spirit type: 2 chosen, at most 1");
+    let c = character("magician", 3, conjurer);
+    assert_eq!(c.further_spirits(&rules), ["spirit/plant"]);
+
+    // Never shedim and other restricted spirits, so new types in the data must not turn up here
+    // unless every tradition may have them; whoever can summon all others has nothing to choose.
+    let shedim = "chain-breaker\"\nchoices = [\"spirit/shedim\", \"spirit/corpse\"]";
+    let barred = "Further spirit type: Shedim can't be chosen";
+    assert_eq!(mage(shedim), barred);
+    let c = character("magician", 12, "dedicated-conjurer\"");
+    let new = ["beasts", "guardian", "guidance", "plant", "task"].map(|s| format!("spirit/{s}"));
+    assert_eq!(c.choice_options(&rules, &c.qualities[0], Some(0), 0), new);
+    assert_eq!(problem(&c).unwrap(), "Further spirit type: 0 of 5 chosen");
+    let mut c = c;
+    c.qualities[0].choices = new.into();
+    assert_eq!(problem(&c), None);
+    c.qualities[0].choices.clear();
+    c.magic.as_mut().unwrap().tradition = Some("tradition/draconic".into());
+    assert_eq!(problem(&c), None);
+
+    // Only mystic adepts choose a side, and have to meet what it takes.
+    let dealer = "death-dealer\"\nrating = 1\n";
+    assert_eq!(mage(dealer), "");
+    assert_eq!(told("mystic-adept", 1, dealer), "Applies as missing");
+    let mut c = character("mystic-adept", 1, &format!("{dealer}choices = [\"adept\"]"));
+    assert_eq!(problem(&c).unwrap(), "Applies as: Adept can't be chosen");
+    c.magic.as_mut().unwrap().powers = vec![PowerPick {
+        id: "adept-power/critical-strike".into(),
+        ..Default::default()
+    }];
+    assert_eq!(problem(&c), None);
+    c.qualities[0].rating = Some(2);
+    assert_eq!(problem(&c).unwrap(), "Applies as: Adept can't be chosen");
+
+    let unknown = character(
+        "magician",
+        1,
+        "chain-breaker\"\nchoices = [\"spirit/none\"]",
+    );
+    let unknown = unknown.check(&rules).texts();
+    let error = "quality `quality/chain-breaker`: unknown choice `spirit/none`";
+    assert!(unknown.iter().any(|e| e == error));
+}

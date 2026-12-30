@@ -458,8 +458,15 @@ pub fn quality_texts(rules: &Rules, pick: &QualityPick) -> Vec<String> {
             Some(Picked::Listed(id)) => Some(id),
             _ => None,
         };
-        let chosen = pick.parts.values().chain(detail);
+        let chosen = pick.parts.values().chain(detail).chain(&pick.choices);
         let chosen = chosen.filter_map(|option| text.choice_notes.get(option));
+        // What there is to choose from.
+        if pick.choices.is_empty() && quality.is_some_and(|q| q.choices.is_some()) {
+            for (option, notes) in &text.choice_notes {
+                let name = pick.choice_label(rules, option);
+                texts.extend(notes.iter().map(|note| format!("{name}: {note}")));
+            }
+        }
         texts.extend(chosen.chain([&text.notes]).flatten().cloned());
     }
     texts
@@ -659,6 +666,11 @@ pub fn chosen(rules: &Rules, pick: &QualityPick) -> Option<String> {
         .or_else(|| name("matrix-actions", &pick.matrix_action))
         .or_else(|| name("spirits", &pick.spirit))
         .or_else(|| pick.hand.map(|hand| capitalized(hand.name())))
+        .or_else(|| {
+            let names = pick.choices.iter().map(|id| pick.choice_label(rules, id));
+            let names = names.collect::<Vec<_>>().join(", ");
+            (!names.is_empty()).then_some(names)
+        })
 }
 
 #[cfg(test)]
@@ -812,6 +824,31 @@ mod tests {
         assert_eq!(told("hard-luck"), [costs]);
         let stigma = "Counts as 1 social stigma; every 3 lower the Social limit by 1";
         assert!(told("satyr-legs").iter().any(|t| t == stigma));
+    }
+
+    #[test]
+    fn masteries_tell_what_was_chosen() {
+        let (rules, _) = rules_and_human();
+        let open = quality("id = \"quality/close-combat-mage\"\nrating = 1");
+        let open = quality_texts(&rules, &open);
+        assert_eq!(open.len(), 4);
+        assert!(
+            open.iter()
+                .any(|t| t.starts_with("Radius: The radius changes"))
+        );
+        let radius = "id = \"quality/close-combat-mage\"\nrating = 1\nchoices = [\"radius\"]";
+        let radius = quality(radius);
+        assert_eq!(
+            quality_label(&rules, &radius),
+            "Close Combat Mage 1 (Radius)"
+        );
+        let texts = quality_texts(&rules, &radius);
+        assert_eq!(texts.len(), 2);
+        assert!(texts[0].starts_with("The radius changes"));
+        let spirits =
+            "id = \"quality/chain-breaker\"\nchoices = [\"spirit/plant\", \"spirit/task\"]";
+        let label = "Chain Breaker (Plant Spirits, Task Spirits)";
+        assert_eq!(quality_label(&rules, &quality(spirits)), label);
     }
 
     #[test]

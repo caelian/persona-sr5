@@ -659,8 +659,14 @@ name = "Alchemischer Bombenbauer"
 source = { book = "book/vk", page = 33 }
 notes = [
     "Erzeugnisse mit Reichweite BF (F): Schaden +2 oder Radius +10 Meter für je +1 Entzug",
-    "Eine Art von Auslöser, mit dem Vorteil endgültig festgelegt, verursacht 1 weniger Entzug (mindestens 0)",
+    "Die gewählte Art von Auslöser verursacht 1 weniger Entzug (mindestens 0); sie kann später nicht geändert werden",
 ]
+
+["quality/alchemical-bomb-maker".choices]
+choice = "Auslöser"
+command = "Befehl"
+contact = "Kontakt"
+time = "Zeit"
 
 ["quality/animal-familiar"]
 name = "Tiervertrauter"
@@ -671,6 +677,9 @@ notes = [
     "Weiß, wo das Tier ist, solange es innerhalb von Magie × 50 Metern ist",
     "Der Weg des Tiers kostet Adepten mit Tiervertrautem 3 Karma weniger",
 ]
+
+["quality/animal-familiar".choices]
+detail = "Tier"
 
 ["quality/apt-pupil"]
 name = "Gelehriger Schüler"
@@ -742,6 +751,9 @@ notes = [
     "Bisherige Stufen in der Fertigkeit bleiben als Wissensfertigkeit",
 ]
 
+["quality/chain-breaker".choices]
+choice = "Weitere Geisterart"
+
 ["quality/chakra-interrupter"]
 name = "Chakra-Unterbrecher"
 source = { book = "book/vk", page = 35 }
@@ -773,9 +785,23 @@ notes = [
 name = "Zauberarchitekt"
 source = { book = "book/vk", page = 43 }
 notes = [
-    "Für Zauberformung, eine davon pro Stufe, jede nur einmal:",
+    "Verbessert Zauberformung, mit jeder Stufe auf eine andere Art",
+]
+
+["quality/close-combat-mage".choices]
+choice = "Verbesserung"
+radius = "Radius"
+penalty = "Würfelpoolmalus"
+spared-area = "Ausgesparter Bereich"
+
+["quality/close-combat-mage".choice-notes]
+radius = [
     "Der Radius ändert sich um 2 Meter statt 1 pro -1 Würfel",
+]
+penalty = [
     "Der gesamte Würfelpoolmalus ist um 2 niedriger (mindestens 0)",
+]
+spared-area = [
     "Der vom Zauber ausgesparte Bereich darf bis zu 3 Meter Radius haben",
 ]
 
@@ -794,10 +820,18 @@ detail = "Geist"
 ["quality/death-dealer"]
 name = "Todbringer"
 source = { book = "book/vk", page = 42 }
-notes = [
-    "Zauberer, pro Stufe: Kampfzauber Schaden +1 und Entzug +1",
-    "Adepten, nur eine Stufe: Angriffe mit einer Fertigkeit, für die Kritischer Schlag gilt, erhalten weitere +1 Schaden",
-    "Magieradepten wählen beim Erwerb eine der beiden Varianten",
+
+["quality/death-dealer".choices]
+choice = "Gilt als"
+magician = "Zauberer"
+adept = "Adept"
+
+["quality/death-dealer".choice-notes]
+magician = [
+    "Kampfzauber Schaden +1 und Entzug +1 pro Stufe",
+]
+adept = [
+    "Angriffe mit einer Fertigkeit, für die Kritischer Schlag gilt, erhalten weitere +1 Schaden; nur eine Stufe",
 ]
 
 ["quality/dedicated-conjurer"]
@@ -808,6 +842,9 @@ notes = [
     "Mit Fertigkeiten der Gruppe Beschwören gilt die Magie als um 1 höher, wenn es darum geht, ob Entzug Geistig oder Körperlich ist",
     "Bisherige Stufen in der Fertigkeit bleiben als Wissensfertigkeit",
 ]
+
+["quality/dedicated-conjurer".choices]
+choice = "Weitere Geisterart"
 
 ["quality/dedicated-spellslinger"]
 name = "Leidenschaftlicher Hexer"
@@ -867,6 +904,11 @@ notes = [
     "Hält pro Stufe einen Illusionszauber ohne Malus aufrecht; jede Stufe gilt entweder für Physische oder für Manazauber, beim Erwerb gewählt",
     "Nicht, solange ein Zauber mit Kraftstufe über der Magie aufrechterhalten wird",
 ]
+
+["quality/illusionist".choices]
+choice = "Zauberart"
+physical = "Physisch"
+mana = "Mana"
 
 ["quality/items-of-power"]
 name = "Mächtige Gegenstände"

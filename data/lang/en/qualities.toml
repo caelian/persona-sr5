@@ -659,8 +659,14 @@ name = "Alchemical Bomb Maker"
 source = { book = "book/fa", page = 31 }
 notes = [
     "Preparations with an area in line of sight: +2 damage or +10 meters radius for each +1 Drain",
-    "One type of trigger, chosen for good with the quality, causes 1 less Drain (at least 0)",
+    "The chosen type of trigger causes 1 less Drain (at least 0); it can't be changed later",
 ]
+
+["quality/alchemical-bomb-maker".choices]
+choice = "Trigger"
+command = "Command"
+contact = "Contact"
+time = "Time"
 
 ["quality/animal-familiar"]
 name = "Animal Familiar"
@@ -671,6 +677,9 @@ notes = [
     "Knows where the animal is within Magic × 50 meters",
     "The Beast's Way costs adepts with a familiar 3 Karma less",
 ]
+
+["quality/animal-familiar".choices]
+detail = "Animal"
 
 ["quality/apt-pupil"]
 name = "Apt Pupil"
@@ -742,6 +751,9 @@ notes = [
     "Ranks bought in the skill before stay as a Knowledge skill",
 ]
 
+["quality/chain-breaker".choices]
+choice = "Further spirit type"
+
 ["quality/chakra-interrupter"]
 name = "Chakra Interrupter"
 source = { book = "book/fa", page = 34 }
@@ -773,9 +785,23 @@ notes = [
 name = "Close Combat Mage"
 source = { book = "book/fa", page = 35 }
 notes = [
-    "For Spell Shaping, one of these per level, each only once:",
+    "Improves Spell Shaping, in another way with each level",
+]
+
+["quality/close-combat-mage".choices]
+choice = "Benefit"
+radius = "Radius"
+penalty = "Dice pool penalty"
+spared-area = "Area left out"
+
+["quality/close-combat-mage".choice-notes]
+radius = [
     "The radius changes by 2 meters instead of 1 for each -1 die",
+]
+penalty = [
     "The total dice pool penalty is 2 lower (at least 0)",
+]
+spared-area = [
     "The area left out of the spell may have a radius of up to 3 meters",
 ]
 
@@ -794,10 +820,18 @@ detail = "Spirit"
 ["quality/death-dealer"]
 name = "Death Dealer"
 source = { book = "book/fa", page = 35 }
-notes = [
-    "Magicians, per level: Combat spells +1 damage and +1 Drain",
-    "Adepts, only one level: attacks with a skill that Critical Strike applies to get another +1 damage",
-    "Mystic adepts choose one of the two when taking the quality",
+
+["quality/death-dealer".choices]
+choice = "Applies as"
+magician = "Magician"
+adept = "Adept"
+
+["quality/death-dealer".choice-notes]
+magician = [
+    "Combat spells +1 damage and +1 Drain per level",
+]
+adept = [
+    "Attacks with a skill that Critical Strike applies to get another +1 damage; only one level",
 ]
 
 ["quality/dedicated-conjurer"]
@@ -808,6 +842,9 @@ notes = [
     "With Conjuring skills, Magic counts as 1 higher to tell whether Drain is Stun or Physical",
     "Ranks bought in the skill before stay as a Knowledge skill",
 ]
+
+["quality/dedicated-conjurer".choices]
+choice = "Further spirit type"
 
 ["quality/dedicated-spellslinger"]
 name = "Dedicated Spellslinger"
@@ -867,6 +904,11 @@ notes = [
     "Sustains one Illusion spell per level without penalty; each level is for either Physical or Mana spells, chosen when it is bought",
     "Not while sustaining any spell with a Force above Magic",
 ]
+
+["quality/illusionist".choices]
+choice = "Spell type"
+physical = "Physical"
+mana = "Mana"
 
 ["quality/items-of-power"]
 name = "Items of Power"

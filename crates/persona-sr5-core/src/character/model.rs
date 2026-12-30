@@ -931,6 +931,9 @@ pub struct QualityPick {
     /// BTL or other addictive item, or of an entry in `addictions`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub detail: Option<Picked>,
+    /// What a mastery lets choose, by the quality's `choices`: ids of its options or of spirits.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub choices: Vec<String>,
     /// Of Ambidextrous with a second pair of arms: which hand becomes another main hand.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub hand: Option<Side>,

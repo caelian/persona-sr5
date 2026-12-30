@@ -1,4 +1,5 @@
 use std::collections::BTreeMap;
+use std::num::NonZeroU8;
 
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
@@ -595,6 +596,7 @@ pub struct Quality {
     /// the choice text `detail` says what.
     #[serde(default)]
     pub detail: bool,
+    pub choices: Option<Choices>,
     /// The lowest rating the chosen skill may have.
     #[serde(rename = "skill-min")]
     pub skill_min: Option<u8>,
@@ -661,6 +663,54 @@ pub struct PartOption {
     /// Only with this option the pick's `detail` names something; see `Quality::detail`.
     #[serde(default)]
     pub detail: bool,
+}
+
+/// What a quality lets choose besides, at no cost; the choice text `choice` says what it is.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Choices {
+    pub of: ChoiceOf,
+    #[serde(default)]
+    pub count: ChoiceCount,
+    /// The same may be chosen again.
+    #[serde(default)]
+    pub again: bool,
+    /// Only mystic adepts choose.
+    #[serde(default, rename = "mystic-adepts")]
+    pub mystic_adepts: bool,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum ChoiceOf {
+    /// Types of spirits the character couldn't summon before, of those `ANY_SPIRIT` means.
+    Spirits,
+    Options(Vec<ChoiceOption>),
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ChoiceOption {
+    pub id: String,
+    pub requires: Option<Requirement>,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum ChoiceCount {
+    Fixed(u8),
+    PerLevel,
+    /// One for so many full ranks in the skill.
+    PerRanks {
+        skill: String,
+        ranks: NonZeroU8,
+    },
+}
+
+impl Default for ChoiceCount {
+    fn default() -> Self {
+        Self::Fixed(1)
+    }
 }
 
 /// What a contact is, such as a fixer.

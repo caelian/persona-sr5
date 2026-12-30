@@ -1947,6 +1947,25 @@ fn a_quality_without_the_name_it_needs_is_refused() {
 }
 
 #[test]
+fn a_mastery_without_its_choices_is_refused() {
+    let server = started();
+    let change = |place: Option<usize>, rating: u8, choices: &[&str]| {
+        let pick = json!({ "id": "quality/illusionist", "rating": rating, "choices": choices });
+        let change = match place {
+            None => json!([{ "edit": "add-quality", "pick": pick }]),
+            Some(place) => json!([{ "edit": "set-quality", "quality": place, "pick": pick }]),
+        };
+        edit(&server, change, false)
+    };
+    let error = change(None, 1, &[]).unwrap_err();
+    assert!(error.contains("`choices`: Spell type missing"), "{error}");
+    change(None, 1, &["mana"]).unwrap();
+    let error = change(Some(0), 2, &["mana"]).unwrap_err();
+    assert!(error.contains("1 of 2 chosen"), "{error}");
+    change(Some(0), 2, &["mana", "physical"]).unwrap();
+}
+
+#[test]
 fn an_unknown_detail_is_refused_and_own_text_is_marked() {
     let server = started();
     let with = |detail: Value| {

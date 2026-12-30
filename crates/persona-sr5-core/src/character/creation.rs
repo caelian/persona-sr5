@@ -297,6 +297,15 @@ impl Character {
                     tr!("quality `{id}`: {what} missing", id, what),
                 );
             }
+            if let Some(problem) = self
+                .choices_problem(rules, pick, Some(i))
+                .filter(|_| !burned)
+            {
+                errors.add(
+                    Area::Quality(pick.id.clone()),
+                    tr!("quality `{id}`: {problem}", id = pick.id, problem),
+                );
+            }
             let per_hand = quality.repeatable == Repeatable::PerHand;
             if let Some(problem) = self.hand_problem(rules, i).filter(|_| per_hand) {
                 errors.add(
