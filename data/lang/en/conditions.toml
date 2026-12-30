@@ -1,9 +1,9 @@
 ["condition/abandoning-a-plan"]
-name = "Abandoning a planned course of action for a new one"
+name = "Abandoning a planned course of action for a new one; on a failure stick to the old plan, alone if need be"
 source = { book = "book/sr5", page = 322 }
 
 ["condition/acting-without-a-plan"]
-name = "Doing anything without a plan"
+name = "Doing anything without a plan; on a failure not before there is one"
 source = { book = "book/sr5", page = 323 }
 
 ["condition/adept-centering"]
@@ -11,7 +11,7 @@ name = "Combat and Physical skills while centering (Free Action, conspicuous), o
 source = { book = "book/sr5", page = 325 }
 
 ["condition/against-the-holy-text"]
-name = "Acting contrary to the teachings of the text"
+name = "Acting contrary to the teachings of the text; on a failure don't do it"
 source = { book = "book/fa", page = 96 }
 
 ["condition/allergen-attack"]
@@ -43,7 +43,7 @@ name = "Next melee attack after a successful Parry, nothing else in between (Int
 source = { book = "book/sg", page = 174 }
 
 ["condition/attacking-the-surprised"]
-name = "Attacking a surprised opponent"
+name = "Attacking a surprised opponent; on a failure no attack on them"
 source = { book = "book/ht", page = 137 }
 
 ["condition/attuned-area-in-trouble"]
@@ -107,7 +107,7 @@ name = "Cleansing a background count"
 source = { book = "book/sg", page = 155 }
 
 ["condition/climbing"]
-name = "Climbing tests (Hang Time also: cling to a surface for 5 minutes per level, not in armor 13+)"
+name = "Climbing tests"
 source = { book = "book/sg", page = 171 }
 
 ["condition/climbing-with-gear"]
@@ -139,7 +139,7 @@ name = "Dealing with the group you are prejudiced against"
 source = { book = "book/sr5", page = 82 }
 
 ["condition/deceiving-others"]
-name = "Purposefully deceiving others"
+name = "Purposefully deceiving others; on a failure stick to the truth"
 source = { book = "book/fa", page = 98 }
 
 ["condition/direct-confrontation"]
@@ -203,7 +203,7 @@ name = "Using foci or fetishes that are no Tarot decks or cards"
 source = { book = "book/fa", page = 95 }
 
 ["condition/following-a-leader"]
-name = "Yielding to a leader's orders or a group decision"
+name = "Yielding to a leader's orders or a group decision; on a failure go your own way"
 source = { book = "book/sg-de", page = 232 }
 
 ["condition/fooling-biometric-scanners"]
@@ -211,7 +211,7 @@ name = "Fooling a biometric scanner with copied finger, palm or retina prints (1
 source = { book = "book/sg-de", page = 201 }
 
 ["condition/forgoing-a-prank"]
-name = "Not exploiting someone's misfortune or pulling a clever trick or prank"
+name = "Not exploiting someone's misfortune or pulling a clever trick or prank; on a failure go through with it, even at your friends' cost"
 source = { book = "book/sr5", page = 323 }
 
 ["condition/gang-knowledge"]
@@ -219,7 +219,7 @@ name = "Knowledge tests about gangs or their operations"
 source = { book = "book/sr5", page = 75 }
 
 ["condition/giving-away"]
-name = "Giving away something you own or being charitable"
+name = "Giving away something you own or being charitable; on a failure keep it all"
 source = { book = "book/sr5", page = 323 }
 
 ["condition/gripped-by-arcology-fever"]
@@ -259,7 +259,7 @@ name = "Healing and recovery tests by or for the character in the attuned area, 
 source = { book = "book/rf", page = 122 }
 
 ["condition/helping-the-dying"]
-name = "Trying to help someone injured or dying, yourself included"
+name = "Trying to help someone injured or dying, yourself included; on a failure give no help"
 source = { book = "book/fa", page = 97 }
 
 ["condition/hit-by-a-data-bomb"]
@@ -267,11 +267,11 @@ name = "Resisting damage from a Data Bomb"
 source = { book = "book/sr5", page = 245 }
 
 ["condition/ignoring-an-insult"]
-name = "Not responding to an insult in kind"
+name = "Not responding to an insult in kind; on a failure pay it back"
 source = { book = "book/sr5", page = 324 }
 
 ["condition/ignoring-hinted-secrets"]
-name = "Not pursuing secrets or rare knowledge you get hints of"
+name = "Not pursuing secrets or rare knowledge you get hints of; on a failure go after them"
 source = { book = "book/sr5", page = 324 }
 
 ["condition/imitating-voices"]
@@ -351,7 +351,7 @@ name = "Opposed Social skill tests you initiate"
 source = { book = "book/sg", page = 169 }
 
 ["condition/insight-into-feelings"]
-name = "Staying discreet after an insight into someone's feelings"
+name = "Staying discreet after an insight into someone's feelings; on a failure bring it up or dig deeper"
 source = { book = "book/sota-adl", page = 122 }
 
 ["condition/jumped-in"]
@@ -391,11 +391,11 @@ name = "Knowledge skill about the chosen Holy Text (+4 ranks)"
 source = { book = "book/fa", page = 95 }
 
 ["condition/leaving-a-pleasure"]
-name = "Tearing yourself away from a pleasure such as sleep, food, drink or drugs"
+name = "Tearing yourself away from a pleasure such as sleep, food, drink or drugs; on a failure stay with it"
 source = { book = "book/sota-adl", page = 122 }
 
 ["condition/leaving-comrades"]
-name = "Leaving someone behind, betraying comrades or letting another sacrifice themselves for you"
+name = "Leaving someone behind, betraying comrades or letting another sacrifice themselves for you; on a failure stay and stand by them"
 source = { book = "book/sr5", page = 321 }
 
 ["condition/leaving-home-for-good"]
@@ -459,7 +459,7 @@ name = "Noticing by touch"
 source = { book = "book/sr5", page = 460 }
 
 ["condition/obeying-against-own-wishes"]
-name = "Following a direct order that isn't your own momentary wish"
+name = "Following a direct order that isn't your own momentary wish; on a failure do as you wish"
 source = { book = "book/sg-de", page = 233 }
 
 ["condition/opposed-social-test"]
@@ -523,7 +523,7 @@ name = "The character's own healing tests, Physical and Stun"
 source = { book = "book/sr5", page = 459 }
 
 ["condition/refusing-help"]
-name = "Refusing someone who sincerely asks for help"
+name = "Refusing someone who sincerely asks for help; on a failure help them"
 source = { book = "book/sr5", page = 322 }
 
 ["condition/requiring-precision"]
@@ -535,7 +535,7 @@ name = "With people who live in the area the character is attuned to"
 source = { book = "book/rf", page = 122 }
 
 ["condition/resisting-a-vice"]
-name = "Not pursuing a vice or indulgence when it is available"
+name = "Not pursuing a vice or indulgence when it is available; on a failure give in"
 source = { book = "book/sr5", page = 323 }
 
 ["condition/resisting-attunement"]
@@ -643,7 +643,7 @@ name = "Danger, real or imagined; on a failure flee at once"
 source = { book = "book/sg-de", page = 234 }
 
 ["condition/retreating-from-a-fight"]
-name = "Retreating from a fight"
+name = "Retreating from a fight; on a failure keep fighting"
 source = { book = "book/sr5", page = 324 }
 
 ["condition/rituals-without-a-spell"]
@@ -671,7 +671,7 @@ name = "Sealing Contractual rituals"
 source = { book = "book/fa", page = 98 }
 
 ["condition/seeing-someone-in-need"]
-name = "Not stepping in when someone is bullied or the environment polluted"
+name = "Not stepping in when someone is bullied or the environment polluted; on a failure step in"
 source = { book = "book/hs", page = 43 }
 
 ["condition/seeing-the-klabautermann"]
@@ -695,11 +695,11 @@ name = "Sneaking past thermographic vision or heat sensors"
 source = { book = "book/sr5", page = 438 }
 
 ["condition/sparing-a-beaten-opponent"]
-name = "Sparing a beaten opponent"
+name = "Sparing a beaten opponent; on a failure kill them"
 source = { book = "book/sota-adl", page = 121 }
 
 ["condition/sparing-the-weak"]
-name = "Not surviving by attacking or sacrificing the weak, friends and family aside"
+name = "Not surviving by attacking or sacrificing the weak, friends and family aside; on a failure seize the chance"
 source = { book = "book/fa", page = 100 }
 
 ["condition/spell-defense"]
@@ -707,7 +707,7 @@ name = "Spell Defense dice, not for dispelling and the like"
 source = { book = "book/sr5", page = 326 }
 
 ["condition/standing-in-combat"]
-name = "Not fleeing or seeking cover at once in a combat situation"
+name = "Not fleeing or seeking cover at once in a combat situation; on a failure do so, and fight only if there is nowhere to flee"
 source = { book = "book/sr5", page = 323 }
 
 ["condition/start-of-combat"]
@@ -735,11 +735,11 @@ name = "The team switches to plan B; on a failure keep to plan A"
 source = { book = "book/hs", page = 39 }
 
 ["condition/teaming-with-a-traitor"]
-name = "Teamwork with someone who broke your trust (never with someone you don't trust)"
+name = "Teamwork with someone who broke your trust (never with someone you don't trust); on a failure no teamwork with them"
 source = { book = "book/fa", page = 101 }
 
 ["condition/temptation-to-steal"]
-name = "Resisting the next locked door or Matrix trail that promises loot"
+name = "Resisting the next locked door or Matrix trail that promises loot; on a failure open or follow it"
 source = { book = "book/hs", page = 46 }
 
 ["condition/throwing-non-explosives"]

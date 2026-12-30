@@ -175,6 +175,9 @@ source = { book = "book/vk", page = 96 }
 ["mentor/oak"]
 name = "Eiche"
 source = { book = "book/vk", page = 94 }
+notes = [
+    "Braucht eine natürliche, nicht modifizierte Konstitution und Stärke von mindestens 4",
+]
 choices = { air = "Luftgeister", plant = "Pflanzengeister" }
 
 ["mentor/planar-entity"]

@@ -264,7 +264,7 @@ notes = [
 name = "Fester Halt"
 source = { book = "book/sg-de", page = 198 }
 notes = [
-    "Hält sich 5 Minuten pro Stufe an einer Oberfläche fest",
+    "Hält sich 5 Minuten pro Stufe an einer Oberfläche fest, nicht mit Panzerung ab 13",
 ]
 
 ["adept-power/inertia-strike"]

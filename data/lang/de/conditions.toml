@@ -1,9 +1,9 @@
 ["condition/abandoning-a-plan"]
-name = "Ein geplantes Vorgehen aufgeben und einem neuen Plan folgen"
+name = "Ein geplantes Vorgehen aufgeben und einem neuen Plan folgen; sonst am alten Plan festhalten, notfalls allein"
 source = { book = "book/sr5-de", page = 320 }
 
 ["condition/acting-without-a-plan"]
-name = "Bei irgendetwas ganz ohne Plan vorgehen"
+name = "Bei irgendetwas ganz ohne Plan vorgehen; sonst erst, wenn es einen gibt"
 source = { book = "book/sr5-de", page = 320 }
 
 ["condition/adept-centering"]
@@ -11,7 +11,7 @@ name = "Kampf- und Körperliche Fertigkeiten während der Zentrierung (Freie Han
 source = { book = "book/sr5-de", page = 324 }
 
 ["condition/against-the-holy-text"]
-name = "Eine Handlung, die den Lehren der Schrift zuwiderläuft"
+name = "Eine Handlung, die den Lehren der Schrift zuwiderläuft; sonst unterbleibt sie"
 source = { book = "book/vk", page = 96 }
 
 ["condition/allergen-attack"]
@@ -43,7 +43,7 @@ name = "Nächster Nahkampfangriff nach erfolgreichem Parieren, ohne andere Handl
 source = { book = "book/sg-de", page = 204 }
 
 ["condition/attacking-the-surprised"]
-name = "Einen überraschten Gegner angreifen"
+name = "Einen überraschten Gegner angreifen; sonst kein Angriff auf ihn"
 source = { book = "book/hz", page = 131 }
 
 ["condition/attuned-area-in-trouble"]
@@ -107,7 +107,7 @@ name = "Reinigung einer Hintergrundstrahlung"
 source = { book = "book/sg-de", page = 180 }
 
 ["condition/climbing"]
-name = "Kletterproben (Fester Halt außerdem: 5 Minuten pro Stufe an einer Oberfläche haften, nicht mit Panzerung ab 13)"
+name = "Kletterproben"
 source = { book = "book/sg-de", page = 198 }
 
 ["condition/climbing-with-gear"]
@@ -139,7 +139,7 @@ name = "Umgang mit der Gruppe, gegen die der Charakter Vorurteile hat"
 source = { book = "book/sr5-de", page = 96 }
 
 ["condition/deceiving-others"]
-name = "Andere absichtlich täuschen"
+name = "Andere absichtlich täuschen; sonst bei der Wahrheit bleiben"
 source = { book = "book/vk", page = 97 }
 
 ["condition/direct-confrontation"]
@@ -203,7 +203,7 @@ name = "Foki oder Fetische benutzen, die keine Kartensätze oder Karten des Taro
 source = { book = "book/vk", page = 94 }
 
 ["condition/following-a-leader"]
-name = "Sich den Anweisungen eines Anführers oder einer Gruppenentscheidung beugen"
+name = "Sich den Anweisungen eines Anführers oder einer Gruppenentscheidung beugen; sonst eigene Wege gehen"
 source = { book = "book/sg-de", page = 232 }
 
 ["condition/fooling-biometric-scanners"]
@@ -211,7 +211,7 @@ name = "Einen biometrischen Scanner mit kopierten Finger-, Handabdrücken oder R
 source = { book = "book/sg-de", page = 201 }
 
 ["condition/forgoing-a-prank"]
-name = "Das Unglück anderer nicht ausnutzen oder sich einen Trick oder Scherz verkneifen"
+name = "Das Unglück anderer nicht ausnutzen oder sich einen Trick oder Scherz verkneifen; sonst zuschlagen, auch zum Nachteil der Freunde"
 source = { book = "book/sr5-de", page = 322 }
 
 ["condition/gang-knowledge"]
@@ -219,7 +219,7 @@ name = "Wissensproben zu Gangs und deren Geschäften"
 source = { book = "book/sr5-de", page = 87 }
 
 ["condition/giving-away"]
-name = "Etwas Eigenes hergeben oder wohltätig sein"
+name = "Etwas Eigenes hergeben oder wohltätig sein; sonst alles behalten"
 source = { book = "book/sr5-de", page = 322 }
 
 ["condition/gripped-by-arcology-fever"]
@@ -259,7 +259,7 @@ name = "Heilungs- und Genesungsproben des Charakters oder für ihn in der einges
 source = { book = "book/sl-de", page = 100 }
 
 ["condition/helping-the-dying"]
-name = "Versuchen, einem Verletzten oder Sterbenden zu helfen, auch sich selbst"
+name = "Versuchen, einem Verletzten oder Sterbenden zu helfen, auch sich selbst; sonst keine Hilfe leisten"
 source = { book = "book/vk", page = 98 }
 
 ["condition/hit-by-a-data-bomb"]
@@ -267,11 +267,11 @@ name = "Widerstand gegen Schaden durch eine Datenbombe"
 source = { book = "book/sr5-de", page = 243 }
 
 ["condition/ignoring-an-insult"]
-name = "Auf eine Beleidigung nicht scharf reagieren"
+name = "Auf eine Beleidigung nicht scharf reagieren; sonst wird sie heimgezahlt"
 source = { book = "book/sr5-de", page = 321 }
 
 ["condition/ignoring-hinted-secrets"]
-name = "Hinweisen auf Geheimnisse oder seltenes Wissen nicht folgen"
+name = "Hinweisen auf Geheimnisse oder seltenes Wissen nicht folgen; sonst ihnen nachgehen"
 source = { book = "book/sr5-de", page = 323 }
 
 ["condition/imitating-voices"]
@@ -351,7 +351,7 @@ name = "Vergleichende Proben auf Soziale Fertigkeiten, die man selbst initiiert"
 source = { book = "book/sg-de", page = 199 }
 
 ["condition/insight-into-feelings"]
-name = "Nach Einblicken in die Gefühlswelt eines anderen diskret bleiben"
+name = "Nach Einblicken in die Gefühlswelt eines anderen diskret bleiben; sonst das Thema ansprechen oder vertiefen"
 source = { book = "book/sota-adl", page = 122 }
 
 ["condition/jumped-in"]
@@ -391,11 +391,11 @@ name = "Wissensfertigkeit über die gewählte Heilige Schrift (+4 Stufen)"
 source = { book = "book/vk", page = 95 }
 
 ["condition/leaving-a-pleasure"]
-name = "Sich von einer genussvollen Tätigkeit wie Schlafen, Essen, Trinken oder Drogenkonsum losreißen"
+name = "Sich von einer genussvollen Tätigkeit wie Schlafen, Essen, Trinken oder Drogenkonsum losreißen; sonst dabei bleiben"
 source = { book = "book/sota-adl", page = 122 }
 
 ["condition/leaving-comrades"]
-name = "Jemanden im Stich lassen, Freunde verraten oder zulassen, dass sich jemand opfert"
+name = "Jemanden im Stich lassen, Freunde verraten oder zulassen, dass sich jemand opfert; sonst bleiben und ihnen beistehen"
 source = { book = "book/sr5-de", page = 321 }
 
 ["condition/leaving-home-for-good"]
@@ -459,7 +459,7 @@ name = "Wahrnehmung über den Tastsinn"
 source = { book = "book/sr5-de", page = 466 }
 
 ["condition/obeying-against-own-wishes"]
-name = "Einer direkten Anweisung folgen, die nicht den eigenen momentanen Wünschen entspricht"
+name = "Einer direkten Anweisung folgen, die nicht den eigenen momentanen Wünschen entspricht; sonst den eigenen Wünschen folgen"
 source = { book = "book/sg-de", page = 233 }
 
 ["condition/opposed-social-test"]
@@ -523,7 +523,7 @@ name = "Genesungsproben (Körperlich und Geistig)"
 source = { book = "book/sr5-de", page = 466 }
 
 ["condition/refusing-help"]
-name = "Eine eindringliche Bitte um Hilfe verweigern"
+name = "Eine eindringliche Bitte um Hilfe verweigern; sonst helfen"
 source = { book = "book/sr5-de", page = 321 }
 
 ["condition/requiring-precision"]
@@ -535,7 +535,7 @@ name = "Beim Umgang mit Bewohnern der Umgebung, auf die der Charakter eingestimm
 source = { book = "book/sl-de", page = 100 }
 
 ["condition/resisting-a-vice"]
-name = "Einem Laster oder einer Neigung nicht bei erster Gelegenheit nachgeben"
+name = "Einem Laster oder einer Neigung nicht bei erster Gelegenheit nachgeben; sonst nachgeben"
 source = { book = "book/sr5-de", page = 323 }
 
 ["condition/resisting-attunement"]
@@ -643,7 +643,7 @@ name = "Tatsächliche oder eingebildete Gefahr; sonst sofort fliehen"
 source = { book = "book/sg-de", page = 234 }
 
 ["condition/retreating-from-a-fight"]
-name = "Sich aus einem Kampf zurückziehen"
+name = "Sich aus einem Kampf zurückziehen; sonst weiterkämpfen"
 source = { book = "book/sr5-de", page = 323 }
 
 ["condition/rituals-without-a-spell"]
@@ -671,7 +671,7 @@ name = "Besiegeln von Kontraktritualen"
 source = { book = "book/vk", page = 94 }
 
 ["condition/seeing-someone-in-need"]
-name = "Nicht einschreiten, wenn jemand bedrängt oder die Umwelt verschmutzt wird"
+name = "Nicht einschreiten, wenn jemand bedrängt oder die Umwelt verschmutzt wird; sonst einschreiten"
 source = { book = "book/ck", page = 42 }
 
 ["condition/seeing-the-klabautermann"]
@@ -695,11 +695,11 @@ name = "Schleichen gegen Infrarotsicht oder Wärmesensoren"
 source = { book = "book/sr5-de", page = 441 }
 
 ["condition/sparing-a-beaten-opponent"]
-name = "Einen überwundenen Gegner verschonen"
+name = "Einen überwundenen Gegner verschonen; sonst ihn töten"
 source = { book = "book/sota-adl", page = 121 }
 
 ["condition/sparing-the-weak"]
-name = "Nicht durch Angreifen oder Opfern Schwacher überleben, außer Freunden und Familie"
+name = "Nicht durch Angreifen oder Opfern Schwacher überleben, außer Freunden und Familie; sonst die Gelegenheit ergreifen"
 source = { book = "book/vk", page = 99 }
 
 ["condition/spell-defense"]
@@ -707,7 +707,7 @@ name = "Würfel der Zauberabwehr, nicht beim Bannen und Ähnlichem"
 source = { book = "book/sr5-de", page = 324 }
 
 ["condition/standing-in-combat"]
-name = "Im Kampf nicht sofort fliehen"
+name = "Im Kampf nicht sofort fliehen; sonst fliehen und nur kämpfen, wenn es keinen Ausweg gibt"
 source = { book = "book/sr5-de", page = 322 }
 
 ["condition/start-of-combat"]
@@ -735,11 +735,11 @@ name = "Das Team wechselt zu Plan B; sonst weiter Plan A verfolgen"
 source = { book = "book/ck", page = 39 }
 
 ["condition/teaming-with-a-traitor"]
-name = "Teamwork mit jemandem, der das Vertrauen missbraucht hat (nie mit jemandem, dem man nicht vertraut)"
+name = "Teamwork mit jemandem, der das Vertrauen missbraucht hat (nie mit jemandem, dem man nicht vertraut); sonst kein Teamwork mit dieser Person"
 source = { book = "book/vk", page = 99 }
 
 ["condition/temptation-to-steal"]
-name = "Der nächsten verschlossenen Tür oder Matrixspur widerstehen, die Beute verspricht"
+name = "Der nächsten verschlossenen Tür oder Matrixspur widerstehen, die Beute verspricht; sonst sie öffnen oder ihr folgen"
 source = { book = "book/ck", page = 47 }
 
 ["condition/throwing-non-explosives"]

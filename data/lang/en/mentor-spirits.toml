@@ -175,6 +175,9 @@ source = { book = "book/fa", page = 98 }
 ["mentor/oak"]
 name = "Oak"
 source = { book = "book/fa", page = 99 }
+notes = [
+    "Needs a natural, unaugmented Body and Strength of 4 or higher",
+]
 choices = { air = "Air spirits", plant = "Plant spirits" }
 
 ["mentor/planar-entity"]
