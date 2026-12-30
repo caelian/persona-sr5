@@ -2222,6 +2222,8 @@
 "Can't be learned" = "Nicht erlernbar"
 "Can't be used untrained" = "Nicht ungelernt einsetzbar"
 "Cost of learning" = "Kosten beim Lernen"
+"Cost of each rank from {from} up in play" = "Kosten jeder Stufe ab {from} im Spiel"
+"-{karma} Karma" = "-{karma} Karma"
 "Essence cost of cyberware" = "Essenzkosten von Cyberware"
 "Force or level of a spell or complex form sustained without penalty" = "Kraftstufe oder Stufe eines Zaubers oder einer Komplexen Form, die ohne Abzug aufrechterhalten wird"
 "Knowledge skills ({kinds})" = "Wissensfertigkeiten ({kinds})"

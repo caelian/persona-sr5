@@ -110,7 +110,7 @@ fn attribute_row(
     }
     if character.career.is_some() {
         let rate = rules.point_buy.attribute.into();
-        return row.child(next_rank(rate, rating, max, cx));
+        return row.child(next_rank(next_price(rate, rating, max), cx));
     }
     let karma = character.attribute_karma(rules, attribute).to_string();
     row.child(muted(karma, cx).w(px(KARMA)))

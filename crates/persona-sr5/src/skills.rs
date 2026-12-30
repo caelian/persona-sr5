@@ -474,8 +474,8 @@ fn skill_row(
         row = row.child(paid);
     }
     if character.career.is_some() {
-        let rate = character.skill_rate(rules, id);
-        row = row.child(next_rank(rate, rating, max, cx));
+        let price = (rating < max).then(|| character.rank_price(rules, id, rating + 1));
+        row = row.child(next_rank(price, cx));
     }
     let mut spec = cell(SPECIALIZATION).overflow_hidden();
     // One left on an unrated skill stays visible so it can be removed.

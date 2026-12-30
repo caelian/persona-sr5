@@ -357,8 +357,7 @@ pub(super) fn has_points(character: &Character) -> bool {
 pub(super) const NEXT: f32 = 76.0;
 
 /// What the rank above `rating` costs in play, at `rate` times the new rating; nothing at `max`.
-pub(super) fn next_rank(rate: u32, rating: u8, max: u8, cx: &App) -> Div {
-    let price = next_price(rate, rating, max);
+pub(super) fn next_rank(price: Option<u32>, cx: &App) -> Div {
     let price = price.map(|karma| muted(tr!("{karma} Karma", karma), cx));
     cell(NEXT).flex_none().children(price)
 }

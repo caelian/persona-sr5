@@ -361,6 +361,15 @@ fn told_effect(rules: &Rules, effect: &Effect, source: Source, skills: &[SkillSe
         Effect::Cost { skills, factor, .. } => {
             Told::about(tr!("Cost of learning"), set(skills), format!("×{factor}"))
         }
+        Effect::RankDiscount {
+            skills,
+            from,
+            karma,
+        } => Told::about(
+            &tr!("Cost of each rank from {from} up in play", from),
+            set(skills),
+            tr!("-{karma} Karma", karma),
+        ),
         Effect::Training { of, percent } => {
             let of = match of {
                 Trained::Ratings => tr!("Attributes and skills").to_owned(),
@@ -848,6 +857,8 @@ mod tests {
                 .iter()
                 .any(|t| t.contains("per 2 Magic"))
         );
+        let war = "Advantage: Cost of each rank from 3 up in play: Combat skills -1 Karma";
+        assert_eq!(mentor_overview(&rules, "mentor/war")[0], war);
         let fangs = "Natural weapon: STR + 1P, Reach -1 (Unarmed Combat)";
         assert_eq!(told("fangs"), [fangs]);
         let horns = "Natural weapon: STR + 2P, AP -1 (Exotic Melee Weapon)";

@@ -184,7 +184,10 @@ fn knowledge_row(
             move |r, c, v| edit_knowledge(r, c, i, |k| k.rating = Some(v)),
         ));
         points = match character.career {
-            Some(_) => next_rank(character.knowledge_rate(rules, k.kind), ranks, max, cx),
+            Some(_) => {
+                let rate = character.knowledge_rate(rules, k.kind);
+                next_rank(next_price(rate, ranks, max), cx)
+            }
             None => points.child(stepper(
                 format!("{key}-points"),
                 k.points,

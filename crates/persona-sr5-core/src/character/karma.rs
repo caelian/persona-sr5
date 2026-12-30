@@ -468,6 +468,27 @@ impl Character {
                 self.cost(rules, |set, pick| covers(set, pick, skill))
             })
     }
+
+    /// The Karma the step up to this rating of the skill costs less in play.
+    pub(super) fn rank_discount(&self, rules: &Rules, id: &str, rating: u8) -> u32 {
+        let Some(skill) = rules.skills.iter().find(|s| s.id == id) else {
+            return 0;
+        };
+        let mut discount = 0;
+        self.each_effect(rules, |effect, pick| {
+            if let Effect::RankDiscount {
+                skills,
+                from,
+                karma,
+            } = effect
+                && rating >= *from
+                && covers(skills, pick, skill)
+            {
+                discount += u32::from(*karma);
+            }
+        });
+        discount
+    }
 }
 
 /// Karma spent per line; budgets and free pools are not applied.

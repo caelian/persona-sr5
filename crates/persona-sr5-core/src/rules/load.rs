@@ -1473,6 +1473,7 @@ fn effect_problems(
             | Effect::ForbidSkills(_)
             | Effect::ForbidGroups(_)
             | Effect::Cost { .. }
+            | Effect::RankDiscount { .. }
             | Effect::Training { .. } => (None, None, None),
         };
         match by {
@@ -1570,6 +1571,7 @@ fn effect_problems(
             | Effect::ForbidSkills(_)
             | Effect::ForbidGroups(_)
             | Effect::Cost { .. }
+            | Effect::RankDiscount { .. }
             | Effect::Training { .. } => {}
         }
         skill_set_problems(effect.skill_set(), index, problems);
