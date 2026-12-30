@@ -37,14 +37,24 @@ pub fn remove_reward(c: &mut Character, entry: usize) {
     }
 }
 
-/// Logs Karma and nuyen that came in, or below zero, were lost.
-pub fn add_reward(c: &mut Character, note: String, karma: i32, nuyen: i32) {
+/// Logs Karma, nuyen and reputation that came in, or below zero, were lost.
+pub fn add_reward(c: &mut Character, reward: Entry) {
     if let Some(career) = &mut c.career {
         career.log.push(Entry {
-            note,
-            karma,
-            nuyen,
-            ..Entry::default()
+            advance: None,
+            ..reward
         });
+    }
+}
+
+/// Gives up Street Cred for good to remove a point of Notoriety, while there is enough of both.
+pub fn clear_name(rules: &Rules, c: &mut Character) {
+    if c.can_clear_name(rules) {
+        let given_up = Entry {
+            street_cred: -CLEARING_COST,
+            notoriety: -1,
+            ..Entry::default()
+        };
+        add_reward(c, given_up);
     }
 }

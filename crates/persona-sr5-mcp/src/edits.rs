@@ -6,10 +6,10 @@ mod lifestyles;
 mod magic;
 
 use persona_sr5_core::character::{
-    Career, Character, ComplexFormPick, Contact, Creation, CreationMethod, DrugPhase, Formula,
-    GearPick, Grip, InPlay, Initiation, KnowledgeKind, Level, Loaded, MENTOR_SPIRIT, MagicalGroup,
-    MentorSide, Picked, PowerPick, Priority, QualityPick, RitualPick, Side, SkillPick, SpritePick,
-    Stricture, WeaponModification, is_way, unknown_detail,
+    Career, Character, ComplexFormPick, Contact, Creation, CreationMethod, DrugPhase, Entry,
+    Formula, GearPick, Grip, InPlay, Initiation, KnowledgeKind, Level, Loaded, MENTOR_SPIRIT,
+    MagicalGroup, MentorSide, Picked, PowerPick, Priority, QualityPick, RitualPick, Side,
+    SkillPick, SpritePick, Stricture, WeaponModification, is_way, unknown_detail,
 };
 use persona_sr5_core::edit::{self, gear, qualities};
 use persona_sr5_core::names::{choice_name, listed_specialization};
@@ -44,7 +44,8 @@ pub enum Edit {
     /// Back to the character as created: drops the log and all that came since. Only when the
     /// player asks for it.
     EndCareer {},
-    /// Logs Karma and nuyen that came in during play; below zero for what was lost.
+    /// Logs what came in during play: Karma, nuyen and points of reputation the gamemaster
+    /// awards; below zero for what was lost. Earned Karma gives Street Cred by itself.
     AddReward {
         /// What for.
         #[serde(default)]
@@ -53,7 +54,16 @@ pub enum Edit {
         karma: i32,
         #[serde(default)]
         nuyen: i32,
+        #[serde(default)]
+        street_cred: i32,
+        #[serde(default)]
+        notoriety: i32,
+        #[serde(default)]
+        public_awareness: i32,
     },
+    /// Gives up 2 Street Cred for good to remove 1 Notoriety; that of Bad Rep stays. Only when
+    /// the player asks for it.
+    ClearName {},
     /// Drops an entry of the log that is no purchase.
     RemoveReward {
         /// Its place in the `log` of `career`.
@@ -817,12 +827,38 @@ fn make(
             career_of(c)?;
             edit::end_career(c);
         }
-        Edit::AddReward { note, karma, nuyen } => {
+        Edit::AddReward {
+            note,
+            karma,
+            nuyen,
+            street_cred,
+            notoriety,
+            public_awareness,
+        } => {
             career_of(c)?;
-            if (*karma, *nuyen) == (0, 0) {
-                return Err("a reward has Karma, nuyen or both".into());
+            let nothing = Entry {
+                note: note.clone(),
+                ..Entry::default()
+            };
+            let reward = Entry {
+                karma: *karma,
+                nuyen: *nuyen,
+                street_cred: *street_cred,
+                notoriety: *notoriety,
+                public_awareness: *public_awareness,
+                ..nothing.clone()
+            };
+            if reward == nothing {
+                return Err("a reward has Karma, nuyen or points of reputation".into());
             }
-            edit::add_reward(c, note.clone(), *karma, *nuyen);
+            edit::add_reward(c, reward);
+        }
+        Edit::ClearName {} => {
+            career_of(c)?;
+            if !c.can_clear_name(rules) {
+                return Err("needs 2 Street Cred and Notoriety that is not from Bad Rep".into());
+            }
+            edit::clear_name(rules, c);
         }
         Edit::RemoveReward { entry } => {
             if at(&career_of(c)?.log, *entry, "log entry")?

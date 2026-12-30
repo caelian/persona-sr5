@@ -617,7 +617,11 @@ mod tests {
             created: Box::new(character.clone()),
             log: Vec::new(),
         });
-        persona_sr5_core::edit::add_reward(&mut character, "Run".into(), 4321, 0);
+        let run = persona_sr5_core::character::Entry {
+            karma: 4321,
+            ..Default::default()
+        };
+        persona_sr5_core::edit::add_reward(&mut character, run);
         let sheet = told(&rules, &character);
         assert_eq!(sheet["career_karma"].as_integer(), Some(4321));
     }

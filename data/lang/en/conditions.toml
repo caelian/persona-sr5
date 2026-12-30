@@ -386,6 +386,10 @@ source = { book = "book/fa", page = 97 }
 name = "Knowledge skill about the chosen Holy Text (+4 ranks)"
 source = { book = "book/fa", page = 95 }
 
+["condition/known-by-name"]
+name = "Where the character's reputation is known"
+source = { book = "book/sr5", page = 368 }
+
 ["condition/leaving-a-pleasure"]
 name = "Tearing yourself away from a pleasure such as sleep, food, drink or drugs; on a failure stay with it"
 source = { book = "book/sota-adl", page = 122 }
@@ -433,6 +437,10 @@ source = { book = "book/fa", page = 74 }
 ["condition/missed-the-reaction"]
 name = "Magic tests until the next sunrise or sunset after missing how a prank or taunt went down"
 source = { book = "book/ht", page = 137 }
+
+["condition/negotiating-on-home-ground"]
+name = "Negotiating with people from your Home Ground"
+source = { book = "book/sr5", page = 75 }
 
 ["condition/noticing-by-hearing"]
 name = "Noticing by hearing"

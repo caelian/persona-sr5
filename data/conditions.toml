@@ -303,6 +303,9 @@ id = "condition/knowing-death"
 id = "condition/knowing-the-holy-text"
 
 [[condition]]
+id = "condition/known-by-name"
+
+[[condition]]
 id = "condition/leaving-a-pleasure"
 
 [[condition]]
@@ -337,6 +340,9 @@ id = "condition/mentor-or-local-spell"
 
 [[condition]]
 id = "condition/missed-the-reaction"
+
+[[condition]]
+id = "condition/negotiating-on-home-ground"
 
 [[condition]]
 id = "condition/noticing-by-hearing"

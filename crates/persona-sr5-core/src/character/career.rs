@@ -38,6 +38,17 @@ pub struct Entry {
     /// Below zero when paid.
     #[serde(default, skip_serializing_if = "is_zero_i32")]
     pub nuyen: i32,
+    /// Awarded, or below zero, given up.
+    #[serde(default, rename = "street-cred", skip_serializing_if = "is_zero_i32")]
+    pub street_cred: i32,
+    #[serde(default, skip_serializing_if = "is_zero_i32")]
+    pub notoriety: i32,
+    #[serde(
+        default,
+        rename = "public-awareness",
+        skip_serializing_if = "is_zero_i32"
+    )]
+    pub public_awareness: i32,
     /// How much more Essence the implants need since, below zero for less. It is only lost
     /// where they need more than ever before.
     #[serde(default, skip_serializing_if = "is_zero_essence")]

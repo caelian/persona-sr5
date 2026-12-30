@@ -13,10 +13,10 @@ use crate::rules::{
     ANY_SPIRIT, AdeptPower, Amount, Attribute, AttributeKind, AttributeRef, Dependency, Drake,
     DrakeAttack, DrakePower, DrakeType, Effect, Grade, HARD_TARGETS, LevelRules, Limit, LimitRef,
     MagicOption, MatrixAttribute, MentorKind, MentorPower, MentorSpirit, MentorTest, PoolTarget,
-    PowerChoice, Quality, QualityKind, RUN_FASTER, Repeatable, Requirement, Rules, Skill, SkillRef,
-    SkillSet, Spell, SpellCategory, SpellVersion, Sprite, Stat, Test, Tradition, Way,
-    chooses_dependency, chooses_group, chooses_limit, chooses_matrix_action, chooses_skill,
-    chooses_spirit,
+    PowerChoice, Quality, QualityKind, RUN_FASTER, Repeatable, Requirement, Rules, Skill,
+    SkillCategory, SkillRef, SkillSet, Spell, SpellCategory, SpellVersion, Sprite, Stat, Test,
+    Tradition, Way, chooses_dependency, chooses_group, chooses_limit, chooses_matrix_action,
+    chooses_skill, chooses_spirit,
 };
 use crate::tr;
 
@@ -49,6 +49,7 @@ mod picked;
 mod pools;
 mod problem;
 mod programs;
+mod reputation;
 mod skills;
 mod skillsofts;
 mod spirits;
@@ -83,6 +84,7 @@ pub use picked::Picked;
 pub use pools::*;
 pub use problem::{Area, Problem};
 pub use programs::Agent;
+pub use reputation::CLEARING_COST;
 pub use toxins::ToxinValues;
 pub use vehicles::FactoryPart;
 pub use virtual_reality::{SimMode, VirtualReality};

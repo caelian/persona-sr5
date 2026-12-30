@@ -117,8 +117,10 @@ effects = [
     { dice = { pool = { skill = "skill/sneaking" }, by = { category = { the-transporter = 2 } }, when = "condition/evading-on-home-ground" } },
     { dice = { when = "condition/finding-a-hideout", by = { category = { on-the-lam = 2 } } } },
     { dice = { pool = "knowledge", when = "condition/gang-knowledge", by = { category = { street-politics = 2 } } } },
+    # Street Cred, which raises the limit (Core p.368, GRW p.371).
+    { limit = { pool = { skill = "skill/negotiation" }, when = "condition/negotiating-on-home-ground", by = { category = { you-know-a-guy = 2 } } } },
 ]''',
-  note="Astral Acclimation (background count) and You Know a Guy (Street Cred).")
+  note="Astral Acclimation (background count).")
 q("human-looking", P, "karma = 6", ("Human-Looking", 75), ("Menschliches Aussehen", 85),
   requires='{ any = [{ metatype = "metatype/elf" }, { metatype = "metatype/dwarf" }, { metatype = "metatype/ork" }] }')
 # The pick's `limits` split the levels over the limits (Core p.75, GRW p.84).
@@ -1168,7 +1170,7 @@ CHOICE_NOTES = {
     },
     "home-ground": {
         "astral-acclimation": ["Ignores up to 2 points of background count there"],
-        "you-know-a-guy": ["People from there are friendly toward the character, unless given a reason not to be", "Street Cred +2 when negotiating with them"],
+        "you-know-a-guy": ["People from there are friendly toward the character, unless given a reason not to be"],
         "digital-turf": ["Lost after more than six months away from the host"],
     },
     "natural-immunity": {
@@ -1217,7 +1219,7 @@ CHOICE_NOTES_DE = {
     },
     "home-ground": {
         "astral-acclimation": ["Ignoriert dort bis zu 2 Punkte Hintergrundstrahlung"],
-        "you-know-a-guy": ["Leute von dort sind dem Charakter freundlich gesinnt, solange er es sich nicht verdirbt", "Straßenruf +2 bei Verhandlungen mit ihnen"],
+        "you-know-a-guy": ["Leute von dort sind dem Charakter freundlich gesinnt, solange er es sich nicht verdirbt"],
         "digital-turf": ["Geht verloren, wenn der Charakter mehr als sechs Monate nicht in dem Host war"],
     },
     "natural-immunity": {

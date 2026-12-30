@@ -386,6 +386,10 @@ source = { book = "book/vk", page = 98 }
 name = "Wissensfertigkeit über die gewählte Heilige Schrift (+4 Stufen)"
 source = { book = "book/vk", page = 95 }
 
+["condition/known-by-name"]
+name = "Wo man den Ruf des Charakters kennt"
+source = { book = "book/sr5-de", page = 371 }
+
 ["condition/leaving-a-pleasure"]
 name = "Sich von einer genussvollen Tätigkeit wie Schlafen, Essen, Trinken oder Drogenkonsum losreißen; sonst dabei bleiben"
 source = { book = "book/sota-adl", page = 122 }
@@ -433,6 +437,10 @@ source = { book = "book/vk", page = 72 }
 ["condition/missed-the-reaction"]
 name = "Proben mit Magie bis zum nächsten Sonnenauf- oder -untergang, wenn man die Wirkung eines Streichs oder einer Reizung nicht sieht"
 source = { book = "book/hz", page = 131 }
+
+["condition/negotiating-on-home-ground"]
+name = "Bei Verhandlungen mit Leuten aus dem Vertrauten Terrain"
+source = { book = "book/sr5-de", page = 87 }
 
 ["condition/noticing-by-hearing"]
 name = "Wahrnehmung zum Hören"

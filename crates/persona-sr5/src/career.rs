@@ -26,7 +26,8 @@ pub(super) fn career_tab(
         .items_start()
         .gap_8()
         .child(nuyen_gauge(rules, character, cx).flex_none().w(px(300.0)))
-        .child(karma.flex_1());
+        .child(karma.flex_1())
+        .child(reputation_section(rules, character, cx).flex_1());
     div()
         .v_flex()
         .gap_6()
@@ -35,6 +36,50 @@ pub(super) fn career_tab(
         .text_sm()
         .child(budgets)
         .child(log(rules, character, career, cx))
+}
+
+/// The scores a character is known by, under their names.
+pub(super) fn reputation<'a>(
+    rules: &'a Rules,
+    character: &'a Character,
+) -> [(&'static str, Value<'a>); 3] {
+    [
+        (tr!("Street Cred"), character.street_cred()),
+        (tr!("Notoriety"), character.notoriety(rules)),
+        (tr!("Public Awareness"), character.public_awareness()),
+    ]
+}
+
+/// The scores, and the way to be rid of Notoriety.
+fn reputation_section(rules: &Rules, character: &Character, cx: &mut Context<Persona>) -> Div {
+    let scores = reputation(rules, character).map(|(label, value)| {
+        let total = value.total().to_string();
+        let of = Breakdown::value(rules, label.into(), total, &value);
+        (label.to_owned(), of.button(format!("career-{label}"), cx))
+    });
+    let clear = Button::new("clear-name")
+        .label(tr!("Clear your name…"))
+        .small()
+        .disabled(!character.can_clear_name(rules))
+        .on_click(cx.listener(|_, _, window, cx| ask_clear_name(window, cx)));
+    titled_lines(tr!("Reputation"), scores.into(), cx).child(div().h_flex().mt_2().child(clear))
+}
+
+fn ask_clear_name(window: &mut Window, cx: &mut Context<Persona>) {
+    let clear: MenuAction = Rc::new(|this, _, cx| edit_with_rules(this, cx, clear_name));
+    let about = tr!(
+        "Gives up {n} Street Cred for good to remove 1 Notoriety.",
+        n = CLEARING_COST
+    );
+    let actions = vec![(tr!("Clear your name"), clear)];
+    ask(
+        tr!("Clear your name?"),
+        vec![about],
+        actions,
+        tr!("Cancel"),
+        window,
+        cx,
+    );
 }
 
 /// The entries, the newest first, down to what creation left.
@@ -67,6 +112,7 @@ fn log(rules: &Rules, character: &Character, career: &Career, cx: &mut Context<P
     for (i, (entry, (toll, grades))) in career.log.iter().zip(tolls).enumerate().rev() {
         let kind = match entry.advance {
             Some(_) => "",
+            None if (entry.karma, entry.nuyen) == (0, 0) => tr!("Reputation"),
             None if entry.karma < 0 || entry.nuyen < 0 => tr!("Loss"),
             None => tr!("Reward"),
         };
@@ -75,7 +121,8 @@ fn log(rules: &Rules, character: &Character, career: &Career, cx: &mut Context<P
             name => (name, kind),
         };
         let kind = (!kind.is_empty()).then(|| kind.to_owned());
-        let about = kind.into_iter().chain(toll_text(toll, special));
+        let about = kind.into_iter().chain(reputation_text(entry));
+        let about = about.chain(toll_text(toll, special));
         let grades = (grades > 0).then(|| tr!("Initiate grade -{grades}", grades));
         let about = about.chain(grades);
         let about: Vec<_> = about.chain(entry.training_text()).collect();
@@ -128,7 +175,7 @@ pub(super) fn nuyen_change(amount: i64) -> String {
     format!("{sign}{}", signed_nuyen(amount))
 }
 
-/// Asks for the Karma and nuyen of a reward or loss and logs it.
+/// Asks for the Karma, nuyen and reputation of a reward or loss and logs it.
 fn ask_reward(window: &mut Window, cx: &mut Context<Persona>) {
     ask_fields(
         tr!("Add reward"),
@@ -137,6 +184,9 @@ fn ask_reward(window: &mut Window, cx: &mut Context<Persona>) {
             [
                 (tr!("Karma"), ""),
                 (tr!("Nuyen"), ""),
+                (tr!("Street Cred"), ""),
+                (tr!("Notoriety"), ""),
+                (tr!("Public Awareness"), ""),
                 (tr!("What for"), ""),
             ],
         ),
@@ -145,32 +195,47 @@ fn ask_reward(window: &mut Window, cx: &mut Context<Persona>) {
         window,
         cx,
         |this, _, cx, _, texts| {
-            if let Ok(((karma, nuyen), _)) = read_reward(&texts) {
-                let [.., note] = texts;
-                this.edit(cx, |c| add_reward(c, note, karma, nuyen));
+            if let Ok((reward, _)) = read_reward(&texts) {
+                this.edit(cx, |c| add_reward(c, reward));
             }
         },
     );
 }
 
-/// The Karma and nuyen typed, and how they are understood; or what is wrong with them.
-fn read_reward([karma, nuyen, note]: &[String; 3]) -> Result<((i32, i32), String), String> {
-    let amounts = parse_change(karma).zip(parse_change(nuyen));
-    match amounts {
-        None => Err(tr!("Whole numbers only, with a minus for a loss").into()),
-        Some((0, 0)) if [karma, nuyen, note].iter().any(|text| !text.is_empty()) => {
-            Err(tr!("Enter Karma, nuyen or both").into())
-        }
-        Some((karma, nuyen)) => {
-            let karma = (karma != 0).then(|| {
-                let karma = signed(karma.into());
-                tr!("{karma} Karma", karma)
-            });
-            let nuyen = (nuyen != 0).then(|| nuyen_change(nuyen.into()));
-            let text: Vec<_> = karma.into_iter().chain(nuyen).collect();
-            Ok((amounts.unwrap_or_default(), text.join(", ")))
-        }
+/// The reward typed, and how it is understood; or what is wrong with it.
+fn read_reward(texts: &[String; 6]) -> Result<(LogEntry, String), String> {
+    let [amounts @ .., note] = texts;
+    let amounts = amounts.each_ref().map(|text| parse_change(text));
+    let [
+        Some(karma),
+        Some(nuyen),
+        Some(street_cred),
+        Some(notoriety),
+        Some(public_awareness),
+    ] = amounts
+    else {
+        return Err(tr!("Whole numbers only, with a minus for a loss").into());
+    };
+    let reward = LogEntry {
+        note: note.clone(),
+        karma,
+        nuyen,
+        street_cred,
+        notoriety,
+        public_awareness,
+        ..LogEntry::default()
+    };
+    if amounts == [Some(0); 5] && texts.iter().any(|text| !text.is_empty()) {
+        return Err(tr!("Enter Karma, nuyen or reputation").into());
     }
+    let karma = (karma != 0).then(|| {
+        let karma = signed(karma.into());
+        tr!("{karma} Karma", karma)
+    });
+    let nuyen = (nuyen != 0).then(|| nuyen_change(nuyen.into()));
+    let text = karma.into_iter().chain(nuyen);
+    let text: Vec<_> = text.chain(reputation_text(&reward)).collect();
+    Ok((reward, text.join(", ")))
 }
 
 /// The whole amount typed, below zero with a minus; none is 0.
@@ -369,7 +434,8 @@ mod tests {
     #[test]
     fn a_reward_is_read_as_whole_amounts() {
         let read = |karma: &str, nuyen: &str, note: &str| {
-            read_reward(&[karma, nuyen, note].map(str::to_owned))
+            let read = read_reward(&[karma, nuyen, "", "", "", note].map(str::to_owned));
+            read.map(|(reward, text)| ((reward.karma, reward.nuyen), text))
         };
         let both = Ok(((5, 3000), "+5 Karma, +3,000¥".into()));
         assert_eq!(read("5", "3000", "Run"), both);
@@ -386,6 +452,10 @@ mod tests {
         ] {
             assert!(read(karma, nuyen, note).is_err(), "{karma} {nuyen}");
         }
+        let fame = ["", "", "1", "-1", "2", "On the news"].map(str::to_owned);
+        let (reward, text) = read_reward(&fame).unwrap();
+        assert_eq!(text, "+1 Street Cred, -1 Notoriety, +2 Public Awareness");
+        assert_eq!(reward.note, "On the news");
     }
 
     #[test]

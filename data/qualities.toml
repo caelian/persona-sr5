@@ -159,8 +159,10 @@ effects = [
     { dice = { pool = { skill = "skill/sneaking" }, by = { category = { the-transporter = 2 } }, when = "condition/evading-on-home-ground" } },
     { dice = { when = "condition/finding-a-hideout", by = { category = { on-the-lam = 2 } } } },
     { dice = { pool = "knowledge", when = "condition/gang-knowledge", by = { category = { street-politics = 2 } } } },
+    # Street Cred, which raises the limit (Core p.368, GRW p.371).
+    { limit = { pool = { skill = "skill/negotiation" }, when = "condition/negotiating-on-home-ground", by = { category = { you-know-a-guy = 2 } } } },
 ]
-# Astral Acclimation (background count) and You Know a Guy (Street Cred).
+# Astral Acclimation (background count).
 unmodelled = true
 
 [[quality]]
