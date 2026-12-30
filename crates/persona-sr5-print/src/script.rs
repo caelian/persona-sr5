@@ -427,6 +427,19 @@ fn texts(m: &mut Module) -> Result<(), ContextError> {
             })
         },
     )?;
+    // A box to type in, at (x, y, width, height): nothing of it shows, and the text is as large as fits.
+    m.associated_function(
+        "input",
+        |c: &Pen, name: &str, at: Value, with: Value, centered: bool| {
+            tell(|| {
+                let mut c = c.on()?;
+                let (at, size) = place(&at)?;
+                let style = style(&c, &with)?;
+                c.input(words(name)?, at, size, style, centered);
+                Ok(())
+            })
+        },
+    )?;
     Ok(())
 }
 
@@ -567,6 +580,7 @@ mod tests {
             c.moved(100, 100, || c.turned(0.5, || c.scaled(-2, 2, || {
                 c.tick("box", square, 0, 0xff0000);
                 c.tick_under("box", square, (0, 0xff0000), || c.faded(50, || c.text(1, 9, "1", style)));
+                c.input("box", (0, 0, 10, 5), #{ font: "plain", color: 0xff0000 }, true);
             })));
             c.page(792, 612);
             assert!(c.page_number() == 2);
@@ -636,6 +650,27 @@ mod tests {
         };
         // Boxes of the same name are ticked one by one.
         assert_eq!((named(b"T", "box"), named(b"T", "box 2")), (1, 1));
+        // One to type in too, with a font that has more letters than the sheet uses.
+        assert_eq!(named(b"T", "box 3"), 1);
+        let dicts = || pdf.objects.values().filter_map(|o| o.as_dict().ok());
+        let is = |d: &lopdf::Dictionary, key: &[u8], name: &[u8]| {
+            d.get(key)
+                .and_then(|v| v.as_name())
+                .is_ok_and(|v| v == name)
+        };
+        let input = dicts().find(|d| is(d, b"FT", b"Tx")).unwrap();
+        let look = input.get(b"DA").and_then(|look| look.as_str()).unwrap();
+        assert_eq!(look, b"/T0 0 Tf 1.000 0.000 0.000 rg");
+        let font = dicts().find(|d| is(d, b"Encoding", b"WinAnsiEncoding"));
+        let widths = font.unwrap().get(b"Widths").and_then(|w| w.as_array());
+        let widths = widths.unwrap();
+        assert_eq!(widths.len(), 224);
+        // "€" and "ü".
+        assert!(
+            [0x80, 0xfc]
+                .iter()
+                .all(|code| widths[code - 32].as_float().unwrap() > 0.0)
+        );
         // What a sheet switches off in the reader it puts back.
         let code = |script: &lopdf::Object| {
             let code = script.as_dict().and_then(|script| script.get(b"JS"));
@@ -789,6 +824,10 @@ mod tests {
                 "two or more colors",
             ),
             (page("c.tick(\"a\", [(0, 0)], 0, 0)"), "4 corners, not 1"),
+            (
+                page("c.input(\"a\", (0, 0), #{ font: \"f\" }, true)"),
+                "(x, y, width, height)",
+            ),
             (
                 page("c.moved(1, 1, || c.page(99, 99))"),
                 "within another drawing",

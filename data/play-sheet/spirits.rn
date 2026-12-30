@@ -1,7 +1,7 @@
 // What can be summoned, for looking up, and cards for the pen for those that serve.
 
 use crate::cards::{crystal, stone, titled};
-use crate::pen::{board, boxed, boxes_in, centered, column, fitted, headline, in_two, letters, line, monitor, mix, monitor_height, plate, polar, right, ring, shorter, tracked, TAU};
+use crate::pen::{board, boxes_in, centered, column, fitted, headline, in_two, letters, line, monitor, mix, monitor_height, plate, polar, right, ring, shorter, to_write, tracked, TAU};
 use crate::{cards, flow, magic, rules, tables, words};
 
 // Between the dice for summoning and for binding.
@@ -291,14 +291,19 @@ fn empty(c, sheet, section, number, x, top, width, draw) {
     let left = x + 8.0;
     let r = x + width - 8.0;
     let title = tracked("condensed", 8.4, theme.muted, 0.4);
+    // What a field is for, as each card has the same.
+    let named = |field| `${c.tr("Spirit")} ${number + 1}: ${field}`;
     if draw {
         // Its face is light, as the card.
         let light = theme.clone();
         light.ground = theme.inner;
         crystal(c, light, x + 19.0, top + 20.0, 16.0, false);
+        let ink = letters("condensed", 12.5, theme.ink);
+        c.input(named(c.tr("Force")), (x + 10.0, top + 12.0, 18.0, 16.0), ink, true);
         for (name, y) in [(c.tr("Type"), top + 16.0), (c.tr("Optional"), top + 34.0)] {
             c.text(x + 40.0, y, name.to_uppercase(), fitted(c, name.to_uppercase(), title, 38.0));
             line(c, (x + 80.0, y + 1.5), (r, y + 1.5), theme.rule, 0.7);
+            c.input(named(name), (x + 80.0, y - 11.0, r - x - 80.0, 12.5), ink, false);
         }
     }
     let y = top + 41.0;
@@ -312,7 +317,7 @@ fn empty(c, sheet, section, number, x, top, width, draw) {
         y += monitor_height(count, in_row) + 3.0;
     }
     y += 2.0;
-    y += to_fill(c, theme, left, y, r, draw) + 4.0;
+    y += to_fill(c, theme, named, left, y, r, draw) + 4.0;
     if draw {
         cards::ground(c, theme, mark, x, top, x + width, y);
     }
@@ -320,7 +325,7 @@ fn empty(c, sheet, section, number, x, top, width, draw) {
 }
 
 // Boxes for the pen: the attributes, then the dice with what they are made of; returns the height.
-fn to_fill(c, theme, left, top, r, draw) {
+fn to_fill(c, theme, named, left, top, r, draw) {
     let tall = 16.0;
     // From the attributes to the dice, and from one row of these to the next.
     let dice = 33.0;
@@ -339,7 +344,7 @@ fn to_fill(c, theme, left, top, r, draw) {
         for (head, share) in heads {
             let own = share * scale;
             centered(c, x + own / 2.0, top + 8.0, head.to_uppercase(), fitted(c, head.to_uppercase(), small, own));
-            boxed(c, theme, "", x + 1.0, top + 10.4, own - 2.0, tall, false);
+            to_write(c, theme, named(head), x + 1.0, top + 10.4, own - 2.0, tall);
             x += own;
         }
         let own = (r - left - TITLES) / 3.0;
@@ -348,9 +353,11 @@ fn to_fill(c, theme, left, top, r, draw) {
             c.text(left, y + 10.8, who.to_uppercase(), fitted(c, who.to_uppercase(), tracked("condensed", 8.4, theme.muted, 0.4), TITLES - 3.0));
             for (k, (name, parts)) in tests.iter().enumerate() {
                 let x = left + TITLES + own * k as f64;
-                boxed(c, theme, "", x, y, 21.0, tall, false);
+                let field = named(if name == "" { c.tr("Skill") } else { `${who}, ${name}` });
+                to_write(c, theme, field, x, y, 21.0, tall);
                 if name == "" {
                     line(c, (x + 24.0, y + tall), (r, y + tall), theme.rule, 0.7);
+                    c.input(field, (x + 24.0, y + 2.0, r - x - 24.0, tall - 2.5), letters("condensed", 12.5, theme.ink), false);
                 }
                 c.text(x + 24.0, y + 7.2, name, fitted(c, name, letters("condensed", 8.4, theme.ink), own - 26.0));
                 c.text(x + 24.0, y + 15.4, parts, fitted(c, parts, letters("condensed", 8.0, theme.muted), own - 26.0));

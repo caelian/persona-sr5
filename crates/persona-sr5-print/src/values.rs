@@ -121,6 +121,15 @@ pub fn corners(value: &Value) -> Read<[Point; 4]> {
     corners.map_err(|_| format!("a box to tick has 4 corners, not {count}"))
 }
 
+/// Where the top left is, then the width and height.
+pub fn place(value: &Value) -> Read<(Point, (f32, f32))> {
+    let what = "a place (x, y, width, height)";
+    match all(value, what, number)?[..] {
+        [x, y, wide, tall] => Ok(((x, y), (wide, tall))),
+        ref other => Err(format!("{what} has 4 numbers, not {}", other.len())),
+    }
+}
+
 /// `0xrrggbb` or three parts of 1.
 pub fn color(value: &Value) -> Read<Rgb> {
     if let Ok(hex) = value.as_integer::<i64>() {
