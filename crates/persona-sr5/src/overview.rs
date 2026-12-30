@@ -285,7 +285,7 @@ fn magic_values(rules: &Rules, character: &Character, cx: &mut Context<Persona>)
 }
 
 fn weapons(rules: &Rules, character: &Character, cx: &mut Context<Persona>) -> Div {
-    let picks: Vec<_> = character.weapons(rules).collect();
+    let picks = by_name(character.weapons(rules), |(p, ..)| item_label(rules, p));
     let ways = |id: String, texts: Vec<AttackText>, cx: &App| {
         let rows = texts.into_iter().enumerate();
         let rows = rows.map(|(i, mut text)| {
@@ -345,7 +345,8 @@ fn weapons(rules: &Rules, character: &Character, cx: &mut Context<Persona>) -> D
 }
 
 fn vehicles(rules: &Rules, character: &Character, cx: &mut Context<Persona>) -> Option<Div> {
-    let picks: Vec<_> = character.vehicles(rules).map(|(pick, _)| pick).collect();
+    let picks = character.vehicles(rules).map(|(pick, _)| pick);
+    let picks = by_name(picks, |pick| item_label(rules, pick));
     if picks.is_empty() {
         return None;
     }
@@ -410,7 +411,7 @@ fn quality_names(rules: &Rules, character: &Character, cx: &mut Context<Persona>
     let picked = picked.map(|p| (p.id.as_str(), source_label(rules, Source::Quality(p))));
     let granted = character.granted_qualities(rules).into_iter();
     let granted = granted.map(|g| (g.id, display_name(rules, "qualities", g.id)));
-    let named: Vec<_> = picked.chain(granted).collect();
+    let named = by_name(picked.chain(granted), |(_, name)| name.clone());
     let kinds = [
         (tr!("Positive"), QualityKind::Positive),
         (tr!("Negative"), QualityKind::Negative),

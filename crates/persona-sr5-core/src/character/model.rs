@@ -515,6 +515,15 @@ pub enum KnowledgeKind {
 }
 
 impl KnowledgeKind {
+    /// In the order they are listed: languages before all other knowledge.
+    pub const ALL: [Self; 5] = [
+        Self::Language,
+        Self::Street,
+        Self::Academic,
+        Self::Professional,
+        Self::Interest,
+    ];
+
     /// The attribute its skills are linked to: Core p.148, p.150 / GRW p.75, p.149-150.
     pub fn attribute(self) -> Attribute {
         match self {

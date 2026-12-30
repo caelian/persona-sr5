@@ -168,6 +168,9 @@ struct Persona {
     /// One name input per contact, in list order.
     contact_names: Vec<Entity<InputState>>,
     contact_notes: Vec<Entity<TextareaState>>,
+    /// The places of the contacts as listed. It stays while one is renamed on the tab, so
+    /// that no row moves away from under the pointer.
+    contact_order: Vec<usize>,
     /// The character's, for the screen.
     portrait: Option<Arc<Image>>,
     /// In the order of `Appearance::ALL`.
@@ -284,6 +287,7 @@ impl Persona {
             name,
             contact_names: Vec::new(),
             contact_notes: Vec::new(),
+            contact_order: Vec::new(),
             portrait: None,
             looks: Vec::new(),
             texts: Vec::new(),
@@ -696,6 +700,9 @@ impl Render for Persona {
                 let errors = problems.iter().any(|p| p.error);
                 tabs = Some(tab_bar(shown, self.tab, &problems, cx));
                 side = Some(panel(rules, character, problems, cx));
+                if self.tab != Tab::Contacts {
+                    self.contact_order = contact_order(character);
+                }
                 match self.tab {
                     Tab::Overview => overview(rules, character, cx).into_any_element(),
                     Tab::Career => match &character.career {
@@ -712,8 +719,12 @@ impl Render for Persona {
                     }
                     Tab::Qualities => qualities(rules, character, cx).into_any_element(),
                     Tab::Contacts => {
-                        let inputs = (&self.contact_names[..], &self.contact_notes[..]);
-                        contacts(rules, character, inputs, cx).into_any_element()
+                        let rows = (
+                            &self.contact_order[..],
+                            &self.contact_names[..],
+                            &self.contact_notes[..],
+                        );
+                        contacts(rules, character, rows, cx).into_any_element()
                     }
                     Tab::Profile => profile(&self.portrait, &self.looks, &self.texts, window, cx)
                         .into_any_element(),

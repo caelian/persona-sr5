@@ -68,16 +68,17 @@ fn complex_forms(
     cx: &mut Context<Persona>,
 ) -> Div {
     let name = |id: &str| display_name(rules, "complex-forms", id);
-    let rows: Vec<_> = learned
-        .iter()
-        .enumerate()
-        .map(|(i, pick)| {
-            let label = form_label(rules, pick);
-            magic_row(label, String::new(), format!("form-{i}"), cx, move |m| {
-                m.complex_forms.remove(i);
-            })
+    let rows: Vec<_> = by_name(learned.iter().enumerate(), |(_, pick)| {
+        form_label(rules, pick)
+    })
+    .into_iter()
+    .map(|(i, pick)| {
+        let label = form_label(rules, pick);
+        magic_row(label, String::new(), format!("form-{i}"), cx, move |m| {
+            m.complex_forms.remove(i);
         })
-        .collect();
+    })
+    .collect();
     let add = |pick: ComplexFormPick| -> MenuAction {
         Rc::new(move |this, _, cx| {
             let pick = pick.clone();
@@ -162,7 +163,7 @@ fn sprites(
             .child(cell(REMOVE));
         rows.push(head);
     }
-    for (i, pick) in registered.iter().enumerate() {
+    for (i, pick) in by_name(registered.iter().enumerate(), |(_, pick)| name(&pick.id)) {
         let lines = pick.sprite(rules).filter(|_| available).map(|sprite| {
             let values = sprite_values(rules, sprite, level);
             let [(_, matrix), values @ ..] = values;

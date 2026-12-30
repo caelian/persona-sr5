@@ -2,7 +2,7 @@
 
 use super::drugs::{drug_texts, habit_with};
 use super::sheet::{
-    Dice, Group, Item, dice, dice_beside, group, is_armor, item, item_label, known_gear, times_text,
+    Dice, Group, Item, dice, dice_beside, group, is_armor, item, known_gear, times_text,
 };
 use super::weapons::weapon_ways;
 use super::*;
@@ -232,9 +232,7 @@ pub(super) fn drugs(rules: &Rules, character: &Character) -> Vec<Drug> {
             addiction: habit_with(&habit, |n| tr!("Rating {n}", n)),
         })
     });
-    let mut drugs: Vec<_> = drugs.collect();
-    drugs.sort_by_cached_key(|drug| sort_key(&drug.owned.item.name));
-    drugs
+    by_name(drugs, |drug| drug.owned.item.name.clone())
 }
 
 pub(super) fn supplies(rules: &Rules, character: &Character) -> Vec<Owned> {

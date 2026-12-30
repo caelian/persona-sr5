@@ -241,9 +241,9 @@ pub(super) fn gear(
     for (category, title) in [(None, tr!("Unknown"))].into_iter().chain(titles) {
         let of = |pick: &GearPick| pick.gear(rules).map(|g| g.category) == category;
         let here = |pick: &GearPick| of(pick) && GearArea::lists(rules, pick) == area;
-        let picks: Vec<_> = (0..character.gear.len())
-            .filter(|&i| here(&character.gear[i]))
-            .collect();
+        let picks = character.gear.iter().enumerate();
+        let picks = picks.filter(|(_, pick)| here(pick));
+        let picks = by_name(picks, |(_, pick)| item_label(rules, pick));
         if picks.is_empty() {
             continue;
         }
@@ -270,7 +270,7 @@ pub(super) fn gear(
         }
         empty = false;
         list = list.child(head);
-        for i in picks {
+        for (i, _) in picks {
             list = list.children(rows(rules, character, columns, vec![i], cx));
         }
     }

@@ -54,6 +54,13 @@ pub fn sort_key(name: &str) -> String {
     key
 }
 
+/// For what is looked up by its name. Those of the same name keep their order.
+pub fn by_name<T>(entries: impl IntoIterator<Item = T>, name: impl Fn(&T) -> String) -> Vec<T> {
+    let mut entries: Vec<_> = entries.into_iter().collect();
+    entries.sort_by_cached_key(|entry| sort_key(&name(entry)));
+    entries
+}
+
 /// "SR5 p. 283", with what `book` tells of the book.
 pub fn page_reference(
     rules: &Rules,
@@ -201,6 +208,28 @@ pub fn gear_label(rules: &Rules, pick: &GearPick) -> String {
         label += &format!(" ({})", side.name());
     }
     label
+}
+
+/// "Fake SIN 4: Jane Doe": the label with the rating and what the item is for.
+pub fn item_label(rules: &Rules, pick: &GearPick) -> String {
+    let source = Source::Gear {
+        pick,
+        host: None,
+        device: true,
+    };
+    let mut name = source_label(rules, source);
+    // That of an exotic weapon is with the skill.
+    if let Some(detail) = gear_detail(rules, pick).filter(|_| pick.names_detail(rules)) {
+        name += &format!(": {detail}");
+    }
+    name
+}
+
+/// What the software for a knowledge skill or language makes known.
+pub fn knowledge_soft_name(rules: &Rules, soft: &GearPick) -> String {
+    let skill = soft.skill.as_ref();
+    let name = skill.map(|id| skill_label(rules, id, soft.detail.as_ref()));
+    name.or(gear_detail(rules, soft)).unwrap_or_default()
 }
 
 /// "Gas grenade (Pepper punch)": the ammunition with the substance in it.

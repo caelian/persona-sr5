@@ -740,7 +740,7 @@ fn skills_and_gear() {
     // This one isn't Awakened, so none may be bonded.
     let bonded = [&foci["bonded"], &foci["bonded-max"]];
     assert_eq!(bonded, [&json!(1), &json!(0)]);
-    let [fire, qi] = [&foci["foci"][0], &foci["foci"][1]];
+    let [qi, fire] = [&foci["foci"][0], &foci["foci"][1]];
     assert_eq!(
         fire,
         &json!({
@@ -849,7 +849,7 @@ fn a_control_rig_tells_what_jumping_in_gives() {
     assert_eq!(values["jumped-in"], expected);
     let vehicles = values["vehicles"].as_array().unwrap();
     let rigged: Vec<_> = vehicles.iter().map(|v| &v["rigger-interface"]).collect();
-    assert_eq!(rigged, [&json!(true), &json!(false)]);
+    assert_eq!(rigged, [&json!(false), &json!(true)]);
 }
 
 #[test]
@@ -1366,11 +1366,11 @@ fn qualities_and_mentors_say_what_they_do() {
     edit(&server, edits, false).unwrap();
     let read = server.desk().read(None).unwrap();
     let qualities = &read["values"]["qualities"];
-    assert_eq!(qualities[0]["quality"], "Exceptional Attribute (Agility)");
-    assert_eq!(qualities[0]["does"], json!(["Maximum of Agility +1"]));
-    assert_eq!(qualities[1]["mentor"][0], "Advantage: Perception +2 dice");
     // The Allergy comes with the mentor.
-    assert_eq!(qualities[2]["from"], "Eagle");
+    assert_eq!(qualities[0]["from"], "Eagle");
+    assert_eq!(qualities[1]["quality"], "Exceptional Attribute (Agility)");
+    assert_eq!(qualities[1]["does"], json!(["Maximum of Agility +1"]));
+    assert_eq!(qualities[2]["mentor"][0], "Advantage: Perception +2 dice");
 
     let rules = rules_as_written();
     let shown = lookup::show(&rules, "mentor-spirits", &["mentor/cat".into()]).unwrap();
@@ -2004,21 +2004,66 @@ fn items_are_read_with_rating_amount_and_parts() {
     ]);
     edit(&server, gear, false).unwrap();
     let read = server.desk().read(None).unwrap();
-    let items = &read["values"]["gear"].as_array().unwrap()[count..];
-    let value = |item: &str, rating: Value, amount: u32, used_up: bool| {
-        json!({ "item": item, "detail": null, "rating": rating, "amount": amount,
+    let items = read["values"]["gear"].as_array().unwrap();
+    // They are listed by name.
+    let items = [0, 1, 2, 3].map(|i| {
+        let place = json!([count + i]);
+        items.iter().find(|item| item["place"] == place).unwrap()
+    });
+    let value = |i: usize, item: &str, rating: Value, amount: u32, used_up: bool| {
+        json!({ "place": [count + i], "item": item, "detail": null, "rating": rating, "amount": amount,
             "used-up": used_up, "built-in": [], "parts": [] })
     };
-    assert_eq!(items[0], value("Stealth tags", json!(null), 20, false));
+    assert_eq!(items[0], &value(0, "Stealth tags", json!(null), 20, false));
     assert_eq!(items[1]["detail"], "Jane Doe");
     let license = &items[1]["parts"][0];
+    assert_eq!(license["place"], json!([count + 1, 0]));
     assert_eq!(
         [&license["detail"], &license["rating"]],
         [&json!("Pistols"), &json!(1)]
     );
-    assert_eq!(items[2], value("Stim patch", json!(3), 1, true));
+    assert_eq!(items[2], &value(2, "Stim patch", json!(3), 1, true));
     let module = json!([{ "item": "Sim module with hot-sim", "rating": null }]);
     assert_eq!(items[3]["built-in"], module);
+}
+
+#[test]
+fn values_are_listed_by_name() {
+    let server = started();
+    let knowledge = |name: &str, kind: &str| json!({ "edit": "set-knowledge", "name": { "custom": name }, "kind": kind, "rating": 1 });
+    let buy = |id: &str| json!({ "edit": "buy-gear", "pick": { "id": id } });
+    let quality = |id: &str| json!({ "edit": "add-quality", "pick": { "id": id } });
+    let edits = json!([
+        knowledge("Zoology", "academic"),
+        knowledge("Bars", "street"),
+        knowledge("Or'zet", "language"),
+        knowledge("Alchemy", "academic"),
+        knowledge("English", "language"),
+        buy("weapon/katana"),
+        buy("weapon/ares-predator-v"),
+        quality("quality/toughness"),
+        quality("quality/guts"),
+    ]);
+    edit(&server, edits, false).unwrap();
+    let c = only(&server.desk()).clone();
+    let read = server.desk().read(None).unwrap();
+    let names = |list: &str, key: &str| -> Vec<String> {
+        let list = read["values"][list].as_array().unwrap().iter();
+        list.map(|entry| entry[key].as_str().unwrap().to_owned())
+            .collect()
+    };
+    assert_eq!(
+        names("knowledge", "skill"),
+        ["English", "Or'zet", "Bars", "Alchemy", "Zoology"]
+    );
+    assert_eq!(names("weapons", "weapon"), ["Ares Predator V", "Katana"]);
+    assert_eq!(names("qualities", "quality"), ["Guts", "Toughness"]);
+    // The document keeps the places, which each item names.
+    for item in read["values"]["gear"].as_array().unwrap() {
+        let place = item["place"][0].as_u64().unwrap() as usize;
+        let id = &c.gear[place].id;
+        assert_eq!(item["item"] == "Katana", id == "weapon/katana");
+    }
 }
 
 #[test]
