@@ -272,6 +272,11 @@ impl Canvas {
         self.put(format_args!("q /M{} gs", self.masks.len() - 1));
     }
 
+    /// Begins what only makes lighter what is there, until `end`.
+    pub fn light(&mut self) {
+        self.put(format_args!("q /L gs"));
+    }
+
     /// Begins what is cut off, until `end`.
     pub fn clip(&mut self, outline: &[Step]) {
         self.put(format_args!("q"));
@@ -279,7 +284,7 @@ impl Canvas {
         self.put(format_args!("h W n"));
     }
 
-    /// Ends a `mask` or a `clip`.
+    /// Ends a `mask`, a `light` or a `clip`.
     pub fn end(&mut self) {
         self.put(format_args!("Q"));
     }
