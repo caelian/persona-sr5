@@ -10,7 +10,7 @@ const SOURCE = 48.0;
 // The titles at the left of a legend.
 const TITLES = 104.0;
 // Boxes of a monitor in a group, where they are only counted, as they bring no penalties.
-const COUNTED = 5;
+pub const COUNTED = 5;
 
 // Rows with their values in columns. The heads of these are (key, title, width), without the name.
 pub fn table(heads) {

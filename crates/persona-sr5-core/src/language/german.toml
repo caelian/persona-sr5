@@ -1937,12 +1937,6 @@
 
 # Column titles of the play sheet, as short as the columns are narrow
 
-# Codes of complex forms (GRW p.280) and what they stand for
-
-"I = Instant" = "S = Sofort"
-"S = Sustained" = "A = Aufrechterhalten"
-"P = Permanent" = "P = Permanent"
-"L = Level" = "St = Stufe"
 "{damage}, no armor" = "{damage}, ohne Panzerung"
 # With a no-break space.
 "{damage}, AP {ap}" = "{damage}, DK {ap}"
@@ -1974,8 +1968,6 @@
 "Mystic Adept" = "Magieradept"
 "Technomancer" = "Technomancer"
 "Data Proc" = "Datenv."
-"Dur" = "Dauer"
-"Test" = "Probe"
 "Walk" = "Gehen"
 "Run" = "Laufen"
 "Lift" = "Heben"
@@ -1990,7 +1982,6 @@
 "Runner file" = "Runnerakte"
 "continued" = "Fortsetzung"
 "complex forms · sprites · actions" = "Komplexe Formen · Sprites · Handlungen"
-"Codes" = "Abkürzungen"
 "Attr" = "Attr"
 "Tests with cyberlimbs" = "Proben mit Cybergliedmaßen"
 "Dice: what the limbs used change about skills with that attribute" = "Würfel: was die benutzten Gliedmaßen an Fertigkeiten mit diesem Attribut ändern"

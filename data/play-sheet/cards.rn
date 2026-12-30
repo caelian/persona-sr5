@@ -1,7 +1,7 @@
 // The kinds of sections that are cards, each on a ground of its own below its group.
 
-use crate::pen::{centered, column, fitted, inline, letters, line, mix, note, noted, right, tracked};
-use crate::tables::{remarks_of, title};
+use crate::pen::{boxes_in, centered, column, fitted, inline, letters, line, mix, monitor, monitor_height, note, noted, right, tracked};
+use crate::tables::{remarks_of, title, COUNTED};
 
 // From one line to the next.
 const LINE = 9.8;
@@ -165,6 +165,13 @@ fn card(c, sheet, section, number, x, top, width, draw) {
             note(c, notes_at, y + 7.0, line, small, theme.accent);
         }
         y += LINE;
+    }
+    for boxes in e.tracks {
+        let in_row = boxes_in(x + width - notes_at - 5.0, COUNTED);
+        if draw {
+            monitor(c, theme, theme.ink, boxes, notes_at, y + 2.0, in_row, COUNTED);
+        }
+        y += 2.0 + monitor_height(boxes, in_row);
     }
     y = (y + 4.0).max(start + if plate { 34.0 } else { header });
     if draw {

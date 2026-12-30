@@ -839,7 +839,7 @@ mod tests {
         assert!(curse.contains("hair or blood"), "{curse}");
         let puppeteer = with(&sheet["complex_forms"], "name", "Puppeteer")[0];
         let values = ["target", "duration", "fading"].map(|k| puppeteer[k].as_str().unwrap());
-        assert_eq!(values, ["Device", "I", "L + 1"]);
+        assert_eq!(values, ["Device", "Instant", "Level + 1"]);
         assert_eq!(sheet["resonance_actions"].as_array().unwrap().len(), 0);
 
         let magic = character.magic.as_mut().unwrap();
