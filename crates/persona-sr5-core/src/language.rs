@@ -112,10 +112,18 @@ pub fn text(english: &'static str) -> &'static str {
     translated(english).unwrap_or(english)
 }
 
-/// A name as it is written within a sentence: only German keeps its capital.
+/// A name as it is written within a sentence: only German keeps its capitals, but for those of
+/// abbreviations such as SIN.
 pub fn in_sentence(name: &str) -> String {
     match Language::in_use() {
-        Language::English => name.to_lowercase(),
+        Language::English => {
+            let words = name.split_inclusive(|c: char| !c.is_alphanumeric());
+            let words = words.map(|word| match word.matches(char::is_uppercase).count() {
+                0 | 1 => word.to_lowercase(),
+                _ => word.to_owned(),
+            });
+            words.collect()
+        }
         Language::German => name.to_owned(),
     }
 }
@@ -200,6 +208,14 @@ mod tests {
         for other in ["en-US", "fr-FR", "C", ""] {
             assert_eq!(Language::of_locale(other), Language::English);
         }
+    }
+
+    #[test]
+    fn abbreviations_keep_their_capitals_in_a_sentence() {
+        let english = |name| Language::English.during(|| in_sentence(name));
+        assert_eq!(english("Fake SIN"), "fake SIN");
+        assert_eq!(english("Semi-Automatic"), "semi-automatic");
+        assert_eq!(Language::German.during(|| in_sentence("Gruppe")), "Gruppe");
     }
 
     #[test]
