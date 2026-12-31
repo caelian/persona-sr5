@@ -3,7 +3,7 @@
 use crate::character::{
     Advance, Base, BasePart, Bill, Bonus, BonusKind, Character, ComplexFormPick, Contact,
     CreationMethod, EntertainmentPick, Entry, Essence, Formula, GearPick, Initiative,
-    KnowledgeKind, Level, LifestylePick, LimbTest, MentorSide, Money, Picked, PowerPick,
+    KnowledgeKind, Level, LifestylePick, LimbTest, MentorSide, Money, Penalty, Picked, PowerPick,
     QualityPick, RitualPick, Scope, Side, Source, Specialized, Stricture, Striking, TestLimbs,
     changed_part, ritual_spirit,
 };
@@ -645,6 +645,19 @@ pub fn stricture_name(s: Stricture) -> &'static str {
         Stricture::Obedience => tr!("Obedience"),
         Stricture::Secrecy => tr!("Secrecy"),
         Stricture::Service => tr!("Service to the group"),
+    }
+}
+
+pub fn penalty_name(p: Penalty) -> &'static str {
+    match p {
+        Penalty::Branding => tr!("Branding"),
+        Penalty::Burn => tr!("Burn"),
+        Penalty::CrippleBody => tr!("Cripple body"),
+        Penalty::CrippleAgility => tr!("Cripple agility"),
+        Penalty::CrippleReaction => tr!("Cripple reaction"),
+        Penalty::CrippleStrength => tr!("Cripple strength"),
+        Penalty::MagicLoss => tr!("Magic loss"),
+        Penalty::PainOfDeath => tr!("Pain of death"),
     }
 }
 

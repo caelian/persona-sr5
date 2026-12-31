@@ -1772,6 +1772,7 @@ fn magical_groups_cost_karma_and_dues() {
             (Stricture::Secrecy, false),
         ]
         .into(),
+        penalties: BTreeSet::new(),
     };
     let leave = |c: &mut Character| leave_group(c, 0);
     let texts = |c: &Character| -> Vec<String> {
@@ -1834,6 +1835,63 @@ fn magical_groups_cost_karma_and_dues() {
     let (karma, nuyen) = spent(&new);
     join_group(&mut new, group("ASPS"));
     assert_eq!(spent(&new), (karma + 5, nuyen + 9));
+}
+
+#[test]
+fn penalties_last_until_a_stricture_is_atoned_for() {
+    let (rules, _) = rules_and_human();
+    let mut c = started(&rules);
+    c.magic.as_mut().unwrap().kind = "magic-type/adept".into();
+    let group = MagicalGroup {
+        name: "Lodge".into(),
+        strictures: [(Stricture::Deed, false), (Stricture::Secrecy, false)].into(),
+        penalties: [Penalty::CrippleBody, Penalty::MagicLoss].into(),
+        ..MagicalGroup::default()
+    };
+    edited(&rules, &mut c, |c| join_group(c, group));
+    let values = |c: &Character| {
+        let now = [Attribute::Body, Attribute::Magic].map(|a| c.attribute(&rules, a));
+        (now, c.power_points(&rules).1, c.foci(&rules).safe_force)
+    };
+    let whole = values(&c);
+    let ([body, magic], points, _) = whole;
+    let before = c.clone();
+    for broken in 1..=2 {
+        let mark = |g: &mut MagicalGroup| {
+            for stricture in g.strictures.values_mut().take(broken.into()) {
+                *stricture = true;
+            }
+        };
+        assert_eq!(edited(&rules, &mut c, |c| set_group(c, 0, mark)), 0);
+        let lost = [body.saturating_sub(broken), magic - broken];
+        let left = (lost, points - f64::from(broken), (magic - broken).into());
+        assert_eq!(values(&c), left);
+    }
+    // What was bought and the log stay.
+    assert_eq!(c.attributes, before.attributes);
+    assert_eq!(c.career, before.career);
+
+    // A power that rests until then is no error.
+    let magic = c.magic.as_mut().unwrap();
+    magic.powers = vec![PowerPick {
+        id: "adept-power/improved-reflexes".into(),
+        level: Some(3),
+        ..PowerPick::default()
+    }];
+    let spent = |problems: Vec<Problem>| problems.iter().any(|p| p.text.contains("spent"));
+    let problems = c.creation_report(&rules);
+    assert!(spent(problems.warnings) && !spent(problems.errors));
+
+    let atone = |g: &mut MagicalGroup| g.strictures.values_mut().for_each(|broken| *broken = false);
+    set_group(&mut c, 0, atone);
+    assert_eq!(values(&c), whole);
+
+    // At most one penalty for each stricture.
+    set_group(&mut c, 0, |g| {
+        g.strictures.pop_last();
+    });
+    let errors = c.creation_report(&rules).errors.into_iter();
+    assert!(errors.map(|p| p.text).any(|t| t.contains("2 penalties")));
 }
 
 #[test]

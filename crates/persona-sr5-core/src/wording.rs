@@ -514,6 +514,7 @@ pub(crate) fn noun(list: &str) -> String {
     let noun = match list {
         "with" => "part".into(),
         "knowledge" => "knowledge skill".into(),
+        "penalties" => "penalty".into(),
         _ => list.trim_end_matches('s').replace('-', " "),
     };
     translated(&noun).map_or(noun, str::to_owned)
@@ -671,6 +672,15 @@ mod tests {
         strictures.insert(Stricture::Deed, false);
         let [_, lines] = losses_and_changes(&rules, &before, &after);
         assert_eq!(lines, ["\"Lodge\": Strictures: Deed none → kept"]);
+        let before = after.clone();
+        let penalties = &mut after.magic.as_mut().unwrap().groups[0].penalties;
+        penalties.extend([Penalty::CrippleBody, Penalty::MagicLoss]);
+        let [_, lines] = losses_and_changes(&rules, &before, &after);
+        let added = ["Cripple body", "Magic loss"];
+        assert_eq!(
+            lines,
+            added.map(|p| format!("\"Lodge\": Added penalty {p}"))
+        );
     }
 
     #[test]

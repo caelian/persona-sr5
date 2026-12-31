@@ -1,6 +1,6 @@
 use super::details::*;
 use super::*;
-use persona_sr5_core::character::{Initiation, MagicalGroup, Stricture};
+use persona_sr5_core::character::{Initiation, MagicalGroup, Penalty, Stricture};
 use persona_sr5_core::rules::{SpellDuration, SpellType, Technique};
 
 /// The left column's width on the Magic tab.
@@ -350,7 +350,7 @@ pub(super) fn initiation_list(
     magic_list(head, rows, none, cx)
 }
 
-/// What a play sheet says of a magical group: its dues and strictures.
+/// What a play sheet says of a magical group: its dues, strictures and penalties.
 pub(super) fn group_lines(
     rules: &Rules,
     character: &Character,
@@ -364,13 +364,50 @@ pub(super) fn group_lines(
     let strictures = strictures.collect::<Vec<_>>().join(", ");
     let drain = i32::try_from(broken.len()).unwrap_or(i32::MAX);
     let drain = (drain > 0).then(|| tr!("+{drain} Drain for broken strictures", drain));
+    let penalties = group.penalties.iter().map(|p| penalty_name(*p));
+    let penalties = penalties.collect::<Vec<_>>().join(", ");
+    let penalties = (!penalties.is_empty()).then(|| {
+        tr!(
+            "Penalties for each broken stricture: {penalties}",
+            penalties
+        )
+    });
+    let losses = character.group_losses(group).into_iter();
+    let losses = losses.map(|(a, n)| format!("{} -{n}", attribute_name(a)));
+    let losses = losses.collect::<Vec<_>>().join(", ");
+    let losses =
+        (!losses.is_empty()).then(|| tr!("Until atoned for: {losses} (counted in)", losses));
     let lines = [dues_text(rules, group), strictures]
         .into_iter()
-        .chain(drain);
+        .chain(penalties)
+        .chain(drain)
+        .chain(losses);
     lines.filter(|line| !line.is_empty()).collect()
 }
 
-/// The magical groups with their dues, and below each its strictures.
+/// Offers to add something to the group at this place.
+fn group_offer(
+    place: usize,
+    name: String,
+    add: impl Fn(&mut MagicalGroup) + Copy + 'static,
+) -> Offer {
+    let add = rules_action(move |_, c| set_group(c, place, add));
+    Offer::new(name, Pick::Add(add))
+}
+
+/// The button that takes something from the group at this place.
+fn group_remove(
+    id: String,
+    place: usize,
+    cx: &mut Context<Persona>,
+    remove: impl Fn(&mut MagicalGroup) + Copy + 'static,
+) -> Button {
+    remove_button(id, cx, move |this, _, cx| {
+        this.edit(cx, |c| set_group(c, place, remove))
+    })
+}
+
+/// The magical groups with their dues, and below each its strictures and penalties.
 fn group_list(rules: &Rules, character: &Character, cx: &mut Context<Persona>) -> Div {
     let groups = character.magical_groups();
     let mut rows = Vec::new();
@@ -385,19 +422,24 @@ fn group_list(rules: &Rules, character: &Character, cx: &mut Context<Persona>) -
         let missing = Stricture::ALL.into_iter();
         let missing = missing.filter(|s| !group.strictures.contains_key(s));
         let offers = missing.map(|stricture| {
-            let add = rules_action(move |_, c| {
-                set_group(c, i, |g| {
-                    g.strictures.insert(stricture, false);
-                })
-            });
-            Offer::new(stricture_name(stricture).to_owned(), Pick::Add(add))
+            let name = stricture_name(stricture).to_owned();
+            group_offer(i, name, move |g| {
+                g.strictures.insert(stricture, false);
+            })
         });
-        let add = picker(
-            format!("group-{i}-stricture"),
-            tr!("Add stricture"),
-            offers.collect(),
-            cx,
-        );
+        let id = format!("group-{i}-stricture");
+        let add = picker(id, tr!("Add stricture"), offers.collect(), cx);
+        let missing = Penalty::ALL.into_iter();
+        // There are none without strictures.
+        let missing =
+            missing.filter(|p| !group.strictures.is_empty() && !group.penalties.contains(p));
+        let offers = missing.map(|penalty| {
+            group_offer(i, penalty_name(penalty).to_owned(), move |g| {
+                g.penalties.insert(penalty);
+            })
+        });
+        let id = format!("group-{i}-penalty");
+        let punish = picker(id, tr!("Add penalty"), offers.collect(), cx);
         let leave = remove_button(format!("group-{i}-remove"), cx, move |this, window, cx| {
             played_action(Free::Lost, move |_, c| leave_group(c, i))(this, window, cx)
         });
@@ -415,6 +457,7 @@ fn group_list(rules: &Rules, character: &Character, cx: &mut Context<Persona>) -
                         .child(note(dues_text(rules, group), cx)),
                 )
                 .children(add)
+                .children(punish)
                 .child(change)
                 .child(cell(REMOVE).flex_none().child(leave)),
         );
@@ -430,12 +473,8 @@ fn group_list(rules: &Rules, character: &Character, cx: &mut Context<Persona>) -
             // Another group breaks it, whatever is ticked.
             let tick = tick.label(tr!("Broken")).disabled(is_broken && !marked);
             let about = tr!("until atoned for by an initiation ordeal: +1 Drain");
-            let remove = remove_button(format!("{id}-remove"), cx, move |this, _, cx| {
-                this.edit(cx, |c| {
-                    set_group(c, i, |g| {
-                        g.strictures.remove(&stricture);
-                    })
-                })
+            let remove = group_remove(format!("{id}-remove"), i, cx, move |g| {
+                g.strictures.remove(&stricture);
             });
             let name = stricture_name(stricture).to_owned();
             rows.push(
@@ -444,6 +483,32 @@ fn group_list(rules: &Rules, character: &Character, cx: &mut Context<Persona>) -
                     .pl_6()
                     .child(name_cell(name, String::new(), false, cx))
                     .child(with_tooltip(format!("{id}-about"), about, tick))
+                    .child(cell(REMOVE).flex_none().child(remove)),
+            );
+        }
+        for &penalty in &group.penalties {
+            let id = format!("group-{i}-{penalty:?}-remove");
+            let remove = group_remove(id, i, cx, move |g| {
+                g.penalties.remove(&penalty);
+            });
+            let loss = penalty.lowers().map_or(0, |a| {
+                let losses = character.group_losses(group);
+                losses.get(&a).copied().unwrap_or(0)
+            });
+            let about = match loss {
+                0 => tr!("for each broken stricture").to_owned(),
+                loss => tr!("-{loss} until atoned for", loss),
+            };
+            rows.push(
+                ruled_row(cx)
+                    .gap_1p5()
+                    .pl_6()
+                    .child(name_cell(
+                        penalty_name(penalty).to_owned(),
+                        about,
+                        false,
+                        cx,
+                    ))
                     .child(cell(REMOVE).flex_none().child(remove)),
             );
         }

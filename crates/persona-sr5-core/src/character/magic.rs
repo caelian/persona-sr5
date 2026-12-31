@@ -162,7 +162,10 @@ impl Character {
             _ => return (spent, 0.0),
         };
         let initiated = self.initiation_points(rules);
-        (spent, f64::from(available) + f64::from(initiated))
+        // Lost Magic takes a Power Point along (SG p.131, SG-DE p.152).
+        let total = u16::from(available) + u16::from(initiated);
+        let lost = self.stricture_loss(Attribute::Magic);
+        (spent, f64::from(total.saturating_sub(lost.into())))
     }
 
     /// How many Power Points a mystic adept can have bought with Karma.
@@ -202,7 +205,7 @@ impl Character {
     /// do, own or from another focus (ruling, user 2026-12-24).
     pub fn active_powers<'a>(&'a self, rules: &Rules) -> Vec<ActivePower<'a>> {
         let mut powers = self.own_powers();
-        if !self.is_adept() || self.natural(rules, Attribute::Magic) == 0 {
+        if !self.is_adept() || self.magic_left(rules) == 0 {
             return powers;
         }
         let worn = self.worn_gear(rules).into_iter();
@@ -383,7 +386,7 @@ impl Character {
     pub fn dracoform(&self, rules: &Rules) -> Option<Character> {
         let (pick, _) = self.drake(rules)?;
         let kind = self.drake_type(rules)?;
-        if pick.owed > 0 || self.natural(rules, Attribute::Magic) == 0 {
+        if pick.owed > 0 || self.magic_left(rules) == 0 {
             return None;
         }
         let mut form = self.clone();

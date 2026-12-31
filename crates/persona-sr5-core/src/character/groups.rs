@@ -70,6 +70,31 @@ impl Character {
         i8::try_from(broken).unwrap_or(i8::MAX)
     }
 
+    /// What the broken strictures of the group take until atoned for: all its penalties, once for
+    /// each (ruling, user 2026-12-31).
+    pub fn group_losses(&self, group: &MagicalGroup) -> BTreeMap<Attribute, u8> {
+        let broken = u8::try_from(self.broken_strictures(group).len()).unwrap_or(u8::MAX);
+        let lowered = group.penalties.iter().filter_map(|p| p.lowers());
+        lowered
+            .filter(|_| broken > 0)
+            .map(|a| (a, broken))
+            .collect()
+    }
+
+    /// What the broken strictures of all groups take off the attribute.
+    pub(super) fn stricture_loss(&self, attribute: Attribute) -> u8 {
+        let groups = self.magical_groups().iter();
+        let losses = groups.filter_map(|g| self.group_losses(g).get(&attribute).copied());
+        losses.fold(0, u8::saturating_add)
+    }
+
+    /// The natural Magic less what broken strictures take: what it is good for, not what was
+    /// bought.
+    pub(super) fn magic_left(&self, rules: &Rules) -> u8 {
+        let magic = self.natural(rules, Attribute::Magic);
+        magic.saturating_sub(self.stricture_loss(Attribute::Magic))
+    }
+
     /// Why the character can't be in a group of the name, if so; `place` is its own in the list
     /// when it is there already.
     pub fn magical_group_problem(
@@ -102,6 +127,19 @@ impl Character {
         if groups.iter().filter(|g| g.is_exclusive()).count() > 1 {
             let problem = tr!("magical groups: only one can have exclusive membership");
             errors.add(Area::Magic, problem.to_owned());
+        }
+        // One can be added for each stricture (SG p.129, SG-DE p.150).
+        for group in groups {
+            let (penalties, strictures) = (group.penalties.len(), group.strictures.len());
+            if penalties > strictures {
+                let problem = tr!(
+                    "magical group {name}: {penalties} penalties, at most one for each of {strictures} strictures",
+                    name = group.name,
+                    penalties,
+                    strictures
+                );
+                errors.add(Area::Magic, problem);
+            }
         }
         let mut initiations = self.initiations().iter();
         let with_group = initiations.any(|i| i.group && i.category() == "metamagics");

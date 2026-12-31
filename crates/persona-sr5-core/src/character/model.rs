@@ -309,6 +309,51 @@ pub struct MagicalGroup {
     /// The individual strictures of its oath; `true` for one that is broken and not atoned for.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub strictures: BTreeMap<Stricture, bool>,
+    /// What the group agreed on: each broken stricture brings all of them.
+    #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
+    pub penalties: BTreeSet<Penalty>,
+}
+
+/// For breaking a stricture, until atoned for (SG p.131, SG-DE p.152). Only the loss of Magic or
+/// an attribute changes the character; the others are kept as notes.
+#[derive(
+    Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Deserialize, Serialize, JsonSchema,
+)]
+#[serde(rename_all = "kebab-case")]
+pub enum Penalty {
+    Branding,
+    Burn,
+    CrippleBody,
+    CrippleAgility,
+    CrippleReaction,
+    CrippleStrength,
+    MagicLoss,
+    PainOfDeath,
+}
+
+impl Penalty {
+    pub const ALL: [Penalty; 8] = [
+        Penalty::Branding,
+        Penalty::Burn,
+        Penalty::CrippleBody,
+        Penalty::CrippleAgility,
+        Penalty::CrippleReaction,
+        Penalty::CrippleStrength,
+        Penalty::MagicLoss,
+        Penalty::PainOfDeath,
+    ];
+
+    /// What it takes a point of.
+    pub fn lowers(self) -> Option<Attribute> {
+        match self {
+            Penalty::CrippleBody => Some(Attribute::Body),
+            Penalty::CrippleAgility => Some(Attribute::Agility),
+            Penalty::CrippleReaction => Some(Attribute::Reaction),
+            Penalty::CrippleStrength => Some(Attribute::Strength),
+            Penalty::MagicLoss => Some(Attribute::Magic),
+            Penalty::Branding | Penalty::Burn | Penalty::PainOfDeath => None,
+        }
+    }
 }
 
 /// What a magical group can demand of each member (SG p.130, SG-DE p.151).
