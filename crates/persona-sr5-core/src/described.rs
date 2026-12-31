@@ -307,6 +307,8 @@ pub fn skills_text(rules: &Rules, sets: &[SkillSet]) -> String {
             SkillSet::Group(SkillRef::Id(id)) => group_name(rules, id),
             SkillSet::Category(category) => skills_name(*category).to_owned(),
             SkillSet::Group(SkillRef::Chosen) => tr!("The chosen skill group").into(),
+            SkillSet::Reading => tr!("Knowledge skills that need reading").into(),
+            SkillSet::All => tr!("Skills of every kind").into(),
             SkillSet::Knowledge(kinds) => {
                 let kinds: Vec<_> = kinds.iter().map(|k| knowledge_kind_name(*k)).collect();
                 tr!("Knowledge skills ({kinds})", kinds = kinds.join(", "))
@@ -373,11 +375,20 @@ fn told_effect(rules: &Rules, effect: &Effect, source: Source, skills: &[SkillSe
         Effect::RankDiscount {
             skills,
             from,
+            to,
             karma,
-        } => Told::about(
-            &tr!("Cost of each rank from {from} up in play", from),
-            set(skills),
-            tr!("-{karma} Karma", karma),
+        } => {
+            let ranks = match to {
+                Some(to) => tr!("Cost of each rank from {from} to {to} in play", from, to),
+                None => tr!("Cost of each rank from {from} up in play", from),
+            };
+            let karma = format!("{:+}", -karma);
+            Told::about(&ranks, set(skills), tr!("{karma} Karma", karma))
+        }
+        Effect::HalfPrice(kind) => Told::about(
+            tr!("Cost of the ranks at creation, all together"),
+            set(&SkillSet::Knowledge(vec![*kind])),
+            "×½",
         ),
         Effect::Training { of, percent } => {
             let of = match of {
@@ -385,6 +396,7 @@ fn told_effect(rules: &Rules, effect: &Effect, source: Source, skills: &[SkillSe
                 Trained::Attributes(AttributeKind::Physical) => tr!("Physical attributes").into(),
                 Trained::Attributes(AttributeKind::Mental) => tr!("Mental attributes").into(),
                 Trained::Group(id) => group_name(rules, id),
+                Trained::Languages => tr!("Languages").into(),
                 Trained::Magic => tr!("Magic, magical skills and spells").into(),
             };
             Told::about(tr!("Training time"), of, format!("{percent:+}%"))

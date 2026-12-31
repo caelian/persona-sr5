@@ -1502,6 +1502,7 @@ fn effect_problems(
             | Effect::ForbidGroups(_)
             | Effect::Cost { .. }
             | Effect::RankDiscount { .. }
+            | Effect::HalfPrice(_)
             | Effect::Training { .. } => (None, None, None),
         };
         match by {
@@ -1600,6 +1601,7 @@ fn effect_problems(
             | Effect::ForbidGroups(_)
             | Effect::Cost { .. }
             | Effect::RankDiscount { .. }
+            | Effect::HalfPrice(_)
             | Effect::Training { .. } => {}
         }
         skill_set_problems(effect.skill_set(), index, problems);
@@ -1680,7 +1682,7 @@ fn active_set_problems(sets: &[SkillSet], key: &str, index: &Index, problems: &m
     for set in sets {
         if matches!(
             set,
-            SkillSet::Group(SkillRef::Chosen) | SkillSet::Knowledge(_)
+            SkillSet::Group(SkillRef::Chosen) | SkillSet::Knowledge(_) | SkillSet::Reading
         ) {
             problems.push(format!("`{key}` takes skills, groups or categories"));
         }

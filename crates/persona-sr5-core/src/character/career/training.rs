@@ -70,7 +70,7 @@ impl Advance {
     }
 
     /// Whether an effect on the training for `what` is about it.
-    fn is_among(&self, rules: &Rules, what: &Trained) -> bool {
+    fn is_among(&self, rules: &Rules, learner: &Character, what: &Trained) -> bool {
         // The members of a group are alike in all that is asked here.
         let skill = match self {
             Advance::Skill { id, .. } | Advance::Specialization { skill: id, .. } => {
@@ -84,6 +84,9 @@ impl Advance {
             Trained::Attributes(kind) => matches!(self, Advance::Attribute { attribute, .. }
                 if kind.attributes().contains(attribute)),
             Trained::Group(group) => skill.is_some_and(|s| s.group.as_ref() == Some(group)),
+            Trained::Languages => matches!(self, Advance::Knowledge { name, .. }
+                if learner.knowledge.iter()
+                    .any(|k| k.name == *name && k.kind == KnowledgeKind::Language)),
             Trained::Magic => match self {
                 Advance::Attribute { attribute, .. } => *attribute == Attribute::Magic,
                 Advance::Spell { .. }
@@ -122,7 +125,7 @@ impl Character {
         let mut percent = 100;
         self.each_effect(rules, |effect, _| {
             if let Effect::Training { of, percent: by } = effect
-                && advance.is_among(rules, of)
+                && advance.is_among(rules, self, of)
             {
                 percent += by;
             }

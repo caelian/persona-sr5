@@ -258,7 +258,18 @@ pub(super) fn covers(set: &SkillSet, pick: Source, skill: &Skill) -> bool {
             skill.group.is_some() && skill.group.as_deref() == pick.group()
         }
         SkillSet::Category(c) => *c == skill.category,
-        SkillSet::Knowledge(_) => false,
+        SkillSet::Knowledge(_) | SkillSet::Reading => false,
+        SkillSet::All => true,
         SkillSet::Skill(id) => skill.id == *id,
+    }
+}
+
+/// The same for a knowledge skill or language.
+pub(super) fn covers_knowledge(set: &SkillSet, pick: &KnowledgePick) -> bool {
+    match set {
+        SkillSet::Knowledge(kinds) => kinds.contains(&pick.kind),
+        SkillSet::Reading => pick.needs_reading,
+        SkillSet::All => true,
+        SkillSet::Group(_) | SkillSet::Category(_) | SkillSet::Skill(_) => false,
     }
 }

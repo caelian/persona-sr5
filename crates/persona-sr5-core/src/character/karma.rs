@@ -276,10 +276,11 @@ impl Character {
             karma.active_skills += groups.sum::<u32>();
         }
 
+        karma.knowledge = self.knowledge_ranks(rules, |k, cost| {
+            cost.karma * steps(k.points, k.rating.unwrap_or(0), rates.knowledge_skill)
+        });
         for k in self.knowledge.iter().filter(|k| !k.native) {
-            let cost = self.knowledge_cost(rules, k.kind);
-            karma.knowledge +=
-                cost.karma * steps(k.points, k.rating.unwrap_or(0), rates.knowledge_skill);
+            let cost = self.knowledge_cost(rules, k);
             // Core p.107 / GRW p.106: the same for active, knowledge and language skills.
             karma.specializations += cost.specializations_karma(
                 rules,
@@ -444,11 +445,47 @@ impl Character {
         })
     }
 
-    pub(super) fn knowledge_cost(&self, rules: &Rules, kind: KnowledgeKind) -> CostFactors {
-        self.cost(
-            rules,
-            |set, _| matches!(set, SkillSet::Knowledge(kinds) if kinds.contains(&kind)),
-        )
+    pub(super) fn knowledge_cost(&self, rules: &Rules, pick: &KnowledgePick) -> CostFactors {
+        self.cost(rules, |set, _| covers_knowledge(set, pick))
+    }
+
+    /// Whether knowledge skills that need reading have a price of their own.
+    pub(crate) fn reading_costs(&self, rules: &Rules) -> bool {
+        let mut costs = false;
+        self.each_effect(rules, |effect, _| {
+            costs |= matches!(
+                effect,
+                Effect::Cost {
+                    skills: SkillSet::Reading,
+                    ..
+                }
+            );
+        });
+        costs
+    }
+
+    /// What the ranks of all knowledge skills and languages cost at creation, each its `price`.
+    /// Half prices go by the sum of a kind (ruling, user 2026-12-31; RF p.145-150, SL-DE p.123-128).
+    pub(super) fn knowledge_ranks(
+        &self,
+        rules: &Rules,
+        price: impl Fn(&KnowledgePick, CostFactors) -> u32,
+    ) -> u32 {
+        let mut half = Vec::new();
+        self.each_effect(rules, |effect, _| {
+            if let Effect::HalfPrice(kind) = effect {
+                half.push(*kind);
+            }
+        });
+        let sums = KnowledgeKind::ALL.into_iter().map(|kind| {
+            let picks = self.knowledge.iter().filter(|k| k.kind == kind);
+            let sum: u32 = picks.map(|k| price(k, self.knowledge_cost(rules, k))).sum();
+            match half.contains(&kind) {
+                true => sum.div_ceil(2),
+                false => sum,
+            }
+        });
+        sums.sum()
     }
 
     pub(super) fn skill_cost(&self, rules: &Rules, id: &str) -> CostFactors {
@@ -461,25 +498,32 @@ impl Character {
             })
     }
 
-    /// The Karma the step up to this rating of the skill costs less in play.
-    pub(super) fn rank_discount(&self, rules: &Rules, id: &str, rating: u8) -> u32 {
-        let Some(skill) = rules.skills.iter().find(|s| s.id == id) else {
-            return 0;
-        };
+    /// What the step up to this rating costs in play, `rate` x rating less the discounts whose
+    /// skill set `covers` is true for.
+    pub(super) fn discounted_rank(
+        &self,
+        rules: &Rules,
+        rate: u32,
+        rating: u8,
+        covers: impl Fn(&SkillSet, Source) -> bool,
+    ) -> u32 {
         let mut discount = 0;
         self.each_effect(rules, |effect, pick| {
             if let Effect::RankDiscount {
                 skills,
                 from,
+                to,
                 karma,
             } = effect
-                && rating >= *from
-                && covers(skills, pick, skill)
+                && (*from..=to.unwrap_or(u8::MAX)).contains(&rating)
+                && covers(skills, pick)
             {
-                discount += u32::from(*karma);
+                discount += i32::from(*karma);
             }
         });
-        discount
+        (rate * u32::from(rating))
+            .saturating_add_signed(-discount)
+            .max(1)
     }
 }
 

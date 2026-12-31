@@ -830,6 +830,11 @@ rf("animal-empathy", P, "karma = 3", ("Animal Empathy", 145), ("Tierempathie", 1
 rf("city-slicker", P, "karma = 7", ("City Slicker", 145), ("Großstädter", 126),
    extra=effects(*(dice(1, skill(id), "in-urban-areas") for id in OUTDOORS),
                  *(dice(-1, skill(id), "outside-urban-areas") for id in ["perception", "survival"])))
+# Half price: free points and Karma alike, by the sum of the kind (ruling, user 2026-12-31).
+def schooled(kind, *more):
+    return effects(f'{{ half-price = "{kind}" }}',
+                   f'{{ rank-discount = {{ skills = {{ knowledge = ["{kind}"] }}, from = 3, karma = 1 }} }}', *more)
+rf("college-education", P, "karma = 4", ("College Education", 145), ("College-Abschluss", 124), extra=schooled("academic"))
 rf("common-sense", P, "karma = 3", ("Common Sense", 145), ("Gesunder Menschenverstand", 125))
 rf("daredevil", P, "karma = 6", ("Daredevil", 146), ("Draufgänger", 125))
 # Treated as by Prejudiced people: -2 (Core p.140, GRW p.140).
@@ -840,6 +845,11 @@ rf("disgraced", P, "karma = 2", ("Disgraced", 146), ("In Ungnade", 126),
 rf("inspired", P, parts(skill={"artisan": 4, "performance": 4}), ("Inspired", 147), ("Inspiriert", 126),
    extra=effects(*(dice(f"{{ skill = {{ {id} = 1 }} }}", skill(id)) for id in ["artisan", "performance"]),
                  limit(2, SOCIAL, "among-fellow-artists")))
+rf("jack-of-all-trades", P, "karma = 2", ("Jack of All Trades, Master of None", 147), ("Ein bisschen von Allem", 125),
+   extra=effects('{ rank-discount = { skills = "all", from = 1, to = 5, karma = 1 } }',
+                 '{ rank-discount = { skills = "all", from = 6, karma = -2 } }'))
+rf("linguist", P, "karma = 4", ("Linguist", 148), ("Sprachtalent", 128),
+   extra=schooled("language", dice(1, '"language"'), '{ training = { of = "languages", percent = -50 } }'))
 rf("made-man", P, "karma = 5", ("Made Man", 148), ("Mafiasoldat", 127),
    note="The syndicate as a free group contact comes with the contacts of Run Faster.")
 rf("outdoorsman", P, "karma = 3", ("Outdoorsman", 148), ("Naturmensch", 127),
@@ -854,6 +864,8 @@ rf("poor-link", P, "karma = 8", ("Poor Link", 148), ("Schwache Verbindung", 128)
 # "Corporate" without saying which: both kinds.
 rf("privileged-family-name", P, "karma = 7", ("Privileged Family Name", 149), ("Angesehener Familienname", 123),
    requires='{ quality-option = { id = "quality/sinner-layered", options = ["national", "corporate-limited", "corporate"] } }')
+rf("school-of-hard-knocks", P, "karma = 4", ("School of Hard Knocks", 149), ("Die harte Schule des Lebens", 125),
+   extra=schooled("street"))
 rf("sense-of-direction", P, "karma = 3", ("Sense of Direction", 149), ("Orientierungssinn", 128),
    extra=effects(dice(1, skill("navigation"))))
 # "Reputation" is Street Cred (ruling, user 2026-12-31).
@@ -866,6 +878,8 @@ rf("spike-resistance", P, "ratings = [10, 20]", ("Spike Resistance", 150), ("Bio
 rf("spirit-whisperer", P, "karma = 8", ("Spirit Whisperer", 150), ("Geisterflüsterer", 125),
    extra=effects(f"{{ opposed = {{ pool = {skill('summoning')}, by = 1 }} }}"))
 rf("steely-eyed-wheelman", P, "karma = 2", ("Steely Eyed Wheelman", 150), ("Meisterfahrer", 127))
+rf("technical-school-education", P, "karma = 4", ("Technical School Education", 150), ("Abschluss einer Berufsfachschule", 123),
+   extra=schooled("professional"))
 rf("trustworthy", P, "karma = 15", ("Trustworthy", 151), ("Glaubwürdig", 126),
    extra=effects(*(dice(1, skill(id)) for id in ["etiquette", "leadership", "negotiation"]),
                  limit(2, SOCIAL, "being-trusted")))
@@ -907,6 +921,10 @@ rf("flashbacks", N, parts(frequency={"every-other-run": 7, "every-session": 15})
 rf("hobo-with-a-shotgun", N, "karma = 10", ("Hobo with a Shotgun", 155), ("Penner mit Knarre", 135),
    extra=effects(*(dice(-2, f'{{ attribute = "{a}" }}', "above-squatter") for a in MENTAL)))
 rf("hung-out-to-dry", N, "karma = 8", ("Hung Out to Dry", 155), ("Kalte Schulter", 133))
+# EN: the Social limit is 1 lower for good, DE only with those who know (DE wins).
+rf("illiterate", N, "karma = 5", ("Illiterate", 155), ("Analphabet", 130),
+   extra=effects(limit(-1, SOCIAL, "with-those-who-know-of-the-illiteracy"), dice(-2, when="using-the-electronics-of-others"),
+                 '{ cost = { skills = "reading", factor = 2 } }'))
 rf("incomplete-deprogramming", N, "karma = 10", ("Incomplete Deprogramming", 156), ("Unvollständige Deprogrammierung", 137))
 rf("liar", N, "karma = 7", ("Liar", 156), ("Lügner", 133), extra=effects(dice(-1, SOCIAL)))
 rf("oblivious", N, "ratings = [6, 10]", ("Oblivious", 157), ("Unaufmerksamkeit", 137),
@@ -1223,6 +1241,7 @@ NOTES = {
     "bi-polar": ["The gamemaster rolls 1D6 at least once a day: 1-2 depressive, 3-4 manic, 5-6 stable", "Medication keeps the character stable: 500¥ a month with a prescription and a SIN, or 100¥ a day on the street; 12 hours without it bring the roll back"],
     "big-regret": ["Can be bought off only once it is public: then Notoriety +1, and no Karma for anything else until it is bought off"],
     "borrowed-time": ["The gamemaster secretly rolls 3D6 each game session: on three of a kind the character dies at a dramatic moment of it", "Can't be bought off; only when that moment comes, burning all Edge saves the character and ends the quality"],
+    "illiterate": ["At creation, no knowledge skill that needs even a little reading", "Others, an agent or software on the commlink can read to the character"],
     "computer-illiterate": ["Under stress, may need a test even for what others simply do"],
     "deaf": ["Perception tests by hearing alone always fail"],
     "did-you-just-call-me-dumb": ["Every glitch on a test with a Social skill is a critical glitch"],
@@ -1390,6 +1409,7 @@ NOTES_DE = {
     "bi-polar": ["Der Spielleiter würfelt mindestens einmal am Tag 1W6: 1-2 depressiv, 3-4 manisch, 5-6 stabil", "Medikamente halten den Charakter stabil: 500 ¥ im Monat mit Rezept und SIN oder 100 ¥ am Tag auf der Straße; nach 12 Stunden ohne sie wird wieder gewürfelt"],
     "big-regret": ["Kann erst entfernt werden, wenn es öffentlich bekannt ist: dann Schlechter Ruf +1 und kein Karma für anderes, bis der Nachteil entfernt ist"],
     "borrowed-time": ["Der Spielleiter würfelt zu jeder Spielsitzung verdeckt 3W6: bei drei gleichen Zahlen stirbt der Charakter darin in einem dramatischen Moment", "Kann nicht mit Karma entfernt werden; erst wenn es so weit ist, rettet das Verheizen des gesamten Edge den Charakter und beendet den Nachteil"],
+    "illiterate": ["Bei der Charaktererschaffung keine Wissensfertigkeiten, die auch nur ein wenig Lesefähigkeit voraussetzen", "Andere, ein Agent oder Software auf dem Kommlink können dem Charakter vorlesen"],
     "computer-illiterate": ["Unter Stress kann schon eine Probe nötig sein, was andere einfach tun"],
     "deaf": ["Wahrnehmungsproben allein mit dem Gehör misslingen immer"],
     "did-you-just-call-me-dumb": ["Jeder Patzer bei einer Probe mit einer Sozialen Fertigkeit ist ein Kritischer Patzer"],

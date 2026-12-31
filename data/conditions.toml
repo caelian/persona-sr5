@@ -722,6 +722,9 @@ id = "condition/using-protection-magic"
 id = "condition/using-small-tools"
 
 [[condition]]
+id = "condition/using-the-electronics-of-others"
+
+[[condition]]
 id = "condition/vegetation-destroyed"
 
 [[condition]]
@@ -746,6 +749,10 @@ tests-open = true
 
 [[condition]]
 id = "condition/with-the-weapon-focus"
+
+[[condition]]
+id = "condition/with-those-who-know-of-the-illiteracy"
+tests-open = true
 
 [[condition]]
 id = "condition/with-those-who-know-the-secret"

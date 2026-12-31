@@ -413,8 +413,10 @@ impl Character {
     /// What the step up to this rating of the skill costs in play.
     pub fn rank_price(&self, rules: &Rules, id: &str, rating: u8) -> u32 {
         let rate = self.skill_cost(rules, id).karma * u32::from(rules.point_buy.active_skill);
-        let discount = self.rank_discount(rules, id, rating);
-        (rate * u32::from(rating)).saturating_sub(discount)
+        let skill = rules.skills.iter().find(|s| s.id == id);
+        self.discounted_rank(rules, rate, rating, |set, pick| {
+            skill.is_some_and(|skill| covers(set, pick, skill))
+        })
     }
 
     /// What a rank of the skill group costs in play: this times the new rating.
@@ -422,9 +424,11 @@ impl Character {
         self.group_cost(rules, id).karma * u32::from(rules.point_buy.skill_group)
     }
 
-    /// The same for a knowledge skill or language.
-    pub fn knowledge_rate(&self, rules: &Rules, kind: KnowledgeKind) -> u32 {
-        self.knowledge_cost(rules, kind).karma * u32::from(rules.point_buy.knowledge_skill)
+    /// What the step up to this rating of the knowledge skill or language costs in play.
+    pub fn knowledge_rank_price(&self, rules: &Rules, pick: &KnowledgePick, rating: u8) -> u32 {
+        let rate = self.knowledge_cost(rules, pick).karma;
+        let rate = rate * u32::from(rules.point_buy.knowledge_skill);
+        self.discounted_rank(rules, rate, rating, |set, _| covers_knowledge(set, pick))
     }
 
     /// What another specialization of the skill costs in play.
@@ -434,8 +438,8 @@ impl Character {
     }
 
     /// The same for a knowledge skill or language.
-    pub fn knowledge_specialization_price(&self, rules: &Rules, kind: KnowledgeKind) -> u32 {
-        self.knowledge_cost(rules, kind)
+    pub fn knowledge_specialization_price(&self, rules: &Rules, pick: &KnowledgePick) -> u32 {
+        self.knowledge_cost(rules, pick)
             .specializations_karma(rules, 1, 0)
     }
 
@@ -593,17 +597,24 @@ impl Character {
             if old == new {
                 continue;
             }
-            let rate = self.knowledge_rate(rules, k.kind);
             let [from, to] = [old, new].map(|k| k.rating.unwrap_or(0));
             let mut created = career.created.knowledge.iter();
             let created = created.find(|c| c.name == k.name).cloned();
             let created = created.unwrap_or_default();
             let free = created.rating.unwrap_or(0);
-            career.rate(free, from, to, rate, |rating| Advance::Knowledge {
+            let price = |rating| self.knowledge_rank_price(rules, k, rating);
+            let step = |rating| Advance::Knowledge {
                 name: k.name.clone(),
                 rating,
-            });
-            let price = self.knowledge_specialization_price(rules, k.kind);
+            };
+            let mut paid = from;
+            if old.needs_reading != new.needs_reading {
+                // The ranks bought so far were at the wrong price.
+                paid = career.least(from, step);
+                career.steps(free, from, paid, price, step);
+            }
+            career.steps(free, paid, to, price, step);
+            let price = self.knowledge_specialization_price(rules, k);
             career.list(
                 &created.specialties(),
                 &old.specialties(),

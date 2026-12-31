@@ -1528,6 +1528,10 @@ source = { book = "book/sl-de", page = 129 }
 name = "Großstädter"
 source = { book = "book/sl-de", page = 126 }
 
+["quality/college-education"]
+name = "College-Abschluss"
+source = { book = "book/sl-de", page = 124 }
+
 ["quality/common-sense"]
 name = "Gesunder Menschenverstand"
 source = { book = "book/sl-de", page = 125 }
@@ -1554,6 +1558,14 @@ source = { book = "book/sl-de", page = 126 }
 skill = "Fertigkeit"
 artisan = "Handwerk"
 performance = "Vorführung"
+
+["quality/jack-of-all-trades"]
+name = "Ein bisschen von Allem"
+source = { book = "book/sl-de", page = 125 }
+
+["quality/linguist"]
+name = "Sprachtalent"
+source = { book = "book/sl-de", page = 128 }
 
 ["quality/made-man"]
 name = "Mafiasoldat"
@@ -1602,6 +1614,10 @@ notes = [
 ["quality/privileged-family-name".choices]
 detail = "Heimatsprawl"
 
+["quality/school-of-hard-knocks"]
+name = "Die harte Schule des Lebens"
+source = { book = "book/sl-de", page = 125 }
+
 ["quality/sense-of-direction"]
 name = "Orientierungssinn"
 source = { book = "book/sl-de", page = 128 }
@@ -1646,6 +1662,10 @@ source = { book = "book/sl-de", page = 127 }
 notes = [
     "Geländemodifikatoren bei Fahrzeugproben sind um 1 niedriger (mindestens 0)",
 ]
+
+["quality/technical-school-education"]
+name = "Abschluss einer Berufsfachschule"
+source = { book = "book/sl-de", page = 123 }
 
 ["quality/trustworthy"]
 name = "Glaubwürdig"
@@ -1803,6 +1823,14 @@ source = { book = "book/sl-de", page = 133 }
 notes = [
     "Connections melden sich nicht, neue ziehen sich zurück; den Grund kennt nur der Spielleiter. Auch die von Teammitgliedern, die nachfragen, werden womöglich schweigsam",
     "Sobald es geklärt ist: den Nachteil entfernen oder durch andere mit mindestens demselben Karma ersetzen",
+]
+
+["quality/illiterate"]
+name = "Analphabet"
+source = { book = "book/sl-de", page = 130 }
+notes = [
+    "Bei der Charaktererschaffung keine Wissensfertigkeiten, die auch nur ein wenig Lesefähigkeit voraussetzen",
+    "Andere, ein Agent oder Software auf dem Kommlink können dem Charakter vorlesen",
 ]
 
 ["quality/incomplete-deprogramming"]

@@ -161,6 +161,15 @@ fn knowledge_row(
         });
         name = name.child(native.label(tr!("Native")));
     }
+    if can_need_reading(rules, character, k) {
+        let reading = checkbox(
+            format!("{key}-reading"),
+            k.needs_reading,
+            cx,
+            move |r, c, on| edit_knowledge(r, c, i, |k| k.needs_reading = on),
+        );
+        name = name.child(reading.label(tr!("Needs reading")));
+    }
     // A native language needs no test.
     let dice = match character.knowledge_pool(rules, k) {
         Some(pool) => {
@@ -185,8 +194,8 @@ fn knowledge_row(
         ));
         points = match character.career {
             Some(_) => {
-                let rate = character.knowledge_rate(rules, k.kind);
-                next_rank(next_price(rate, ranks, max), cx)
+                let price = |ranks| character.knowledge_rank_price(rules, k, ranks);
+                next_rank((ranks < max).then(|| price(ranks + 1)), cx)
             }
             None => points.child(stepper(
                 format!("{key}-points"),
@@ -267,7 +276,7 @@ fn knowledge_specialization(
     let specializations = Specializations {
         own,
         listed: names.unwrap_or_default(),
-        price: career.map(|_| character.knowledge_specialization_price(rules, k.kind)),
+        price: career.map(|_| character.knowledge_specialization_price(rules, k)),
     };
     let of = skill_name(rules, k);
     specialization_menu(key, &of, specializations, answers, cx, set)
@@ -394,6 +403,15 @@ fn knowledge_details(
             |this, _, cx, on| set_draft(this, cx, |k| k.native = on),
         );
         body = body.child(line(tr!("Native").into(), native, false, cx));
+    }
+    if can_need_reading(rules, character, draft) {
+        let reading = toggle(
+            "knowledge-draft-reading".into(),
+            draft.needs_reading,
+            cx,
+            |this, _, cx, on| set_draft(this, cx, |k| k.needs_reading = on),
+        );
+        body = body.child(line(tr!("Needs reading").into(), reading, false, cx));
     }
     if !draft.native {
         let max = character.skill_max(rules, SkillKey::Knowledge(&draft.name));

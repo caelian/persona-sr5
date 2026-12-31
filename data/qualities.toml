@@ -1877,6 +1877,15 @@ effects = [
 ]
 
 [[quality]]
+id = "quality/college-education"
+kind = "positive"
+karma = 4
+effects = [
+    { half-price = "academic" },
+    { rank-discount = { skills = { knowledge = ["academic"] }, from = 3, karma = 1 } },
+]
+
+[[quality]]
 id = "quality/common-sense"
 kind = "positive"
 karma = 3
@@ -1903,6 +1912,26 @@ effects = [
     { dice = { pool = { skill = "skill/artisan" }, by = { skill = { artisan = 1 } } } },
     { dice = { pool = { skill = "skill/performance" }, by = { skill = { performance = 1 } } } },
     { limit = { pool = { category = "social" }, by = 2, when = "condition/among-fellow-artists" } },
+]
+
+[[quality]]
+id = "quality/jack-of-all-trades"
+kind = "positive"
+karma = 2
+effects = [
+    { rank-discount = { skills = "all", from = 1, to = 5, karma = 1 } },
+    { rank-discount = { skills = "all", from = 6, karma = -2 } },
+]
+
+[[quality]]
+id = "quality/linguist"
+kind = "positive"
+karma = 4
+effects = [
+    { half-price = "language" },
+    { rank-discount = { skills = { knowledge = ["language"] }, from = 3, karma = 1 } },
+    { dice = { pool = "language", by = 1 } },
+    { training = { of = "languages", percent = -50 } },
 ]
 
 [[quality]]
@@ -1955,6 +1984,15 @@ requires = { quality-option = { id = "quality/sinner-layered", options = ["natio
 detail = true
 
 [[quality]]
+id = "quality/school-of-hard-knocks"
+kind = "positive"
+karma = 4
+effects = [
+    { half-price = "street" },
+    { rank-discount = { skills = { knowledge = ["street"] }, from = 3, karma = 1 } },
+]
+
+[[quality]]
 id = "quality/sense-of-direction"
 kind = "positive"
 karma = 3
@@ -1988,6 +2026,15 @@ effects = [{ opposed = { pool = { skill = "skill/summoning" }, by = 1 } }]
 id = "quality/steely-eyed-wheelman"
 kind = "positive"
 karma = 2
+
+[[quality]]
+id = "quality/technical-school-education"
+kind = "positive"
+karma = 4
+effects = [
+    { half-price = "professional" },
+    { rank-discount = { skills = { knowledge = ["professional"] }, from = 3, karma = 1 } },
+]
 
 [[quality]]
 id = "quality/trustworthy"
@@ -2128,6 +2175,16 @@ effects = [
 id = "quality/hung-out-to-dry"
 kind = "negative"
 karma = 8
+
+[[quality]]
+id = "quality/illiterate"
+kind = "negative"
+karma = 5
+effects = [
+    { limit = { pool = { category = "social" }, by = -1, when = "condition/with-those-who-know-of-the-illiteracy" } },
+    { dice = { by = -2, when = "condition/using-the-electronics-of-others" } },
+    { cost = { skills = "reading", factor = 2 } },
+]
 
 [[quality]]
 id = "quality/incomplete-deprogramming"

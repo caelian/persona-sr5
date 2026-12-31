@@ -1005,16 +1005,13 @@ impl Character {
         let a = |attribute| u32::from(self.natural(rules, attribute));
         let free = (a(Attribute::Intuition) + a(Attribute::Logic))
             * u32::from(rules.creation.knowledge_points_per_attribute);
-        let knowledge: u32 = self
-            .knowledge
-            .iter()
-            .map(|k| {
-                // Core p.89 / GRW p.75: spent in the same way as other skill points.
-                let cost = self.knowledge_cost(rules, k.kind);
-                u32::from(k.points) * cost.points
-                    + u32::from(k.specialization_points) * cost.specialization_points
-            })
-            .sum();
+        // Core p.89 / GRW p.75: spent in the same way as other skill points.
+        let ranks = self.knowledge_ranks(rules, |k, cost| u32::from(k.points) * cost.points);
+        let specializations = self.knowledge.iter().map(|k| {
+            let cost = self.knowledge_cost(rules, k);
+            u32::from(k.specialization_points) * cost.specialization_points
+        });
+        let knowledge = ranks + specializations.sum::<u32>();
         let mut knowledge_used = knowledge;
         let mut pools = Vec::new();
 
@@ -1128,7 +1125,8 @@ impl Character {
     }
 
     /// Adds up to `times` points with `add` while the pool pays for them in full, without
-    /// touching another pool. In play there are none to spend.
+    /// touching another pool. At half price every other point is free, also when none are left.
+    /// In play there are none to spend.
     pub fn spend_points(
         &mut self,
         rules: &Rules,
@@ -1141,15 +1139,15 @@ impl Character {
         }
         for _ in 0..times {
             let before = self.pools(rules);
-            let left = |p: &Pool| p.name == pool && p.used < p.available;
-            if !before.iter().any(left) {
+            let paying = |p: &Pool| p.name == pool && p.used <= p.available;
+            if !before.iter().any(paying) {
                 return;
             }
             let mut after = self.clone();
             add(&mut after);
             let paid = after.pools(rules).iter().zip(&before).all(|(new, old)| {
                 if new.name == pool {
-                    new.used > old.used && new.used <= new.available
+                    new.used <= new.available
                 } else {
                     new.used == old.used
                 }

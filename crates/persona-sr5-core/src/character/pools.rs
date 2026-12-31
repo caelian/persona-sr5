@@ -199,6 +199,7 @@ impl Character {
                     | Effect::ForbidGroups(_)
                     | Effect::Cost { .. }
                     | Effect::RankDiscount { .. }
+                    | Effect::HalfPrice(_)
                     | Effect::Training { .. } => visit(effect, pick),
                 }
             }

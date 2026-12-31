@@ -1528,6 +1528,10 @@ source = { book = "book/rf", page = 145 }
 name = "City Slicker"
 source = { book = "book/rf", page = 145 }
 
+["quality/college-education"]
+name = "College Education"
+source = { book = "book/rf", page = 145 }
+
 ["quality/common-sense"]
 name = "Common Sense"
 source = { book = "book/rf", page = 145 }
@@ -1554,6 +1558,14 @@ source = { book = "book/rf", page = 147 }
 skill = "Skill"
 artisan = "Artisan"
 performance = "Performance"
+
+["quality/jack-of-all-trades"]
+name = "Jack of All Trades, Master of None"
+source = { book = "book/rf", page = 147 }
+
+["quality/linguist"]
+name = "Linguist"
+source = { book = "book/rf", page = 148 }
 
 ["quality/made-man"]
 name = "Made Man"
@@ -1602,6 +1614,10 @@ notes = [
 ["quality/privileged-family-name".choices]
 detail = "Home sprawl"
 
+["quality/school-of-hard-knocks"]
+name = "School of Hard Knocks"
+source = { book = "book/rf", page = 149 }
+
 ["quality/sense-of-direction"]
 name = "Sense of Direction"
 source = { book = "book/rf", page = 149 }
@@ -1646,6 +1662,10 @@ source = { book = "book/rf", page = 150 }
 notes = [
     "Terrain modifiers on Vehicle tests are 1 lower (at least 0)",
 ]
+
+["quality/technical-school-education"]
+name = "Technical School Education"
+source = { book = "book/rf", page = 150 }
 
 ["quality/trustworthy"]
 name = "Trustworthy"
@@ -1803,6 +1823,14 @@ source = { book = "book/rf", page = 155 }
 notes = [
     "Contacts don't answer and new ones withdraw, for a reason only the gamemaster knows; those of teammates who ask around may go silent too",
     "Once it is resolved: buy off the quality or replace it with others of at least the same Karma",
+]
+
+["quality/illiterate"]
+name = "Illiterate"
+source = { book = "book/rf", page = 155 }
+notes = [
+    "At creation, no knowledge skill that needs even a little reading",
+    "Others, an agent or software on the commlink can read to the character",
 ]
 
 ["quality/incomplete-deprogramming"]

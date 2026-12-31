@@ -22,6 +22,7 @@ pub fn add_knowledge_pick(rules: &Rules, c: &mut Character, pick: KnowledgePick)
     edit_knowledge(rules, c, c.knowledge.len() - 1, |k| {
         k.rating = pick.rating;
         k.native = pick.native;
+        k.needs_reading = pick.needs_reading;
         k.specializations = pick.specializations;
         k.custom_specializations = pick.custom_specializations;
     });
@@ -38,6 +39,12 @@ pub fn knowledge_range(rules: &Rules, c: &Character, k: &KnowledgePick) -> Range
     let career = c.career.as_ref();
     let min = career.map_or(1, |career| career.least(rating, bought).max(1));
     min..=c.skill_max(rules, SkillKey::Knowledge(&k.name)).max(min)
+}
+
+/// Whether it matters that the skill can't be learned without reading: it costs an illiterate
+/// character more in play, and at creation can't be chosen (RF p.155, SL-DE p.130).
+pub fn can_need_reading(rules: &Rules, c: &Character, k: &KnowledgePick) -> bool {
+    c.career.is_some() && !k.native && c.reading_costs(rules)
 }
 
 /// Only a language can be native, and a native language has neither rating, points nor
@@ -58,6 +65,7 @@ pub fn edit_knowledge(
     if k.native {
         k.rating = None;
         k.points = 0;
+        k.needs_reading = false;
         k.specializations.clear();
         k.custom_specializations.clear();
     } else if k.rating.is_none() {
@@ -159,6 +167,23 @@ mod tests {
             KnowledgeKind::Academic,
         );
         assert_eq!((c.knowledge[0].points, c.knowledge[1].points), (3, 0));
+    }
+
+    #[test]
+    fn half_price_makes_every_other_point_free() {
+        let (rules, mut c) = rules_and_human();
+        // (1 + 1) x 2 free points pay for 8 ranks.
+        c.attributes = NATURAL.map(|a| (a, 1)).into();
+        c.qualities.push(QualityPick {
+            id: "quality/school-of-hard-knocks".into(),
+            ..Default::default()
+        });
+        add_knowledge(&rules, &mut c);
+        add_knowledge(&rules, &mut c);
+        edit_knowledge(&rules, &mut c, 0, |k| k.rating = Some(5));
+        edit_knowledge(&rules, &mut c, 1, |k| k.rating = Some(5));
+        assert_eq!((c.knowledge[0].points, c.knowledge[1].points), (5, 3));
+        assert_eq!(c.karma(&rules).knowledge, 5);
     }
 
     #[test]
