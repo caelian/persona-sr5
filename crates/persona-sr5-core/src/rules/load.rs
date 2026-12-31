@@ -836,12 +836,7 @@ impl Rules {
             if !power.details.is_empty() && power.choice != Some(PowerChoice::Detail) {
                 problems.push("`details` goes with a `detail` choice".to_owned());
             }
-            let details = power.details.iter().map(|id| PartOption {
-                id: id.clone(),
-                karma: 0,
-                detail: false,
-            });
-            let parts = BTreeMap::from([("detail".to_owned(), details.collect())]);
+            let parts = PartOptions::from([detail_options(&power.details)]);
             let effects = &power.effects;
             effect_problems(effects, false, 0, Some(&parts), true, &index, &mut problems);
             let gives = |e: &Effect| matches!(e, Effect::Grant { .. } | Effect::Choose { .. });
@@ -1053,6 +1048,10 @@ impl Rules {
         });
         let qualities = self.qualities.iter().map(|q| {
             let requires = q.requires.as_ref();
+            let parts = q.karma_parts.iter().map(|(part, options)| {
+                let options = options.iter().map(|o| o.id.as_str());
+                (part.as_str(), options.collect())
+            });
             (
                 "qualities.toml",
                 "quality",
@@ -1060,7 +1059,7 @@ impl Rules {
                 &q.effects,
                 requires,
                 q.ratings.len(),
-                Some(&q.karma_parts),
+                Some(parts.chain([detail_options(&q.details)]).collect()),
             )
         });
         let entries = metatypes
@@ -1069,7 +1068,15 @@ impl Rules {
             .chain(qualities);
         for (file, who, id, effects, requires, ratings, parts) in entries {
             let mut problems = Vec::new();
-            effect_problems(effects, false, ratings, parts, false, &index, &mut problems);
+            effect_problems(
+                effects,
+                false,
+                ratings,
+                parts.as_ref(),
+                false,
+                &index,
+                &mut problems,
+            );
             self.grant_problems(effects, &mut problems);
             // Only a quality pick can name the skill.
             if parts.is_none() && chooses_skill(effects) {
@@ -1452,12 +1459,19 @@ fn specializations_exist(index: &Index, skill: &str, ids: &[String], problems: &
     }
 }
 
+/// Karma part, or `detail`, -> its options.
+type PartOptions<'a> = BTreeMap<&'a str, Vec<&'a str>>;
+
+fn detail_options(details: &[String]) -> (&'static str, Vec<&str>) {
+    ("detail", details.iter().map(String::as_str).collect())
+}
+
 /// `ratings` is the entry's highest rating, 0 when it has none.
 fn effect_problems(
     effects: &[Effect],
     in_choose: bool,
     ratings: usize,
-    parts: Option<&BTreeMap<String, Vec<PartOption>>>,
+    parts: Option<&PartOptions>,
     power: bool,
     index: &Index,
     problems: &mut Vec<String>,
@@ -1637,19 +1651,19 @@ fn skill_set_problems(set: Option<&SkillSet>, index: &Index, problems: &mut Vec<
 
 fn amount_part_problems(
     by: &BTreeMap<String, BTreeMap<String, i32>>,
-    parts: Option<&BTreeMap<String, Vec<PartOption>>>,
+    parts: Option<&PartOptions>,
     problems: &mut Vec<String>,
 ) {
     if by.len() != 1 {
         problems.push("a value per option names exactly one karma part".to_owned());
     }
     for (part, values) in by {
-        let Some(options) = parts.and_then(|parts| parts.get(part)) else {
+        let Some(options) = parts.and_then(|parts| parts.get(part.as_str())) else {
             problems.push(format!("`{part}` is not a karma part"));
             continue;
         };
         for option in values.keys() {
-            if !options.iter().any(|o| o.id == *option) {
+            if !options.contains(&option.as_str()) {
                 problems.push(format!("karma part `{part}` has no option `{option}`"));
             }
         }

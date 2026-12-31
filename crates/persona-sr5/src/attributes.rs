@@ -250,7 +250,7 @@ pub(super) fn combat_extras() -> [(&'static str, Stat); 3] {
     ]
 }
 
-/// The dice of the tests under their names, with their thresholds: "Surprise (3)".
+/// The dice of the tests under their names, with their thresholds and limits: "Surprise (3)", "Wall Running [6]".
 pub(super) fn test_pools<'a>(
     rules: &'a Rules,
     character: &'a Character,
@@ -259,7 +259,9 @@ pub(super) fn test_pools<'a>(
     tests.into_iter().map(|test| {
         let threshold = character.test_threshold(rules, test);
         let threshold = threshold.map(|n| format!(" ({n})")).unwrap_or_default();
-        let label = format!("{}{threshold}", test_name(test));
+        let limit = character.test_limit(rules, test);
+        let limit = limit.map(|n| format!(" [{n}]")).unwrap_or_default();
+        let label = format!("{}{threshold}{limit}", test_name(test));
         (label, character.test_pool(rules, test))
     })
 }

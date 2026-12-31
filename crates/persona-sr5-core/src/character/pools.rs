@@ -4,6 +4,10 @@ use super::initiation::{DANGER_SENSE, DIVINED_DANGER_SENSE};
 use super::*;
 use crate::rules::{Autosoft, Fires, GearChoice, Weapon};
 
+const RUNNING: &str = "skill/running";
+const ATTRIBUTE_BOOST: &str = "adept-power/attribute-boost";
+const WALL_RUNNING: &str = "adept-power/wall-running";
+
 /// Force or level is the limit of their tests (Core p.250, p.281-307, GRW p.249,
 /// p.279-306). The other magical and Resonance skills go by inherent limits, as the Astral one
 /// is the better of two (Core p.278, GRW p.276).
@@ -575,10 +579,19 @@ impl Character {
     }
 
     pub fn test_pool<'a>(&'a self, rules: &'a Rules, test: Test) -> DicePool<'a> {
+        if test == Test::WallRunning
+            && let Some(pool) = self.dice_pool(rules, RUNNING, None)
+        {
+            return pool;
+        }
         let attributes = test.attributes(self.tradition(rules), self.mentor_test(rules));
         let mut base: Vec<_> = attributes.iter().map(|a| self.part(rules, *a)).collect();
         if test == Test::DamageResistance {
             base.push((BasePart::Armor, self.armor(rules).total().into()));
+        }
+        if let Test::AttributeBoost(attribute) = test {
+            let level = self.boost_level(rules, attribute).unwrap_or(0);
+            base.push((BasePart::Level, level.into()));
         }
         let (parts, bonuses) = self.persona_part(rules, test);
         base.extend(parts);
@@ -648,29 +661,51 @@ impl Character {
         made(tests)
     }
 
-    /// The other tests of attributes alone the character makes outside of combat. Those for
+    /// The other tests of attributes alone the character makes outside of combat, and those of powers. Those for
     /// addictions depend on the habit: `addiction_pools`, `withdrawal_pools`.
     pub fn attribute_tests(&self, rules: &Rules) -> Vec<Test> {
         let ids = self.quality_ids(rules);
         let has = |id: &str| ids.contains(id);
         let sensitive = has("quality/sensitive-system") && self.magic_attribute(rules).is_some();
+        let powers = self.active_powers(rules);
+        let runs_walls = powers.iter().any(|p| p.pick.id == WALL_RUNNING)
+            && self.dice_pool(rules, RUNNING, None).is_some();
+        let boosted = AttributeKind::Physical.attributes().iter();
+        let boosted = boosted.filter(|a| self.boost_level(rules, **a).is_some());
         let tests = [
             (true, Test::Composure),
             (true, Test::JudgeIntentions),
             (true, Test::Memory),
             (has("quality/unsteady-hands"), Test::UnsteadyHands),
             (sensitive, Test::SensitiveSystem),
+            (has("quality/scorched"), Test::Scorched),
             (has("quality/symbiosis"), Test::Attunement),
             (self.mentor_test(rules).is_some(), Test::Mentor),
+            (runs_walls, Test::WallRunning),
         ];
-        made(tests)
+        let mut tests = made(tests);
+        tests.extend(boosted.map(|a| Test::AttributeBoost(*a)));
+        tests
+    }
+
+    /// The level of Attribute Boost for the attribute, own and from foci; `None` without it.
+    fn boost_level(&self, rules: &Rules, attribute: Attribute) -> Option<u8> {
+        let powers = self.active_powers(rules).into_iter();
+        let boosts =
+            powers.filter(|p| p.pick.id == ATTRIBUTE_BOOST && p.pick.attribute == Some(attribute));
+        boosts.filter_map(|p| p.level).reduce(u8::saturating_add)
+    }
+
+    /// What limits the test, where that is no matter of the skill.
+    pub fn test_limit(&self, rules: &Rules, test: Test) -> Option<u8> {
+        (test == Test::WallRunning).then(|| self.attribute(rules, Attribute::Magic))
     }
 
     /// The hits the test needs, where that is always the same.
     pub fn test_threshold(&self, rules: &Rules, test: Test) -> Option<u8> {
         match test {
             Test::Surprise | Test::Attunement => Some(3),
-            Test::UnsteadyHands | Test::SensitiveSystem => Some(4),
+            Test::UnsteadyHands | Test::SensitiveSystem | Test::Scorched => Some(4),
             Test::Mentor => self.mentor_test(rules)?.threshold,
             _ => None,
         }
@@ -1360,6 +1395,8 @@ fn clamped(n: i32) -> u8 {
 pub enum BasePart {
     /// The skill's.
     Rating,
+    /// The adept power's.
+    Level,
     /// Used in place of the skill's; no Edge on the test.
     Skillsoft,
     /// Off the attribute without the skill.
@@ -1684,7 +1721,14 @@ fn names_spirit(r: &SkillRef, source: Source, spirit: &str) -> bool {
 /// An effect's amount for its source; only a pick has a rating, level or parts.
 fn amount(by: &Amount, source: Source) -> i32 {
     match source {
-        Source::Quality(p) | Source::Mentor(p) => by.at(p.rating, &p.parts),
+        Source::Quality(p) | Source::Mentor(p) => match p.detail.as_ref().and_then(Picked::id) {
+            Some(detail) => {
+                let mut parts = p.parts.clone();
+                parts.insert("detail".into(), detail.into());
+                by.at(p.rating, &parts)
+            }
+            None => by.at(p.rating, &p.parts),
+        },
         Source::Power(p) => {
             let detail = p.pick.detail.iter().filter_map(Picked::id);
             by.at(

@@ -287,6 +287,9 @@ pub enum Test {
     /// Body + Willpower (4) before Drain or Fading, for Sensitive System; a failure adds 2
     /// to its value (GRW p.92 errata; Core p.83: Willpower (2)).
     SensitiveSystem,
+    /// Body + Willpower (4) on entering VR or slotting a BTL chip, for Scorched
+    /// (Core p.83, GRW p.91).
+    Scorched,
     /// Body + Willpower (3) every month at home, for Symbiosis (RF p.122, SL-DE p.99).
     Attunement,
     /// The tradition's two attributes (Core p.279-280, GRW p.277-278).
@@ -294,6 +297,10 @@ pub enum Test {
     /// Drain from adept powers, Stun unless the power says otherwise
     /// (Core p.308, GRW p.308).
     AdeptDrain,
+    /// Magic + the power's level, each hit raises the attribute (Core p.309, GRW p.308).
+    AttributeBoost(Attribute),
+    /// Running + Strength [Magic], a meter per hit (Core p.311, GRW p.311).
+    WallRunning,
     /// Resonance + Willpower (Core p.251, GRW p.250).
     Fading,
     /// The mentor's attributes, mostly Charisma + Willpower, against its
@@ -386,6 +393,7 @@ impl Test {
             | Test::AdeptDrain
             | Test::Fading
             | Test::SensitiveSystem
+            | Test::Scorched
             | Test::Mentor
             | Test::PsychologicalAddiction
             | Test::PhysiologicalAddiction
@@ -399,6 +407,8 @@ impl Test {
             | Test::Defense
             | Test::UnsteadyHands
             | Test::Attunement
+            | Test::AttributeBoost(_)
+            | Test::WallRunning
             | Test::TraceDefense => false,
         }
     }
@@ -426,8 +436,11 @@ impl Test {
             | Test::StunRecovery
             | Test::AdeptDrain
             | Test::SensitiveSystem
+            | Test::Scorched
             | Test::Attunement
             | Test::PhysiologicalAddiction => &[Attribute::Body, Attribute::Willpower],
+            Test::AttributeBoost(_) => &[Attribute::Magic],
+            Test::WallRunning => &[Attribute::Strength],
             Test::Fading => &[Attribute::Resonance, Attribute::Willpower],
             Test::Mentor => mentor.map_or(&[], |t| &t.attributes),
             Test::MatrixDamage => &[],
@@ -446,6 +459,9 @@ pub enum Stat {
     ReducedToOne(Attribute),
     /// Initiative Dice beyond the first.
     InitiativeDice,
+    /// Added to the Initiative Score for one Combat Turn once the power is used, so no part of
+    /// Initiative.
+    InitiativeBoost,
     /// Initiative Dice of a living persona in hot-sim beyond those of hot-sim.
     HotSimDice,
     /// Free native languages at creation.

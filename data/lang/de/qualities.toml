@@ -461,18 +461,18 @@ paranoia = "Paranoia/Angstneurose"
 ["quality/scorched".choice-notes]
 short-term-memory = [
     "Nach einem BTL-Chip: vergisst ihn und legt sofort eine weitere Entzugsprobe ab; misslingt sie, sind Verlangen und Entzug wieder da",
-    "Nach Begegnung mit IC: Erinnerungsprobe mit um 1 höherem Schwellenwert; misslingt sie, Gedächtnislücken",
+    "Nach Begegnung mit IC: Erinnerungsprobe; misslingt sie, Gedächtnislücken",
 ]
 long-term-memory = [
     "Nach einem BTL-Chip: vergisst ihn und legt sofort eine weitere Entzugsprobe ab; misslingt sie, sind Verlangen und Entzug wieder da",
-    "Nach Begegnung mit IC: Erinnerungsprobe mit um 1 höherem Schwellenwert; misslingt sie, Gedächtnislücken",
+    "Nach Begegnung mit IC: Erinnerungsprobe; misslingt sie, Gedächtnislücken",
     "Solange die Auswirkung anhält, gilt der Charakter in einer Aktionsfertigkeit als Ahnungslos",
 ]
 blackout = [
     "Erinnert sich an nichts aus der Zeit der Auswirkung, und nichts bringt es zurück",
 ]
 migraines = [
-    "Solange die Auswirkung anhält: -2 Würfel auf alle Körperlichen und Geistigen Proben, Lichtempfindlichkeit und Übelkeit",
+    "Solange die Auswirkung anhält, Lichtempfindlichkeit und Übelkeit",
 ]
 paranoia = [
     "Solange die Auswirkung anhält, erfordern selbst einfache Kontakte eine Soziale Probe (5), ohne passende Fertigkeit mit Charisma - 1; misslingt sie, reagiert der Charakter ängstlich oder paranoid",

@@ -112,6 +112,12 @@ C = [
      ("Benutzen eines halbwegs komplizierten Geräts (nicht Bodytech)", 91)),
     ("dealing-with-the-disliked", ("Dealing with the group you are prejudiced against", 82),
      ("Umgang mit der Gruppe, gegen die der Charakter Vorurteile hat", 96)),
+    ("dealing-with-home-ground-people", ("Dealing with people from your Home Ground, unless they have a reason to be unfriendly", 75),
+     ("Umgang mit Leuten aus dem Vertrauten Terrain, solange der Charakter es sich nicht verdirbt", 87)),
+    ("after-meeting-scorching-ic", ("After meeting the kind of IC that scorched you", 83),
+     ("Nach Begegnung mit dem IC, das den Charakter gezeichnet hat", 91)),
+    ("scorched-migraines", ("All Physical and Mental tests while the migraine from being Scorched lasts", 83),
+     ("Alle Körperlichen und Geistigen Proben, solange die Migräne durch Gezeichnet anhält", 91)),
     ("damage-from-scorching-ic", ("Resisting damage from the kind of IC that scorched you", 83),
      ("Schadenswiderstand gegen das IC, das den Charakter gezeichnet hat", 91)),
     ("unsteady-hands-episode", ("During an Unsteady Hands episode", 87),
@@ -428,10 +434,12 @@ C.sort()
 
 # These only say when, not which tests: those are told with them.
 TESTS_OPEN = {
+    "after-meeting-scorching-ic",
     "allergen-exposure",
     "at-night-or-in-the-shade",
     "attuned-area-in-trouble",
     "current-tide",
+    "dealing-with-home-ground-people",
     "dealing-with-the-disliked",
     "face-not-hidden",
     "in-combat",

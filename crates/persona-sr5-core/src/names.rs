@@ -952,6 +952,7 @@ fn base_part(part: BasePart, n: i32) -> String {
         BasePart::DeviceRating => tr!("Device Rating {n}", n),
         BasePart::WornArmor => tr!("Worn armor {n}", n),
         BasePart::Rating => tr!("Rating {n}", n),
+        BasePart::Level => tr!("Level {n}", n),
         BasePart::Armor => tr!("Armor {n}", n),
         BasePart::Accessories => tr!("Accessories {n}", n),
         BasePart::Pilot => tr!("Pilot {n}", n),
@@ -1046,8 +1047,16 @@ pub fn source_label(rules: &Rules, source: Source) -> String {
     }
 }
 
-pub fn test_name(test: Test) -> &'static str {
-    match test {
+pub fn test_name(test: Test) -> String {
+    let name = match test {
+        Test::AttributeBoost(a) => {
+            return tr!(
+                "Attribute Boost ({attribute})",
+                attribute = attribute_name(a)
+            );
+        }
+        Test::WallRunning => tr!("Wall Running"),
+        Test::Scorched => tr!("Scorched"),
         Test::Composure => tr!("Composure"),
         Test::JudgeIntentions => tr!("Judge Intentions"),
         Test::Memory => tr!("Memory"),
@@ -1076,7 +1085,8 @@ pub fn test_name(test: Test) -> &'static str {
         Test::MatrixDamage => tr!("Resisting Matrix damage"),
         Test::BiofeedbackDamage => tr!("Resisting biofeedback damage"),
         Test::TraceDefense => tr!("Defense against Trace Icon"),
-    }
+    };
+    name.to_owned()
 }
 
 pub fn capitalized(text: &str) -> String {

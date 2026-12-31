@@ -21,7 +21,7 @@ fn data_loads() {
         (5, 10)
     );
     assert!(!troll.unmodelled);
-    assert!(find(&rules.qualities, "quality/scorched").unmodelled);
+    assert!(find(&rules.qualities, "quality/home-ground").unmodelled);
 
     let skill = find(&rules.skills, "skill/aeronautics-mechanic");
     assert_eq!(skill.attribute, Attribute::Logic);

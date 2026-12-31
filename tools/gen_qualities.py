@@ -117,6 +117,8 @@ effects = [
     { dice = { pool = { skill = "skill/sneaking" }, by = { category = { the-transporter = 2 } }, when = "condition/evading-on-home-ground" } },
     { dice = { when = "condition/finding-a-hideout", by = { category = { on-the-lam = 2 } } } },
     { dice = { pool = "knowledge", when = "condition/gang-knowledge", by = { category = { street-politics = 2 } } } },
+    # They are friendly (social modifiers, Core p.140, GRW p.140).
+    { dice = { pool = { category = "social" }, when = "condition/dealing-with-home-ground-people", by = { category = { you-know-a-guy = 2 } } } },
     # Street Cred, which raises the limit (Core p.368, GRW p.371).
     { limit = { pool = { skill = "skill/negotiation" }, when = "condition/negotiating-on-home-ground", by = { category = { you-know-a-guy = 2 } } } },
 ]''',
@@ -245,8 +247,14 @@ effects = [
     { dice = { pool = { test = "judge-intentions" }, by = { degree = { biased = -2, outspoken = -4, radical = -6 } }, when = "condition/dealing-with-the-disliked" } },
 ]''')
 q("scorched", N, 'karma = 10\ndetails = ["short-term-memory", "long-term-memory", "blackout", "migraines", "paranoia"]', ("Scorched", 83), ("Gezeichnet", 90),
-  extra='effects = [{ dice = { pool = { test = "damage-resistance" }, by = -2, when = "condition/damage-from-scorching-ic" } }]',
-  note="BTL requires a BTL addiction; Black or Psychotropic IC requires a decker or technomancer. IC: Composure (4) test or panic (GRW p.91 errata).")
+  extra='''# Not checked, as the cause is not recorded: BTL requires a BTL addiction, Black or Psychotropic
+# IC a decker or technomancer. IC: Composure (4) test or panic (GRW p.91 errata). `Test::Scorched`
+# is the test for the effect.
+effects = [
+    { dice = { pool = { test = "damage-resistance" }, by = -2, when = "condition/damage-from-scorching-ic" } },
+    { threshold = { pool = { test = "memory" }, by = { detail = { short-term-memory = 1, long-term-memory = 1 } }, when = "condition/after-meeting-scorching-ic" } },
+    { dice = { by = { detail = { migraines = -2 } }, when = "condition/scorched-migraines" } },
+]''')
 q("sensitive-system", N, "karma = 12", ("Sensitive System", 83), ("Immunabstoßung", 92),
   # `Test::SensitiveSystem` is its test before Drain or Fading.
   extra="effects = [{ cyberware-essence = 2 }, \"no-bioware\"]")
@@ -1151,7 +1159,7 @@ def by_severity(craving, worse, often, fixes, steps):
             for level, o, f, s in zip(("mild", "moderate", "severe", "burnout"), often, fixes, steps)}
 def by_sin(taxes):
     return {sin: [taxes.format(n)] for sin, n in {"national": 15, "criminal": 15, "corporate-limited": 20, "corporate": 10}.items()}
-FORGETS = ["After slotting a BTL chip: forgets it and makes another Withdrawal Test at once; on a failure craving and withdrawal are back", "After meeting IC: Memory test with a threshold 1 higher; on a failure gaps in memory"]
+FORGETS = ["After slotting a BTL chip: forgets it and makes another Withdrawal Test at once; on a failure craving and withdrawal are back", "After meeting IC: Memory test; on a failure gaps in memory"]
 CHOICE_NOTES = {
     "close-combat-mage": {
         "radius": ["The radius changes by 2 meters instead of 1 for each -1 die"],
@@ -1189,7 +1197,7 @@ CHOICE_NOTES = {
         "short-term-memory": FORGETS,
         "long-term-memory": [*FORGETS, "While it lasts, the character is unaware in one active skill"],
         "blackout": ["Remembers nothing of the time it lasts, and nothing can bring it back"],
-        "migraines": ["While it lasts: -2 dice on all Physical and Mental tests, sensitivity to light and nausea"],
+        "migraines": ["While it lasts, sensitivity to light and nausea"],
         "paranoia": ["While it lasts, even simple contacts need a Social test (5), without a fitting skill with Charisma - 1; on a failure the character reacts with fear or paranoia"],
     },
     "addiction": by_severity(
@@ -1200,7 +1208,7 @@ CHOICE_NOTES = {
          "lowers Body or Willpower, the higher one, and its maximum by 1 for good")),
     "sinner-layered": by_sin("Taxes: {}% of the gross income"),
 }
-FORGETS_DE = ["Nach einem BTL-Chip: vergisst ihn und legt sofort eine weitere Entzugsprobe ab; misslingt sie, sind Verlangen und Entzug wieder da", "Nach Begegnung mit IC: Erinnerungsprobe mit um 1 höherem Schwellenwert; misslingt sie, Gedächtnislücken"]
+FORGETS_DE = ["Nach einem BTL-Chip: vergisst ihn und legt sofort eine weitere Entzugsprobe ab; misslingt sie, sind Verlangen und Entzug wieder da", "Nach Begegnung mit IC: Erinnerungsprobe; misslingt sie, Gedächtnislücken"]
 CHOICE_NOTES_DE = {
     "close-combat-mage": {
         "radius": ["Der Radius ändert sich um 2 Meter statt 1 pro -1 Würfel"],
@@ -1238,7 +1246,7 @@ CHOICE_NOTES_DE = {
         "short-term-memory": FORGETS_DE,
         "long-term-memory": [*FORGETS_DE, "Solange die Auswirkung anhält, gilt der Charakter in einer Aktionsfertigkeit als Ahnungslos"],
         "blackout": ["Erinnert sich an nichts aus der Zeit der Auswirkung, und nichts bringt es zurück"],
-        "migraines": ["Solange die Auswirkung anhält: -2 Würfel auf alle Körperlichen und Geistigen Proben, Lichtempfindlichkeit und Übelkeit"],
+        "migraines": ["Solange die Auswirkung anhält, Lichtempfindlichkeit und Übelkeit"],
         "paranoia": ["Solange die Auswirkung anhält, erfordern selbst einfache Kontakte eine Soziale Probe (5), ohne passende Fertigkeit mit Charisma - 1; misslingt sie, reagiert der Charakter ängstlich oder paranoid"],
     },
     "addiction": by_severity(

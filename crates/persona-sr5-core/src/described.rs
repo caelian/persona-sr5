@@ -100,6 +100,7 @@ fn told_bonus(rules: &Rules, bonus: &SourceBonus, source: Option<Source>) -> Tol
         BonusTo::Limit(l) => tr!("{limit} limit", limit = limit_name(*l)),
         BonusTo::Stat(stat) => match stat {
             Stat::InitiativeDice => tr!("Initiative dice").into(),
+            Stat::InitiativeBoost => tr!("Initiative Score for this Combat Turn").into(),
             Stat::HotSimDice => tr!("Initiative dice in hot-sim").into(),
             Stat::ConditionMonitors => tr!("Both condition monitors").into(),
             Stat::ReducedToOne(a) => tr!(
@@ -201,7 +202,7 @@ fn told_bonus(rules: &Rules, bonus: &SourceBonus, source: Option<Source>) -> Tol
 fn pool_name(rules: &Rules, pool: &PoolTarget, source: Option<Source>) -> String {
     let spirits = |id: &str| display_name(rules, "spirits", id);
     match pool {
-        PoolTarget::Test(test) => test_name(*test).into(),
+        PoolTarget::Test(test) => test_name(*test),
         PoolTarget::All => tr!("All tests").into(),
         PoolTarget::Actions => tr!("All actions").into(),
         PoolTarget::Attributes(kind) => match kind {

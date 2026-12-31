@@ -14,9 +14,9 @@ def p(id, en, de, cost, choice, unmodelled, activation, note, max_level=None, re
     P.append((id, en, de, cost, choice, unmodelled, activation, note, max_level, requires))
 
 # cost: ("cost", n) one-off, ("per-level", n), ("levels", [total per level])
-p("adrenaline-boost", ("Adrenaline Boost", 308), ("Adrenalinschub", 308), ("per-level", 0.25), None, True, "free", "+2 Initiative score per level this turn, Drain = level")
+p("adrenaline-boost", ("Adrenaline Boost", 308), ("Adrenalinschub", 308), ("per-level", 0.25), None, False, "free", "+2 Initiative score per level this turn, Drain = level")
 p("astral-perception", ("Astral Perception", 309), ("Astrale Wahrnehmung", 308), ("cost", 1), None, False, "simple", "astral perception; adepts need it for Assensing (Core p.69 / GRW p.70)")
-p("attribute-boost", ("Attribute Boost (Attribute)", 309), ("Attributsschub (Attribut)", 308), ("per-level", 0.25), "attribute", True, "simple", "Magic + level test, +hits (dice only), Drain = level; Body/Agility/Reaction/Strength")
+p("attribute-boost", ("Attribute Boost (Attribute)", 309), ("Attributsschub (Attribut)", 308), ("per-level", 0.25), "attribute", False, "simple", "Magic + level test, +hits (dice only), Drain = level; Body/Agility/Reaction/Strength")
 p("combat-sense", ("Combat Sense", 309), ("Kampfsinn", 309), ("per-level", 0.5), None, False, None, "+1 die per level on defense tests; Perception test before surprise")
 p("critical-strike", ("Critical Strike (Skill)", 309), ("Kritischer Schlag (Fertigkeit)", 310), ("cost", 0.5), "skill", False, None, "+1 DV; Unarmed, Clubs, Blades, Astral Combat or one Exotic Melee Weapon")
 p("danger-sense", ("Danger Sense", 309), ("Gefahrensinn", 309), ("per-level", 0.25), None, False, None, "+1 die per level on Surprise tests")
@@ -35,7 +35,7 @@ p("mystic-armor", ("Mystic Armor", 310), ("Mystischer Panzer", 310), ("per-level
 p("natural-immunity", ("Natural Immunity", 311), ("Natürliche Immunität", 310), ("per-level", 0.25), None, False, None, "+1 die per level resisting toxins and disease")
 p("pain-resistance", ("Pain Resistance", 311), ("Schmerzresistenz", 310), ("per-level", 0.5), None, False, None, "ignore level boxes for wound modifiers; +2 dice per level withstanding pain")
 p("rapid-healing", ("Rapid Healing", 311), ("Beschleunigte Heilung", 308), ("per-level", 0.5), None, False, None, "+1 die per level on healing tests (own and applied)")
-p("wall-running", ("Wall Running", 311), ("Wandlaufen", 311), ("cost", 0.5), None, True, "simple", "Running + Strength [Magic], hits = meters")
+p("wall-running", ("Wall Running", 311), ("Wandlaufen", 311), ("cost", 0.5), None, False, "simple", "Running + Strength [Magic], hits = meters")
 p("spell-resistance", ("Spell Resistance", 311), ("Magieresistenz", 310), ("per-level", 0.5), None, False, None, "+1 die per level resisting spells, preparations, rituals, Innate Spell")
 p("traceless-walk", ("Traceless Walk", 311), ("Spurloser Schritt", 310), ("cost", 1), None, False, None, "narrative: -4 hearing Perception, -2 non-visual tracking against the adept")
 p("voice-control", ("Voice Control", 311), ("Stimmkontrolle", 310), ("per-level", 0.5), None, False, None, "+level dice Impersonation + Charisma fooling; +1 Social limit per level while used")
@@ -172,6 +172,7 @@ WEAPONS = {
 }
 
 EFFECTS = {
+    "adrenaline-boost": [modify('"initiative-boost"', 2)],
     "combat-sense": [dice(pool='{ test = "defense" }')],
     "critical-strike": [damage('{ skill = "chosen" }')],
     "danger-sense": [dice(pool='{ test = "surprise" }')],
@@ -288,7 +289,7 @@ assert set(COMMENTS) <= {x[0] for x in P}
 # `unmodelled` and those that are not a number at all; line by line the same in German.
 NOTES = {
     "missile-parry": ["Interrupt Action, -5 Initiative"],
-    "adrenaline-boost": ["Free Action: +2 to the Initiative Score per level for this Combat Turn", "Drain: the level"],
+    "adrenaline-boost": ["Free Action", "Drain at the beginning of the next Combat Turn: the level"],
     "astral-perception": ["Simple Action: perceive the astral plane", "Needed to use Assensing"],
     "attribute-boost": ["Simple Action: roll Magic + level, each hit adds 1 to the attribute's dice pools", "Lasts 2 Combat Turns per hit; no change to limits, Initiative or condition monitor; +4 at most from all sources", "Drain: the level"],
     "combat-sense": ["A Perception test before a possible surprise"],
@@ -359,7 +360,7 @@ assert {x[0] for x in P if x[5]} <= set(NOTES) <= {x[0] for x in P}
 
 NOTES_DE = {
     "missile-parry": ["Unterbrechungshandlung, -5 Initiative"],
-    "adrenaline-boost": ["Freie Handlung: +2 auf das Initiativeergebnis pro Stufe für diese Kampfrunde", "Entzug: die Stufe"],
+    "adrenaline-boost": ["Freie Handlung", "Entzug zu Beginn der nächsten Kampfrunde: die Stufe"],
     "astral-perception": ["Einfache Handlung: Wahrnehmung der Astralebene", "Nötig, um Askennen einzusetzen"],
     "attribute-boost": ["Einfache Handlung: Probe auf Magie + Stufe, jeder Erfolg gibt +1 auf die Würfelpools des Attributs", "Hält 2 Kampfrunden pro Erfolg; ohne Wirkung auf Limits, Initiative und Zustandsmonitor; höchstens +4 aus allen Quellen", "Entzug: die Stufe"],
     "combat-sense": ["Eine Wahrnehmungsprobe vor einer möglichen Überraschung"],
