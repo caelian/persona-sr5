@@ -47,7 +47,7 @@ impl Advance {
             Advance::Contact { before, after } => {
                 Some([before, after].map(|contact| contact.as_ref().map(Thing::Contact)))
             }
-            Advance::Group { before, after } => {
+            Advance::Group { before, after, .. } => {
                 Some([before, after].map(|name| name.as_deref().map(Thing::Group)))
             }
             Advance::Gear { before, after } => {
@@ -264,7 +264,8 @@ impl Character {
     }
 
     /// Whoever joins a magical group pays for the bond, and again to be free of it; not when the
-    /// group itself is over (SG p.129-130, SG-DE p.150-151).
+    /// group itself is over (SG p.129-130, SG-DE p.150-151). What broken strictures took stays
+    /// lost either way (ruling, user 2026-12-31).
     pub(super) fn log_groups(
         &self,
         before: &Character,
@@ -290,8 +291,21 @@ impl Character {
                 (None, _) => (rules.creation.group_bond, how),
                 (_, None) => (rules.creation.group_leave, how),
             };
+            let mut left = before.magical_groups().iter();
+            let left = left.find(|g| new.is_none() && Some(&g.name) == old);
+            let mut lost = left.map_or(BTreeMap::new(), |g| before.group_losses(g));
+            lost.retain(|&attribute, points| {
+                // There is no more to lose than what is left.
+                *points = before.natural(rules, attribute).min(*points);
+                *points > 0
+            });
             let [before, after] = [old, new].map(Option::<&_>::cloned);
-            career.change(Advance::Group { before, after }, karma.into(), how);
+            let advance = Advance::Group {
+                before,
+                after,
+                lost,
+            };
+            career.change(advance, karma.into(), how);
         }
     }
 
@@ -417,7 +431,44 @@ impl Advance {
     }
 }
 
+impl Entry {
+    /// What broken strictures took for good with a group that was left.
+    pub fn lost(&self) -> Option<&BTreeMap<Attribute, u8>> {
+        match &self.advance {
+            Some(Advance::Group { lost, .. }) if !lost.is_empty() => Some(lost),
+            _ => None,
+        }
+    }
+
+    pub(super) fn lost_to_group(&self, attribute: Attribute) -> u8 {
+        let lost = self.lost().and_then(|lost| lost.get(&attribute));
+        lost.copied().unwrap_or(0)
+    }
+}
+
 impl Career {
+    /// The points of the attribute that groups left with broken strictures took.
+    pub(in crate::character) fn lost_to_groups(&self, attribute: Attribute) -> u8 {
+        let lost = self.log.iter().map(|e| e.lost_to_group(attribute));
+        lost.fold(0, u8::saturating_add)
+    }
+
+    /// The bought Power Points that went with Magic lost that way, as many as there were then.
+    pub(in crate::character) fn power_points_lost(&self) -> u8 {
+        let created = self.created.magic.as_ref();
+        let mut left = created.and_then(|m| m.power_points).unwrap_or(0);
+        let mut lost = 0;
+        for entry in &self.log {
+            if matches!(entry.advance, Some(Advance::PowerPoint { .. })) {
+                left = left.saturating_add(1);
+            }
+            let gone = entry.lost_to_group(Attribute::Magic).min(left);
+            left -= gone;
+            lost = gone.saturating_add(lost);
+        }
+        lost
+    }
+
     /// Whether a magical group was joined in play, be it one left since.
     pub(in crate::character) fn joined_group(&self) -> bool {
         let mut advances = self.log.iter().filter_map(|e| e.advance.as_ref());

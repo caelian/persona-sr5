@@ -12,7 +12,7 @@ pub fn attribute_start(rules: &Rules, c: &Character, attribute: Attribute) -> Op
 }
 
 /// The natural ratings an attribute can have, from `min`, its start, less what Essence
-/// loss takes off. In play it only gives back what the career's log bought.
+/// loss and magical groups took. In play it only gives back what the career's log bought.
 pub fn attribute_range(
     rules: &Rules,
     c: &Character,
@@ -22,7 +22,7 @@ pub fn attribute_range(
     let special = matches!(attribute, Attribute::Magic | Attribute::Resonance);
     let loss = if special { c.essence_loss(rules) } else { 0 };
     let max = c.attribute_max(rules, attribute).unwrap_or(min);
-    let min = min.saturating_sub(loss);
+    let min = min.saturating_sub(loss.saturating_add(c.lost_to_groups(attribute)));
     let rating = c.natural(rules, attribute).max(min);
     let bought = |rating| Advance::Attribute { attribute, rating };
     c.career

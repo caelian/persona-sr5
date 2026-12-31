@@ -44,6 +44,15 @@ pub(super) fn attributes(rules: &Rules, character: &Character, cx: &mut Context<
     columns(480.0, table, stats).text_sm()
 }
 
+/// What broken strictures took off the attribute, for good and until atoned for.
+fn stricture_notes(character: &Character, attribute: Attribute) -> Vec<String> {
+    let lost = character.lost_to_groups(attribute);
+    let lost = (lost > 0).then(|| tr!("Stricture broken: -{lost} for good", lost));
+    let loss = character.stricture_loss(attribute);
+    let loss = (loss > 0).then(|| tr!("Stricture broken: -{loss} until atoned for", loss));
+    lost.into_iter().chain(loss).collect()
+}
+
 fn attribute_row(
     rules: &Rules,
     character: &Character,
@@ -53,8 +62,6 @@ fn attribute_row(
 ) -> Div {
     let bought = character.attributes.get(&attribute).copied().unwrap_or(min);
     let rating = bought - character.rating_loss(rules, attribute).min(bought);
-    let special = matches!(attribute, Attribute::Magic | Attribute::Resonance);
-    let loss = Some(character.essence_loss(rules)).filter(|n| special && *n > 0);
     let ratings = attribute_range(rules, character, attribute, min);
     let (lowest, max) = (*ratings.start(), *ratings.end());
     let mut range = if lowest == max {
@@ -62,21 +69,29 @@ fn attribute_row(
     } else {
         tr!("{lowest} to {max}", lowest, max)
     };
-    if let Some(loss) = loss {
+    let special = matches!(attribute, Attribute::Magic | Attribute::Resonance);
+    let loss = character.essence_loss(rules);
+    if special && loss > 0 {
         range += &tr!(", Essence -{loss}", loss);
     }
+    let name = name_cell(attribute_name(attribute).to_owned(), range, false, cx);
+    let notes = stricture_notes(character, attribute).into_iter();
+    // On lines of their own: beside the range they would leave the name no room.
+    let notes: Vec<_> = notes.map(|text| note(text, cx)).collect();
     let augmented = Some(character.attribute(rules, attribute))
         .filter(|&a| character.attributes.contains_key(&attribute) && a != rating)
         .map(|a| a.to_string());
     let mut row = ruled_row(cx)
         .gap_2p5()
         .pl_2()
-        .child(name_cell(
-            attribute_name(attribute).to_owned(),
-            range,
-            false,
-            cx,
-        ))
+        .child(
+            div()
+                .v_flex()
+                .flex_1()
+                .min_w_0()
+                .child(name.flex_none())
+                .children(notes),
+        )
         .child(cell(STEPPER).child(stepper(
             format!("{attribute:?}-rating"),
             rating,
@@ -334,4 +349,29 @@ pub(super) fn wound_text(d: &Derived) -> String {
         };
     }
     text
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_row_says_what_took_points() {
+        let (rules, mut c) = rules_and_human();
+        c.magic = Some(toml::from_str("type = 'magic-type/magician'").unwrap());
+        c.attributes.insert(Attribute::Body, 3);
+        c.career = Some(Career::new(c.clone()));
+        let text = |c: &Character| stricture_notes(c, Attribute::Body);
+        assert!(text(&c).is_empty());
+        let group = "name = 'Lodge'\nstrictures = { deed = true }\npenalties = ['cripple-body']";
+        let join = |c: &mut Character| join_group(c, toml::from_str(group).unwrap());
+        c.change_in_play(&rules, InPlay::Bought, join);
+        let [lost, until] =
+            ["for good", "until atoned for"].map(|t| format!("Stricture broken: -1 {t}"));
+        assert_eq!(text(&c), [&*until]);
+        c.change_in_play(&rules, InPlay::Given, |c| leave_group(c, 0));
+        assert_eq!(text(&c), [&*lost]);
+        c.change_in_play(&rules, InPlay::Bought, join);
+        assert_eq!(text(&c), [lost, until]);
+    }
 }

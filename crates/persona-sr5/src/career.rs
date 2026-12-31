@@ -446,8 +446,8 @@ pub(super) fn played_action(
         }
         let mut detail = Vec::new();
         let mut actions = Vec::new();
-        for (how, karma) in ways {
-            let (label, about) = match how {
+        for (how, karma, after) in ways {
+            let (label, mut about) = match how {
                 InPlay::Given if free == Free::Given => (
                     tr!("Given by the gamemaster"),
                     tr!("Given by the gamemaster: costs nothing.").to_owned(),
@@ -469,6 +469,9 @@ pub(super) fn played_action(
                     tr!("Take back: off the log, as if it never was.").to_owned(),
                 ),
             };
+            if let Some(lost) = new_loss(character, &after) {
+                about = format!("{about} {}.", lost_for_good(lost));
+            }
             detail.push(about);
             actions.push((label, action(how)));
         }
@@ -485,14 +488,14 @@ pub(super) fn in_play_action(how: InPlay, set: Change) -> MenuAction {
     settled_action(move |r, c| c.change_in_play(r, how, |c| set(r, c)))
 }
 
-/// How the change can have come about in play, each with the Karma it brings; only those that
-/// differ in what they leave.
+/// How the change can have come about in play, each with the Karma it brings and what it leaves;
+/// only those that differ in that.
 fn ways_in_play(
     rules: &Rules,
     character: &Character,
     free: bool,
     set: &dyn Fn(&Rules, &mut Character),
-) -> Vec<(InPlay, i64)> {
+) -> Vec<(InPlay, i64, Character)> {
     if character.career.is_none() {
         return Vec::new();
     }
@@ -511,9 +514,13 @@ fn ways_in_play(
             ways.push((how, karma, after));
         }
     }
-    ways.into_iter()
-        .map(|(how, karma, _)| (how, karma))
-        .collect()
+    ways
+}
+
+/// What broken strictures take for good, if the change left their group.
+fn new_loss<'a>(before: &Character, after: &'a Character) -> Option<&'a BTreeMap<Attribute, u8>> {
+    let logged = before.career.as_ref()?.log.len();
+    after.career.as_ref()?.log.get(logged..)?.last()?.lost()
 }
 
 pub(super) fn karma_left(rules: &Rules, character: &Character) -> i64 {
@@ -679,7 +686,8 @@ mod tests {
     fn what_went_in_play_is_asked_where_it_matters() {
         let (rules, mut c) = rules_and_human();
         let ways = |c: &Character, goes, set: &dyn Fn(&Rules, &mut Character)| {
-            ways_in_play(&rules, c, goes, set)
+            let ways = ways_in_play(&rules, c, goes, set).into_iter();
+            ways.map(|(how, karma, _)| (how, karma)).collect::<Vec<_>>()
         };
         let none = |_: &Rules, c: &mut Character| c.qualities.clear();
         let gremlins = |rating| {
@@ -713,6 +721,21 @@ mod tests {
         }];
         let lost = |_: &Rules, c: &mut Character| c.contacts.clear();
         assert_eq!(ways(&c, true, &lost), [(InPlay::Edited, 0)]);
+        // Only a group that is really left keeps what broken strictures took.
+        c.magic = Some(toml::from_str("type = 'magic-type/magician'").unwrap());
+        c.attributes.insert(Attribute::Magic, 3);
+        let group = "name = 'Lodge'\nstrictures = { deed = true }\npenalties = ['magic-loss']";
+        let group = toml::from_str(group).unwrap();
+        c.change_in_play(&rules, InPlay::Bought, |c| join_group(c, group));
+        let leave = |_: &Rules, c: &mut Character| leave_group(c, 0);
+        let ways = ways_in_play(&rules, &c, true, &leave).into_iter();
+        let lost = ways.map(|(how, _, after)| (how, new_loss(&c, &after).is_some()));
+        let expected = [
+            (InPlay::Edited, false),
+            (InPlay::Bought, true),
+            (InPlay::Given, true),
+        ];
+        assert_eq!(lost.collect::<Vec<_>>(), expected);
     }
 
     #[test]

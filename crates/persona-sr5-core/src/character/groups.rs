@@ -82,7 +82,7 @@ impl Character {
     }
 
     /// What the broken strictures of all groups take off the attribute.
-    pub(super) fn stricture_loss(&self, attribute: Attribute) -> u8 {
+    pub fn stricture_loss(&self, attribute: Attribute) -> u8 {
         let groups = self.magical_groups().iter();
         let losses = groups.filter_map(|g| self.group_losses(g).get(&attribute).copied());
         losses.fold(0, u8::saturating_add)

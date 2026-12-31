@@ -156,7 +156,9 @@ impl Character {
             // Those above the Magic lost in play are gone with it.
             MYSTIC_ADEPT if self.career.is_some() => {
                 let magic_rating = self.natural(rules, Attribute::Magic);
-                magic.power_points.unwrap_or(0).min(magic_rating)
+                let bought = magic.power_points.unwrap_or(0);
+                let lost = self.power_points_lost();
+                bought.saturating_sub(lost).min(magic_rating)
             }
             MYSTIC_ADEPT => magic.power_points.unwrap_or(0),
             _ => return (spent, 0.0),
@@ -168,7 +170,14 @@ impl Character {
         (spent, f64::from(total.saturating_sub(lost.into())))
     }
 
-    /// How many Power Points a mystic adept can have bought with Karma.
+    /// The bought Power Points that magical groups took for good.
+    pub fn power_points_lost(&self) -> u8 {
+        let career = self.career.as_ref();
+        career.map_or(0, Career::power_points_lost)
+    }
+
+    /// How many Power Points a mystic adept can have bought with Karma, those lost since
+    /// included.
     pub fn bought_points_range(&self, rules: &Rules) -> std::ops::RangeInclusive<u8> {
         let points = |c: &Character| c.magic.as_ref().and_then(|m| m.power_points).unwrap_or(0);
         let magic = self.natural(rules, Attribute::Magic);
@@ -178,7 +187,7 @@ impl Character {
         let least = points(&career.created);
         let most = match rules.creation.power_point_in_play {
             0 => points(self),
-            _ => magic,
+            _ => magic.saturating_add(self.power_points_lost()),
         };
         least..=most.max(least)
     }

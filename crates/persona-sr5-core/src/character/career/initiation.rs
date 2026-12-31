@@ -135,9 +135,11 @@ impl Course {
     /// Goes past an entry; how many grades it took. The newest go first, with what they gave,
     /// for good (Core p.325 / GRW p.324; ruling, user 2026-12-27).
     pub(super) fn pass(&mut self, entry: &Entry, toll: Toll) -> u8 {
-        self.natural = self.natural.saturating_sub(toll.points);
+        let points = entry.lost_to_group(self.attribute);
+        let points = toll.points.saturating_add(points);
+        self.natural = self.natural.saturating_sub(points);
         let mut lost = 0;
-        if toll.points > 0 {
+        if points > 0 {
             lost = self.grade().saturating_sub(self.natural);
             self.initiations.truncate(self.natural.into());
         }

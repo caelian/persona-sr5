@@ -349,7 +349,8 @@ pub enum Edit {
         /// Its place in `group` of `magic`.
         group: usize,
         /// In play only: `bought` when a ritual cut the bond for 1 Karma, `given` when the group
-        /// itself is over, else joining it is taken back.
+        /// itself is over, else joining it is taken back. What broken strictures took off
+        /// attributes is lost for good, unless joining is taken back; Karma raises it again.
         in_play: Option<InPlay>,
     },
     /// Takes back the newest grade of initiation or submersion, Karma and nuyen included; in play none from creation.
