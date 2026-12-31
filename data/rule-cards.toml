@@ -1,5 +1,5 @@
-# Rules in a few words, as cards of the play sheet (Core p.44-57, 158-196, 205-209, 228-233,
-# 250-256, 281-282, 300-304, 312-316, 318-319, 363-369, 387-389, RG p.111-126, GRW p.46-59, 163-196, 198, 204-207, 225-230, 248-253, 279-280, 299-302, 312-315, 317-319, 366-372, 387-390, KF p.110-126).
+# Rules in a few words, as cards of the play sheet (Core p.44-57, 158-200, 205-209, 228-233,
+# 250-256, 281-282, 300-304, 312-316, 318-319, 363-369, 387-389, RG p.111-126, GRW p.46-59, 163-198, 204-207, 225-230, 248-253, 279-280, 299-302, 312-315, 317-319, 366-372, 387-390, KF p.110-126).
 # Their texts are in lang.
 
 [[rule-card]]
@@ -159,6 +159,7 @@ rows = [
     { id = "enhanced-suppression", if = [{ fires = "full-auto" }, { book = "book/rg" }] },
     { id = "recoil", if = [{ any = [{ fires = "semi-automatic" }, { fires = "burst-fire" }, { fires = "full-auto" }] }] },
     { id = "below-zero", if = [{ any = [{ fires = "semi-automatic" }, { fires = "burst-fire" }, { fires = "full-auto" }] }] },
+    { id = "several-targets", if = [{ any = [{ fires = "semi-automatic" }, { fires = "burst-fire" }, { fires = "full-auto" }] }] },
     { id = "too-few-rounds", if = [{ any = [{ fires = "semi-automatic" }, { fires = "burst-fire" }, { fires = "full-auto" }] }] },
 ]
 
@@ -234,8 +235,8 @@ rows = [
     { id = "hit-the-dirt" },
     { id = "push", if = [{ book = "book/rg" }] },
     { id = "dive-for-cover", if = [{ book = "book/rg" }] },
-    { id = "run-for-your-life", if = [{ book = "book/rg" }] },
-    { id = "dive-on-the-grenade", if = [{ book = "book/rg" }] },
+    { id = "run-for-your-life" },
+    { id = "dive-on-the-grenade" },
     { id = "protecting-the-principal", if = [{ book = "book/rg" }] },
     { id = "right-back-at-ya", if = [{ book = "book/rg" }, { trained = "skill/throwing-weapons" }] },
     { id = "counterstrike", if = [{ adept-power = "adept-power/counterstrike" }] },
@@ -271,7 +272,6 @@ section = "attack-modifiers"
 rows = [
     { id = "take-aim" },
     { id = "running" },
-    { id = "running-target" },
     { id = "moving-vehicle" },
     { id = "off-hand", unless = { quality = "quality/ambidextrous" } },
     { id = "in-melee" },
@@ -355,6 +355,7 @@ rows = [
     { id = "full-auto" },
     { id = "below-zero" },
     { id = "shotgun" },
+    { id = "sensors" },
     { id = "unaware" },
 ]
 
@@ -364,6 +365,62 @@ section = "attack-modifiers"
 rows = [
     { id = "stun" },
     { id = "prone" },
+]
+
+[[rule-card]]
+id = "rule-card/in-a-vehicle"
+section = "attack-modifiers"
+rows = [
+    { id = "cover" },
+    { id = "no-room" },
+    { id = "armor" },
+    { id = "both" },
+    { id = "suppressive-fire" },
+]
+
+[[rule-card]]
+id = "rule-card/grenades-and-rockets"
+section = "attack-modifiers"
+rows = [
+    { id = "throw", if = [{ gear-of = "grenades" }] },
+    { id = "launch", if = [{ any = [{ gear-of = "grenades" }, { gear-of = "rockets-and-missiles" }] }, { wields = "skill/heavy-weapons" }] },
+    { id = "scatter-thrown", if = [{ gear-of = "grenades" }] },
+    { id = "scatter-launched", if = [{ any = [{ gear-of = "grenades" }, { gear-of = "rockets-and-missiles" }] }, { wields = "skill/heavy-weapons" }] },
+    { id = "direction", if = [{ any = [{ gear-of = "grenades" }, { gear-of = "rockets-and-missiles" }] }] },
+    { id = "timer", if = [{ any = [{ gear-of = "grenades" }, { gear-of = "rockets-and-missiles" }] }] },
+    { id = "impact", if = [{ any = [{ gear-of = "grenades" }, { gear-of = "rockets-and-missiles" }] }] },
+    { id = "wireless", if = [{ any = [{ gear-of = "grenades" }, { gear-of = "rockets-and-missiles" }] }] },
+    { id = "walls", if = [{ any = [{ gear-of = "grenades" }, { gear-of = "rockets-and-missiles" }] }] },
+    { id = "at-once", if = [{ any = [{ gear-of = "grenades" }, { gear-of = "rockets-and-missiles" }] }] },
+]
+
+[[rule-card]]
+id = "rule-card/barriers"
+section = "attack-modifiers"
+rows = [
+    { id = "fragile" },
+    { id = "cheap" },
+    { id = "average" },
+    { id = "heavy" },
+    { id = "reinforced" },
+    { id = "structural" },
+    { id = "heavy-structural" },
+    { id = "armored" },
+    { id = "hardened" },
+    { id = "body" },
+    { id = "physical-barrier", if = [{ spells-among = { ids = ["spell/physical-barrier"], count = 1 } }] },
+]
+
+[[rule-card]]
+id = "rule-card/through-barriers"
+section = "attack-modifiers"
+rows = [
+    { id = "hidden" },
+    { id = "held" },
+    { id = "piercing" },
+    { id = "other" },
+    { id = "destroy" },
+    { id = "hole" },
 ]
 
 [[rule-card]]
@@ -705,6 +762,8 @@ section = "gear"
 rows = [
     { id = "damage" },
     { id = "evasive-driving" },
+    { id = "sensor-targeting", if = ["mounted-weapon"] },
+    { id = "sensor-defense" },
     { id = "remote-control", if = ["persona"] },
     { id = "jumped-in", if = [{ gear = "cyber/control-rig" }] },
 ]
@@ -714,6 +773,7 @@ id = "rule-card/drones"
 section = "gear"
 rows = [
     { id = "evasion" },
+    { id = "sensor-defense" },
 ]
 
 [[rule-card]]

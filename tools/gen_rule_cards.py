@@ -2,11 +2,14 @@
 # Usage: python -I tools/gen_rule_cards.py .
 # Rules of the play sheet, worded for someone new to the game. A row is "title: text"; what stands
 # in braces is a value of the character, or "page:" with the section that a pointer leads to, see
-# play_sheet/rule_cards.rs. Core p.44-57, 158-196, 205-209, 228-233, 250-256, 281-282, 300-304, 312-316, 318-319 / GRW p.46-59, 163-196, 198, 204-207, 225-230, 248-253, 279-280, 299-302, 312-315, 317-319;
+# play_sheet/rule_cards.rs. Core p.44-57, 158-200, 205-209, 228-233, 250-256, 281-282, 300-304, 312-316, 318-319 / GRW p.46-59, 163-198, 204-207, 225-230, 248-253, 279-280, 299-302, 312-315, 317-319;
 # RG p.111-126 / KF p.110-126 with its errata. In a table " | " parts the columns; a row without
 # it is a note below the table.
 # EN/DE differences (DE wins): Dead Man's Trigger allows any action but no movement, only one use
-# of Edge for the Initiative in a Combat Turn, no wound modifiers for recovery. Called shots of
+# of Edge for the Initiative in a Combat Turn, no wound modifiers for recovery. Who runs is no
+# harder to shoot at, but has +4 dice on defense in a sprint. Run for Your Life and Dive on the
+# Grenade are Core rules. Several targets take 6 rounds, not a long burst; missiles scatter less by
+# their Sensor; drones escape sensors with Stealth, not Evasion. Good cover only in a closed vehicle. Called shots of
 # RG: other dice or most DV of forearm, shin, knee and neck; Ricochet Shot with gel rounds too;
 # Playing Possum is a Complex Action.
 import sys, pathlib
@@ -215,6 +218,8 @@ card(PASS, "firing-modes", ("Firing modes", 180), ("Feuermodi", 181), [
      "Rückstoß: -1 Würfel je Schuss über der RK, addiert, bis du nicht mehr schießt", when(BURSTS)),
     ("below-zero", "Below 0: What this takes beyond the target's last die, you get as extra dice",
      "Unter 0: Was dies über den letzten Würfel des Ziels hinaus abzieht, bekommst du als Würfel dazu", when(BURSTS)),
+    ("several-targets", "Several targets: Multiple Attacks with one burst take 6 rounds or more, at least 3 for each target, and targets within 1 meter; each loses its rounds - 1 in dice",
+     "Mehrere Ziele: Mehrfachangriffe mit einem Feuerstoß brauchen mindestens 6 Schuss, 3 oder mehr je Ziel, und Ziele innerhalb von 1 Meter; jedes verliert seine Schüsse - 1 an Würfeln", when(BURSTS)),
     ("too-few-rounds", "Too few rounds: the target loses one die less for each that is missing",
      "Zu wenig Munition: Das Ziel verliert je fehlendem Schuss 1 Würfel weniger", when(BURSTS)),
 ], further=(119, 120))
@@ -298,8 +303,10 @@ card(ACTIONS, "interrupt", ("Interrupt", 167), ("Unterbrechung", 169), [
     ("hit-the-dirt", "Hit the Dirt: -5: prone, out of suppressive fire", "Volle Deckung: -5: zu Boden, aus dem Sperrfeuer"),
     ("push", "Push: -5: who comes into your Reach", "Wegstoßen: -5: wer in deine Reichweite kommt", when(RG)),
     ("dive-for-cover", "Dive for Cover: -5: prone behind cover within 4 meters", "In Deckung werfen: -5: hinter Deckung, bis 4 Meter weit", when(RG)),
-    ("run-for-your-life", "Run for Your Life: -5: away from a grenade or area spell", "Lauf um dein Leben: -5: weg von Granate oder Flächenzauber", when(RG)),
-    ("dive-on-the-grenade", "Dive on the Grenade: -5: take all its damage alone", "Auf die Granate werfen: -5: nimm ihren ganzen Schaden allein", when(RG)),
+    ("run-for-your-life", "Run for Your Life: -5: away from a grenade or area spell, with the movement you have left",
+     "Lauf um dein Leben: -5: weg von Granate oder Flächenzauber, mit deiner übrigen Bewegung"),
+    ("dive-on-the-grenade", "Dive on the Grenade: -5: if you can still reach it: take all its damage alone; gas spreads half as far",
+     "Auf die Granate werfen: -5: wenn du sie noch erreichst: nimm ihren ganzen Schaden allein; Gas breitet sich halb so weit aus"),
     ("protecting-the-principal", "Protecting the Principal: -5, 1 Edge: take a hit for someone within 2 meters, without defense",
      "Dazwischengehen: -5, 1 Edge: fange ohne Verteidigung einen Treffer für jemanden bis 2 Meter weit ab", when(RG)),
     ("right-back-at-ya", "Right Back at Ya!: -10: AGI (2), then throw it back at -2 dice",
@@ -339,7 +346,6 @@ ONE_MAIN_HAND = f"unless = {fact('quality', 'quality/ambidextrous')}"
 card(CHANGES, "ranged-attack", ("Ranged attack", 176), ("Fernkampfangriff", 179), [
     ("take-aim", "+1: Each Take Aim, on dice or Accuracy", "+1: Jedes Zielen, auf Würfel oder Präzision"),
     ("running", "-2: Running", "-2: Im Laufen"),
-    ("running-target", "-2: At a running target; -4 if it sprints", "-2: Auf ein laufendes Ziel; -4, wenn es sprintet"),
     ("moving-vehicle", "-2: From a moving vehicle", "-2: Aus einem fahrenden Fahrzeug"),
     ("off-hand", "-2: With the off hand, or a weapon in each", "-2: Mit der Nebenhand, oder mit je einer Waffe", ONE_MAIN_HAND),
     ("in-melee", "-3: While in melee", "-3: Während du im Nahkampf bist"),
@@ -434,6 +440,8 @@ card(CHANGES, "defense", ("Defense", 189), ("Verteidigung", 191), [
     ("below-zero", "Below 0: What bursts and full auto take beyond your last die, the attacker gets as extra dice",
      "Unter 0: Was Salven und Automatikfeuer über deinen letzten Würfel hinaus abziehen, bekommt der Angreifer als Würfel dazu"),
     ("shotgun", "-1: Against a shotgun with narrow spread; medium -3, wide -5", "-1: Gegen Schrot in enger Streuung; mittlere -3, weite -5"),
+    ("sensors", "Sensors: A vehicle that locks on to you takes its net hits from your dice. Against that, and to break it with a Complex Action: Sneaking + AGI [Physical]",
+     "Sensoren: Ein Fahrzeug, das dich erfasst, zieht dir seine Nettoerfolge von den Würfeln ab. Dagegen, und um dich mit einer Komplexen Handlung zu lösen: Schleichen + GES [Körperlich]"),
     ("unaware", "none: Unaware of the attack: only dice for cover", "keine: Du bemerkst den Angriff nicht: nur Würfel für Deckung"),
 ])
 card(CHANGES, "when-you-are-hit", ("When you are hit", 173), ("Wenn du getroffen wirst", 171), [
@@ -441,6 +449,68 @@ card(CHANGES, "when-you-are-hit", ("When you are hit", 173), ("Wenn du getroffen
      "Geistig: Statt Körperlich, wenn der Schaden mit Nettoerfolgen unter deiner Panzerung mit DK liegt"),
     ("prone", "Prone: After more than {physical-limit} boxes from one attack, and always from 10",
      "Am Boden: Nach mehr als {physical-limit} Kästchen durch einen Angriff, und immer ab 10"),
+])
+card(CHANGES, "in-a-vehicle", ("In a vehicle", 205), ("Im Fahrzeug", 204), [
+    ("cover", "+4: On defense, as good cover, if the vehicle is closed; another +3 while it moves",
+     "+4: Auf Verteidigung, als Gute Deckung, wenn das Fahrzeug geschlossen ist; noch +3, während es fährt"),
+    ("no-room", "-2: On defense, as there is no room to move", "-2: Auf Verteidigung, weil es eng ist"),
+    ("armor", "Armor: Against damage, that of the vehicle adds to yours", "Panzerung: Gegen Schaden zählt die des Fahrzeugs zu deiner dazu"),
+    ("both", "Both hit: By ramming, suppressive fire, shot and blasts. Any other attack hits either the vehicle or a passenger",
+     "Beide getroffen: Durch Rammen, Sperrfeuer, Schrot und Explosionen. Jeder andere Angriff trifft entweder das Fahrzeug oder einen Insassen"),
+    ("suppressive-fire", "Suppressive fire: Hit the Dirt does not get you out of it. No damage unless the DV exceeds the Armor of the vehicle; the driver can get all of you out with REA + Edge",
+     "Sperrfeuer: Volle Deckung bringt dich nicht heraus. Kein Schaden, wenn er die Panzerung des Fahrzeugs nicht übersteigt; am Steuer bringt REA + Edge alle heraus"),
+])
+GRENADES = fact("gear-of", "grenades")
+EXPLOSIVES = any_of(GRENADES, fact("gear-of", "rockets-and-missiles"))
+LAUNCHES = when(EXPLOSIVES, wields("heavy-weapons"))
+card(CHANGES, "grenades-and-rockets", ("Grenades and rockets", 181), ("Granaten und Raketen", 182), [
+    ("throw", "Throw: Throwing Weapons + AGI [Physical] (3): lands where you want it",
+     "Werfen: Wurfwaffen + GES [Körperlich] (3): landet, wo du willst", when(GRENADES)),
+    ("launch", "Launch: Heavy Weapons + AGI [Accuracy] (3): lands where you want it, but does not go off within 5 meters",
+     "Abfeuern: Schwere Waffen + GES [Präzision] (3): landet, wo du willst, geht aber unter 5 Metern nicht hoch", LAUNCHES),
+    ("scatter-thrown", "Throw failed: Scatters 1D6 meters, aerodynamic 2D6, 1 less for each hit",
+     "Wurf misslungen: Weicht 1W6 Meter ab, aerodynamisch 2W6, 1 weniger je Erfolg", when(GRENADES)),
+    ("scatter-launched", "Launch failed: Grenades scatter 3D6 meters, missiles 4D6 less their Sensor, rockets 5D6, 1 less for each hit",
+     "Schuss misslungen: Granaten weichen 3W6 Meter ab, Lenkraketen 4W6 weniger ihren Sensor, Raketen 5W6, 1 weniger je Erfolg", LAUNCHES),
+    ("direction", "Direction: 2D6: 7 is past the target, 2 and 12 are back toward you",
+     "Richtung: 2W6: 7 ist über das Ziel hinaus, 2 und 12 sind zurück zu dir", when(EXPLOSIVES)),
+    ("timer", "Timer: Goes off in the next Combat Turn, at your Initiative Score of now - 10, or at its end if you have less than 10",
+     "Zeitzünder: Geht in der nächsten Kampfrunde hoch, bei deinem jetzigen Initiativeergebnis - 10, oder an ihrem Ende, wenn du unter 10 bist", when(EXPLOSIVES)),
+    ("impact", "Impact: An attack that the target defends against; without net hits it scatters, then goes off. Glitch: twice as far. Critical glitch: goes off on you",
+     "Aufschlagzünder: Ein Angriff, gegen den sich das Ziel verteidigt; ohne Nettoerfolge weicht er ab und geht dann hoch. Patzer: doppelt so weit. Kritischer Patzer: geht bei dir hoch", when(EXPLOSIVES)),
+    ("wireless", "Wireless: Goes off when you want: Free Action by DNI, else a Simple Action in a later Action Phase",
+     "WiFi-Zünder: Geht hoch, wann du willst: Freie Handlung per DNI, sonst eine Einfache in einer späteren Handlungsphase", when(EXPLOSIVES)),
+    ("walls", "Walls: One that holds throws the blast back; add up the DV of both", "Wände: Hält eine stand, wirft sie die Druckwelle zurück; zähle beide Schäden zusammen", when(EXPLOSIVES)),
+    ("at-once", "Two at once: The higher DV + half the lower one, rounded up; the best AP improves by 1", "Zwei zugleich: Der höhere Schaden + die Hälfte des niedrigeren, aufgerundet; die beste DK verbessert sich um 1", when(EXPLOSIVES)),
+])
+card(CHANGES, "barriers", ("Barriers", 197), ("Barrieren", 196), [
+    ("fragile", "1 / 2: Ordinary glass", "1 / 2: Gewöhnliches Glas"),
+    ("cheap", "2 / 4: Drywall, door, tire", "2 / 4: Gipswand, Tür, Reifen"),
+    ("average", "4 / 6: Furniture, plastic, ballistic glass", "4 / 6: Möbel, Plastik, Sicherheitsglas"),
+    ("heavy", "6 / 8: Tree, hardwood, dataterm, light post", "6 / 8: Baum, Hartholz, Datenterminal, Laternenpfahl"),
+    ("reinforced", "8 / 12: Security door, armored glass", "8 / 12: Sicherheitstür, Panzerglas"),
+    ("structural", "10 / 16: Brick, plascrete", "10 / 16: Ziegel, Plasbeton"),
+    ("heavy-structural", "12 / 20: Concrete, metal beam", "12 / 20: Beton, Metallträger"),
+    ("armored", "14 / 24: Reinforced concrete", "14 / 24: Stahlbeton"),
+    ("hardened", "16+ / 32+: Bunker", "16+ / 32+: Bunker"),
+    ("body", "BOD / Armor: A body as a shield; if its BOD is higher than your STR, the difference is a penalty on AGI and REA",
+     "KON / Panz.: Ein Körper als Schild; ist seine KON höher als deine STR, ist der Unterschied ein Malus auf GES und REA"),
+    ("physical-barrier", "Hits / Hits: Your Physical Barrier, whole again at the start of each Combat Turn. Ends if it takes its Structure in boxes within one",
+     "Erfolge / Erfolge: Deine Physische Barriere, zu Beginn jeder Kampfrunde wieder ganz. Endet, wenn sie in einer ihre Struktur an Kästchen nimmt",
+     when('{ spells-among = { ids = ["spell/physical-barrier"], count = 1 } }')),
+], [("Structure / Armor. As many boxes as its Structure for each square meter", "Struktur / Panzerung. So viele Kästchen wie seine Struktur je Quadratmeter")])
+card(CHANGES, "through-barriers", ("Through a barrier", 197), ("Durch eine Barriere", 196), [
+    ("hidden", "Hidden behind it: The attacker has -6 dice, the target no defense. If you can see through it, there is no cover either",
+     "Dahinter verborgen: -6 Würfel für den Angriff, keine Verteidigung für das Ziel. Ist sie durchsichtig, gibt es auch keine Deckung"),
+    ("held", "Held: Nothing gets through unless the DV with net hits exceeds its Armor with AP",
+     "Gehalten: Nichts kommt durch, wenn der Schaden mit Nettoerfolgen ihre Panzerung mit DK nicht übersteigt"),
+    ("piercing", "Bullets, points: It takes 1 box, 2 from 3 rounds, 3 from 6, 4 from 10; the rest goes through",
+     "Kugeln, Spitzen: Sie nimmt 1 Kästchen, 2 bei 3 Schuss, 3 bei 6, 4 bei 10; der Rest geht durch"),
+    ("other", "Anything else: It resists with Structure + Armor; only what exceeds its Structure goes through",
+     "Alles andere: Sie widersteht mit Struktur + Panzerung; nur was ihre Struktur übersteigt, geht durch"),
+    ("destroy", "To destroy it: Attack without defense; only a critical glitch misses. Stun does nothing. Charges on it and anti-vehicle rockets: base DV × 2",
+     "Zerstören: Angriff ohne Verteidigung; nur ein Kritischer Patzer geht daneben. Geistiger Schaden bewirkt nichts. Sprengladungen daran und AF-Raketen: Grundschaden × 2"),
+    ("hole", "Hole: 1 square meter each time the boxes reach its Structure", "Loch: 1 Quadratmeter, sooft die Kästchen ihre Struktur erreichen"),
 ])
 
 # The places of a body: dice | most DV | effects. Where they are on the figure is in the layout.
@@ -758,12 +828,17 @@ card(GEAR, "vehicles-and-drones", ("Vehicles and drones", 199), ("Fahrzeuge und 
      "Schaden: Geistiger Schaden betrifft sie nicht, Elektrizität gilt aber als Körperlich; kein Schaden, wenn der Schadenscode die Panzerung nicht übersteigt"),
     ("evasive-driving", "Evasive driving: Interrupt Action, -10 Initiative Score: +{intuition} dice on your Defense, but not against ramming",
      "Ausweichmanöver: Unterbrechungshandlung, Initiativeergebnis -10: +{intuition} Würfel auf deine Verteidigung, aber nicht gegen Rammen"),
+    ("sensor-targeting", "Sensor targeting: Simple Action: Perception + INT [Sensor] against the sensor defense of the target. It loses your net hits in dice on defense, until it breaks the lock with a Complex Action",
+     "Sensorerfassung: Einfache Handlung: Wahrnehmung + INT [Sensor] gegen die Sensorverteidigung des Ziels. Es verliert deine Nettoerfolge an Würfeln auf Verteidigung, bis es sich mit einer Komplexen Handlung löst", when(q("mounted-weapon"))),
+    ("sensor-defense", "Sensor defense: With you at the controls: Sneaking, no higher than your skill with the vehicle, + REA [Handling]",
+     "Sensorverteidigung: Wenn du steuerst: Schleichen, höchstens so hoch wie deine Fahrzeugfertigkeit, + REA [Handling]"),
     ("remote-control", "Remote control: Control Device, with your usual skill and attribute; the limit is the usual one or your Data Processing, whichever is lower",
      "Ferngesteuert: Gerät steuern, mit deiner üblichen Fertigkeit und deinem Attribut; das Limit ist das übliche oder deine Datenverarbeitung, je nachdem, was niedriger ist", when(q("persona"))),
     ("jumped-in", "Jumped in: {jumped-in}", "Hineingesprungen: {jumped-in}", when(fact("gear", "cyber/control-rig"))),
 ])
 card(GEAR, "drones", ("Drones", 205), ("Drohnen", 204), [
     ("evasion", "Attacked: By itself it defends with Evasion", "Angegriffen: Von selbst verteidigt sie sich mit Ausweichen"),
+    ("sensor-defense", "Sensor defense: By itself: Pilot + Stealth [Handling]", "Sensorverteidigung: Von selbst: Pilot + Stealth [Handling]"),
 ])
 card(GEAR, "using-foci", ("Using foci", 318), ("Foki verwenden", 317), [
     ("switch", "Active: Simple Action to activate one, Free Action to end it",
@@ -843,7 +918,7 @@ card(PROFILE, "asking-a-contact", ("Asking a contact", 389), ("Eine Connection f
      "Gefallen: Mit einer Stufe bis zur Loyalität werden sie gewährt, andere brauchen eine Probe auf Verhandlung; dafür schuldest du einen"),
 ])
 
-cards = ["# Rules in a few words, as cards of the play sheet (Core p.44-57, 158-196, 205-209, 228-233,\n# 250-256, 281-282, 300-304, 312-316, 318-319, 363-369, 387-389, RG p.111-126, GRW p.46-59, 163-196, 198, 204-207, 225-230, 248-253, 279-280, 299-302, 312-315, 317-319, 366-372, 387-390, KF p.110-126).\n"
+cards = ["# Rules in a few words, as cards of the play sheet (Core p.44-57, 158-200, 205-209, 228-233,\n# 250-256, 281-282, 300-304, 312-316, 318-319, 363-369, 387-389, RG p.111-126, GRW p.46-59, 163-198, 204-207, 225-230, 248-253, 279-280, 299-302, 312-315, 317-319, 366-372, 387-390, KF p.110-126).\n"
          "# Their texts are in lang."]
 for id, _, _, section in CARDS:
     rows = [f"    {{ id = {q(row[0])}{''.join(', ' + when for when in row[3:])} }},\n" for row in ROWS[id]]
