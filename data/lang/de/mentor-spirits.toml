@@ -210,8 +210,6 @@ notes = [
 name = "Tohuwabohu"
 source = { book = "book/vk", page = 98 }
 notes = [
-    "Zauberer haben den Vorteil Spürt meinen Zorn gratis: direkte Kampfzauber gegen ein einzelnes Ziel richten +2 Schaden an, bei +2 Entzug",
-    "Hat den Nachteil Getriebener ohne dessen Karma, für die Gelegenheit, etwas Bedeutendes zu zerstören: Probe auf Willenskraft + Logik (4), sonst wird dafür alles stehen und liegen gelassen; +1 Willenskraft währenddessen",
     "Profitiert nie von Teamwork oder Führung",
 ]
 

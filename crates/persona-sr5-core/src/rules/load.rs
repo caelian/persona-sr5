@@ -1120,6 +1120,11 @@ impl Rules {
                 for option in options.iter().filter(|o| !seen.insert(&o.id)) {
                     problems.push(format!("karma part `{part}` lists `{}` twice", option.id));
                 }
+                for book in options.iter().filter_map(|o| o.book.as_ref()) {
+                    if !self.books.iter().any(|b| b.id == *book) {
+                        problems.push(format!("`{book}` not found in books"));
+                    }
+                }
             }
             if let Some(choices) = &q.choices {
                 if let ChoiceCount::PerRanks { skill, .. } = &choices.count {
@@ -1734,6 +1739,7 @@ fn requirement_problems(requirement: &Requirement, index: &Index, problems: &mut
         | Requirement::SpellsOf { .. }
         | Requirement::GearOf(_)
         | Requirement::RatingMax(_)
+        | Requirement::NotorietyMax(_)
         | Requirement::Essence(_)
         | Requirement::Unavailable => {}
     }

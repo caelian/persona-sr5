@@ -417,6 +417,34 @@ fn check_quality_picks() {
     assert_eq!(honor(&children), Vec::<String>::new());
     let creed = "parts = { code = \"assassins-creed\" }";
     assert_eq!(honor(creed), Vec::<String>::new());
+    // The codes of Run Faster need the book, the quality doesn't.
+    let omerta = "[[quality]]\nid = \"quality/code-of-honor\"\nparts = { code = \"omerta\" }\n";
+    assert_check(
+        &rules,
+        allergy,
+        &format!("{omerta}\n{allergy}"),
+        "quality `quality/code-of-honor`, `omerta`: not in the allowed books",
+    );
+    let allowed = format!("{PRIORITY}\n{omerta}\n[rules]\nbooks = [\"book/rf\"]\n");
+    let allowed = Character::from_toml(&allowed).unwrap();
+    assert_eq!(allowed.check(&rules).texts(), Vec::<String>::new());
+    // Senses add up to at most 25 Karma.
+    let reduced = |senses: &[&str]| {
+        let senses = senses.iter().map(|sense| {
+            format!(
+                "[[quality]]\nid = \"quality/reduced-sense\"\nparts = {{ sense = \"{sense}\" }}\n"
+            )
+        });
+        let senses: String = senses.collect();
+        let text = format!("{PRIORITY}\n{senses}\n[rules]\nbooks = [\"book/rf\"]\n");
+        Character::from_toml(&text).unwrap().check(&rules).texts()
+    };
+    let most = ["touch", "sight", "hearing", "astral-sight"];
+    assert_eq!(reduced(&most), Vec::<String>::new());
+    assert_eq!(
+        reduced(&[&most[..], &["smell", "taste"]].concat()),
+        ["quality `quality/reduced-sense`: at most 25 Karma in all"]
+    );
     let twice = |id: &str, a: &str, b: &str| {
         format!("[[quality]]\nid = \"{id}\"\n{a}\n[[quality]]\nid = \"{id}\"\n{b}\n{allergy}")
     };

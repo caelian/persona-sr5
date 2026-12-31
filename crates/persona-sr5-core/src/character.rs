@@ -283,18 +283,20 @@ impl Character {
         requires.is_none_or(|r| self.meets(rules, r, terms))
     }
 
-    /// Of the granted qualities only those the metatype brings count; no requirement names
-    /// another yet.
+    /// Of the granted qualities only those the metatype and the tradition bring count; no
+    /// requirement names another yet.
     fn meets(&self, rules: &Rules, requirement: &Requirement, terms: Terms) -> bool {
         match requirement {
             Requirement::All(all) => all.iter().all(|r| self.meets(rules, r, terms)),
             Requirement::Any(any) => any.iter().any(|r| self.meets(rules, r, terms)),
             Requirement::Not(r) => !self.meets(rules, r, terms),
             Requirement::Quality(id) => {
-                let own = rules.metatype(&self.metatype);
+                let metatype = rules.metatype(&self.metatype).map(|m| &m.effects);
+                let tradition = self.tradition(rules).map(|t| &t.effects);
+                let mut own = metatype.into_iter().chain(tradition);
                 self.qualities.iter().any(|q| q.id == *id)
                     || terms.ways.contains(&&**id)
-                    || own.is_some_and(|m| grants(rules, &m.effects, id))
+                    || own.any(|effects| grants(rules, effects, id))
             }
             Requirement::QualityOption { id, options } => {
                 let mut picks = self.qualities.iter().filter(|q| q.id == *id);
@@ -391,6 +393,9 @@ impl Character {
             }
             Requirement::Essence(min) => self.essence(rules) >= Essence::points(*min),
             Requirement::RatingMax(max) => terms.rating <= *max,
+            Requirement::NotorietyMax(max) => {
+                i32::from(self.notoriety(rules).total()) <= i32::from(*max)
+            }
             Requirement::Unavailable => false,
         }
     }

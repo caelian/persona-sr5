@@ -208,6 +208,8 @@ pub enum PoolTarget {
     Attribute(Attribute),
     /// Every pool that uses an attribute of the kind.
     Attributes(AttributeKind),
+    /// Every pool that uses one of these, once however many of them it uses.
+    AnyAttribute(Vec<Attribute>),
     /// Every pool that withdrawal from what the pick names makes harder.
     Dependency,
     /// Every pool of a skill in the category.
@@ -746,6 +748,8 @@ pub enum Requirement {
     Essence(u8),
     /// The quality is taken at no higher level.
     RatingMax(u8),
+    /// No more Notoriety than this.
+    NotorietyMax(u8),
     /// Needs something the data does not have yet, written `"unavailable"`.
     Unavailable,
 }

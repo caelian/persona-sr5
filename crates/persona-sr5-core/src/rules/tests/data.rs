@@ -219,6 +219,23 @@ fn duplicate_karma_part_option() {
 }
 
 #[test]
+fn unknown_book_of_a_karma_part_option() {
+    let mut files = data();
+    append(&mut files, "qualities.toml", QUALITY);
+    append(
+        &mut files,
+        "qualities.toml",
+        "karma-parts.size = [{ id = \"small\", karma = 2, book = \"book/nope\" }]\n",
+    );
+    assert_error(
+        files,
+        "qualities.toml",
+        Some("quality/x"),
+        "`book/nope` not found in books",
+    );
+}
+
+#[test]
 fn unknown_specialization() {
     let mut files = data();
     let text = files["lang/de/skills.toml"].replace(

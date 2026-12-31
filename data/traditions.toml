@@ -182,7 +182,8 @@ unmodelled = true
 id = "tradition/christian-theurgy-vigilia"
 drain = ["willpower", "charisma"]
 spirits = { combat = "spirit/fire", detection = "spirit/water", health = "spirit/air", illusion = "spirit/earth", manipulation = "spirit/guidance" }
-# Missing: the Pacifist quality without its Karma (VK p.63), not in the catalogue.
+# The first level, for 10 Karma (VK p.63).
+effects = [{ grant = { quality = "quality/pacifist" } }]
 unmodelled = true
 
 [[tradition]]

@@ -1837,6 +1837,13 @@ fn plain_quality<'a>(
         let what = choice_name(rules, "qualities", id, "detail");
         return Err(format!("quality `{id}` needs a `detail`: {what}"));
     }
+    let mut chosen = quality.chosen_options(&pick.parts);
+    if let Some(option) = chosen.find(|o| !o.allowed(&c.rules)) {
+        let part = &option.id;
+        return Err(format!(
+            "quality `{id}`, `{part}`: not in the allowed books"
+        ));
+    }
     if let Some(problem) = c.choices_problem(rules, pick, place) {
         return Err(format!("quality `{id}`, `choices`: {problem}"));
     }

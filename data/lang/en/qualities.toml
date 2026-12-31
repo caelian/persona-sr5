@@ -314,6 +314,20 @@ code = "Code"
 protected-group = "Protected group"
 assassins-creed = "Assassin's Creed"
 warriors-code = "Warrior's Code"
+samurai = "Path of the Samurai"
+omerta = "Omertà"
+streets = "Code of the Streets"
+shaman = "Harmony with Nature (Shaman's Code)"
+hackers = "White Hats (Code of the Hacker)"
+wuxia = "Code of Wuxia"
+paladin = "Paladin's Code"
+hippocratic = "Hippocratic Oath"
+soldier = "Soldier's Code"
+akichita = "Akichita Code"
+bushido = "Bushido 2.0"
+corporate-hackers = "Code of the White Hat"
+good-cop = "Code of the Good Cop"
+hermetic = "Hermetic Code"
 detail = "Group"
 
 ["quality/code-of-honor".choice-notes]
@@ -327,6 +341,82 @@ assassins-creed = [
 ]
 warriors-code = [
     "1 Karma less for each unarmed or defenseless person killed or left to be killed",
+]
+samurai = [
+    "Kills no one from ambush or by treachery",
+    "Never breaks their word once given",
+    "1 Karma less for each breach, or more if it happens again and again",
+]
+omerta = [
+    "Kills no police officers",
+    "Doesn't oppose superiors in the family",
+    "Tells the authorities nothing",
+    "1 Karma less for each breach, or more if it happens again and again",
+]
+streets = [
+    "Always wears the gang's colors",
+    "Gives the gang half of all income beyond the lifestyle",
+    "1 Karma less for each breach, or more if it happens again and again",
+]
+shaman = [
+    "Binds spirits only once a fair exchange of services is agreed",
+    "Treats spirits with respect and keeps every deal with them",
+    "1 Karma less for each breach, or more if it happens again and again",
+]
+hackers = [
+    "Never destroys or deletes information",
+    "Changes it only while a copy is safe and easy to restore",
+    "1 Karma less for each breach, or more if it happens again and again",
+]
+wuxia = [
+    "Harms no innocents",
+    "Takes no bribes, abuses no authority and doesn't serve the corrupt",
+    "1 Karma less for each breach, or more if it happens again and again",
+]
+paladin = [
+    "Never breaks their word",
+    "Harms no innocents",
+    "Lets no harm come to art or beauty",
+    "1 Karma less for each breach, or more if it happens again and again",
+]
+hippocratic = [
+    "Gives medical aid whenever able",
+    "Uses no lethal medicine",
+    "Keeps what patients confide secret",
+    "1 Karma less for each breach, or more if it happens again and again",
+]
+soldier = [
+    "Obeys superiors and never lies to them",
+    "Doesn't loot the dead, nor lets others do it",
+    "Acts honorably by the rules of war; never tortures or harms prisoners",
+    "1 Karma less for each breach, or more if it happens again and again",
+]
+akichita = [
+    "Never shows fear and seeks worthy opponents",
+    "Lets neither themself nor their loved ones grow decadent or lazy",
+    "Never harms the weak or innocent",
+    "1 Karma less for each breach, or more if it happens again and again",
+]
+bushido = [
+    "Always follows the orders of superiors, whatever the personal cost",
+    "1 Karma less for each breach, or more if it happens again and again",
+]
+corporate-hackers = [
+    "Takes no advantage of law-abiding Matrix users",
+    "Uses no lethal code against other deckers",
+    "1 Karma less for each breach, or more if it happens again and again",
+]
+good-cop = [
+    "Upholds the law without fear, favor or discrimination",
+    "Protects those in need, at the cost of their own life if need be",
+    "Behaves beyond reproach and brings no shame on their organization",
+    "1 Karma less for each breach, or more if it happens again and again",
+]
+hermetic = [
+    "Never destroys information, least of all magical knowledge",
+    "Always tells the truth and denounces falsehood",
+    "Secures rare and unknown things instead of destroying them",
+    "1 Karma less for each breach, or more if it happens again and again",
 ]
 
 ["quality/codeblock"]
@@ -1400,13 +1490,6 @@ notes = [
     "In daylight hours the Mental attributes are 1 lower: this also lowers Initiative by 1 and the Mental and Social limits that go by them",
 ]
 
-["quality/poor-self-control-vindictive"]
-name = "Poor Self Control (Vindictive)"
-source = { book = "book/rf", page = 158 }
-notes = [
-    "Pays back every slight at once unless a Composure (2) test succeeds; even then the offender goes on the hit list",
-]
-
 ["quality/striking-skin-pigmentation"]
 name = "Striking Skin Pigmentation"
 source = { book = "book/rf", page = 122 }
@@ -1428,3 +1511,462 @@ source = { book = "book/rf", page = 122 }
 notes = [
     "Others get +1 die to search for, identify or find the character, in the Matrix too",
 ]
+
+["quality/adrenaline-surge"]
+name = "Adrenaline Surge"
+source = { book = "book/rf", page = 145 }
+notes = [
+    "Unless surprised: goes first in the first Initiative Pass of a fight, whatever the Initiative Score",
+    "Several with this quality, or who seize the initiative with Edge, go in order of their Initiative Scores",
+]
+
+["quality/animal-empathy"]
+name = "Animal Empathy"
+source = { book = "book/rf", page = 145 }
+
+["quality/city-slicker"]
+name = "City Slicker"
+source = { book = "book/rf", page = 145 }
+
+["quality/common-sense"]
+name = "Common Sense"
+source = { book = "book/rf", page = 145 }
+notes = [
+    "Up to Edge times per game session the gamemaster has to warn of a foolish idea",
+]
+
+["quality/daredevil"]
+name = "Daredevil"
+source = { book = "book/rf", page = 146 }
+notes = [
+    "An exceptionally daring action gives back 2 points of Edge instead of 1",
+]
+
+["quality/disgraced"]
+name = "Disgraced"
+source = { book = "book/rf", page = 146 }
+
+["quality/inspired"]
+name = "Inspired"
+source = { book = "book/rf", page = 147 }
+
+["quality/inspired".choices]
+skill = "Skill"
+artisan = "Artisan"
+performance = "Performance"
+
+["quality/made-man"]
+name = "Made Man"
+source = { book = "book/rf", page = 148 }
+notes = [
+    "The syndicate buys stolen goods for 30% of their value",
+    "It sells stolen and restricted goods 10% cheaper, with +1 die on the Availability Test",
+    "Takes about 20 hours of work for the syndicate a week",
+]
+
+["quality/made-man".choices]
+detail = "Syndicate"
+
+["quality/outdoorsman"]
+name = "Outdoorsman"
+source = { book = "book/rf", page = 148 }
+
+["quality/perceptive"]
+name = "Perceptive"
+source = { book = "book/rf", page = 148 }
+
+["quality/perfect-time"]
+name = "Perfect Time"
+source = { book = "book/rf", page = 148 }
+notes = [
+    "Always knows the time to the minute, unless isolated for long, unconscious, or misled by drugs, chips or a long stay in the Matrix",
+    "One more Free Action in every Action Phase",
+]
+
+["quality/poor-link"]
+name = "Poor Link"
+source = { book = "book/rf", page = 148 }
+notes = [
+    "Others get -2 dice to seal a ritual aimed at the character, a helpful one too",
+]
+
+["quality/privileged-family-name"]
+name = "Privileged Family Name"
+source = { book = "book/rf", page = 149 }
+notes = [
+    "In the home sprawl the name settles minor offenses, such as carrying a weapon or driving without a license",
+    "Minor NPCs there get -2 dice on tests with Social skills against the character",
+    "Is easy to identify for people who don't care about the name",
+]
+
+["quality/privileged-family-name".choices]
+detail = "Home sprawl"
+
+["quality/sense-of-direction"]
+name = "Sense of Direction"
+source = { book = "book/rf", page = 149 }
+notes = [
+    "Always knows where north is and, while alert, how far they have come, to within a few meters",
+    "With Survival 1 or more: always finds their own way back",
+]
+
+["quality/solid-legendary-rep"]
+name = "Solid/Legendary Rep"
+source = { book = "book/rf", page = 149 }
+notes = [
+    "The group forgives a lot: it takes misdeeds for a misunderstanding",
+]
+
+["quality/solid-legendary-rep".choices]
+detail = "Group"
+
+["quality/speed-reading"]
+name = "Speed Reading"
+source = { book = "book/rf", page = 149 }
+notes = [
+    "Reads a page in about 5 seconds, 800 pages in an hour, and gets the gist; remembers it all only with Photographic Memory",
+    "Finding something specific in it: Logic + Intuition Extended Test",
+]
+
+["quality/spike-resistance"]
+name = "Spike Resistance"
+source = { book = "book/rf", page = 150 }
+
+["quality/spirit-whisperer"]
+name = "Spirit Whisperer"
+source = { book = "book/rf", page = 150 }
+notes = [
+    "A spirit that is summoned successfully has 1 more Force than chosen; everything else goes by the chosen Force",
+    "These spirits are oddly curious about the character's past and won't say why",
+]
+
+["quality/steely-eyed-wheelman"]
+name = "Steely Eyed Wheelman"
+source = { book = "book/rf", page = 150 }
+notes = [
+    "Terrain modifiers on Vehicle tests are 1 lower (at least 0)",
+]
+
+["quality/trustworthy"]
+name = "Trustworthy"
+source = { book = "book/rf", page = 151 }
+
+["quality/water-sprite"]
+name = "Water Sprite"
+source = { book = "book/rf", page = 151 }
+notes = [
+    "Also to hold one's breath and tread water",
+]
+
+["quality/witness-my-hate"]
+name = "Witness My Hate"
+source = { book = "book/rf", page = 151 }
+notes = [
+    "Direct Combat spells against a single target: +2 damage and +2 Drain",
+]
+
+["quality/amnesia"]
+name = "Amnesia"
+source = { book = "book/rf", page = 152 }
+
+["quality/amnesia".choices]
+loss = "Loss"
+surface-loss = "Surface loss"
+neural-deletion = "Neural deletion"
+
+["quality/amnesia".choice-notes]
+surface-loss = [
+    "Keeps active skills but has no Knowledge skills: the gamemaster notes them with the forgotten past, and may roll them in secret",
+    "In play a rank in one of them costs 2 Karma, any other the usual",
+]
+neural-deletion = [
+    "The gamemaster makes the character and reveals attributes, skills, qualities and Edge only in play",
+    "To be rid of it takes the Karma and what the gamemaster sets as a goal",
+]
+
+["quality/asthma"]
+name = "Asthma"
+source = { book = "book/rf", page = 152 }
+notes = [
+    "Has to resist Fatigue damage twice as often",
+    "From 4 boxes of Fatigue damage on, resists more of it with Willpower alone",
+]
+
+["quality/bi-polar"]
+name = "Bi-Polar"
+source = { book = "book/rf", page = 152 }
+notes = [
+    "The gamemaster rolls 1D6 at least once a day: 1-2 depressive, 3-4 manic, 5-6 stable",
+    "Medication keeps the character stable: 500¥ a month with a prescription and a SIN, or 100¥ a day on the street; 12 hours without it bring the roll back",
+]
+
+["quality/big-regret"]
+name = "Big Regret"
+source = { book = "book/rf", page = 153 }
+notes = [
+    "Can be bought off only once it is public: then Notoriety +1, and no Karma for anything else until it is bought off",
+]
+
+["quality/big-regret".choices]
+detail = "Regret"
+
+["quality/borrowed-time"]
+name = "Borrowed Time"
+source = { book = "book/rf", page = 153 }
+notes = [
+    "The gamemaster secretly rolls 3D6 each game session: on three of a kind the character dies at a dramatic moment of it",
+    "Can't be bought off; only when that moment comes, burning all Edge saves the character and ends the quality",
+]
+
+["quality/computer-illiterate"]
+name = "Computer Illiterate"
+source = { book = "book/rf", page = 153 }
+notes = [
+    "Under stress, may need a test even for what others simply do",
+]
+
+["quality/creature-of-comfort"]
+name = "Creature of Comfort"
+source = { book = "book/rf", page = 153 }
+
+["quality/creature-of-comfort".choices]
+lifestyle = "Used to"
+middle = "Middle"
+high = "High"
+luxury = "Luxury"
+
+["quality/deaf"]
+name = "Deaf"
+source = { book = "book/rf", page = 154 }
+notes = [
+    "Perception tests by hearing alone always fail",
+]
+
+["quality/did-you-just-call-me-dumb"]
+name = "Did You Just Call Me Dumb?"
+source = { book = "book/rf", page = 154 }
+notes = [
+    "Every glitch on a test with a Social skill is a critical glitch",
+]
+
+["quality/dimmer-bulb"]
+name = "Dimmer Bulb"
+source = { book = "book/rf", page = 154 }
+
+["quality/driven"]
+name = "Driven"
+source = { book = "book/rf", page = 154 }
+notes = [
+    "At a clue or chance to get closer to it: Willpower + Logic (4) test; on a failure drops everything and pursues it at any price",
+    "While pursuing it, Willpower is 1 higher, for the limits that go by it too",
+]
+
+["quality/driven".choices]
+detail = "Obsession"
+destruction = "Destroying something that matters"
+
+["quality/emotional-attachment"]
+name = "Emotional Attachment"
+source = { book = "book/rf", page = 154 }
+notes = [
+    "Always uses this item, even when there is a better one, and risks everything to get it back",
+    "Once it is gone for good: buy off the quality at once, or take the penalty for six months, after which it goes to the replacement",
+]
+
+["quality/emotional-attachment".choices]
+detail = "Item"
+
+["quality/flashbacks"]
+name = "Flashbacks"
+source = { book = "book/rf", page = 155 }
+notes = [
+    "On meeting the trigger: Composure (5) test; on a failure incapacitated for 5 - hits Combat Turns",
+]
+
+["quality/flashbacks".choices]
+frequency = "Frequency"
+every-other-run = "About every other run"
+every-session = "Every game session"
+detail = "Trigger"
+
+["quality/hobo-with-a-shotgun"]
+name = "Hobo with a Shotgun"
+source = { book = "book/rf", page = 155 }
+notes = [
+    "Won't stay anywhere better than Squatter",
+    "If forced to, the Mental attributes are 2 lower until a day in a Squatter or Street lifestyle: this also lowers Initiative by 2 and the Mental and Social limits that go by them",
+]
+
+["quality/hung-out-to-dry"]
+name = "Hung Out to Dry"
+source = { book = "book/rf", page = 155 }
+notes = [
+    "Contacts don't answer and new ones withdraw, for a reason only the gamemaster knows; those of teammates who ask around may go silent too",
+    "Once it is resolved: buy off the quality or replace it with others of at least the same Karma",
+]
+
+["quality/incomplete-deprogramming"]
+name = "Incomplete Deprogramming"
+source = { book = "book/rf", page = 156 }
+notes = [
+    "Under stress, such as an interrogation, combat or an injury: Composure (4) test; on a failure the cover identity takes over for 1D6 minutes or as long as the gamemaster likes",
+    "Meanwhile the character is a harmless citizen without the runner's memories and skills; new stress brings a new test",
+]
+
+["quality/liar"]
+name = "Liar"
+source = { book = "book/rf", page = 156 }
+notes = [
+    "In every conversation the gamemaster rolls 1D6: on a 1 the other believes nothing and breaks it off; with someone who has lost trust before, on a 1 or 2",
+    "The third time: Notoriety +1 and, for a contact, Loyalty -1; at 0 the contact is lost",
+]
+
+["quality/oblivious"]
+name = "Oblivious"
+source = { book = "book/rf", page = 157 }
+
+["quality/pacifist"]
+name = "Pacifist"
+source = { book = "book/rf", page = 157 }
+notes = [
+    "For 10 Karma: violence only in self-defense, once the character, the team or innocents have been attacked, nonlethal attacks too; no wetwork",
+    "For 15 Karma: no violence whatever happens; after it, a penalty until a Charisma + Willpower (20, 1 day) Extended Test succeeds; after 7 days without success it ends, but Willpower or Charisma, the higher one, loses 1 point for good",
+    "For 15 Karma, after killing someone, or believing so: the interval is 1 week, and the Mental limit is 1 lower for good",
+]
+
+["quality/paranoia"]
+name = "Paranoia"
+source = { book = "book/rf", page = 157 }
+notes = [
+    "Never tells anyone where they live, and moves every few months",
+]
+
+["quality/phobia"]
+name = "Phobia"
+source = { book = "book/rf", page = 157 }
+
+["quality/phobia".choices]
+frequency = "Frequency"
+uncommon = "Uncommon"
+common = "Common"
+severity = "Severity"
+mild = "Mild"
+moderate = "Moderate"
+severe = "Severe"
+detail = "Trigger"
+
+["quality/phobia".choice-notes]
+moderate = [
+    "In its presence: Composure (2) test; on a failure has to get away from it",
+]
+severe = [
+    "In its presence: Composure (5) test; on a failure flees from it for at least 5 - hits Combat Turns",
+]
+
+["quality/pie-iesu-domine"]
+name = "Pie Iesu Domine. Dona Eis Requiem."
+source = { book = "book/rf", page = 158 }
+notes = [
+    "Starts each day with 1 box of Physical damage; once it is healed, inflicts it anew as soon as possible",
+]
+
+["quality/poor-self-control-braggart"]
+name = "Poor Self Control (Braggart)"
+source = { book = "book/rf", page = 158 }
+notes = [
+    "Has to top any success of others, by lying if need be, unless a Composure (3) test succeeds",
+]
+
+["quality/poor-self-control-combat-monster"]
+name = "Poor Self Control (Combat Monster)"
+source = { book = "book/rf", page = 158 }
+notes = [
+    "Fights on until all opponents are out, unless a Composure (3) test succeeds to break off",
+]
+
+["quality/poor-self-control-compulsive"]
+name = "Poor Self Control (Compulsive)"
+source = { book = "book/rf", page = 158 }
+notes = [
+    "Has to give in to the compulsion, unless a Composure test against the chosen threshold succeeds",
+]
+
+["quality/poor-self-control-compulsive".choices]
+threshold = "Composure threshold"
+threshold-1 = "1"
+threshold-2 = "2"
+threshold-3 = "3"
+threshold-4 = "4"
+scope = "Concerns"
+personal = "Personal surroundings"
+public-single = "One thing in public"
+public-broad = "Something everywhere in public"
+detail = "Compulsion"
+
+["quality/poor-self-control-thrill-seeker"]
+name = "Poor Self Control (Thrill-Seeker)"
+source = { book = "book/rf", page = 158 }
+notes = [
+    "Always picks the most dangerous option, unless a Composure (2) test succeeds",
+    "The rush gives Initiative Score +1 for 5 Combat Turns",
+]
+
+["quality/poor-self-control-vindictive"]
+name = "Poor Self Control (Vindictive)"
+source = { book = "book/rf", page = 158 }
+notes = [
+    "Pays back every slight at once unless a Composure (2) test succeeds; even then the offender goes on the hit list",
+]
+
+["quality/records-on-file"]
+name = "Records on File"
+source = { book = "book/rf", page = 158 }
+notes = [
+    "Per level one of the Big Ten has up-to-date records of the character: its agents get +2 dice to identify the character by them, and to find the character where the security rating is C or better",
+]
+
+["quality/reduced-sense"]
+name = "Reduced Sense"
+source = { book = "book/rf", page = 159 }
+notes = [
+    "Holds for every test with this sense; several reduced senses add up when a test takes them all",
+    "If the sense is repaired, the quality has to be bought off at the same time",
+]
+
+["quality/reduced-sense".choices]
+sense = "Sense"
+smell = "Smell"
+taste = "Taste"
+hearing = "Hearing"
+sight = "Sight"
+astral-sight = "Astral sight"
+touch = "Touch"
+
+["quality/sensory-overload-syndrome"]
+name = "Sensory Overload Syndrome"
+source = { book = "book/rf", page = 159 }
+notes = [
+    "Among many AROs, or when using sensory enhancement: Willpower + Edge (4) test; on a failure a seizure for 5 - hits minutes",
+    "Turning off the enhancements or the commlink, or running it silent, may avoid it",
+]
+
+["quality/signature"]
+name = "Signature"
+source = { book = "book/rf", page = 159 }
+notes = [
+    "Has to leave the calling card at every job: others get Street Cred + Public Awareness as extra dice to recognize the character's work or track them",
+]
+
+["quality/signature".choices]
+detail = "Calling card"
+
+["quality/vendetta"]
+name = "Vendetta"
+source = { book = "book/rf", page = 159 }
+notes = [
+    "On meeting the foe: Composure (3) test; on a failure seeks a violent confrontation at once",
+    "Once the foe is out of the way: buy off the quality, or a new foe takes over",
+]
+
+["quality/vendetta".choices]
+detail = "Foe"

@@ -417,6 +417,8 @@
 "{what}: points need priority or sum-to-ten" = "{what}: Punkte gibt es nur mit Prioritäten oder der Zehn-Punkte-Option"
 "{label} listed twice" = "{label} doppelt aufgeführt"
 "{name}: listed twice" = "{name}: doppelt aufgeführt"
+"{name}: at most {max} Karma in all" = "{name}: zusammen höchstens {max} Karma"
+"{name}, `{part}`: not in the allowed books" = "{name}, `{part}`: nicht in den erlaubten Büchern"
 "{attribute}: missing" = "{attribute}: fehlt"
 "{name}: unknown choice `{id}`" = "{name}: unbekannte Wahl `{id}`"
 "{what} missing" = "{what} fehlt"

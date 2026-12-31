@@ -355,15 +355,7 @@ impl Character {
             let rated = pick
                 .rating
                 .and_then(|r| quality.ratings.get(usize::from(r).checked_sub(1)?));
-            let parts = pick
-                .parts
-                .iter()
-                .filter_map(|(part, chosen)| {
-                    let options = quality.karma_parts.get(part)?;
-                    options.iter().find(|o| o.id == *chosen)
-                })
-                .map(|o| o.karma)
-                .sum::<u16>();
+            let parts = quality.chosen_options(&pick.parts).map(|o| o.karma).sum();
             rated.copied().unwrap_or(parts)
         });
         let drake = quality.drake.as_ref();
