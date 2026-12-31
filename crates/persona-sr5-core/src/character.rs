@@ -293,8 +293,8 @@ impl Character {
         requires.is_none_or(|r| self.meets(rules, r, terms))
     }
 
-    /// Of the granted qualities only those the metatype and the tradition bring count; no
-    /// requirement names another yet.
+    /// Of the granted qualities only those the metatype and the tradition bring count. What
+    /// another brings is asked for by the name of that one, as the SIN of Ex-Con is.
     fn meets(&self, rules: &Rules, requirement: &Requirement, terms: Terms) -> bool {
         match requirement {
             Requirement::All(all) => all.iter().all(|r| self.meets(rules, r, terms)),
