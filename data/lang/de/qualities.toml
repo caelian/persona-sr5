@@ -593,6 +593,7 @@ criminal = "Kriminell"
 corporate-limited = "Eingeschränkte Konzern-SIN"
 corporate = "Konzernbürger"
 detail = "Aussteller"
+prison = "Lokaler Gefängnisanbieter"
 
 ["quality/sinner-layered".choice-notes]
 national = [
@@ -1561,9 +1562,48 @@ notes = [
     "Eine besonders mutige Tat bringt 2 Punkte Edge zurück statt 1",
 ]
 
+["quality/digital-doppelganger"]
+name = "Digitaler Doppelgänger"
+source = { book = "book/sl-de", page = 125 }
+notes = [
+    "Matrixsuchen nach dem Charakter über diese SIN haben einen um 2 höheren Schwellenwert",
+    "Gehört zu dieser einen SIN: einer echten oder einer gefälschten ab Stufe 4",
+]
+
+["quality/digital-doppelganger".choices]
+detail = "SIN"
+
 ["quality/disgraced"]
 name = "In Ungnade"
 source = { book = "book/sl-de", page = 126 }
+
+["quality/erased"]
+name = "Gelöscht"
+source = { book = "book/sl-de", page = 125 }
+notes = [
+    "Matrixsuchen nach dem Charakter finden nichts, nur Beinarbeit hilft",
+    "Kann keine gefälschte SIN und keine ihrer Lizenzen länger als drei Monate benutzen",
+    "Nach einem Monat mit Lebensstil Oberschicht oder besser mindestens ein Monat Unterschicht oder schlechter; sonst ist der Charakter über die Matrix wieder auffindbar und erwirbt vielleicht Prominenz",
+]
+
+["quality/fame"]
+name = "Berühmt"
+source = { book = "book/sl-de", page = 123 }
+notes = [
+    "Die Würfel helfen nur, um jemanden für sich einzunehmen, der den Charakter erkennt",
+    "Wird mit Intuition + Logik erkannt: (2), aber (1) im Heimatsprawl ab Nationaler Berühmtheit und im eigenen Megakonzern; bei weltweiter auch mit einer passenden Wissensfertigkeit",
+    "National: die Muttersprache des Landes mindestens auf Stufe 4",
+    "Verkleidet: Vergleichende Probe, Verkleiden + Intuition [Geistig] gibt den Schwellenwert für Wahrnehmung + Intuition [Geistig] vor",
+    "Mit Festem Job ab Nationaler Berühmtheit 10 % mehr Arbeitszeit, bei weltweiter 25 %",
+]
+
+["quality/fame".choices]
+fame = "Bekannt"
+local = "Lokal"
+national = "National"
+megacorporate = "Im Megakonzern"
+global = "Weltweit"
+detail = "Sprawl, Land, Konzern"
 
 ["quality/friends-in-high-places"]
 name = "Hochgestellte Freunde"
@@ -1778,6 +1818,21 @@ physical-1-stun-3 = "1 Körperlich, 3 Geistig"
 name = "Glaubwürdig"
 source = { book = "book/sl-de", page = 126 }
 
+["quality/trust-fund"]
+name = "Treuhandfonds"
+source = { book = "book/sl-de", page = 129 }
+notes = [
+    "Der Lebensstil kann aus keiner anderen Quelle bezahlt und nicht auf Dauer mit anderen geteilt werden",
+    "Nach Maßgabe des Spielleiters werden die Zahlungen verweigert, wenn der Charakter bei einem Verbrechen erwischt wird",
+]
+
+["quality/trust-fund".choices]
+fund = "Zahlt jeden Monat"
+middle = "Lebensstil Mittelschicht und 500 ¥"
+low-deal = "Lebensstil Unterschicht und 2.000 ¥ + 3W6 × 100 ¥"
+high = "Lebensstil Oberschicht und 1.000 ¥"
+middle-deal = "Lebensstil Mittelschicht und 3.000 ¥ + 6W6 × 100 ¥"
+
 ["quality/vehicle-empathy"]
 name = "Fahrzeugempathie"
 source = { book = "book/sl-de", page = 125 }
@@ -1897,6 +1952,18 @@ middle = "Mittelschicht"
 high = "Oberschicht"
 luxury = "Luxus"
 
+["quality/day-job"]
+name = "Fester Job"
+source = { book = "book/sl-de", page = 132 }
+notes = [
+    "Wochenstunden: 10 / 20 / 40",
+    "Für einen Run vernachlässigt: erst eine Abmahnung, beim nächsten Mal ist der Job weg, dazu 2 Straßenruf und ein Monatslohn",
+    "Mit gefälschter SIN: fliegt sie auf oder wird mit einem Verbrechen verbunden, schaltet sich die Polizei ein, und der Job ist weg, bis das geklärt ist",
+]
+
+["quality/day-job".choices]
+detail = "Arbeit"
+
 ["quality/deaf"]
 name = "Taub"
 source = { book = "book/sl-de", page = 137 }
@@ -1937,6 +2004,16 @@ notes = [
 
 ["quality/emotional-attachment".choices]
 detail = "Gegenstand"
+
+["quality/ex-con"]
+name = "Ex-Knacki"
+source = { book = "book/sl-de", page = 131 }
+notes = [
+    "Polizei und Gefängnisanbieter haben eine vollständige Akte über den Charakter, bis hin zu einer materiellen Verbindung",
+    "Bewährung: meldet sich zweimal pro Woche über die Matrix und einmal persönlich; der Bewährungshelfer kann jederzeit vorbeikommen",
+    "Connections in Konzernen brauchen Loyalität 4 oder mehr, die bei der Polizei 5 oder mehr",
+    "Ist die Bewährung vorbei oder beginnt ein neues Leben: den Nachteil abkaufen oder durch andere im gleichen Wert ersetzen",
+]
 
 ["quality/flashbacks"]
 name = "Flashbacks"

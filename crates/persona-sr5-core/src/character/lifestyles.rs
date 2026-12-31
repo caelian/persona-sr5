@@ -23,6 +23,10 @@ const FATIGUE_PER_LEVEL: i16 = 2;
 /// Up to this level of comforts, allergies make it worse (Run Faster p.218-219, SL p.223).
 const ALLERGIES_UP_TO: i16 = 3;
 
+/// The highest lifestyle that someone erased can keep for longer than a month (RF p.146, SL-DE
+/// p.125).
+const ERASED_LIFESTYLE_MAX: &str = "lifestyle/middle";
+
 /// The zone and what help takes to arrive, by the level of the neighborhood (Run Faster p.220,
 /// SL p.224).
 fn zone(level: i16) -> (&'static str, &'static str) {
@@ -53,6 +57,8 @@ pub enum CostPart<'a> {
     Others,
     /// What the character pays more than others.
     Own(Source<'a>),
+    /// What the trust fund pays.
+    TrustFund(Source<'a>),
 }
 
 /// What a lifestyle costs the character.
@@ -307,7 +313,18 @@ impl Character {
     /// (Hard Targets p.139-140). Everyone has the assets, services and outings are the
     /// character's own.
     pub fn lifestyle_costs<'a>(&'a self, rules: &'a Rules) -> Vec<LifestyleCost<'a>> {
-        self.costs_of_homes(rules, &self.lifestyles, 0)
+        let mut costs = self.costs_of_homes(rules, &self.lifestyles, 0);
+        if let Some(place) = self.trust_home(rules)
+            && let Some((_, source)) = self.trust_fund(rules)
+        {
+            // It pays each month as it comes, none in advance.
+            let cost = &mut costs[place];
+            let paid = (CostPart::TrustFund(source), -i64::from(cost.month));
+            cost.parts.push(paid);
+            cost.total -= cost.month.min(cost.total);
+            cost.month = 0;
+        }
+        costs
     }
 
     /// What these lifestyles cost the character, with so many hits to lower the rent of one that
@@ -697,6 +714,15 @@ impl Character {
                 let name = category.name();
                 problems.push(tr!("{name} {level}, at most {max}", name, level, max));
             }
+        }
+        let highest = rules.lifestyles.iter();
+        let highest = highest.filter(|l| l.id == ERASED_LIFESTYLE_MAX);
+        let above = |l: &Lifestyle| highest.clone().any(|max| l.tier > max.tier);
+        if pick.lifestyle(rules).is_some_and(above)
+            && pick.months_paid() > 1
+            && self.stat_bonus(rules, Stat::Erased) > 0
+        {
+            problems.push(tr!("at most a month at a time for someone erased").into());
         }
         let LifestylePoints { spent, available } = self.lifestyle_points(rules, pick);
         if spent > available {

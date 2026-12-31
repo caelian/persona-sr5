@@ -222,6 +222,22 @@ source = { book = "book/sota-adl", page = 123 }
 name = "Solange der Auslöser der Phobie da ist"
 source = { book = "book/sl-de", page = 135 }
 
+["condition/famous-in-the-home-nation"]
+name = "Im Heimatland außerhalb des Heimatsprawls, bei allen, die den Charakter erkennen"
+source = { book = "book/sl-de", page = 124 }
+
+["condition/famous-in-the-home-sprawl"]
+name = "Im Heimatsprawl, bei allen, die den Charakter erkennen"
+source = { book = "book/sl-de", page = 124 }
+
+["condition/famous-in-the-own-megacorporation"]
+name = "Im eigenen Megakonzern, bei allen, die den Charakter erkennen"
+source = { book = "book/sl-de", page = 124 }
+
+["condition/famous-worldwide"]
+name = "Überall, bei allen, die den Charakter erkennen"
+source = { book = "book/sl-de", page = 124 }
+
 ["condition/fighting-considerately"]
 name = "Im Kampf Rücksicht auf Gegenstände oder Unbeteiligte nehmen; sonst -2 auf alle Handlungen"
 source = { book = "book/sota-adl", page = 123 }

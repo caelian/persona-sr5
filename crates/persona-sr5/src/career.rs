@@ -58,7 +58,7 @@ pub(super) fn reputation<'a>(
     [
         (tr!("Street Cred"), character.street_cred()),
         (tr!("Notoriety"), character.notoriety(rules)),
-        (tr!("Public Awareness"), character.public_awareness()),
+        (tr!("Public Awareness"), character.public_awareness(rules)),
     ]
 }
 

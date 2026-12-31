@@ -1,5 +1,7 @@
 //! What nuyen buys in play: gear and lifestyles.
 
+use std::ptr;
+
 use super::changes::{Thing, changed};
 use super::*;
 
@@ -196,14 +198,18 @@ impl Character {
         // Without one more or less, it is the same home with another lifestyle.
         let as_many = before.lifestyles.len() == self.lifestyles.len();
         let same = |old: &LifestylePick, new: &LifestylePick| as_many || old.id == new.id;
-        let homes =
-            |c: &Character| -> Vec<_> { c.lifestyles.iter().map(LifestylePick::goods).collect() };
-        for (old, new) in changed(&homes(before), &homes(self), same) {
-            let cost = |pick: Option<&LifestylePick>| {
-                let costs = self.costs_of_homes(rules, pick.map_or(&[], std::slice::from_ref), 0);
-                i64::from(costs.first().map_or(0, |c| c.total))
+        let homes = [before, self]
+            .map(|c| -> Vec<_> { c.lifestyles.iter().map(LifestylePick::goods).collect() });
+        for (old, new) in changed(&homes[0], &homes[1], same) {
+            // By its place, as a trust fund pays for only one of the same.
+            let cost = |c: &Character, homes: &[LifestylePick], pick: Option<&LifestylePick>| {
+                let place = homes
+                    .iter()
+                    .position(|h| pick.is_some_and(|p| ptr::eq(h, p)));
+                let costs = c.lifestyle_costs(rules);
+                place.map_or(0, |i| i64::from(costs[i].total))
             };
-            let worth = cost(new) - cost(old);
+            let worth = cost(self, &homes[1], new) - cost(before, &homes[0], old);
             let [before, after] = [old, new].map(|pick| pick.cloned().map(Box::new));
             career.trade(Advance::Lifestyle { before, after }, worth, &mut how);
         }

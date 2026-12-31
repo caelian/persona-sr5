@@ -2191,7 +2191,11 @@ fn reputation_is_earned_awarded_and_given_up() {
     let (rules, _) = rules_and_human();
     let mut c = started(&rules);
     let scores = |c: &Character| {
-        let all = [c.street_cred(), c.notoriety(&rules), c.public_awareness()];
+        let all = [
+            c.street_cred(),
+            c.notoriety(&rules),
+            c.public_awareness(&rules),
+        ];
         all.map(|value| value.total())
     };
     assert_eq!(scores(&c), [50, 0, 0]);

@@ -13,7 +13,7 @@ use persona_sr5_core::edit::{attribute_range, attribute_start, losses, new_chara
 use persona_sr5_core::files::replace_file;
 use persona_sr5_core::names::{
     base_text, bonus_condition, bonus_source, by_name, display_name, feature_names, focus_text,
-    form_label, gear_detail, gear_label, habit_name, initiative_text, item_label,
+    form_label, fund_text, gear_detail, gear_label, habit_name, initiative_text, item_label,
     knowledge_soft_name, lifestyle_label, limb_tests, notes, picked_name, power_label,
     rule_changes, skill_label, source_label, sum_text, test_name,
 };
@@ -544,7 +544,7 @@ fn derived(rules: &Rules, c: &Character) -> Value {
         ),
         ("street-cred", c.street_cred()),
         ("notoriety", c.notoriety(rules)),
-        ("public-awareness", c.public_awareness()),
+        ("public-awareness", c.public_awareness(rules)),
     ];
     for (key, value) in made_of {
         values[key] = explained_as(rules, values[key].take(), &value);
@@ -1160,6 +1160,8 @@ fn values(rules: &Rules, c: &Character) -> Value {
         "cyberlimbs": limbs.collect::<Vec<_>>(),
         "lifestyles": lifestyles.collect::<Vec<_>>(),
         "other-upkeep-a-month": upkeep,
+        "salary-a-month": c.salary(rules),
+        "trust-fund-a-month": c.trust_fund(rules).map(|(fund, _)| fund_text(fund)),
         "drain-from-broken-strictures": c.stricture_drain(),
         "tests": tests.collect::<Vec<_>>(),
         "situational": situational.collect::<Vec<_>>(),

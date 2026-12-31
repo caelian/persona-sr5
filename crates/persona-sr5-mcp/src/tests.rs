@@ -1995,6 +1995,29 @@ fn a_month_passes_with_bills_paid_or_not() {
     assert_eq!(c.career.as_ref().unwrap().debt, 500);
 }
 
+#[test]
+fn a_month_brings_income() {
+    let rules = rules_as_written();
+    let mut c = Character::from_toml(
+        "name = \"A\"\nmetatype = \"metatype/human\"\ncreation.method = \"point-buy\"\nrules.books = [\"book/rf\"]\n\
+         [[lifestyle]]\nid = \"lifestyle/low\"\n\
+         [[quality]]\nid = \"quality/trust-fund\"\nparts.fund = \"low-deal\"\n\
+         [[quality]]\nid = \"quality/day-job\"\nrating = 1",
+    )
+    .unwrap();
+    c.career = Some(persona_sr5_core::character::Career::new(c.clone()));
+    let left = |c: &Character| i64::from(c.nuyen(&rules)) - i64::from(c.nuyen_spent(&rules));
+    let before = left(&c);
+    let month = json!({ "edit": "pass-month" });
+    assert!(make(&rules, &mut c, json!([month])).is_err());
+    let month = json!({ "edit": "pass-month", "fund-roll": 11 });
+    make(&rules, &mut c, json!([month])).unwrap();
+    assert_eq!(left(&c), before + 1000 + 2000 + 1100);
+    let month = json!({ "edit": "pass-month", "withheld": ["trust-fund", "salary"] });
+    make(&rules, &mut c, json!([month])).unwrap();
+    assert_eq!(left(&c), before + 1000 + 2000 + 1100 - 2000);
+}
+
 /// Makes the edits on a character of its own.
 fn make(rules: &Rules, c: &mut Character, edits: Value) -> Result<(), String> {
     let edits: Vec<Edit> = serde_json::from_value(edits).unwrap();
@@ -2160,7 +2183,10 @@ fn a_career_logs_what_edits_buy() {
     ]);
     assert_eq!(answer["changes"], changes);
     let c = only(&server.desk());
-    let scores = [c.street_cred().total(), c.public_awareness().total()];
+    let scores = [
+        c.street_cred().total(),
+        c.public_awareness(&rules_as_written()).total(),
+    ];
     assert_eq!(scores, [2, 1]);
 
     let drained = json!([{ "edit": "lose-essence", "note": "Vampire", "essence": 0.5 }]);

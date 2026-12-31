@@ -8,10 +8,10 @@ mod magic;
 
 use persona_sr5_core::character::{
     Appearance, Career, Character, ComplexFormPick, Contact, Creation, CreationMethod, DrugPhase,
-    Entry, Essence, Formula, GearPick, Grip, InPlay, Initiation, KnowledgeKind, Level, Loaded,
-    MENTOR_SPIRIT, MagicalGroup, MentorSide, Penalty, Picked, Portrait, PowerPick, Priority,
-    QualityPick, RitualPick, Side, SkillPick, SpritePick, Stricture, WeaponModification, is_way,
-    unknown_detail,
+    Entry, Essence, Formula, GearPick, Grip, InPlay, Income, Initiation, KnowledgeKind, Level,
+    Loaded, MENTOR_SPIRIT, MagicalGroup, MentorSide, Penalty, Picked, Portrait, PowerPick,
+    Priority, QualityPick, RitualPick, Side, SkillPick, SpritePick, Stricture, WeaponModification,
+    is_way, unknown_detail,
 };
 use persona_sr5_core::edit::{self, gear, qualities};
 use persona_sr5_core::names::{choice_name, listed_specialization};
@@ -95,9 +95,10 @@ pub enum Edit {
     /// Gives up 2 Street Cred for good to remove 1 Notoriety; that of Bad Rep stays. Only when
     /// the player asks for it.
     ClearName {},
-    /// A month passes in play, when the player says so: takes a month off homes paid for longer and
-    /// pays the rent of the others, the food of symbiotes and the dues of magical groups, except
-    /// what is `unpaid`. Each is logged.
+    /// A month passes in play, when the player says so: brings the salary of a day job and what a
+    /// trust fund pays, takes a month off homes paid for longer and pays the rent of the others,
+    /// the food of symbiotes and the dues of magical groups, except what is `unpaid`. Each is
+    /// logged.
     PassMonth {
         /// The places in `lifestyle` of bolt holes used this month, be it for a day. Only those
         /// cost anything, and always the whole month; ask the player.
@@ -109,6 +110,14 @@ pub enum Edit {
         rolls: Vec<edit::HomeRolls>,
         #[serde(default)]
         unpaid: edit::Unpaid,
+        /// Income that doesn't come this month, such as the salary of a job neglected or lost, or a
+        /// trust fund held back, which then doesn't pay its lifestyle either. The gamemaster
+        /// decides.
+        #[serde(default)]
+        withheld: Vec<Income>,
+        /// Needed for a trust fund that pays by dice: the sum of its 3D6 or 6D6, before × 100.
+        #[serde(default)]
+        fund_roll: u8,
     },
     /// Pays back rent that is `owed` for a home, or the `debt` of `career` for homes since lost.
     PayDebt {
@@ -1023,11 +1032,15 @@ fn make(
             used,
             rolls,
             unpaid,
+            withheld,
+            fund_roll,
         } => {
             let month = edit::Month {
                 used: used.clone(),
                 rolls: rolls.clone(),
                 unpaid: unpaid.clone(),
+                withheld: withheld.clone(),
+                fund_roll: *fund_roll,
             };
             edit::pass_month(rules, c, &month)?
         }

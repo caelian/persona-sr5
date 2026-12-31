@@ -105,6 +105,8 @@ pub enum Effect {
     /// At creation the ranks of these knowledge skills together cost half the points and half
     /// the Karma, each rounded up; specializations cost the same as ever.
     HalfPrice(KnowledgeKind),
+    /// Karma part option -> what the fund pays every month.
+    TrustFund(BTreeMap<String, Fund>),
     /// Percent more or less time to learn something in play.
     Training {
         of: Trained,
@@ -168,6 +170,20 @@ pub enum SkillSet {
     /// Active, knowledge and language skills.
     All,
     Skill(String),
+}
+
+/// What each point rolled for a trust fund is worth.
+pub const FUND_DICE_NUYEN: u32 = 100;
+
+/// The lifestyle a trust fund pays, and what it leaves a month.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Fund {
+    pub lifestyle: String,
+    pub nuyen: u32,
+    /// D6 whose sum times `FUND_DICE_NUYEN` comes on top.
+    #[serde(default)]
+    pub dice: u8,
 }
 
 /// A fixed amount, one value per quality rating, one per option of a karma part, or
@@ -530,6 +546,13 @@ pub enum Stat {
     NoWoundModifiers,
     /// Core p.368, GRW p.371; never below 0.
     Notoriety,
+    PublicAwareness,
+    /// Above 0: a cap on Public Awareness and on lifestyles kept for longer than a month.
+    Erased,
+    /// Nuyen a month from a day job.
+    Salary,
+    /// What the salary is multiplied by, if there is one.
+    SalaryFactor,
     Limit(LimitRef),
     /// A look others shun; every three lower the Social limit by 1 (RF p.123, SL-DE p.100).
     Stigma,
@@ -781,6 +804,10 @@ pub enum Requirement {
     RatingMax(u8),
     /// No more Notoriety than this.
     NotorietyMax(u8),
+    /// A fake SIN of at least this Rating that isn't burned.
+    FakeSin(u8),
+    /// No restricted or forbidden implant, written `"legal-augmentations"`.
+    LegalAugmentations,
     /// A contact with at least this Connection.
     Contact(u8),
     /// Needs something the data does not have yet, written `"unavailable"`.

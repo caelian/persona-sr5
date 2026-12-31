@@ -185,6 +185,22 @@ id = "condition/facing-the-phobia"
 tests-open = true
 
 [[condition]]
+id = "condition/famous-in-the-home-nation"
+tests-open = true
+
+[[condition]]
+id = "condition/famous-in-the-home-sprawl"
+tests-open = true
+
+[[condition]]
+id = "condition/famous-in-the-own-megacorporation"
+tests-open = true
+
+[[condition]]
+id = "condition/famous-worldwide"
+tests-open = true
+
+[[condition]]
 id = "condition/fighting-considerately"
 
 [[condition]]

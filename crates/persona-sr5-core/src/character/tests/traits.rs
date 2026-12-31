@@ -494,3 +494,111 @@ fn eye_qualities_rule_each_other_out() {
     let c = born("human", &(night_blind + &dull));
     assert!(unmet(&rules, &c, "reduced-sense"));
 }
+
+const NATIONAL: &str = "[[quality]]\nid = \"quality/sinner-layered\"\nparts.sin = \"national\"\n";
+
+#[test]
+fn some_qualities_need_a_sin() {
+    let rules = rules();
+    let sin = |more: &str| item("identity/fake-sin", more);
+    for (id, more) in [
+        ("fame", "parts.fame = \"local\""),
+        ("day-job", "rating = 1"),
+        ("digital-doppelganger", ""),
+    ] {
+        let fits = |with: &str| !unmet(&rules, &born("human", &(quality(id, more) + with)), id);
+        assert!(!fits("") && fits(NATIONAL) && fits(&quality("ex-con", "")));
+        assert_eq!(fits(&sin("rating = 3")), id == "fame", "{id}");
+        assert!(fits(&sin("rating = 4")) && !fits(&sin("rating = 4\nburned = true")));
+    }
+    let fund = quality("trust-fund", "parts.fund = \"high\"");
+    assert!(unmet(
+        &rules,
+        &born("human", &(fund.clone() + &sin("rating = 6"))),
+        "trust-fund"
+    ));
+    assert!(!unmet(
+        &rules,
+        &born("human", &(fund + NATIONAL)),
+        "trust-fund"
+    ));
+    let erased = quality("erased", "");
+    let with = |more: &str| unmet(&rules, &born("human", &format!("{erased}{more}")), "erased");
+    assert!(!with("") && !with(&sin("rating = 4")));
+    assert!(with(NATIONAL) && with(&quality("ex-con", "")));
+    assert!(with(&quality("records-on-file", "rating = 1")));
+}
+
+#[test]
+fn an_ex_con_has_a_criminal_sin_and_no_illegal_implants() {
+    let rules = rules();
+    let with = |more: &str| born("human", &(quality("ex-con", "") + more));
+    let c = with("");
+    assert_eq!(c.notoriety(&rules).total(), 1);
+    assert!(!unmet(&rules, &c, "ex-con"));
+    assert!(unmet(&rules, &with(NATIONAL), "ex-con"));
+    // Restricted outside the body, legal within it.
+    let fine = item("weapon/ares-predator-v", "") + &item("cyber/datajack", "");
+    assert!(!unmet(&rules, &with(&fine), "ex-con"));
+    let wired = item("cyber/wired-reflexes", "rating = 1");
+    assert!(unmet(&rules, &with(&wired), "ex-con"));
+}
+
+#[test]
+fn fame_and_being_erased_change_public_awareness() {
+    let rules = rules();
+    let fame = quality("fame", "parts.fame = \"global\"");
+    let job = quality("day-job", "rating = 2");
+    let c = born("human", &(fame.clone() + &job));
+    assert_eq!(c.public_awareness(&rules).total(), 8);
+    assert_eq!(c.salary(&rules), 25_000);
+    assert_eq!(born("human", &job).salary(&rules), 2500);
+    assert_eq!(born("human", &fame).salary(&rules), 0);
+    let c = born("human", &(fame + &quality("erased", "")));
+    assert_eq!(c.public_awareness(&rules).total(), 1);
+    let c = born("human", &quality("erased", ""));
+    assert_eq!(c.public_awareness(&rules).total(), 0);
+
+    let kept = |home: &str| {
+        let home = format!(
+            "{}[[lifestyle]]\nid = \"lifestyle/{home}\"\n",
+            quality("erased", "")
+        );
+        let errors = born("human", &home).creation_report(&rules).errors;
+        !errors.texts().iter().any(|e| e.contains("erased"))
+    };
+    assert!(kept("high") && kept("middle\"\nmonths = 6\nname = \"A"));
+    assert!(!kept("high\"\nmonths = 2\nname = \"A"));
+}
+
+#[test]
+fn a_trust_fund_pays_one_home() {
+    let rules = rules();
+    let fund = quality("trust-fund", "parts.fund = \"middle\"") + NATIONAL;
+    let home = |id: &str, more: &str| format!("[[lifestyle]]\nid = \"lifestyle/{id}\"\n{more}\n");
+    let costs = |homes: &str| {
+        let c = born("human", &format!("{fund}{homes}"));
+        let costs = c.lifestyle_costs(&rules).into_iter();
+        costs.map(|c| (c.month, c.total)).collect::<Vec<_>>()
+    };
+    let middle = home("middle", "");
+    assert_eq!(costs(&middle), [(0, 0)]);
+    let two = home("low", "") + &middle + &middle;
+    assert_eq!(costs(&two), [(2000, 2000), (0, 0), (5000, 5000)]);
+    assert_eq!(costs(&home("middle", "months = 3")), [(0, 10_000)]);
+    assert_eq!(costs(&home("middle", "people = 2")), [(2750, 2750)]);
+
+    // Bought in play too, but not a second one.
+    let mut c = born("human", &fund);
+    c.career = Some(Career::new(c.clone()));
+    let spent = |c: &Character| c.nuyen_spent(&rules);
+    let before = spent(&c);
+    let mut buy = || {
+        c.change_in_play(&rules, InPlay::Edited, |c| {
+            c.lifestyles
+                .push(LifestylePick::new("lifestyle/middle".into()));
+        });
+        spent(&c) - before
+    };
+    assert_eq!([buy(), buy()], [0, 5000]);
+}

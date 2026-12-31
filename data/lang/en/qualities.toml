@@ -593,6 +593,7 @@ criminal = "Criminal"
 corporate-limited = "Corporate limited"
 corporate = "Corporate"
 detail = "Issuer"
+prison = "Local prison corporation"
 
 ["quality/sinner-layered".choice-notes]
 national = [
@@ -1561,9 +1562,48 @@ notes = [
     "An exceptionally daring action gives back 2 points of Edge instead of 1",
 ]
 
+["quality/digital-doppelganger"]
+name = "Digital Doppelganger"
+source = { book = "book/rf", page = 146 }
+notes = [
+    "Matrix Searches for the character by this SIN have a threshold 2 higher",
+    "Goes with this one SIN: a real one, or a fake one of Rating 4 or more",
+]
+
+["quality/digital-doppelganger".choices]
+detail = "SIN"
+
 ["quality/disgraced"]
 name = "Disgraced"
 source = { book = "book/rf", page = 146 }
+
+["quality/erased"]
+name = "Erased"
+source = { book = "book/rf", page = 146 }
+notes = [
+    "Matrix searches about the character find nothing, only word of mouth does",
+    "Can use no fake SIN, nor its licenses, for longer than three months",
+    "After a month of a High lifestyle or better, at least a month of a Low one or worse; otherwise the character can be found by the Matrix again and may gain Public Awareness",
+]
+
+["quality/fame"]
+name = "Fame"
+source = { book = "book/rf", page = 146 }
+notes = [
+    "The dice only help to win someone over who knows of the fame",
+    "Recognized with Intuition + Logic: (2), but (1) in the home sprawl from National on and in the character's own megacorporation; global fame also with any rank in a fitting Knowledge skill",
+    "National: at least 4 ranks in the native language of the country",
+    "Disguised: an Opposed Test, Disguise + Intuition [Mental] sets the threshold for Perception + Intuition [Mental]",
+    "With a Day Job, 10% more hours from National on, 25% with Global",
+]
+
+["quality/fame".choices]
+fame = "Known"
+local = "Local"
+national = "National"
+megacorporate = "Megacorporate"
+global = "Global"
+detail = "Sprawl, nation, corporation"
 
 ["quality/friends-in-high-places"]
 name = "Friends in High Places"
@@ -1778,6 +1818,21 @@ physical-1-stun-3 = "1 Physical, 3 Stun"
 name = "Trustworthy"
 source = { book = "book/rf", page = 151 }
 
+["quality/trust-fund"]
+name = "Trust Fund"
+source = { book = "book/rf", page = 151 }
+notes = [
+    "The lifestyle can't be paid from elsewhere, and nobody else can live there for long",
+    "At the gamemaster's discretion the trustee holds the money back when the character is caught breaking the law",
+]
+
+["quality/trust-fund".choices]
+fund = "Pays each month"
+middle = "Middle lifestyle and 500¥"
+low-deal = "Low lifestyle and 2,000¥ + 3D6 × 100¥"
+high = "High lifestyle and 1,000¥"
+middle-deal = "Middle lifestyle and 3,000¥ + 6D6 × 100¥"
+
 ["quality/vehicle-empathy"]
 name = "Vehicle Empathy"
 source = { book = "book/rf", page = 151 }
@@ -1897,6 +1952,18 @@ middle = "Middle"
 high = "High"
 luxury = "Luxury"
 
+["quality/day-job"]
+name = "Day Job"
+source = { book = "book/rf", page = 154 }
+notes = [
+    "Hours a week: 10 / 20 / 40",
+    "Neglected for a run: first a warning, the next time the job is lost, with 2 Street Cred and a month's salary",
+    "With a fake SIN: once it is burned or tied to a crime, the police step in and the job is lost until that is cleared up",
+]
+
+["quality/day-job".choices]
+detail = "Job"
+
 ["quality/deaf"]
 name = "Deaf"
 source = { book = "book/rf", page = 154 }
@@ -1937,6 +2004,16 @@ notes = [
 
 ["quality/emotional-attachment".choices]
 detail = "Item"
+
+["quality/ex-con"]
+name = "Ex-Con"
+source = { book = "book/rf", page = 155 }
+notes = [
+    "The police and the prison corporation have a full file on the character, down to a material link",
+    "Parole: reports twice a week by the Matrix and once in person; the parole officer can visit at any time",
+    "Corporate contacts need Loyalty 4 or more, those in law enforcement 5 or more",
+    "Once the parole is over or a new life begins: buy off the quality, or replace it with others worth as much",
+]
 
 ["quality/flashbacks"]
 name = "Flashbacks"

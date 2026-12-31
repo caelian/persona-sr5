@@ -177,7 +177,8 @@ pub fn pay_since(
 ) -> Result<(), String> {
     let log = c.career.iter().flat_map(|career| &career.log);
     let open = log.enumerate().skip(since);
-    let open = open.filter(|(_, e)| e.advance.is_some() && e.nuyen != 0);
+    let income = |e: &Entry| matches!(e.advance, Some(Advance::Income { .. }));
+    let open = open.filter(|(_, e)| e.advance.is_some() && e.nuyen != 0 && !income(e));
     let open: Vec<_> = open.map(|(i, _)| i).collect();
     open.into_iter()
         .try_for_each(|i| pay_in(rules, c, i, Some(currency), fee))

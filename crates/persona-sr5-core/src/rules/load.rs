@@ -1485,6 +1485,15 @@ fn effect_problems(
     problems: &mut Vec<String>,
 ) {
     for effect in effects {
+        if let Effect::TrustFund(funds) = effect {
+            for (option, fund) in funds {
+                require(index, "lifestyles", &fund.lifestyle, problems);
+                let mut options = parts.iter().flat_map(|parts| parts.values());
+                if !options.any(|options| options.contains(&option.as_str())) {
+                    problems.push(format!("no karma part has the option `{option}`"));
+                }
+            }
+        }
         let (by, pool, when) = match effect {
             Effect::Modify { by, .. } => (Some(by), None, None),
             Effect::Dice { pool, by, when }
@@ -1506,6 +1515,7 @@ fn effect_problems(
             | Effect::Cost { .. }
             | Effect::RankDiscount { .. }
             | Effect::HalfPrice(_)
+            | Effect::TrustFund(_)
             | Effect::Training { .. } => (None, None, None),
         };
         match by {
@@ -1604,6 +1614,7 @@ fn effect_problems(
             | Effect::ForbidGroups(_)
             | Effect::Cost { .. }
             | Effect::RankDiscount { .. }
+            | Effect::TrustFund(_)
             | Effect::HalfPrice(_)
             | Effect::Training { .. } => {}
         }
@@ -1745,6 +1756,8 @@ fn requirement_problems(requirement: &Requirement, index: &Index, problems: &mut
         | Requirement::GearOf(_)
         | Requirement::RatingMax(_)
         | Requirement::NotorietyMax(_)
+        | Requirement::FakeSin(_)
+        | Requirement::LegalAugmentations
         | Requirement::Contact(_)
         | Requirement::Essence(_)
         | Requirement::Unavailable => {}
