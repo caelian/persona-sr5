@@ -2073,6 +2073,8 @@
 "{dice} dice [{limit}]" = "{dice} Würfel [{limit}]"
 ". Yours: {dice}" = ". Deine: {dice}"
 "Edge and healing" = "Edge und Heilung"
+"Using skills" = "Fertigkeiten einsetzen"
+"Noise, icons and hosts" = "Rauschen, Icons und Hosts"
 "How to roll" = "So wird gewürfelt"
 "an example · tests · glitches · reading this sheet" = "ein Beispiel · Proben · Patzer · dieser Bogen"
 "A roll" = "Ein Wurf"

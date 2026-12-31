@@ -2,7 +2,7 @@
 # Usage: python -I tools/gen_rule_cards.py .
 # Rules of the play sheet, worded for someone new to the game. A row is "title: text"; what stands
 # in braces is a value of the character, or "page:" with the section that a pointer leads to, see
-# play_sheet/rule_cards.rs. Core p.44-57, 158-200, 205-209, 228-233, 250-256, 281-282, 300-304, 312-316, 318-319 / GRW p.46-59, 163-198, 204-207, 225-230, 248-253, 279-280, 299-302, 312-315, 317-319;
+# play_sheet/rule_cards.rs. Core p.44-57, 134, 141, 158-200, 205-209, 228-236, 247-248, 250-256, 281-282, 300-304, 312-316, 318-319, 443 / GRW p.46-59, 134, 141, 163-198, 204-207, 225-234, 244-245, 248-253, 445, 279-280, 299-302, 312-315, 317-319;
 # RG p.111-126 / KF p.110-126 with its errata. In a table " | " parts the columns; a row without
 # it is a note below the table.
 # EN/DE differences (DE wins): Dead Man's Trigger allows any action but no movement, only one use
@@ -12,6 +12,9 @@
 # their Sensor; drones escape sensors with Stealth, not Evasion. Good cover only in a closed vehicle. Called shots of
 # RG: other dice or most DV of forearm, shin, knee and neck; Ricochet Shot with gel rounds too;
 # Playing Possum is a Complex Action.
+# Rappelling is a Complex Action, 1 m more per hit as in the table with its errata, not per net hit
+# as in the text (ruling); metal-laced walls are 1 noise per 0.5 m, not 5 m; the social
+# tests are resisted as in the table of the GRW.
 import sys, pathlib
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent))  # -I leaves tools/ off sys.path
@@ -157,8 +160,9 @@ card(HEALING, "rest", ("Rest", 206), ("Ruhe", 205), [
      "Körperlich: KON + KON: {physical-recovery} Würfel für jeden Tag Ruhe, sobald kein Geistiger Schaden mehr da ist"),
     ("both", "Both: 1 box for each hit, and one die less on each further roll. Wounds take no dice from it",
      "Beide: 1 Kästchen je Erfolg, und ein Würfel weniger bei jedem weiteren Wurf. Verletzungen kosten dabei keine Würfel"),
-    ("medicine", "Medicine: +1 die for each hit on Medicine + LOG [Mental], with 10 minutes of care an hour for Stun, 30 a day for Physical. Not in combat{medicine}",
-     "Medizin: +1 Würfel je Erfolg auf Medizin + LOG [Geistig], bei 10 Minuten Pflege in der Stunde für Geistigen, 30 am Tag für Körperlichen Schaden. Nicht im Kampf{medicine}"),
+    ("medicine", "Medicine: +1 die for each hit on Medicine + LOG [Mental], with 10 minutes of care an hour for Stun, 30 a day for Physical. Once for each set of wounds, also after First Aid or magic. Not in combat{medicine}",
+     "Medizin: +1 Würfel je Erfolg auf Medizin + LOG [Geistig], bei 10 Minuten Pflege in der Stunde für Geistigen, 30 am Tag für Körperlichen Schaden. Einmal für jeden Satz von Verletzungen, auch nach Erster Hilfe oder Magie. Nicht im Kampf{medicine}"),
+    ("end", "Out of dice: What is left then heals only with treatment", "Ohne Würfel: Was dann noch da ist, heilt nur mit Behandlung"),
     ("glitch", "Glitch: Takes twice as long; a critical one adds 1D3 boxes too",
      "Patzer: Dauert doppelt so lange; ein Kritischer bringt auch 1W3 Kästchen dazu"),
     ("fatigue", "Fatigue: BOD + WIL: {body-and-will} dice to resist it", "Erschöpfung: KON + WIL: {body-and-will} Würfel, um ihr zu widerstehen"),
@@ -185,6 +189,34 @@ card(HEALING, "healing-modifiers", ("Healing modifiers", 208), ("Heilungsmodifik
      "-1: Für je 2 volle Punkte Essenz, die der Patient durch Implantate verloren hat"),
     ("medkit", "+: Rating of a wireless medkit, on dice and limit", "+: Stufe eines Medkits mit WiFi, auf Würfel und Limit"),
 ], [("For First Aid, Medicine and stabilizing", "Für Erste Hilfe, Medizin und das Stabilisieren")])
+
+# Core p.134, 141, GRW p.134, 141.
+USING = "using-skills"
+card(USING, "climbing", ("Climbing", 134), ("Klettern", 134), [
+    ("test", "Climb: Complex Action, Gymnastics + STR [Physical]", "Klettern: Komplexe Handlung, Akrobatik + STR [Körperlich]"),
+    ("up", "Up: 1 m per hit with gear, per 2 hits without", "Hinauf: 1 m je Erfolg mit Ausrüstung, je 2 Erfolge ohne"),
+    ("down", "Down: 1 m per hit without gear; with gear, rappel", "Hinunter: 1 m je Erfolg ohne Ausrüstung; mit Ausrüstung: abseilen"),
+    ("across", "Across: Only with gear: 1 m per 2 hits, upside down per 3 hits",
+     "Seitwärts: Nur mit Ausrüstung: 1 m je 2 Erfolge, kopfüber je 3 Erfolge"),
+    ("dice", "Dice: +2 with gear. +1 on a fence, 0 on a tree, -3 on a brick wall, -5 on a smooth wall; -2 if wet, -4 if greased",
+     "Würfel: +2 mit Ausrüstung. +1 am Zaun, 0 am Baum, -3 an einer Ziegelwand, -5 an einer glatten Wand; -2, wenn nass, -4, wenn eingefettet"),
+    ("rappel", "Rappel: Complex Action, Free-Fall + BOD [Physical] (2): 20 m, and 1 m more per hit. Any other action in that phase: -2 dice on both. To stop, make the test again",
+     "Abseilen: Komplexe Handlung, Freifall + KON [Körperlich] (2): 20 m, und 1 m mehr je Erfolg. Jede andere Handlung in dieser Phase: -2 Würfel auf beide. Zum Anhalten lege die Probe noch einmal ab"),
+    ("fall", "Failed: REA + STR to hold on, or you fall, about 20 m per Combat Turn. In your next phase, try again with -2 dice",
+     "Misslungen: REA + STR, um dich festzuhalten, sonst fällst du, etwa 20 m je Kampfrunde. In deiner nächsten Phase noch ein Versuch mit -2 Würfeln"),
+    ("secured", "Secured: With gear, whoever secured you also rolls Free-Fall + LOG [Mental] against half your BOD, rounded down, to catch you",
+     "Gesichert: Mit Ausrüstung würfelt auch, wer dich sichert: Freifall + LOG [Geistig] gegen deine halbe KON, abgerundet, um dich zu halten"),
+])
+card(USING, "social-tests", ("Social tests", 141), ("Soziale Proben", 141), [
+    ("con", "Con: Con + CHA [Social]", "Überreden: Überreden + CHA [Sozial]"),
+    ("etiquette", "Etiquette: Perception + CHA [Social]", "Gebräuche: Wahrnehmung + CHA [Sozial]"),
+    ("impersonation", "Impersonation: Perception + INT [Mental]", "Verkörperung: Wahrnehmung + INT [Geistig]"),
+    ("intimidation", "Intimidation: CHA + WIL", "Einschüchtern: CHA + WIL"),
+    ("leadership", "Leadership: Leadership + WIL [Social]", "Führung: Führung + WIL [Sozial]"),
+    ("negotiation", "Negotiation: Negotiation + CHA [Social]", "Verhandlung: Verhandlung + CHA [Sozial]"),
+    ("performance", "Performance: CHA + WIL", "Vorführung: CHA + WIL"),
+], [("You roll the skill + CHA [Social]. This is what the other side rolls, and you when someone tries it on you",
+     "Du würfelst die Fertigkeit + CHA [Sozial]. Das hier würfelt die andere Seite, und du, wenn es jemand bei dir versucht")])
 
 PASS, ACTIONS, AROUND, CHANGES = "action-phase", "actions", "attack-conditions", "attack-modifiers"
 
@@ -821,6 +853,45 @@ card(MATRIX, "slaves", ("Slaves", 233), ("Slaves", 230), [
     ("marks", "Marks: One on a slave is one on its master as well", "Marken: Eine auf einem Slave ist auch eine auf seinem Master"),
 ])
 
+# Core p.230-231, 235-236, 247-248, 443, GRW p.227-228, 232-234, 244-245, 445.
+SURROUNDINGS = "matrix-surroundings"
+card(SURROUNDINGS, "noise", ("Noise", 231), ("Rauschen", 227), [
+    ("distance", "Distance: Up to 100 m 0, 1 km 1, 10 km 3, 100 km 5, beyond 8", "Entfernung: Bis 100 m 0, 1 km 1, 10 km 3, 100 km 5, darüber 8"),
+    ("spam", "Spam zone: Downtown 1, in a sprawl 2; major event or advertising 3; commercial area 4, in a sprawl 5; huge gathering, emergency 6",
+     "Spam-Zone: Downtown 1, im Sprawl 2; Großereignis oder Werbung 3; Gewerbegebiet 4, im Sprawl 5; riesige Versammlung, Notfall 6"),
+    ("static", "Static zone: Abandoned building 1, neighborhood 2; countryside, heavy rain or snow 3; wilderness, severe storm 4; satellite reception only 5; remote cave 6",
+     "Matrixloch: Verlassenes Gebäude 1, Viertel 2; ländliches Gebiet, Starkregen oder Schneetreiben 3; Wildnis, starker Sturm 4; nur Satellitenempfang 5; abgelegene Höhle 6"),
+    ("between", "In between: 1 per 5 m of dense foliage, 0.5 m of metal-laced wall or earth, 10 cm of fresh water, 1 cm of salt water. Wireless-negating paint: its rating. Faraday cage: no signal",
+     "Dazwischen: 1 je 5 m dichtes Laubwerk, 0,5 m metallüberzogene Mauer oder Erde, 10 cm Süßwasser, 1 cm Salzwasser. WiFi-Abschirmung: ihre Stufe. Faradayscher Käfig: kein Signal"),
+    ("jammer", "Jammer: Its rating, 1 less every 5 m (area) or 20 m (directional). A device that only needs its wireless loses it if that is more than its Device Rating + noise reduction",
+     "Störsender: Seine Stufe, alle 5 m (Bereich) oder 20 m (zielgerichtet) 1 weniger. Ein Gerät ohne Matrixhandlungen verliert sein WiFi, wenn das mehr ist als seine Gerätestufe + Rauschunterdrückung"),
+    ("jam-signals", "Jam Signals: 1 per hit", "Signal stören: 1 je Erfolg"),
+], [("Add it all up and subtract your noise reduction: what is left are dice you lose on Matrix actions, but not on defense or resistance",
+     "Zähle alles zusammen und zieh deine Rauschunterdrückung ab: So viele Würfel verlierst du auf Matrixhandlungen, aber nicht auf Verteidigung oder Widerstand"),
+    ("None with a direct connection", "Keines bei einer Direktverbindung")])
+card(SURROUNDINGS, "finding-icons", ("Finding icons", 235), ("Icons entdecken", 232), [
+    ("near", "Near: Within 100 m or in the same host: by itself", "Nah: Innerhalb von 100 m oder im selben Host: von selbst"),
+    ("far", "Far: Matrix Perception, a Computer + INT [Data Processing] test", "Fern: Matrixwahrnehmung, eine Probe auf Computer + INT [Datenverarbeitung]"),
+    ("always", "Anywhere: Hosts, icons with your mark, and what you own", "Überall: Hosts, Icons mit deiner Marke und was dir gehört"),
+    ("silent", "Running silent: Only near you. First a hit on Matrix Perception tells you that there is one; then roll Computer + INT [Data Processing] against LOG + Sleaze. Of several, chance picks one",
+     "Schleichfahrt: Nur in deiner Nähe. Erst verrät dir ein Erfolg bei der Matrixwahrnehmung, dass es eines gibt; dann würfle Computer + INT [Datenverarbeitung] gegen LOG + Schleicher. Von mehreren bestimmt der Zufall eines"),
+    ("lost", "Lost: Once it hides from you, reboots or jacks out", "Verloren: Sobald es sich vor dir versteckt, neu startet oder sich ausstöpselt"),
+    ("you", "Yourself: Running silent is a Simple Action to start or end, and costs 2 dice on Matrix actions",
+     "Du selbst: Schleichfahrt beginnt und endet mit einer Einfachen Handlung und kostet 2 Würfel auf Matrixhandlungen"),
+])
+card(SURROUNDINGS, "hosts", ("Hosts and IC", 247), ("Hosts und IC", 244), [
+    ("attributes", "Attributes: Rating, rating + 1, + 2 and + 3, in any order, for its IC too. It defends with its rating in place of WIL, LOG or INT",
+     "Attribute: Hoststufe, Hoststufe + 1, + 2 und + 3, in beliebiger Anordnung, auch für sein IC. Statt mit WIL, LOG oder INT verteidigt er sich mit seiner Stufe"),
+    ("inside", "Inside: You reach only the icons in it, from outside none of them", "Drinnen: Du erreichst nur die Icons darin, von draußen keines davon"),
+    ("convergence", "Convergence: The host gets 3 marks on you and launches IC; once you leave, the grid's demiGOD strikes",
+     "Fokussierung: Der Host erhält 3 Marken auf dir und startet IC; sobald du ihn verlässt, schlägt der Halbgott des Gitters zu"),
+    ("launch", "IC: One each Combat Turn, at most as many as the host's rating, and only one of each kind",
+     "IC: Eines je Kampfrunde, höchstens so viele wie die Hoststufe, und von jeder Art nur eines"),
+    ("attack", "Its attack: Rating × 2 [Attack]; Initiative: Data Processing + rating + 4D6",
+     "Sein Angriff: Hoststufe × 2 [Angriff]; Initiative: Datenverarbeitung + Hoststufe + 4W6"),
+    ("shared", "Shared: What the host or one IC has spotted or marked, all of them have", "Gemeinsam: Was der Host oder ein IC entdeckt oder markiert hat, haben sie alle"),
+])
+
 # Core p.199, 205, 318-319, GRW p.198, 204, 317, 319. Evasive driving is an Interrupt Action (DE wins).
 GEAR = "gear"
 card(GEAR, "vehicles-and-drones", ("Vehicles and drones", 199), ("Fahrzeuge und Drohnen", 198), [
@@ -918,7 +989,7 @@ card(PROFILE, "asking-a-contact", ("Asking a contact", 389), ("Eine Connection f
      "Gefallen: Mit einer Stufe bis zur Loyalität werden sie gewährt, andere brauchen eine Probe auf Verhandlung; dafür schuldest du einen"),
 ])
 
-cards = ["# Rules in a few words, as cards of the play sheet (Core p.44-57, 158-200, 205-209, 228-233,\n# 250-256, 281-282, 300-304, 312-316, 318-319, 363-369, 387-389, RG p.111-126, GRW p.46-59, 163-198, 204-207, 225-230, 248-253, 279-280, 299-302, 312-315, 317-319, 366-372, 387-390, KF p.110-126).\n"
+cards = ["# Rules in a few words, as cards of the play sheet (Core p.44-57, 134, 141, 158-200, 205-209, 228-236,\n# 247-248, 250-256, 281-282, 300-304, 312-316, 318-319, 363-369, 387-389, 443, RG p.111-126, GRW p.46-59, 134, 141, 163-198, 204-207, 225-234, 244-245, 248-253, 445, 279-280, 299-302, 312-315, 317-319, 366-372, 387-390, KF p.110-126).\n"
          "# Their texts are in lang."]
 for id, _, _, section in CARDS:
     rows = [f"    {{ id = {q(row[0])}{''.join(', ' + when for when in row[3:])} }},\n" for row in ROWS[id]]

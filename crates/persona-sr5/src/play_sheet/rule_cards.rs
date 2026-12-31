@@ -24,6 +24,8 @@ const HEALING: [&str; 3] = [
 pub(super) struct RuleCards {
     how_to_roll: Vec<Card>,
     edge_and_healing: Vec<Card>,
+    /// Climbing, and what social tests are rolled against.
+    using_skills: Vec<Card>,
     /// How an Initiative Pass goes, and the firing modes of the own guns.
     action_phase: Vec<Card>,
     actions: Vec<Card>,
@@ -43,6 +45,8 @@ pub(super) struct RuleCards {
     compiling: Vec<Card>,
     sprite_tasks: Vec<Card>,
     matrix: Vec<Card>,
+    /// Noise, finding icons, and hosts.
+    matrix_surroundings: Vec<Card>,
     /// What holds for vehicles and drones, and for foci.
     gear: Vec<Card>,
     /// What reputation does, how fake SINs and contacts are, by their ratings, and what to do
@@ -86,6 +90,7 @@ impl RuleCards {
         Self {
             how_to_roll: cards(CardSection::HowToRoll),
             edge_and_healing: cards(CardSection::EdgeAndHealing),
+            using_skills: cards(CardSection::UsingSkills),
             action_phase: cards(CardSection::ActionPhase),
             actions: cards(CardSection::Actions),
             attack_conditions: cards(CardSection::AttackConditions),
@@ -100,6 +105,7 @@ impl RuleCards {
             compiling: cards(CardSection::Compiling),
             sprite_tasks: cards(CardSection::SpriteTasks),
             matrix: cards(CardSection::Matrix),
+            matrix_surroundings: cards(CardSection::MatrixSurroundings),
             gear: cards(CardSection::Gear),
             profile: cards(CardSection::Profile),
         }

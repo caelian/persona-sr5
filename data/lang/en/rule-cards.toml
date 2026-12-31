@@ -107,7 +107,8 @@ source = { book = "book/sr5", page = 206 }
 stun = "Stun: BOD + WIL: {stun-recovery} dice for each hour of rest"
 physical = "Physical: BOD + BOD: {physical-recovery} dice for each day of rest, once no Stun is left"
 both = "Both: 1 box for each hit, and one die less on each further roll. Wounds take no dice from it"
-medicine = "Medicine: +1 die for each hit on Medicine + LOG [Mental], with 10 minutes of care an hour for Stun, 30 a day for Physical. Not in combat{medicine}"
+medicine = "Medicine: +1 die for each hit on Medicine + LOG [Mental], with 10 minutes of care an hour for Stun, 30 a day for Physical. Once for each set of wounds, also after First Aid or magic. Not in combat{medicine}"
+end = "Out of dice: What is left then heals only with treatment"
 glitch = "Glitch: Takes twice as long; a critical one adds 1D3 boxes too"
 fatigue = "Fatigue: BOD + WIL: {body-and-will} dice to resist it"
 
@@ -139,6 +140,36 @@ uncooperative = "-2: Patient does not cooperate"
 awakened = "-2: Patient is Awakened or Emerged"
 implants = "-1: For every 2 full points of Essence the patient has lost to implants"
 medkit = "+: Rating of a wireless medkit, on dice and limit"
+
+["rule-card/climbing"]
+name = "Climbing"
+source = { book = "book/sr5", page = 134 }
+
+["rule-card/climbing".choices]
+test = "Climb: Complex Action, Gymnastics + STR [Physical]"
+up = "Up: 1 m per hit with gear, per 2 hits without"
+down = "Down: 1 m per hit without gear; with gear, rappel"
+across = "Across: Only with gear: 1 m per 2 hits, upside down per 3 hits"
+dice = "Dice: +2 with gear. +1 on a fence, 0 on a tree, -3 on a brick wall, -5 on a smooth wall; -2 if wet, -4 if greased"
+rappel = "Rappel: Complex Action, Free-Fall + BOD [Physical] (2): 20 m, and 1 m more per hit. Any other action in that phase: -2 dice on both. To stop, make the test again"
+fall = "Failed: REA + STR to hold on, or you fall, about 20 m per Combat Turn. In your next phase, try again with -2 dice"
+secured = "Secured: With gear, whoever secured you also rolls Free-Fall + LOG [Mental] against half your BOD, rounded down, to catch you"
+
+["rule-card/social-tests"]
+name = "Social tests"
+source = { book = "book/sr5", page = 141 }
+notes = [
+    "You roll the skill + CHA [Social]. This is what the other side rolls, and you when someone tries it on you",
+]
+
+["rule-card/social-tests".choices]
+con = "Con: Con + CHA [Social]"
+etiquette = "Etiquette: Perception + CHA [Social]"
+impersonation = "Impersonation: Perception + INT [Mental]"
+intimidation = "Intimidation: CHA + WIL"
+leadership = "Leadership: Leadership + WIL [Social]"
+negotiation = "Negotiation: Negotiation + CHA [Social]"
+performance = "Performance: CHA + WIL"
 
 ["rule-card/initiative-pass"]
 name = "Initiative Pass"
@@ -814,6 +845,46 @@ source = { book = "book/sr5", page = 233 }
 ["rule-card/slaves".choices]
 defense = "Slave: Defends with the better ratings of itself and its master, but only with its own against a direct connection"
 marks = "Marks: One on a slave is one on its master as well"
+
+["rule-card/noise"]
+name = "Noise"
+source = { book = "book/sr5", page = 231 }
+notes = [
+    "Add it all up and subtract your noise reduction: what is left are dice you lose on Matrix actions, but not on defense or resistance",
+    "None with a direct connection",
+]
+
+["rule-card/noise".choices]
+distance = "Distance: Up to 100 m 0, 1 km 1, 10 km 3, 100 km 5, beyond 8"
+spam = "Spam zone: Downtown 1, in a sprawl 2; major event or advertising 3; commercial area 4, in a sprawl 5; huge gathering, emergency 6"
+static = "Static zone: Abandoned building 1, neighborhood 2; countryside, heavy rain or snow 3; wilderness, severe storm 4; satellite reception only 5; remote cave 6"
+between = "In between: 1 per 5 m of dense foliage, 0.5 m of metal-laced wall or earth, 10 cm of fresh water, 1 cm of salt water. Wireless-negating paint: its rating. Faraday cage: no signal"
+jammer = "Jammer: Its rating, 1 less every 5 m (area) or 20 m (directional). A device that only needs its wireless loses it if that is more than its Device Rating + noise reduction"
+jam-signals = "Jam Signals: 1 per hit"
+
+["rule-card/finding-icons"]
+name = "Finding icons"
+source = { book = "book/sr5", page = 235 }
+
+["rule-card/finding-icons".choices]
+near = "Near: Within 100 m or in the same host: by itself"
+far = "Far: Matrix Perception, a Computer + INT [Data Processing] test"
+always = "Anywhere: Hosts, icons with your mark, and what you own"
+silent = "Running silent: Only near you. First a hit on Matrix Perception tells you that there is one; then roll Computer + INT [Data Processing] against LOG + Sleaze. Of several, chance picks one"
+lost = "Lost: Once it hides from you, reboots or jacks out"
+you = "Yourself: Running silent is a Simple Action to start or end, and costs 2 dice on Matrix actions"
+
+["rule-card/hosts"]
+name = "Hosts and IC"
+source = { book = "book/sr5", page = 247 }
+
+["rule-card/hosts".choices]
+attributes = "Attributes: Rating, rating + 1, + 2 and + 3, in any order, for its IC too. It defends with its rating in place of WIL, LOG or INT"
+inside = "Inside: You reach only the icons in it, from outside none of them"
+convergence = "Convergence: The host gets 3 marks on you and launches IC; once you leave, the grid's demiGOD strikes"
+launch = "IC: One each Combat Turn, at most as many as the host's rating, and only one of each kind"
+attack = "Its attack: Rating × 2 [Attack]; Initiative: Data Processing + rating + 4D6"
+shared = "Shared: What the host or one IC has spotted or marked, all of them have"
 
 ["rule-card/vehicles-and-drones"]
 name = "Vehicles and drones"

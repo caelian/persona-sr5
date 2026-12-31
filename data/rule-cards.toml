@@ -1,5 +1,5 @@
-# Rules in a few words, as cards of the play sheet (Core p.44-57, 158-200, 205-209, 228-233,
-# 250-256, 281-282, 300-304, 312-316, 318-319, 363-369, 387-389, RG p.111-126, GRW p.46-59, 163-198, 204-207, 225-230, 248-253, 279-280, 299-302, 312-315, 317-319, 366-372, 387-390, KF p.110-126).
+# Rules in a few words, as cards of the play sheet (Core p.44-57, 134, 141, 158-200, 205-209, 228-236,
+# 247-248, 250-256, 281-282, 300-304, 312-316, 318-319, 363-369, 387-389, 443, RG p.111-126, GRW p.46-59, 134, 141, 163-198, 204-207, 225-234, 244-245, 248-253, 445, 279-280, 299-302, 312-315, 317-319, 366-372, 387-390, KF p.110-126).
 # Their texts are in lang.
 
 [[rule-card]]
@@ -105,6 +105,7 @@ rows = [
     { id = "physical" },
     { id = "both" },
     { id = "medicine" },
+    { id = "end" },
     { id = "glitch" },
     { id = "fatigue" },
 ]
@@ -133,6 +134,33 @@ rows = [
     { id = "awakened" },
     { id = "implants" },
     { id = "medkit" },
+]
+
+[[rule-card]]
+id = "rule-card/climbing"
+section = "using-skills"
+rows = [
+    { id = "test" },
+    { id = "up" },
+    { id = "down" },
+    { id = "across" },
+    { id = "dice" },
+    { id = "rappel" },
+    { id = "fall" },
+    { id = "secured" },
+]
+
+[[rule-card]]
+id = "rule-card/social-tests"
+section = "using-skills"
+rows = [
+    { id = "con" },
+    { id = "etiquette" },
+    { id = "impersonation" },
+    { id = "intimidation" },
+    { id = "leadership" },
+    { id = "negotiation" },
+    { id = "performance" },
 ]
 
 [[rule-card]]
@@ -754,6 +782,42 @@ section = "matrix"
 rows = [
     { id = "defense" },
     { id = "marks" },
+]
+
+[[rule-card]]
+id = "rule-card/noise"
+section = "matrix-surroundings"
+rows = [
+    { id = "distance" },
+    { id = "spam" },
+    { id = "static" },
+    { id = "between" },
+    { id = "jammer" },
+    { id = "jam-signals" },
+]
+
+[[rule-card]]
+id = "rule-card/finding-icons"
+section = "matrix-surroundings"
+rows = [
+    { id = "near" },
+    { id = "far" },
+    { id = "always" },
+    { id = "silent" },
+    { id = "lost" },
+    { id = "you" },
+]
+
+[[rule-card]]
+id = "rule-card/hosts"
+section = "matrix-surroundings"
+rows = [
+    { id = "attributes" },
+    { id = "inside" },
+    { id = "convergence" },
+    { id = "launch" },
+    { id = "attack" },
+    { id = "shared" },
 ]
 
 [[rule-card]]

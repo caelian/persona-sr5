@@ -107,7 +107,8 @@ source = { book = "book/sr5-de", page = 205 }
 stun = "Geistig: KON + WIL: {stun-recovery} Würfel für jede Stunde Ruhe"
 physical = "Körperlich: KON + KON: {physical-recovery} Würfel für jeden Tag Ruhe, sobald kein Geistiger Schaden mehr da ist"
 both = "Beide: 1 Kästchen je Erfolg, und ein Würfel weniger bei jedem weiteren Wurf. Verletzungen kosten dabei keine Würfel"
-medicine = "Medizin: +1 Würfel je Erfolg auf Medizin + LOG [Geistig], bei 10 Minuten Pflege in der Stunde für Geistigen, 30 am Tag für Körperlichen Schaden. Nicht im Kampf{medicine}"
+medicine = "Medizin: +1 Würfel je Erfolg auf Medizin + LOG [Geistig], bei 10 Minuten Pflege in der Stunde für Geistigen, 30 am Tag für Körperlichen Schaden. Einmal für jeden Satz von Verletzungen, auch nach Erster Hilfe oder Magie. Nicht im Kampf{medicine}"
+end = "Ohne Würfel: Was dann noch da ist, heilt nur mit Behandlung"
 glitch = "Patzer: Dauert doppelt so lange; ein Kritischer bringt auch 1W3 Kästchen dazu"
 fatigue = "Erschöpfung: KON + WIL: {body-and-will} Würfel, um ihr zu widerstehen"
 
@@ -139,6 +140,36 @@ uncooperative = "-2: Der Patient macht nicht mit"
 awakened = "-2: Der Patient ist Erwacht oder Technomancer"
 implants = "-1: Für je 2 volle Punkte Essenz, die der Patient durch Implantate verloren hat"
 medkit = "+: Stufe eines Medkits mit WiFi, auf Würfel und Limit"
+
+["rule-card/climbing"]
+name = "Klettern"
+source = { book = "book/sr5-de", page = 134 }
+
+["rule-card/climbing".choices]
+test = "Klettern: Komplexe Handlung, Akrobatik + STR [Körperlich]"
+up = "Hinauf: 1 m je Erfolg mit Ausrüstung, je 2 Erfolge ohne"
+down = "Hinunter: 1 m je Erfolg ohne Ausrüstung; mit Ausrüstung: abseilen"
+across = "Seitwärts: Nur mit Ausrüstung: 1 m je 2 Erfolge, kopfüber je 3 Erfolge"
+dice = "Würfel: +2 mit Ausrüstung. +1 am Zaun, 0 am Baum, -3 an einer Ziegelwand, -5 an einer glatten Wand; -2, wenn nass, -4, wenn eingefettet"
+rappel = "Abseilen: Komplexe Handlung, Freifall + KON [Körperlich] (2): 20 m, und 1 m mehr je Erfolg. Jede andere Handlung in dieser Phase: -2 Würfel auf beide. Zum Anhalten lege die Probe noch einmal ab"
+fall = "Misslungen: REA + STR, um dich festzuhalten, sonst fällst du, etwa 20 m je Kampfrunde. In deiner nächsten Phase noch ein Versuch mit -2 Würfeln"
+secured = "Gesichert: Mit Ausrüstung würfelt auch, wer dich sichert: Freifall + LOG [Geistig] gegen deine halbe KON, abgerundet, um dich zu halten"
+
+["rule-card/social-tests"]
+name = "Soziale Proben"
+source = { book = "book/sr5-de", page = 141 }
+notes = [
+    "Du würfelst die Fertigkeit + CHA [Sozial]. Das hier würfelt die andere Seite, und du, wenn es jemand bei dir versucht",
+]
+
+["rule-card/social-tests".choices]
+con = "Überreden: Überreden + CHA [Sozial]"
+etiquette = "Gebräuche: Wahrnehmung + CHA [Sozial]"
+impersonation = "Verkörperung: Wahrnehmung + INT [Geistig]"
+intimidation = "Einschüchtern: CHA + WIL"
+leadership = "Führung: Führung + WIL [Sozial]"
+negotiation = "Verhandlung: Verhandlung + CHA [Sozial]"
+performance = "Vorführung: CHA + WIL"
 
 ["rule-card/initiative-pass"]
 name = "Initiativedurchgang"
@@ -814,6 +845,46 @@ source = { book = "book/sr5-de", page = 230 }
 ["rule-card/slaves".choices]
 defense = "Slave: Verteidigt sich mit den besseren Werten von sich und seinem Master, gegen eine Direktverbindung aber nur mit seinen eigenen"
 marks = "Marken: Eine auf einem Slave ist auch eine auf seinem Master"
+
+["rule-card/noise"]
+name = "Rauschen"
+source = { book = "book/sr5-de", page = 227 }
+notes = [
+    "Zähle alles zusammen und zieh deine Rauschunterdrückung ab: So viele Würfel verlierst du auf Matrixhandlungen, aber nicht auf Verteidigung oder Widerstand",
+    "Keines bei einer Direktverbindung",
+]
+
+["rule-card/noise".choices]
+distance = "Entfernung: Bis 100 m 0, 1 km 1, 10 km 3, 100 km 5, darüber 8"
+spam = "Spam-Zone: Downtown 1, im Sprawl 2; Großereignis oder Werbung 3; Gewerbegebiet 4, im Sprawl 5; riesige Versammlung, Notfall 6"
+static = "Matrixloch: Verlassenes Gebäude 1, Viertel 2; ländliches Gebiet, Starkregen oder Schneetreiben 3; Wildnis, starker Sturm 4; nur Satellitenempfang 5; abgelegene Höhle 6"
+between = "Dazwischen: 1 je 5 m dichtes Laubwerk, 0,5 m metallüberzogene Mauer oder Erde, 10 cm Süßwasser, 1 cm Salzwasser. WiFi-Abschirmung: ihre Stufe. Faradayscher Käfig: kein Signal"
+jammer = "Störsender: Seine Stufe, alle 5 m (Bereich) oder 20 m (zielgerichtet) 1 weniger. Ein Gerät ohne Matrixhandlungen verliert sein WiFi, wenn das mehr ist als seine Gerätestufe + Rauschunterdrückung"
+jam-signals = "Signal stören: 1 je Erfolg"
+
+["rule-card/finding-icons"]
+name = "Icons entdecken"
+source = { book = "book/sr5-de", page = 232 }
+
+["rule-card/finding-icons".choices]
+near = "Nah: Innerhalb von 100 m oder im selben Host: von selbst"
+far = "Fern: Matrixwahrnehmung, eine Probe auf Computer + INT [Datenverarbeitung]"
+always = "Überall: Hosts, Icons mit deiner Marke und was dir gehört"
+silent = "Schleichfahrt: Nur in deiner Nähe. Erst verrät dir ein Erfolg bei der Matrixwahrnehmung, dass es eines gibt; dann würfle Computer + INT [Datenverarbeitung] gegen LOG + Schleicher. Von mehreren bestimmt der Zufall eines"
+lost = "Verloren: Sobald es sich vor dir versteckt, neu startet oder sich ausstöpselt"
+you = "Du selbst: Schleichfahrt beginnt und endet mit einer Einfachen Handlung und kostet 2 Würfel auf Matrixhandlungen"
+
+["rule-card/hosts"]
+name = "Hosts und IC"
+source = { book = "book/sr5-de", page = 244 }
+
+["rule-card/hosts".choices]
+attributes = "Attribute: Hoststufe, Hoststufe + 1, + 2 und + 3, in beliebiger Anordnung, auch für sein IC. Statt mit WIL, LOG oder INT verteidigt er sich mit seiner Stufe"
+inside = "Drinnen: Du erreichst nur die Icons darin, von draußen keines davon"
+convergence = "Fokussierung: Der Host erhält 3 Marken auf dir und startet IC; sobald du ihn verlässt, schlägt der Halbgott des Gitters zu"
+launch = "IC: Eines je Kampfrunde, höchstens so viele wie die Hoststufe, und von jeder Art nur eines"
+attack = "Sein Angriff: Hoststufe × 2 [Angriff]; Initiative: Datenverarbeitung + Hoststufe + 4W6"
+shared = "Gemeinsam: Was der Host oder ein IC entdeckt oder markiert hat, haben sie alle"
 
 ["rule-card/vehicles-and-drones"]
 name = "Fahrzeuge und Drohnen"
