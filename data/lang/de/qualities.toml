@@ -1524,6 +1524,21 @@ notes = [
 name = "Tierempathie"
 source = { book = "book/sl-de", page = 129 }
 
+["quality/black-market-pipeline"]
+name = "Schwarzmarktkanal"
+source = { book = "book/sl-de", page = 128 }
+notes = [
+    "Was die Connection von diesen Waren verkauft, ist 10 % billiger, bei +2 Würfeln auf die Verfügbarkeitsprobe",
+    "Die Connection kauft sie für Loyalität × 7 % des Neuwerts statt 5 %",
+]
+
+["quality/black-market-pipeline".choices]
+detail = "Connection und Warenkategorie"
+
+["quality/born-rich"]
+name = "Reiche Eltern"
+source = { book = "book/sl-de", page = 128 }
+
 ["quality/city-slicker"]
 name = "Großstädter"
 source = { book = "book/sl-de", page = 126 }
@@ -1548,6 +1563,10 @@ notes = [
 
 ["quality/disgraced"]
 name = "In Ungnade"
+source = { book = "book/sl-de", page = 126 }
+
+["quality/friends-in-high-places"]
+name = "Hochgestellte Freunde"
 source = { book = "book/sl-de", page = 126 }
 
 ["quality/inspired"]
@@ -1614,6 +1633,30 @@ notes = [
 ["quality/privileged-family-name".choices]
 detail = "Heimatsprawl"
 
+["quality/rank"]
+name = "Rang"
+source = { book = "book/sl-de", page = 171 }
+
+["quality/rank".choices]
+rank = "Rang"
+rank-1 = "Stufe 1, z. B. Manager"
+rank-2 = "Stufe 2, z. B. Bereichsleiter"
+rank-3 = "Stufe 3, z. B. Regionalleiter"
+force-1 = "Militär oder Polizei, Stufe 1, z. B. Leutnant"
+force-2 = "Militär oder Polizei, Stufe 2, z. B. Hauptmann"
+force-3 = "Militär oder Polizei, Stufe 3, z. B. Major"
+detail = "Organisation"
+
+["quality/restricted-gear"]
+name = "Spezialausrüstung"
+source = { book = "book/sl-de", page = 128 }
+notes = [
+    "Im Spielverlauf gewählt: ein Gegenstand mit Verfügbarkeit bis 18 mit einem einfachen Anruf, für 30 % mehr",
+]
+
+["quality/restricted-gear".choices]
+detail = "Gegenstand"
+
 ["quality/school-of-hard-knocks"]
 name = "Die harte Schule des Lebens"
 source = { book = "book/sl-de", page = 125 }
@@ -1625,6 +1668,21 @@ notes = [
     "Weiß immer, wo Norden ist, und kann bei Aufmerksamkeit zurückgelegte Wege auf wenige Meter genau schätzen",
     "Mit Survival 1 oder mehr: findet immer den eigenen Weg zurück",
 ]
+
+["quality/sensei"]
+name = "Sensei"
+source = { book = "book/sl-de", page = 128 }
+notes = [
+    "Unterrichtet umsonst: eine Fertigkeit mit Stufe 13 und 10 Würfeln [7], eine Fertigkeitsgruppe mit Stufe 12 und 12 Würfeln [8]",
+    "Jeder Erfolg bei der Probe verkürzt die Trainingszeit um einen Tag",
+    "Ist eine Connection mit Einfluss 3 oder mehr",
+]
+
+["quality/sensei".choices]
+teaches = "Lehrt"
+skill = "Eine Fertigkeit"
+group = "Eine Fertigkeitsgruppe"
+detail = "Name"
 
 ["quality/solid-legendary-rep"]
 name = "Guter/Legendärer Ruf"
@@ -1831,6 +1889,16 @@ source = { book = "book/sl-de", page = 130 }
 notes = [
     "Bei der Charaktererschaffung keine Wissensfertigkeiten, die auch nur ein wenig Lesefähigkeit voraussetzen",
     "Andere, ein Agent oder Software auf dem Kommlink können dem Charakter vorlesen",
+]
+
+["quality/in-debt"]
+name = "Verschuldet"
+source = { book = "book/sl-de", page = 137 }
+notes = [
+    "Schuldet das Anderthalbfache der geborgten Nuyen und jeden Monat 10 % mehr",
+    "Eine versäumte Rate, mindestens die 10 %: 1 Kästchen Körperlicher Schaden je 20.000 ¥ Schulden, ohne Widerstand, und er heilt nicht, bis der Charakter zahlt",
+    "Zum Entfernen braucht es das Karma und das Geld; mit dem Geld allein treten andere Nachteile mit mindestens demselben Karma an seine Stelle",
+    "Die Gläubiger verlangen billige Dienste und Gefallen",
 ]
 
 ["quality/incomplete-deprogramming"]

@@ -396,6 +396,7 @@ impl Character {
             Requirement::NotorietyMax(max) => {
                 i32::from(self.notoriety(rules).total()) <= i32::from(*max)
             }
+            Requirement::Contact(min) => self.contacts.iter().any(|c| c.connection >= *min),
             Requirement::Unavailable => false,
         }
     }

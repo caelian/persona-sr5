@@ -1742,6 +1742,7 @@ fn requirement_problems(requirement: &Requirement, index: &Index, problems: &mut
         | Requirement::GearOf(_)
         | Requirement::RatingMax(_)
         | Requirement::NotorietyMax(_)
+        | Requirement::Contact(_)
         | Requirement::Essence(_)
         | Requirement::Unavailable => {}
     }

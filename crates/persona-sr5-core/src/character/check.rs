@@ -445,7 +445,9 @@ impl Character {
                 errors.add(area(), tr!("{name}: listed twice", name));
             }
             // Told once, at the pick that goes over it.
-            if let Some(max) = quality.karma_max {
+            let at_creation = quality.creation_karma_max;
+            let at_creation = at_creation.filter(|_| self.career.is_none());
+            if let Some(max) = at_creation.or(quality.karma_max) {
                 let karma = |picks: &[QualityPick]| -> u16 {
                     let same = picks.iter().filter(|p| p.id == pick.id);
                     same.map(|p| self.quality_karma(quality, p)).sum()

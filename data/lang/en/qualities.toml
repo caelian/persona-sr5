@@ -1524,6 +1524,21 @@ notes = [
 name = "Animal Empathy"
 source = { book = "book/rf", page = 145 }
 
+["quality/black-market-pipeline"]
+name = "Black Market Pipeline"
+source = { book = "book/rf", page = 145 }
+notes = [
+    "What the contact sells of these goods is 10% cheaper, with +2 dice on the Availability Test",
+    "The contact buys them for Loyalty × 7% of their value instead of 5%",
+]
+
+["quality/black-market-pipeline".choices]
+detail = "Contact and goods"
+
+["quality/born-rich"]
+name = "Born Rich"
+source = { book = "book/rf", page = 145 }
+
 ["quality/city-slicker"]
 name = "City Slicker"
 source = { book = "book/rf", page = 145 }
@@ -1549,6 +1564,10 @@ notes = [
 ["quality/disgraced"]
 name = "Disgraced"
 source = { book = "book/rf", page = 146 }
+
+["quality/friends-in-high-places"]
+name = "Friends in High Places"
+source = { book = "book/rf", page = 147 }
 
 ["quality/inspired"]
 name = "Inspired"
@@ -1614,6 +1633,30 @@ notes = [
 ["quality/privileged-family-name".choices]
 detail = "Home sprawl"
 
+["quality/rank"]
+name = "Rank"
+source = { book = "book/rf", page = 86 }
+
+["quality/rank".choices]
+rank = "Rank"
+rank-1 = "Level 1, such as a manager"
+rank-2 = "Level 2, such as an area manager"
+rank-3 = "Level 3, such as a regional manager"
+force-1 = "Military or police, level 1, such as a lieutenant"
+force-2 = "Military or police, level 2, such as a captain"
+force-3 = "Military or police, level 3, such as a major"
+detail = "Organization"
+
+["quality/restricted-gear"]
+name = "Restricted Gear"
+source = { book = "book/rf", page = 149 }
+notes = [
+    "Taken in play: one item of Availability up to 18 with a single call, for 30% more",
+]
+
+["quality/restricted-gear".choices]
+detail = "Item"
+
 ["quality/school-of-hard-knocks"]
 name = "School of Hard Knocks"
 source = { book = "book/rf", page = 149 }
@@ -1625,6 +1668,21 @@ notes = [
     "Always knows where north is and, while alert, how far they have come, to within a few meters",
     "With Survival 1 or more: always finds their own way back",
 ]
+
+["quality/sensei"]
+name = "Sensei"
+source = { book = "book/rf", page = 149 }
+notes = [
+    "Teaches for free: a skill with rating 13 and 10 dice [7], a skill group with rating 12 and 12 dice [8]",
+    "Each hit on the test takes a day off the training time",
+    "Is a contact of Connection 3 or higher",
+]
+
+["quality/sensei".choices]
+teaches = "Teaches"
+skill = "A skill"
+group = "A skill group"
+detail = "Name"
 
 ["quality/solid-legendary-rep"]
 name = "Solid/Legendary Rep"
@@ -1831,6 +1889,16 @@ source = { book = "book/rf", page = 155 }
 notes = [
     "At creation, no knowledge skill that needs even a little reading",
     "Others, an agent or software on the commlink can read to the character",
+]
+
+["quality/in-debt"]
+name = "In Debt"
+source = { book = "book/rf", page = 156 }
+notes = [
+    "Owes one and a half times the nuyen borrowed, and 10% more every month",
+    "A missed payment, at least the 10%: 1 box of Physical damage for every 20,000¥ owed, not resisted, and it doesn't heal until the character pays",
+    "Buying it off takes the Karma and the money; with the money alone, other negative qualities of at least the same Karma replace it",
+    "The creditors ask for cheap work and favors",
 ]
 
 ["quality/incomplete-deprogramming"]

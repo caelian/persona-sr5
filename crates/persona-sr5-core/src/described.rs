@@ -83,6 +83,8 @@ fn told_bonus(rules: &Rules, bonus: &SourceBonus, source: Option<Source>) -> Tol
             | Stat::LifestyleLevel,
         ) => String::new(),
         BonusTo::Stat(Stat::LifestyleCost | Stat::ClothingCost) => format!("{:+}%", bonus.by),
+        BonusTo::Stat(Stat::GearKarma) => tr!("{karma} Karma", karma = bonus.by),
+        BonusTo::Stat(Stat::BorrowedNuyen) => nuyen(bonus.by.unsigned_abs()),
         BonusTo::Stat(Stat::Upkeep) => format!("+{}", nuyen(bonus.by.unsigned_abs())),
         _ => by_text(bonus.kind, bonus.by),
     };
@@ -139,6 +141,13 @@ fn told_bonus(rules: &Rules, bonus: &SourceBonus, source: Option<Source>) -> Tol
                 tr!("Counts as 1 social stigma; every 3 lower the Social limit by 1").into()
             }
             Stat::Upkeep => tr!("Monthly upkeep below a High lifestyle").into(),
+            Stat::GearKarma => tr!("Most Karma to turn into nuyen at creation").into(),
+            Stat::BorrowedNuyen => tr!("Nuyen at creation, but none for Karma").into(),
+            Stat::HighContacts => {
+                tr!("Free Karma per Charisma at creation for contacts of Connection 8 and up")
+                    .into()
+            }
+            Stat::RestrictedGear => tr!("Items of Availability up to 24 at creation").into(),
             Stat::Matrix(a) => matrix_attribute_name(*a).into(),
             Stat::ProgramSlots => tr!("Programs at the same time").into(),
             Stat::Armor => tr!("Armor").into(),

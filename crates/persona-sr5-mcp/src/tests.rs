@@ -2015,6 +2015,27 @@ fn the_gamemaster_gives_ways_and_mentors() {
 }
 
 #[test]
+fn friends_in_high_places_allow_high_connections() {
+    let server = started();
+    let friend = json!({ "edit": "add-contact", "name": "Senator", "connection": 8, "loyalty": 2 });
+    assert!(edit(&server, json!([friend]), false).is_err());
+    let quality = json!([
+        { "edit": "allow-book", "id": "book/rf", "on": true },
+        { "edit": "add-quality", "pick": { "id": "quality/friends-in-high-places" } },
+        friend,
+    ]);
+    let answer = edit(&server, quality, false).unwrap();
+    let points = answer["budgets"]["points"].as_array().unwrap();
+    let points = points
+        .iter()
+        .find(|p| p["name"] == "influential contact points");
+    assert_eq!(points.unwrap()["used"], 10);
+    // The others still stay within 7 together.
+    let usual = json!([{ "edit": "add-contact", "connection": 5, "loyalty": 3 }]);
+    assert!(edit(&server, usual, false).is_err());
+}
+
+#[test]
 fn only_the_illiterate_in_play_pay_more_for_reading() {
     let server = started();
     let finished = include_str!("../../persona-sr5-core/src/character/tests/finished.psr5");

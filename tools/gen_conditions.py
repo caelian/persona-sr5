@@ -444,6 +444,10 @@ C = [
      ("Vorführungen, bei denen es auf Timing und Rhythmus ankommt", 126, "sl-de")),
     ("resisting-rituals", ("Resisting ritual magic, helpful rituals too", 148, "rf"),
      ("Widerstand gegen Ritualmagie, auch gegen wohlmeinende", 128, "sl-de")),
+    ("within-the-own-organization", ("With others of the character's organization", 86, "rf"),
+     ("Bei anderen aus der Organisation des Charakters", 171, "sl-de")),
+    ("with-the-public-under-the-authority", ("With members of the public over whom the character has authority", 86, "rf"),
+     ("Bei gewöhnlichen Bürgern, die der Amtsgewalt des Charakters unterstehen", 171, "sl-de")),
     ("with-the-group-of-the-rep", ("With members of the group that holds the character in high regard", 149, "rf"),
      ("Bei Mitgliedern der Gruppe, in der der Charakter seinen Ruf hat", 126, "sl-de")),
     ("being-trusted", ("When it is about trust in the character", 151, "rf"),
@@ -528,8 +532,10 @@ TESTS_OPEN = {
     "unsteady-hands-episode",
     "with-strangers-or-loose-contacts",
     "with-the-group-of-the-rep",
+    "with-the-public-under-the-authority",
     "with-those-who-know-of-the-illiteracy",
     "with-those-who-know-the-secret",
+    "within-the-own-organization",
 }
 assert TESTS_OPEN <= {c[0] for c in C}
 

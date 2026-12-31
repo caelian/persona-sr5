@@ -623,6 +623,9 @@ pub struct Quality {
     /// The most Karma all picks of a repeatable quality may add up to.
     #[serde(rename = "karma-max")]
     pub karma_max: Option<u16>,
+    /// The same at creation, if that is less.
+    #[serde(rename = "creation-karma-max")]
+    pub creation_karma_max: Option<u16>,
     /// What a `grant` can name as the `detail`.
     #[serde(default)]
     pub details: Vec<String>,

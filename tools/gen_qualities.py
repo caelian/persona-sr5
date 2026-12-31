@@ -827,6 +827,9 @@ rf("adrenaline-surge", P, "karma = 12", ("Adrenaline Surge", 145), ("Adrenalinsc
 # EN with Awakened species, DE only those without sapience (DE wins).
 rf("animal-empathy", P, "karma = 3", ("Animal Empathy", 145), ("Tierempathie", 129),
    extra=effects(dice(2, when="influencing-animals")))
+rf("black-market-pipeline", P, "karma = 10", ("Black Market Pipeline", 145), ("Schwarzmarktkanal", 128), requires="{ contact = 1 }")
+rf("born-rich", P, "karma = 5", ("Born Rich", 145), ("Reiche Eltern", 128),
+   extra="creation-only = true\n" + effects(modify('"gear-karma"', 40)))
 rf("city-slicker", P, "karma = 7", ("City Slicker", 145), ("Großstädter", 126),
    extra=effects(*(dice(1, skill(id), "in-urban-areas") for id in OUTDOORS),
                  *(dice(-1, skill(id), "outside-urban-areas") for id in ["perception", "survival"])))
@@ -841,6 +844,8 @@ rf("daredevil", P, "karma = 6", ("Daredevil", 146), ("Draufgänger", 125))
 rf("disgraced", P, "karma = 2", ("Disgraced", 146), ("In Ungnade", 126),
    extra=effects(dice(2, skill("intimidation"), "intimidating-criminals"),
                  dice(-2, skill("etiquette"), "dealing-with-upright-citizens")))
+rf("friends-in-high-places", P, "karma = 8", ("Friends in High Places", 147), ("Hochgestellte Freunde", 126),
+   extra=effects(modify('"high-contacts"', 4)))
 # Street Cred raises the Social limit (ruling, user 2026-12-28). DE names the skills, EN "skills".
 rf("inspired", P, parts(skill={"artisan": 4, "performance": 4}), ("Inspired", 147), ("Inspiriert", 126),
    extra=effects(*(dice(f"{{ skill = {{ {id} = 1 }} }}", skill(id)) for id in ["artisan", "performance"]),
@@ -864,10 +869,18 @@ rf("poor-link", P, "karma = 8", ("Poor Link", 148), ("Schwache Verbindung", 128)
 # "Corporate" without saying which: both kinds.
 rf("privileged-family-name", P, "karma = 7", ("Privileged Family Name", 149), ("Angesehener Familienname", 123),
    requires='{ quality-option = { id = "quality/sinner-layered", options = ["national", "corporate-limited", "corporate"] } }')
+# On the right of the table's slash: military and law enforcement.
+RANKS = {"rank-1": 5, "rank-2": 10, "rank-3": 15, "force-1": 20, "force-2": 25, "force-3": 30}
+rf("rank", P, parts(rank=RANKS), ("Rank", 86), ("Rang", 171),
+   extra=effects(limit(f"{{ rank = {{ {', '.join(f'{id} = {id[-1]}' for id in RANKS)} }} }}", SOCIAL, "within-the-own-organization"),
+                 limit("{ rank = { force-1 = 1, force-2 = 2, force-3 = 3 } }", SOCIAL, "with-the-public-under-the-authority")))
+rf("restricted-gear", P, "karma = 10", ("Restricted Gear", 149), ("Spezialausrüstung", 128),
+   extra='karma-max = 30\ncreation-karma-max = 10\nrepeatable = "per-detail"\n' + effects(modify('"restricted-gear"', 1)))
 rf("school-of-hard-knocks", P, "karma = 4", ("School of Hard Knocks", 149), ("Die harte Schule des Lebens", 125),
    extra=schooled("street"))
 rf("sense-of-direction", P, "karma = 3", ("Sense of Direction", 149), ("Orientierungssinn", 128),
    extra=effects(dice(1, skill("navigation"))))
+rf("sensei", P, parts(teaches={"skill": 5, "group": 5}), ("Sensei", 149), ("Sensei", 128), requires="{ contact = 3 }")
 # "Reputation" is Street Cred (ruling, user 2026-12-31).
 rf("solid-legendary-rep", P, "ratings = [2, 4]", ("Solid/Legendary Rep", 149), ("Guter/Legendärer Ruf", 126),
    extra=effects(limit("[1, 2]", SOCIAL, "with-the-group-of-the-rep")))
@@ -925,6 +938,9 @@ rf("hung-out-to-dry", N, "karma = 8", ("Hung Out to Dry", 155), ("Kalte Schulter
 rf("illiterate", N, "karma = 5", ("Illiterate", 155), ("Analphabet", 130),
    extra=effects(limit(-1, SOCIAL, "with-those-who-know-of-the-illiteracy"), dice(-2, when="using-the-electronics-of-others"),
                  '{ cost = { skills = "reading", factor = 2 } }'))
+# The nuyen besides the Karma of the quality.
+rf("in-debt", N, f"ratings = {list(range(1, 16))}", ("In Debt", 156), ("Verschuldet", 137),
+   extra=effects(modify('"borrowed-nuyen"', list(range(5000, 80000, 5000)))))
 rf("incomplete-deprogramming", N, "karma = 10", ("Incomplete Deprogramming", 156), ("Unvollständige Deprogrammierung", 137))
 rf("liar", N, "karma = 7", ("Liar", 156), ("Lügner", 133), extra=effects(dice(-1, SOCIAL)))
 rf("oblivious", N, "ratings = [6, 10]", ("Oblivious", 157), ("Unaufmerksamkeit", 137),
@@ -1065,6 +1081,18 @@ CHOICES = {
         ("mana", "Mana", "Mana")],
     "practice-practice-practice": [("detail", "Skill", "Fertigkeit")],
     "inspired": [("skill", "Skill", "Fertigkeit"), ("artisan", "Artisan", "Handwerk"), ("performance", "Performance", "Vorführung")],
+    "black-market-pipeline": [("detail", "Contact and goods", "Connection und Warenkategorie")],
+    "rank": [("rank", "Rank", "Rang"),
+             ("rank-1", "Level 1, such as a manager", "Stufe 1, z. B. Manager"),
+             ("rank-2", "Level 2, such as an area manager", "Stufe 2, z. B. Bereichsleiter"),
+             ("rank-3", "Level 3, such as a regional manager", "Stufe 3, z. B. Regionalleiter"),
+             ("force-1", "Military or police, level 1, such as a lieutenant", "Militär oder Polizei, Stufe 1, z. B. Leutnant"),
+             ("force-2", "Military or police, level 2, such as a captain", "Militär oder Polizei, Stufe 2, z. B. Hauptmann"),
+             ("force-3", "Military or police, level 3, such as a major", "Militär oder Polizei, Stufe 3, z. B. Major"),
+             ("detail", "Organization", "Organisation")],
+    "restricted-gear": [("detail", "Item", "Gegenstand")],
+    "sensei": [("teaches", "Teaches", "Lehrt"), ("skill", "A skill", "Eine Fertigkeit"),
+               ("group", "A skill group", "Eine Fertigkeitsgruppe"), ("detail", "Name", "Name")],
     "made-man": [("detail", "Syndicate", "Syndikat")],
     "privileged-family-name": [("detail", "Home sprawl", "Heimatsprawl")],
     "solid-legendary-rep": [("detail", "Group", "Gruppe")],
@@ -1224,6 +1252,10 @@ NOTES = {
     "vexcraft": ["Suppress Focus, in line of sight: Disenchanting + Magic [Astral] against the focus's Force + its owner's Magic; the focus is off for net hits Combat Turns", "Grounding Focus, needs Disenchanting 10: the same test; the owner takes Force + net hits as Stun damage, not resisted, or Physical for 1 point of Edge. Works on fetishes too (Force 0) and destroys them", "Drain: the hits of the other side, Physical if the Force is above Magic; impossible above twice Magic"],
     "worship-leader": ["As leader of a ritual: +1 die and limit +1 on its spells and its sealing for every 60 / Charisma mundane participants who believe in the tradition, at most the rating in Ritual Spellcasting"],
     "adrenaline-surge": ["Unless surprised: goes first in the first Initiative Pass of a fight, whatever the Initiative Score", "Several with this quality, or who seize the initiative with Edge, go in order of their Initiative Scores"],
+    "black-market-pipeline": ["What the contact sells of these goods is 10% cheaper, with +2 dice on the Availability Test", "The contact buys them for Loyalty × 7% of their value instead of 5%"],
+    "restricted-gear": ["Taken in play: one item of Availability up to 18 with a single call, for 30% more"],
+    "sensei": ["Teaches for free: a skill with rating 13 and 10 dice [7], a skill group with rating 12 and 12 dice [8]", "Each hit on the test takes a day off the training time", "Is a contact of Connection 3 or higher"],
+    "in-debt": ["Owes one and a half times the nuyen borrowed, and 10% more every month", "A missed payment, at least the 10%: 1 box of Physical damage for every 20,000¥ owed, not resisted, and it doesn't heal until the character pays", "Buying it off takes the Karma and the money; with the money alone, other negative qualities of at least the same Karma replace it", "The creditors ask for cheap work and favors"],
     "common-sense": ["Up to Edge times per game session the gamemaster has to warn of a foolish idea"],
     "daredevil": ["An exceptionally daring action gives back 2 points of Edge instead of 1"],
     "made-man": ["The syndicate buys stolen goods for 30% of their value", "It sells stolen and restricted goods 10% cheaper, with +1 die on the Availability Test", "Takes about 20 hours of work for the syndicate a week"],
@@ -1392,6 +1424,10 @@ NOTES_DE = {
     "vexcraft": ["Fokus Unterdrücken, im Blickfeld: Entzaubern + Magie [Astral] gegen Kraftstufe des Fokus + Magie des Besitzers; der Fokus ist für Nettoerfolge Kampfrunden deaktiviert", "Fokus-Kurzschluss, braucht Entzaubern 10: dieselbe Probe; der Besitzer erleidet Kraftstufe + Nettoerfolge als Geistigen Schaden ohne Widerstandsprobe, für 1 Punkt Edge Körperlich. Geht auch gegen Fetische (Kraftstufe 0) und zerstört sie", "Entzug: die Erfolge der Gegenseite, Körperlich, wenn die Kraftstufe über der Magie liegt; über dem Doppelten der Magie unmöglich"],
     "worship-leader": ["Als Ritualleiter: +1 Würfel und Limit +1 auf Zauber des Rituals und das Besiegeln je 60 / Charisma mundane Teilnehmer, die an die Tradition glauben, höchstens die Stufe in Ritualzauberei"],
     "adrenaline-surge": ["Sofern nicht überrascht: handelt im ersten Initiativedurchgang eines Kampfs als Erster, egal wie hoch das Initiativeergebnis ist", "Mehrere mit diesem Vorteil, oder die mit Edge die Initiative ergreifen, handeln in Reihenfolge ihrer Initiativeergebnisse"],
+    "black-market-pipeline": ["Was die Connection von diesen Waren verkauft, ist 10 % billiger, bei +2 Würfeln auf die Verfügbarkeitsprobe", "Die Connection kauft sie für Loyalität × 7 % des Neuwerts statt 5 %"],
+    "restricted-gear": ["Im Spielverlauf gewählt: ein Gegenstand mit Verfügbarkeit bis 18 mit einem einfachen Anruf, für 30 % mehr"],
+    "sensei": ["Unterrichtet umsonst: eine Fertigkeit mit Stufe 13 und 10 Würfeln [7], eine Fertigkeitsgruppe mit Stufe 12 und 12 Würfeln [8]", "Jeder Erfolg bei der Probe verkürzt die Trainingszeit um einen Tag", "Ist eine Connection mit Einfluss 3 oder mehr"],
+    "in-debt": ["Schuldet das Anderthalbfache der geborgten Nuyen und jeden Monat 10 % mehr", "Eine versäumte Rate, mindestens die 10 %: 1 Kästchen Körperlicher Schaden je 20.000 ¥ Schulden, ohne Widerstand, und er heilt nicht, bis der Charakter zahlt", "Zum Entfernen braucht es das Karma und das Geld; mit dem Geld allein treten andere Nachteile mit mindestens demselben Karma an seine Stelle", "Die Gläubiger verlangen billige Dienste und Gefallen"],
     "common-sense": ["Bis zu Edge mal pro Spielsitzung muss der Spielleiter vor einer dummen Idee warnen"],
     "daredevil": ["Eine besonders mutige Tat bringt 2 Punkte Edge zurück statt 1"],
     "made-man": ["Das Syndikat kauft Diebesgut für 30 % des Listenpreises", "Es verkauft gestohlene und eingeschränkt erhältliche Ware 10 % billiger, mit +1 Würfel auf die Verfügbarkeitsprobe", "Kostet pro Woche etwa 20 Stunden Arbeit für das Syndikat"],

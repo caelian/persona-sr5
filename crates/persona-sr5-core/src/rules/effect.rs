@@ -548,6 +548,15 @@ pub enum Stat {
     LifestyleLevel,
     /// Nuyen a month, unless a lifestyle covers it.
     Upkeep,
+    /// Up to this much Karma may be turned into nuyen, if that is more than usual.
+    GearKarma,
+    /// Nuyen to spend at creation, in place of any that Karma is turned into.
+    BorrowedNuyen,
+    /// Free Karma per point of Charisma for contacts of a high Connection alone, see
+    /// `Character::is_high_contact`.
+    HighContacts,
+    /// How many items may exceed the usual Availability at creation, see `RESTRICTED_GEAR_MAX`.
+    RestrictedGear,
     /// Added to Magic for the Force of foci in use without a risk of addiction.
     FocusAddiction,
     /// Power of the toxins the character uses.
@@ -760,6 +769,8 @@ pub enum Requirement {
     RatingMax(u8),
     /// No more Notoriety than this.
     NotorietyMax(u8),
+    /// A contact with at least this Connection.
+    Contact(u8),
     /// Needs something the data does not have yet, written `"unavailable"`.
     Unavailable,
 }

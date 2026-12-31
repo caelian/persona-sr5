@@ -1660,22 +1660,9 @@ fn check_contact(rules: &Rules, c: &Character, contact: &Contact) -> Result<(), 
     if let Some(id) = contact.role.as_ref().and_then(Picked::id) {
         known(rules, "contact-roles", id)?;
     }
-    let Contact {
-        connection,
-        loyalty,
-        ..
-    } = *contact;
-    if c.career.is_some() {
-        within("connection", connection, 1..=rules.creation.connection_max)?;
-        return within("loyalty", loyalty, 1..=rules.creation.loyalty_max);
-    }
-    let max = rules.creation.contact_karma_max;
-    if connection == 0 || loyalty == 0 || u16::from(connection) + u16::from(loyalty) > max {
-        return Err(format!(
-            "connection and loyalty are at least 1 each and at most {max} together"
-        ));
-    }
-    Ok(())
+    let [connections, loyalties] = edit::contact_ranges(rules, c, contact);
+    within("connection", contact.connection, connections)?;
+    within("loyalty", contact.loyalty, loyalties)
 }
 
 fn set_skill(rules: &Rules, c: &mut Character, edit: &Edit) -> Result<(), String> {

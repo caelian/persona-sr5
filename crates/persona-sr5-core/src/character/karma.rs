@@ -1,5 +1,8 @@
 use super::*;
 
+/// The lowest Connection that Friends in High Places pays for (RF p.147, SL-DE p.126).
+const HIGH_CONNECTION: u8 = 8;
+
 impl Character {
     /// Karma spent and available, in play what the career's log says. At creation contacts
     /// cost only beyond the free Charisma allowance; negative qualities give Karma back.
@@ -49,13 +52,25 @@ impl Character {
                 self.creation.level().map_or(0, |l| row.resources[&l])
             }
         };
-        resources + u32::from(self.gear_karma) * rules.creation.nuyen_per_karma
+        resources
+            + u32::from(self.gear_karma) * rules.creation.nuyen_per_karma
+            + self.borrowed_nuyen(rules)
+    }
+
+    fn borrowed_nuyen(&self, rules: &Rules) -> u32 {
+        self.stat_bonus(rules, Stat::BorrowedNuyen).max(0) as u32
     }
 
     /// Most Karma that may be turned into nuyen.
     pub fn gear_karma_max(&self, rules: &Rules) -> u8 {
-        self.level_rules(rules)
-            .map_or(rules.point_buy.gear_karma_max, |l| l.gear_karma_max)
+        if self.borrowed_nuyen(rules) > 0 {
+            return 0;
+        }
+        let usual = self
+            .level_rules(rules)
+            .map_or(rules.point_buy.gear_karma_max, |l| l.gear_karma_max);
+        let raised = self.stat_bonus(rules, Stat::GearKarma).clamp(0, 255) as u8;
+        usual.max(raised)
     }
 
     /// Connection and Loyalty that Charisma pays for.
@@ -66,6 +81,17 @@ impl Character {
                 l.contact_karma_per_charisma
             });
         u32::from(self.natural(rules, Attribute::Charisma)) * u32::from(rate)
+    }
+
+    /// The free Karma for contacts of a high Connection alone.
+    pub fn high_contact_karma(&self, rules: &Rules) -> u32 {
+        let rate = self.stat_bonus(rules, Stat::HighContacts).max(0) as u32;
+        u32::from(self.natural(rules, Attribute::Charisma)) * rate
+    }
+
+    /// Whether the free Karma for contacts of a high Connection pays for this one, and it alone.
+    pub(crate) fn is_high_contact(&self, rules: &Rules, contact: &Contact) -> bool {
+        contact.connection >= HIGH_CONNECTION && self.high_contact_karma(rules) > 0
     }
 
     /// Knapsack items for attribute points: option `p` puts `p` points on the
@@ -288,9 +314,9 @@ impl Character {
                 k.specialization_points,
             );
         }
-        for c in &self.contacts {
-            karma.contacts += u32::from(c.connection) + u32::from(c.loyalty);
-        }
+        let contacts = self.contacts.iter();
+        let contacts = contacts.filter(|c| !self.is_high_contact(rules, c));
+        karma.contacts = contacts.map(Contact::karma).sum();
 
         let mut mastery = 0;
         for pick in &self.qualities {
