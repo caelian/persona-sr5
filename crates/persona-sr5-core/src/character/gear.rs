@@ -576,16 +576,19 @@ impl Character {
     }
 
     /// Nuyen the character pays for it, as a part of `host` if given: what is made to fit an
-    /// unusual body costs more.
+    /// unusual body costs more, and so does a vehicle for someone who can't use the pedals.
     pub fn cost_of(&self, rules: &Rules, pick: &GearPick, host: Option<&GearPick>) -> u32 {
         let cost = pick.cost_in(rules, host);
-        let fitted = pick
-            .gear(rules)
-            .is_some_and(|g| matches!(g.category, GearCategory::Clothing | GearCategory::Armor));
-        if host.is_some() || !fitted {
+        let Some(gear) = pick.gear(rules).filter(|_| host.is_none()) else {
             return cost;
-        }
-        let percent = self.stat_bonus(rules, Stat::ClothingCost).max(0) as u32;
+        };
+        let driven = gear.vehicle.as_ref().is_some_and(|v| !v.is_drone());
+        let fitted = match gear.category {
+            GearCategory::Clothing | GearCategory::Armor => Stat::ClothingCost,
+            _ if driven && !pick.is_rigged(rules) => Stat::VehicleCost,
+            _ => return cost,
+        };
+        let percent = self.stat_bonus(rules, fitted).max(0) as u32;
         let more = pick
             .own_cost(rules, None)
             .saturating_mul(percent)

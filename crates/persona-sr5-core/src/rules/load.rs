@@ -1120,6 +1120,9 @@ impl Rules {
                 for option in options.iter().filter(|o| !seen.insert(&o.id)) {
                     problems.push(format!("karma part `{part}` lists `{}` twice", option.id));
                 }
+                for requires in options.iter().filter_map(|o| o.requires.as_ref()) {
+                    requirement_problems(requires, &index, &mut problems);
+                }
                 for book in options.iter().filter_map(|o| o.book.as_ref()) {
                     if !self.books.iter().any(|b| b.id == *book) {
                         problems.push(format!("`{book}` not found in books"));

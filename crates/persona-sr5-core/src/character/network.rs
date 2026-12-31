@@ -75,14 +75,6 @@ impl GearPick {
         let inner = parts.find(|p| p.gear(rules).is_some_and(Gear::runs_persona));
         inner.unwrap_or(self)
     }
-
-    /// With what the programs running on `from` add.
-    fn firewall(&self, rules: &Rules, from: &GearPick) -> Option<i32> {
-        let kind = MatrixAttribute::Firewall;
-        let printed = self.matrix_value(self.gear(rules)?, kind)?;
-        let programs = from.program_bonuses(rules, BonusTo::Stat(&Stat::Matrix(kind)));
-        Some(i32::from(printed) + programs.iter().map(|b| b.by).sum::<i32>())
-    }
 }
 
 /// Core p.233, p.237, p.267, GRW p.230, p.234, p.265.
@@ -134,6 +126,15 @@ impl Character {
         i32::from(slave.map_or(owner, |g| owner.max(unit.device_rating(g))))
     }
 
+    /// That of the device, with what the programs running on `from` and overclocking add.
+    fn firewall(&self, rules: &Rules, device: &GearPick, from: &GearPick) -> Option<i32> {
+        let kind = MatrixAttribute::Firewall;
+        let printed = device.matrix_value(device.gear(rules)?, kind)?;
+        let mut bonuses = from.program_bonuses(rules, BonusTo::Stat(&Stat::Matrix(kind)));
+        bonuses.extend(self.overclocking(rules, device, kind));
+        Some(i32::from(printed) + bonuses.iter().map(|b| b.by).sum::<i32>())
+    }
+
     /// `None` for what is no device.
     pub fn device_defense<'a>(
         &'a self,
@@ -146,9 +147,9 @@ impl Character {
         let unit = pick.unit(rules);
         let device_rating = i32::from(unit.device_rating(unit.gear(rules)?));
         let programs = self.shares(rules, pick).unwrap_or(unit);
-        let firewall = unit.firewall(rules, programs)?;
+        let firewall = self.firewall(rules, unit, programs)?;
         let master = self.master(rules, pick);
-        let shield = master.and_then(|m| m.firewall(rules, m));
+        let shield = master.and_then(|m| self.firewall(rules, m, m));
         let defense_firewall = shield.map_or(firewall, |n| n.max(firewall));
         let attributes = [Attribute::Willpower, Attribute::Intuition, Attribute::Logic];
         let resist = BonusTo::Pool(&PoolTarget::Test(Test::MatrixDamage));

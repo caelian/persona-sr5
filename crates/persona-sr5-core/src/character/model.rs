@@ -799,6 +799,9 @@ pub struct GearPick {
     /// Attack, Sleaze, Data Processing, Firewall.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub arrangement: Option<[MatrixAttribute; 4]>,
+    /// Of a cyberdeck: the attribute an Overclocker has raised; counts only with that quality.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub overclocked: Option<MatrixAttribute>,
     /// It costs nothing and stays: a weapon mount or an autosoft sold with what it is in, or an
     /// item that comes with a quality. They are added along with that.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]

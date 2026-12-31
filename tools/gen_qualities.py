@@ -781,13 +781,15 @@ racial("satyr-legs", P, ("Satyr Legs", 118), ("Satyrbeine", 94),
   extra=effects(modify('"run-rate"', 2), modify('"sprint-per-hit"', 1), modify('"kick-damage"', 2), *STIGMA),
   requires=without(*qualities("celerity")))
 racial("shiva-arms", P, ("Shiva Arms", 118), ("Shiva-Arme", 95), extra=effects(modify('"second-arms"', 1), *STIGMA))
-racial("underwater-vision", P, ("Underwater Vision", 118), ("Unterwassersicht", 96))
+racial("underwater-vision", P, ("Underwater Vision", 118), ("Unterwassersicht", 96),
+  requires=without(*qualities("night-blindness")))
 racial("webbed-digits", P, ("Webbed Digits", 119), ("Schwimmhäute", 95),
   extra=effects(dice(2, skill("swimming")), dice(-1, when="manipulating-with-webbed-digits")))
 racial("cyclopean-eye", N, ("Cyclopean Eye", 120), ("Zyklopenauge", 100),
   extra=effects(dice(-1, '{ category = "combat" }'), dice(-1, skill("gunnery")),
                 dice(-1, '{ category = "physical" }', "requiring-precision"),
-                dice(-1, '{ category = "technical" }', "requiring-precision"), *STIGMA))
+                dice(-1, '{ category = "technical" }', "requiring-precision"), *STIGMA),
+  requires=without(*qualities("night-blindness")))
 # Social stigma in English only, so there is none (DE wins).
 racial("neoteny", N, ("Neoteny", 121), ("Neotenie", 98),
   extra=effects(modify('"physical-monitor"', -2), modify('"lifestyle-cost"', 10)))
@@ -813,10 +815,15 @@ def rf(id, kind, cost, en, de, **more):
     q(id, kind, cost, (*en, "rf"), (*de, "sl-de"), **more)
 def limit(by, pool, when):
     return f'{{ limit = {{ pool = {pool}, by = {by}, when = "condition/{when}" }} }}'
+# Each option with its Karma, or that and what it requires.
 def parts(**options):
-    return "\n".join(
-        f"karma-parts.{part} = [{', '.join(f'{{ id = {chr(34)}{id}{chr(34)}, karma = {karma} }}' for id, karma in each.items())}]"
-        for part, each in options.items())
+    def option(id, karma):
+        karma, requires = karma if isinstance(karma, tuple) else (karma, None)
+        requires = f", requires = {requires}" if requires else ""
+        return f'{{ id = "{id}", karma = {karma}{requires} }}'
+    return "\n".join(f"karma-parts.{part} = [{', '.join(option(*each) for each in options_of.items())}]"
+                     for part, options_of in options.items())
+PHYSICAL = ["body", "agility", "reaction", "strength"]
 OUTDOORS = ["navigation", "survival", "tracking"]
 # Every way to perceive: astral and in the Matrix too.
 PERCEIVING = [skill("perception"), skill("assensing"), '{ matrix-action = "matrix-action/matrix-perception" }']
@@ -847,19 +854,29 @@ rf("disgraced", P, "karma = 2", ("Disgraced", 146), ("In Ungnade", 126),
 rf("friends-in-high-places", P, "karma = 8", ("Friends in High Places", 147), ("Hochgestellte Freunde", 126),
    extra=effects(modify('"high-contacts"', 4)))
 # Street Cred raises the Social limit (ruling, user 2026-12-28). DE names the skills, EN "skills".
+# "Electronic vision enhancements" rule out only what is implanted: with glasses it just doesn't help.
+NATURAL_EYES = ['{ gear-of = "eyeware" }', *gear("bio/cats-eyes")]
+rf("hawk-eye", P, "karma = 3", ("Hawk Eye", 147), ("Adlerauge", 123),
+   extra=effects(dice(1, skill("perception"))), requires=without(*NATURAL_EYES, *qualities("night-blindness")))
 rf("inspired", P, parts(skill={"artisan": 4, "performance": 4}), ("Inspired", 147), ("Inspiriert", 126),
    extra=effects(*(dice(f"{{ skill = {{ {id} = 1 }} }}", skill(id)) for id in ["artisan", "performance"]),
                  limit(2, SOCIAL, "among-fellow-artists")))
 rf("jack-of-all-trades", P, "karma = 2", ("Jack of All Trades, Master of None", 147), ("Ein bisschen von Allem", 125),
    extra=effects('{ rank-discount = { skills = "all", from = 1, to = 5, karma = 1 } }',
                  '{ rank-discount = { skills = "all", from = 6, karma = -2 } }'))
+rf("lightning-reflexes", P, "karma = 20", ("Lightning Reflexes", 148), ("Blitzreflexe", 124),
+   extra=effects(modify('"lightning-reflexes"', 1), dice(1, '{ test = "defense" }')))
 rf("linguist", P, "karma = 4", ("Linguist", 148), ("Sprachtalent", 128),
    extra=schooled("language", dice(1, '"language"'), '{ training = { of = "languages", percent = -50 } }'))
 rf("made-man", P, "karma = 5", ("Made Man", 148), ("Mafiasoldat", 127),
    note="The syndicate as a free group contact comes with the contacts of Run Faster.")
+rf("night-vision", P, "karma = 2", ("Night Vision", 148), ("Nachtsicht", 127),
+   extra=effects('{ grant = { quality = "quality/low-light-vision" } }'),
+   requires=without(*NATURAL_EYES, *qualities("night-blindness")))
 rf("outdoorsman", P, "karma = 3", ("Outdoorsman", 148), ("Naturmensch", 127),
    extra=effects(*(dice(2, skill(id), "in-the-country-or-wilderness") for id in OUTDOORS),
                  *(dice(-1, skill(id), "in-urban-areas") for id in ["perception", "survival"])))
+rf("overclocker", P, "karma = 5", ("Overclocker", 148), ("Übertakter", 129), extra=effects(modify('"overclocking"', 1)))
 rf("perceptive", P, "ratings = [5, 10]", ("Perceptive", 148), ("Aufmerksamkeit", 123),
    extra=effects(*(dice("[1, 2]", pool) for pool in PERCEIVING)))
 rf("perfect-time", P, "karma = 5", ("Perfect Time", 148), ("Innere Uhr", 126),
@@ -893,14 +910,28 @@ rf("spirit-whisperer", P, "karma = 8", ("Spirit Whisperer", 150), ("Geisterflüs
 rf("steely-eyed-wheelman", P, "karma = 2", ("Steely Eyed Wheelman", 150), ("Meisterfahrer", 127))
 rf("technical-school-education", P, "karma = 4", ("Technical School Education", 150), ("Abschluss einer Berufsfachschule", 123),
    extra=schooled("professional"))
+# Up to 4 boxes, at most 3 of them on one monitor.
+TOUGHNESS = {f"physical-{p}-stun-{s}": (p, s) for n in range(1, 5) for p in range(n, -1, -1) for s in [n - p] if max(p, s) <= 3}
+def boxes(monitor):
+    return f"{{ boxes = {{ {', '.join(f'{id} = {n[monitor]}' for id, n in TOUGHNESS.items() if n[monitor])} }} }}"
+rf("tough-as-nails", P, parts(boxes={id: 5 * sum(n) for id, n in TOUGHNESS.items()}), ("Tough as Nails", 150), ("Knallhart", 126),
+   extra=effects(modify('"physical-monitor"', boxes(0)), modify('"stun-monitor"', boxes(1))))
 rf("trustworthy", P, "karma = 15", ("Trustworthy", 151), ("Glaubwürdig", 126),
    extra=effects(*(dice(1, skill(id)) for id in ["etiquette", "leadership", "negotiation"]),
                  limit(2, SOCIAL, "being-trusted")))
+# Handling is a limit, as with Gearhead.
+rf("vehicle-empathy", P, "karma = 7", ("Vehicle Empathy", 151), ("Fahrzeugempathie", 125),
+   extra=effects(dice(1, '{ category = "vehicle" }', "steering-by-hand-or-cable"),
+                 limit(1, '{ category = "vehicle" }', "steering-by-hand-or-cable")))
 rf("water-sprite", P, "karma = 6", ("Water Sprite", 151), ("Wasserratte", 129),
    extra=effects(dice(2, skill("diving")), dice(2, skill("swimming"))))
 rf("witness-my-hate", P, "karma = 7", ("Witness My Hate", 151), ("Spürt meinen Zorn", 129),
    requires=skill("spellcasting"))
 
+CYBEREYES = '{ gear = "cyber/cybereyes" }'
+rf("albinism", N, parts(eyes={"natural-eyes": (8, f"{{ not = {CYBEREYES} }}"), "cybereyes": (4, CYBEREYES)}),
+   ("Albinism", 151), ("Albinismus", 129), requires=without(*qualities("night-blindness")),
+   extra=effects(dice(-1, '"actions"', "in-weak-glare"), dice(-3, '"actions"', "in-moderate-glare")))
 rf("amnesia", N, parts(loss={"surface-loss": 4, "neural-deletion": 8}), ("Amnesia", 152), ("Amnesie", 130))
 rf("asthma", N, "karma = 8", ("Asthma", 152), ("Asthma", 130),
    extra=effects(dice(-1, when="physical-actions-while-wheezing"),
@@ -912,6 +943,14 @@ rf("bi-polar", N, "karma = 7", ("Bi-Polar", 152), ("Manisch-Depressiv", 134),
                  dice(-2, '{ any-attribute = ["agility", "reaction", "logic", "intuition"] }', "in-a-depressive-phase")))
 rf("big-regret", N, "karma = 5", ("Big Regret", 153), ("Dunkles Geheimnis", 131),
    extra=effects(limit(-3, SOCIAL, "with-those-who-know-the-secret")))
+# Blind Fire and Total Darkness are both -6 (Core p.175, GRW p.176). DE: 5 Karma for all who can have astral
+# perception, so for every magic user.
+rf("blind", N, parts(sight={"mundane": (15, f"{{ not = {MAGIC} }}"), "awakened": (5, MAGIC)}), ("Blind", 153), ("Blind", 131),
+   requires=without(CYBEREYES, *qualities("night-blindness"), '{ quality-option = { id = "quality/reduced-sense", options = ["sight"] } }'),
+   extra=effects(dice(-4, skill("perception"), "perceiving-with-several-senses"), dice(-3, '{ test = "surprise" }'),
+                 dice("{ sight = { mundane = -6 } }", '{ category = "combat" }'),
+                 dice("{ sight = { awakened = -6 } }", '{ category = "combat" }', "without-astral-perception"),
+                 dice("{ sight = { awakened = -2 } }", '"actions"', "acting-physically-while-perceiving-astrally")))
 rf("borrowed-time", N, "karma = 20", ("Borrowed Time", 153), ("Geborgte Zeit", 132))
 rf("computer-illiterate", N, "karma = 7", ("Computer Illiterate", 153), ("Computer-Analphabet", 131),
    extra=effects(dice(-4, when="using-electronics")))
@@ -942,7 +981,14 @@ rf("illiterate", N, "karma = 5", ("Illiterate", 155), ("Analphabet", 130),
 rf("in-debt", N, f"ratings = {list(range(1, 16))}", ("In Debt", 156), ("Verschuldet", 137),
    extra=effects(modify('"borrowed-nuyen"', list(range(5000, 80000, 5000)))))
 rf("incomplete-deprogramming", N, "karma = 10", ("Incomplete Deprogramming", 156), ("Unvollständige Deprogrammierung", 137))
+rf("infirm", N, "ratings = [5, 10, 15, 20, 25]", ("Infirm", 156), ("Körperliche Schwäche", 133),
+   extra=effects(*(modify(f'{{ attribute-max = "{a}" }}', [-1, -2, -3, -4, -5]) for a in PHYSICAL), modify('"frail"', 1)))
 rf("liar", N, "karma = 7", ("Liar", 156), ("Lügner", 133), extra=effects(dice(-1, SOCIAL)))
+# Not with anything else about the eyes; the vision of a metatype is no quality it has chosen.
+rf("night-blindness", N, "karma = 6", ("Night Blindness", 156), ("Nachtblindheit", 134),
+   requires=without(*gear("cyber/cybereyes", "cyber/low-light-vision", "bio/cats-eyes"),
+                    *qualities("hawk-eye", "night-vision", "albinism", "blind", "cyclopean-eye", "underwater-vision"),
+                    '{ quality-option = { id = "quality/reduced-sense", options = ["sight"] } }'))
 rf("oblivious", N, "ratings = [6, 10]", ("Oblivious", 157), ("Unaufmerksamkeit", 137),
    extra=effects(*(dice(-2, pool) for pool in PERCEIVING),
                  *(f"{{ threshold = {{ pool = {pool}, by = [0, 1] }} }}" for pool in PERCEIVING)))
@@ -951,6 +997,8 @@ rf("pacifist", N, "ratings = [10, 15]", ("Pacifist", 157), ("Pazifist", 134),
                  dice("[0, -2]", '{ attributes = "mental" }', "after-killing-someone")))
 rf("paranoia", N, "karma = 7", ("Paranoia", 157), ("Paranoia", 134),
    extra=effects(dice(-2, SOCIAL, "with-strangers-or-loose-contacts")))
+rf("paraplegic", N, "karma = 10", ("Paraplegic", 157), ("Querschnittsgelähmt", 135),
+   extra=effects(modify('"wheelchair"', 1), modify('"lifestyle-cost"', 10), modify('"vehicle-cost"', 5)))
 rf("phobia", N, parts(frequency={"uncommon": 2, "common": 5}, severity={"mild": 3, "moderate": 5, "severe": 10}),
    ("Phobia", 157), ("Phobie", 135),
    extra=effects(dice("{ severity = { mild = -1, moderate = -3, severe = -6 } }", '"actions"', "facing-the-phobia")))
@@ -969,7 +1017,8 @@ poor_self_control("thrill-seeker", "karma = 4", "Thrill-Seeker", "Adrenalinjunki
 poor_self_control("vindictive", "karma = 5", "Vindictive", "Rachsucht")
 rf("records-on-file", N, f"ratings = {list(range(1, 11))}", ("Records on File", 158), ("Dossier", 131))
 # EN up to 29, the sum of all six, DE up to 25 (DE wins).
-rf("reduced-sense", N, parts(sense={"smell": 2, "taste": 2, "hearing": 5, "sight": 5, "astral-sight": 5, "touch": 10}) + "\nkarma-max = 25",
+rf("reduced-sense", N, parts(sense={"smell": 2, "taste": 2, "hearing": (5, without(*qualities("deaf"))),
+                                      "sight": (5, without(*qualities("blind", "night-blindness"))), "astral-sight": 5, "touch": 10}) + "\nkarma-max = 25",
    ("Reduced Sense", 159), ("Schwacher Sinn", 136),
    extra='repeatable = "per-part"\n' + effects(
        *(dice(f"{{ sense = {{ {sense} = -2 }} }}", skill("perception"), f"noticing-by-{sense}")
@@ -1094,6 +1143,14 @@ CHOICES = {
     "sensei": [("teaches", "Teaches", "Lehrt"), ("skill", "A skill", "Eine Fertigkeit"),
                ("group", "A skill group", "Eine Fertigkeitsgruppe"), ("detail", "Name", "Name")],
     "made-man": [("detail", "Syndicate", "Syndikat")],
+    "tough-as-nails": [("boxes", "More boxes", "Mehr Kästchen"),
+                       *((id, ", ".join(f"{n} {name}" for n, name in zip(each, ("Physical", "Stun")) if n),
+                          ", ".join(f"{n} {name}" for n, name in zip(each, ("Körperlich", "Geistig")) if n))
+                         for id, each in TOUGHNESS.items())],
+    "albinism": [("eyes", "Eyes", "Augen"), ("natural-eyes", "Natural eyes", "Natürliche Augen"),
+                 ("cybereyes", "Cybereyes", "Cyberaugen")],
+    "blind": [("sight", "Astral sight", "Astrale Wahrnehmung"), ("mundane", "Impossible", "Unmöglich"),
+              ("awakened", "Possible", "Möglich")],
     "privileged-family-name": [("detail", "Home sprawl", "Heimatsprawl")],
     "solid-legendary-rep": [("detail", "Group", "Gruppe")],
     "amnesia": [("loss", "Loss", "Verlust"), ("surface-loss", "Surface loss", "Oberflächliche Gedächtnislücken"),
@@ -1276,6 +1333,16 @@ NOTES = {
     "illiterate": ["At creation, no knowledge skill that needs even a little reading", "Others, an agent or software on the commlink can read to the character"],
     "computer-illiterate": ["Under stress, may need a test even for what others simply do"],
     "deaf": ["Perception tests by hearing alone always fail"],
+    "hawk-eye": ["In ranged combat, range counts as one row better for the environmental modifiers", "Only with the natural eyes, not through electronic vision enhancement; once they are augmented or replaced, the quality is lost without its Karma"],
+    "lightning-reflexes": ["With anything else that gives Initiative Dice, by technology, drugs or magic, only that counts"],
+    "night-vision": ["Blinding glare on a clear day, moderate glare under a light overcast; sunglasses help as usual", "Once the eyes are augmented or replaced, the quality is lost without its Karma"],
+    "overclocker": ["The point can be moved to another attribute whenever the cyberdeck is reconfigured"],
+    "vehicle-empathy": ["Only Handling and tests with Pilot skills, not Speed or Gunnery"],
+    "albinism": ["In sunlight this is weak or moderate glare, and any other glare counts as one row worse; sunglasses and flare compensation help as usual", "Sunburn: Resistance tests twice as often", "Whoever gets cybereyes in play has to pay the difference as soon as possible, and nothing else before"],
+    "blind": ["Perception tests by sight alone always fail", "In combat it counts as blind fire or total darkness, in place of other modifiers for light and visibility; Gunnery by hand too", "No cybereyes: the nerves are the cause"],
+    "infirm": ["No maximum falls below 1", "This holds for magic, implants and anything else"],
+    "night-blindness": ["Modifiers for darkness and glare count as one row worse, except in full light without glare", "Has to be bought off before cyberware or bioware can correct it"],
+    "paraplegic": ["Tasks that need the legs are impossible; stairs and curbs can be obstacles", "Has no effect in astral space and the Matrix", "Once the paralysis is healed, the quality has to be bought off"],
     "did-you-just-call-me-dumb": ["Every glitch on a test with a Social skill is a critical glitch"],
     "driven": ["At a clue or chance to get closer to it: Willpower + Logic (4) test; on a failure drops everything and pursues it at any price", "While pursuing it, Willpower is 1 higher, for the limits that go by it too"],
     "emotional-attachment": ["Always uses this item, even when there is a better one, and risks everything to get it back", "Once it is gone for good: buy off the quality at once, or take the penalty for six months, after which it goes to the replacement"],
@@ -1448,6 +1515,16 @@ NOTES_DE = {
     "illiterate": ["Bei der Charaktererschaffung keine Wissensfertigkeiten, die auch nur ein wenig Lesefähigkeit voraussetzen", "Andere, ein Agent oder Software auf dem Kommlink können dem Charakter vorlesen"],
     "computer-illiterate": ["Unter Stress kann schon eine Probe nötig sein, was andere einfach tun"],
     "deaf": ["Wahrnehmungsproben allein mit dem Gehör misslingen immer"],
+    "hawk-eye": ["Im Fernkampf gilt die Entfernung bei den Umweltmodifikatoren als eine Kategorie besser", "Nur mit den natürlichen Augen, nicht durch elektronische Sichtverstärkung; werden sie verstärkt oder ersetzt, geht der Vorteil ohne sein Karma verloren"],
+    "lightning-reflexes": ["Gibt etwas anderes Initiativewürfel, ob Technik, Drogen oder Magie, zählt nur das"],
+    "night-vision": ["Starke Blendung bei klarem Himmel, mittlere bei leichter Bewölkung; eine Sonnenbrille hilft wie üblich", "Werden die Augen verstärkt oder ersetzt, geht der Vorteil ohne sein Karma verloren"],
+    "overclocker": ["Der Punkt kann bei jeder Umkonfiguration des Cyberdecks auf ein anderes Attribut wechseln"],
+    "vehicle-empathy": ["Nur Handling und Proben auf Fahrzeugfertigkeiten zum Steuern, nicht Geschwindigkeit oder Geschütze"],
+    "albinism": ["Bei Tageslicht ist das schwache oder mittlere Blendung, jede andere Blendung gilt als eine Kategorie stärker; Sonnenbrille und Blendkompensation helfen wie üblich", "Sonnenbrand: doppelt so oft Widerstandsproben", "Wer im Spiel Cyberaugen erhält, muss die Differenz so bald wie möglich bezahlen und vorher nichts anderes"],
+    "blind": ["Wahrnehmungsproben allein mit dem Gesichtssinn misslingen immer", "Im Kampf gilt das als Blindes Feuern oder völlige Dunkelheit, anstelle anderer Modifikatoren für Licht und Sicht; auch bei Geschützen von Hand", "Keine Cyberaugen: Die Ursache liegt in den Nerven"],
+    "infirm": ["Kein Maximum sinkt unter 1", "Das gilt für Magie, Bodytech und alles andere"],
+    "night-blindness": ["Modifikatoren für Dunkelheit und Blendung gelten als eine Kategorie schlimmer, außer bei guter Beleuchtung ohne Blendung", "Muss entfernt werden, bevor Cyberware oder Bioware ihn ausgleichen kann"],
+    "paraplegic": ["Was Beine braucht, ist unmöglich; Treppen und Bordsteine können Hindernisse sein", "Wirkt nicht im Astralraum und in der Matrix", "Ist die Lähmung geheilt, muss der Nachteil entfernt werden"],
     "did-you-just-call-me-dumb": ["Jeder Patzer bei einer Probe mit einer Sozialen Fertigkeit ist ein Kritischer Patzer"],
     "driven": ["Bei einem Hinweis oder einer Gelegenheit dazu: Probe auf Willenskraft + Logik (4); misslingt sie, lässt er alles stehen und liegen und geht der Sache um jeden Preis nach", "Solange er ihr nachgeht, ist die Willenskraft um 1 höher, auch für die Limits, die davon abhängen"],
     "emotional-attachment": ["Benutzt immer diesen Gegenstand, auch wenn es einen besseren gibt, und riskiert alles, um ihn zurückzubekommen", "Ist er endgültig verloren: den Nachteil sofort entfernen oder sechs Monate den Malus tragen; danach gilt der Nachteil für den Ersatz"],

@@ -814,6 +814,19 @@ fn the_persona_runs_on_a_device() {
     assert!(edit(&server, arrange(link, 0), false).is_err());
     assert!(edit(&server, arrange(deck, 4), false).is_err());
 
+    let overclock = json!([{ "edit": "overclock-deck", "place": [deck], "attribute": "sleaze" }]);
+    assert!(edit(&server, overclock.clone(), false).is_err());
+    let quality = json!([
+        { "edit": "allow-book", "id": "book/rf", "on": true },
+        { "edit": "add-quality", "pick": { "id": "quality/overclocker" } },
+    ]);
+    edit(&server, quality, false).unwrap();
+    edit(&server, overclock, false).unwrap();
+    assert_eq!(matrix()["attributes"]["sleaze"]["total"], 5);
+    let none = json!([{ "edit": "overclock-deck", "place": [deck], "attribute": null }]);
+    edit(&server, none, false).unwrap();
+    assert_eq!(matrix()["attributes"]["sleaze"]["total"], 4);
+
     let program =
         |id| json!([{ "edit": "buy-gear", "pick": { "id": id, "rating": null }, "into": [deck] }]);
     edit(&server, program("software/encryption"), false).unwrap();

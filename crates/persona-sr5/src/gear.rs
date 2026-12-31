@@ -602,7 +602,7 @@ fn limb_row(
             cx,
             move |_, c, n| edit_at(c, &at, |p| customize_limb(p, attribute, n)),
         );
-        let total = pick.limb_attribute(rules, attribute);
+        let total = character.limb_value(rules, pick, attribute);
         let total = total.filter(|n| *n != base);
         let total = total.map(|n| note(tr!("{n} with enhancement", n), cx));
         let name = note(attribute_name(attribute).to_owned(), cx);

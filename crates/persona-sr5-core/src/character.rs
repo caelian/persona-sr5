@@ -12,10 +12,10 @@ use crate::names::attribute_name;
 use crate::rules::{
     ANY_SPIRIT, AdeptPower, Amount, Attribute, AttributeKind, AttributeRef, Dependency, Drake,
     DrakeAttack, DrakePower, DrakeType, Effect, Grade, HARD_TARGETS, LevelRules, Limit, LimitRef,
-    MagicOption, MatrixAttribute, MentorKind, MentorPower, MentorSpirit, MentorTest, PoolTarget,
-    PowerChoice, Quality, QualityKind, RUN_FASTER, Repeatable, Requirement, Rules, Skill,
-    SkillCategory, SkillRef, SkillSet, Spell, SpellCategory, SpellVersion, Sprite, Stat, Test,
-    Tradition, Way, chooses_dependency, chooses_group, chooses_limit, chooses_matrix_action,
+    MagicOption, MatrixAttribute, MentorKind, MentorPower, MentorSpirit, MentorTest, PartOption,
+    PoolTarget, PowerChoice, Quality, QualityKind, RUN_FASTER, Repeatable, Requirement, Rules,
+    Skill, SkillCategory, SkillRef, SkillSet, Spell, SpellCategory, SpellVersion, Sprite, Stat,
+    Test, Tradition, Way, chooses_dependency, chooses_group, chooses_limit, chooses_matrix_action,
     chooses_skill, chooses_spirit,
 };
 use crate::tr;
@@ -252,9 +252,18 @@ impl Character {
         requires.is_none_or(|r| self.meets(rules, r, terms))
     }
 
-    /// Whether the quality's `requires` holds at the pick's rating.
+    /// Whether the `requires` of the quality and its chosen options hold at the pick's rating.
     pub fn meets_quality(&self, rules: &Rules, quality: &Quality, pick: &QualityPick) -> bool {
-        self.meets_at(rules, quality, pick, quality.requires.as_ref())
+        let options = quality.chosen_options(&pick.parts);
+        let requires = options.map(|o| o.requires.as_ref());
+        std::iter::once(quality.requires.as_ref())
+            .chain(requires)
+            .all(|r| self.meets_at(rules, quality, pick, r))
+    }
+
+    /// Whether the option of a karma part is open to the character.
+    pub fn may_choose(&self, rules: &Rules, option: &PartOption) -> bool {
+        option.allowed(&self.rules) && self.meets_requires(rules, option.requires.as_ref())
     }
 
     /// Whether what the quality or an option of it `requires` holds at the pick's rating.
@@ -428,7 +437,12 @@ impl Character {
             Attribute::Magic | Attribute::Resonance => self.essence_loss(rules),
             _ => 0,
         };
-        Some((i32::from(base) + i32::from(grade) + bonus - i32::from(loss)).clamp(0, 255) as u8)
+        // No quality lowers one of the others below 1 (RF p.156, SL-DE p.133).
+        let min = match attribute {
+            Attribute::Magic | Attribute::Resonance => 0,
+            _ => 1,
+        };
+        Some((i32::from(base) + i32::from(grade) + bonus - i32::from(loss)).clamp(min, 255) as u8)
     }
 }
 

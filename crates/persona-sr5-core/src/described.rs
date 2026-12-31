@@ -78,11 +78,16 @@ fn told_bonus(rules: &Rules, bonus: &SourceBonus, source: Option<Source>) -> Tol
             | Stat::UnarmedEither
             | Stat::SecondArms
             | Stat::ReducedToOne(_)
+            | Stat::Wheelchair
+            | Stat::Frail
             // Always by 1, which their texts say.
             | Stat::Stigma
-            | Stat::LifestyleLevel,
+            | Stat::LifestyleLevel
+            | Stat::LightningReflexes,
         ) => String::new(),
-        BonusTo::Stat(Stat::LifestyleCost | Stat::ClothingCost) => format!("{:+}%", bonus.by),
+        BonusTo::Stat(Stat::LifestyleCost | Stat::ClothingCost | Stat::VehicleCost) => {
+            format!("{:+}%", bonus.by)
+        }
         BonusTo::Stat(Stat::GearKarma) => tr!("{karma} Karma", karma = bonus.by),
         BonusTo::Stat(Stat::BorrowedNuyen) => nuyen(bonus.by.unsigned_abs()),
         BonusTo::Stat(Stat::Upkeep) => format!("+{}", nuyen(bonus.by.unsigned_abs())),
@@ -158,6 +163,19 @@ fn told_bonus(rules: &Rules, bonus: &SourceBonus, source: Option<Source>) -> Tol
             Stat::Notoriety => tr!("Notoriety").into(),
             Stat::Overflow => tr!("Overflow").into(),
             Stat::PhysicalMonitor => tr!("Physical monitor").into(),
+            Stat::StunMonitor => tr!("Stun monitor").into(),
+            Stat::LightningReflexes => {
+                tr!("Initiative +1 and 1 more Initiative Die, unless anything else gives such dice")
+                    .into()
+            }
+            Stat::Wheelchair => {
+                tr!("Moves by wheelchair: walks Agility × 3 and runs Agility × 4 meters").into()
+            }
+            Stat::Frail => {
+                tr!("Nothing raises a Physical attribute above its natural maximum").into()
+            }
+            Stat::Overclocking => tr!("One attribute of the cyberdeck, chosen there").into(),
+            Stat::VehicleCost => tr!("Cost of vehicles without a rigger interface").into(),
             Stat::WalkRate => tr!("Walk rate").into(),
             Stat::RunRate => tr!("Run rate").into(),
             Stat::SprintPerHit => tr!("Sprint, per hit").into(),

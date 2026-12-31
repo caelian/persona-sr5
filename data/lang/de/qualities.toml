@@ -1569,6 +1569,14 @@ source = { book = "book/sl-de", page = 126 }
 name = "Hochgestellte Freunde"
 source = { book = "book/sl-de", page = 126 }
 
+["quality/hawk-eye"]
+name = "Adlerauge"
+source = { book = "book/sl-de", page = 123 }
+notes = [
+    "Im Fernkampf gilt die Entfernung bei den Umweltmodifikatoren als eine Kategorie besser",
+    "Nur mit den natürlichen Augen, nicht durch elektronische Sichtverstärkung; werden sie verstärkt oder ersetzt, geht der Vorteil ohne sein Karma verloren",
+]
+
 ["quality/inspired"]
 name = "Inspiriert"
 source = { book = "book/sl-de", page = 126 }
@@ -1581,6 +1589,13 @@ performance = "Vorführung"
 ["quality/jack-of-all-trades"]
 name = "Ein bisschen von Allem"
 source = { book = "book/sl-de", page = 125 }
+
+["quality/lightning-reflexes"]
+name = "Blitzreflexe"
+source = { book = "book/sl-de", page = 124 }
+notes = [
+    "Gibt etwas anderes Initiativewürfel, ob Technik, Drogen oder Magie, zählt nur das",
+]
 
 ["quality/linguist"]
 name = "Sprachtalent"
@@ -1598,9 +1613,24 @@ notes = [
 ["quality/made-man".choices]
 detail = "Syndikat"
 
+["quality/night-vision"]
+name = "Nachtsicht"
+source = { book = "book/sl-de", page = 127 }
+notes = [
+    "Starke Blendung bei klarem Himmel, mittlere bei leichter Bewölkung; eine Sonnenbrille hilft wie üblich",
+    "Werden die Augen verstärkt oder ersetzt, geht der Vorteil ohne sein Karma verloren",
+]
+
 ["quality/outdoorsman"]
 name = "Naturmensch"
 source = { book = "book/sl-de", page = 127 }
+
+["quality/overclocker"]
+name = "Übertakter"
+source = { book = "book/sl-de", page = 129 }
+notes = [
+    "Der Punkt kann bei jeder Umkonfiguration des Cyberdecks auf ein anderes Attribut wechseln",
+]
 
 ["quality/perceptive"]
 name = "Aufmerksamkeit"
@@ -1725,9 +1755,35 @@ notes = [
 name = "Abschluss einer Berufsfachschule"
 source = { book = "book/sl-de", page = 123 }
 
+["quality/tough-as-nails"]
+name = "Knallhart"
+source = { book = "book/sl-de", page = 126 }
+
+["quality/tough-as-nails".choices]
+boxes = "Mehr Kästchen"
+physical-1-stun-0 = "1 Körperlich"
+physical-0-stun-1 = "1 Geistig"
+physical-2-stun-0 = "2 Körperlich"
+physical-1-stun-1 = "1 Körperlich, 1 Geistig"
+physical-0-stun-2 = "2 Geistig"
+physical-3-stun-0 = "3 Körperlich"
+physical-2-stun-1 = "2 Körperlich, 1 Geistig"
+physical-1-stun-2 = "1 Körperlich, 2 Geistig"
+physical-0-stun-3 = "3 Geistig"
+physical-3-stun-1 = "3 Körperlich, 1 Geistig"
+physical-2-stun-2 = "2 Körperlich, 2 Geistig"
+physical-1-stun-3 = "1 Körperlich, 3 Geistig"
+
 ["quality/trustworthy"]
 name = "Glaubwürdig"
 source = { book = "book/sl-de", page = 126 }
+
+["quality/vehicle-empathy"]
+name = "Fahrzeugempathie"
+source = { book = "book/sl-de", page = 125 }
+notes = [
+    "Nur Handling und Proben auf Fahrzeugfertigkeiten zum Steuern, nicht Geschwindigkeit oder Geschütze",
+]
 
 ["quality/water-sprite"]
 name = "Wasserratte"
@@ -1742,6 +1798,20 @@ source = { book = "book/sl-de", page = 129 }
 notes = [
     "Direkte Kampfzauber gegen ein einzelnes Ziel: Schaden +2 und Entzug +2",
 ]
+
+["quality/albinism"]
+name = "Albinismus"
+source = { book = "book/sl-de", page = 129 }
+notes = [
+    "Bei Tageslicht ist das schwache oder mittlere Blendung, jede andere Blendung gilt als eine Kategorie stärker; Sonnenbrille und Blendkompensation helfen wie üblich",
+    "Sonnenbrand: doppelt so oft Widerstandsproben",
+    "Wer im Spiel Cyberaugen erhält, muss die Differenz so bald wie möglich bezahlen und vorher nichts anderes",
+]
+
+["quality/albinism".choices]
+eyes = "Augen"
+natural-eyes = "Natürliche Augen"
+cybereyes = "Cyberaugen"
 
 ["quality/amnesia"]
 name = "Amnesie"
@@ -1787,6 +1857,20 @@ notes = [
 
 ["quality/big-regret".choices]
 detail = "Geheimnis"
+
+["quality/blind"]
+name = "Blind"
+source = { book = "book/sl-de", page = 131 }
+notes = [
+    "Wahrnehmungsproben allein mit dem Gesichtssinn misslingen immer",
+    "Im Kampf gilt das als Blindes Feuern oder völlige Dunkelheit, anstelle anderer Modifikatoren für Licht und Sicht; auch bei Geschützen von Hand",
+    "Keine Cyberaugen: Die Ursache liegt in den Nerven",
+]
+
+["quality/blind".choices]
+sight = "Astrale Wahrnehmung"
+mundane = "Unmöglich"
+awakened = "Möglich"
 
 ["quality/borrowed-time"]
 name = "Geborgte Zeit"
@@ -1909,12 +1993,28 @@ notes = [
     "Solange ist der Charakter ein harmloser Bürger ohne Erinnerungen und Fertigkeiten des Runners; neuer Stress bringt eine neue Probe",
 ]
 
+["quality/infirm"]
+name = "Körperliche Schwäche"
+source = { book = "book/sl-de", page = 133 }
+notes = [
+    "Kein Maximum sinkt unter 1",
+    "Das gilt für Magie, Bodytech und alles andere",
+]
+
 ["quality/liar"]
 name = "Lügner"
 source = { book = "book/sl-de", page = 133 }
 notes = [
     "In jedem Gespräch würfelt der Spielleiter 1W6: bei einer 1 glaubt das Gegenüber nichts und bricht ab; bei jemandem, der schon einmal das Vertrauen verloren hat, bei 1 oder 2",
     "Beim dritten Mal: Schlechter Ruf +1 und bei einer Connection Loyalität -1; bei 0 ist sie verloren",
+]
+
+["quality/night-blindness"]
+name = "Nachtblindheit"
+source = { book = "book/sl-de", page = 134 }
+notes = [
+    "Modifikatoren für Dunkelheit und Blendung gelten als eine Kategorie schlimmer, außer bei guter Beleuchtung ohne Blendung",
+    "Muss entfernt werden, bevor Cyberware oder Bioware ihn ausgleichen kann",
 ]
 
 ["quality/oblivious"]
@@ -1935,6 +2035,15 @@ name = "Paranoia"
 source = { book = "book/sl-de", page = 134 }
 notes = [
     "Verrät niemandem die eigene Adresse und zieht alle paar Monate um",
+]
+
+["quality/paraplegic"]
+name = "Querschnittsgelähmt"
+source = { book = "book/sl-de", page = 135 }
+notes = [
+    "Was Beine braucht, ist unmöglich; Treppen und Bordsteine können Hindernisse sein",
+    "Wirkt nicht im Astralraum und in der Matrix",
+    "Ist die Lähmung geheilt, muss der Nachteil entfernt werden",
 ]
 
 ["quality/phobia"]

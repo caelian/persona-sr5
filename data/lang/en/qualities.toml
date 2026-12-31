@@ -1569,6 +1569,14 @@ source = { book = "book/rf", page = 146 }
 name = "Friends in High Places"
 source = { book = "book/rf", page = 147 }
 
+["quality/hawk-eye"]
+name = "Hawk Eye"
+source = { book = "book/rf", page = 147 }
+notes = [
+    "In ranged combat, range counts as one row better for the environmental modifiers",
+    "Only with the natural eyes, not through electronic vision enhancement; once they are augmented or replaced, the quality is lost without its Karma",
+]
+
 ["quality/inspired"]
 name = "Inspired"
 source = { book = "book/rf", page = 147 }
@@ -1581,6 +1589,13 @@ performance = "Performance"
 ["quality/jack-of-all-trades"]
 name = "Jack of All Trades, Master of None"
 source = { book = "book/rf", page = 147 }
+
+["quality/lightning-reflexes"]
+name = "Lightning Reflexes"
+source = { book = "book/rf", page = 148 }
+notes = [
+    "With anything else that gives Initiative Dice, by technology, drugs or magic, only that counts",
+]
 
 ["quality/linguist"]
 name = "Linguist"
@@ -1598,9 +1613,24 @@ notes = [
 ["quality/made-man".choices]
 detail = "Syndicate"
 
+["quality/night-vision"]
+name = "Night Vision"
+source = { book = "book/rf", page = 148 }
+notes = [
+    "Blinding glare on a clear day, moderate glare under a light overcast; sunglasses help as usual",
+    "Once the eyes are augmented or replaced, the quality is lost without its Karma",
+]
+
 ["quality/outdoorsman"]
 name = "Outdoorsman"
 source = { book = "book/rf", page = 148 }
+
+["quality/overclocker"]
+name = "Overclocker"
+source = { book = "book/rf", page = 148 }
+notes = [
+    "The point can be moved to another attribute whenever the cyberdeck is reconfigured",
+]
 
 ["quality/perceptive"]
 name = "Perceptive"
@@ -1725,9 +1755,35 @@ notes = [
 name = "Technical School Education"
 source = { book = "book/rf", page = 150 }
 
+["quality/tough-as-nails"]
+name = "Tough as Nails"
+source = { book = "book/rf", page = 150 }
+
+["quality/tough-as-nails".choices]
+boxes = "More boxes"
+physical-1-stun-0 = "1 Physical"
+physical-0-stun-1 = "1 Stun"
+physical-2-stun-0 = "2 Physical"
+physical-1-stun-1 = "1 Physical, 1 Stun"
+physical-0-stun-2 = "2 Stun"
+physical-3-stun-0 = "3 Physical"
+physical-2-stun-1 = "2 Physical, 1 Stun"
+physical-1-stun-2 = "1 Physical, 2 Stun"
+physical-0-stun-3 = "3 Stun"
+physical-3-stun-1 = "3 Physical, 1 Stun"
+physical-2-stun-2 = "2 Physical, 2 Stun"
+physical-1-stun-3 = "1 Physical, 3 Stun"
+
 ["quality/trustworthy"]
 name = "Trustworthy"
 source = { book = "book/rf", page = 151 }
+
+["quality/vehicle-empathy"]
+name = "Vehicle Empathy"
+source = { book = "book/rf", page = 151 }
+notes = [
+    "Only Handling and tests with Pilot skills, not Speed or Gunnery",
+]
 
 ["quality/water-sprite"]
 name = "Water Sprite"
@@ -1742,6 +1798,20 @@ source = { book = "book/rf", page = 151 }
 notes = [
     "Direct Combat spells against a single target: +2 damage and +2 Drain",
 ]
+
+["quality/albinism"]
+name = "Albinism"
+source = { book = "book/rf", page = 151 }
+notes = [
+    "In sunlight this is weak or moderate glare, and any other glare counts as one row worse; sunglasses and flare compensation help as usual",
+    "Sunburn: Resistance tests twice as often",
+    "Whoever gets cybereyes in play has to pay the difference as soon as possible, and nothing else before",
+]
+
+["quality/albinism".choices]
+eyes = "Eyes"
+natural-eyes = "Natural eyes"
+cybereyes = "Cybereyes"
 
 ["quality/amnesia"]
 name = "Amnesia"
@@ -1787,6 +1857,20 @@ notes = [
 
 ["quality/big-regret".choices]
 detail = "Regret"
+
+["quality/blind"]
+name = "Blind"
+source = { book = "book/rf", page = 153 }
+notes = [
+    "Perception tests by sight alone always fail",
+    "In combat it counts as blind fire or total darkness, in place of other modifiers for light and visibility; Gunnery by hand too",
+    "No cybereyes: the nerves are the cause",
+]
+
+["quality/blind".choices]
+sight = "Astral sight"
+mundane = "Impossible"
+awakened = "Possible"
 
 ["quality/borrowed-time"]
 name = "Borrowed Time"
@@ -1909,12 +1993,28 @@ notes = [
     "Meanwhile the character is a harmless citizen without the runner's memories and skills; new stress brings a new test",
 ]
 
+["quality/infirm"]
+name = "Infirm"
+source = { book = "book/rf", page = 156 }
+notes = [
+    "No maximum falls below 1",
+    "This holds for magic, implants and anything else",
+]
+
 ["quality/liar"]
 name = "Liar"
 source = { book = "book/rf", page = 156 }
 notes = [
     "In every conversation the gamemaster rolls 1D6: on a 1 the other believes nothing and breaks it off; with someone who has lost trust before, on a 1 or 2",
     "The third time: Notoriety +1 and, for a contact, Loyalty -1; at 0 the contact is lost",
+]
+
+["quality/night-blindness"]
+name = "Night Blindness"
+source = { book = "book/rf", page = 156 }
+notes = [
+    "Modifiers for darkness and glare count as one row worse, except in full light without glare",
+    "Has to be bought off before cyberware or bioware can correct it",
 ]
 
 ["quality/oblivious"]
@@ -1935,6 +2035,15 @@ name = "Paranoia"
 source = { book = "book/rf", page = 157 }
 notes = [
     "Never tells anyone where they live, and moves every few months",
+]
+
+["quality/paraplegic"]
+name = "Paraplegic"
+source = { book = "book/rf", page = 157 }
+notes = [
+    "Tasks that need the legs are impossible; stairs and curbs can be obstacles",
+    "Has no effect in astral space and the Matrix",
+    "Once the paralysis is healed, the quality has to be bought off",
 ]
 
 ["quality/phobia"]

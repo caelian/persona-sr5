@@ -672,6 +672,12 @@ pub enum Edit {
         attribute: MatrixAttribute,
         step: usize,
     },
+    /// Raises one Matrix attribute of a cyberdeck by 1 in place of another, or without an
+    /// `attribute` none; only for a character with the quality Overclocker.
+    OverclockDeck {
+        place: gear::Place,
+        attribute: Option<MatrixAttribute>,
+    },
     /// Sets the `detail` of an item that has one, e.g. what a fake licence is for, or that of
     /// the character's exotic skill an exotic weapon is used with.
     NameGear {
@@ -1593,6 +1599,12 @@ fn make(
                 return Err(format!("`step` goes from 0 to {}", array.len() - 1));
             }
             gear::arrange(c, place, *attribute, *step);
+        }
+        Edit::OverclockDeck { place, attribute } => {
+            if !gear::can_overclock(rules, c, gear_at(c, place)?) {
+                return Err("only an Overclocker can, and only a cyberdeck".into());
+            }
+            gear::overclock(c, place, *attribute);
         }
         Edit::NameGear { place, detail } => {
             let pick = gear_at(c, place)?;

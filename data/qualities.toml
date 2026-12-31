@@ -1790,6 +1790,7 @@ effects = [
 [[quality]]
 id = "quality/underwater-vision"
 kind = "positive"
+requires = { not = { any = [{ quality = "quality/night-blindness" }] } }
 
 [[quality]]
 id = "quality/webbed-digits"
@@ -1802,6 +1803,7 @@ effects = [
 [[quality]]
 id = "quality/cyclopean-eye"
 kind = "negative"
+requires = { not = { any = [{ quality = "quality/night-blindness" }] } }
 effects = [
     { dice = { pool = { category = "combat" }, by = -1 } },
     { dice = { pool = { skill = "skill/gunnery" }, by = -1 } },
@@ -1925,6 +1927,13 @@ karma = 8
 effects = [{ modify = { stat = "high-contacts", by = 4 } }]
 
 [[quality]]
+id = "quality/hawk-eye"
+kind = "positive"
+karma = 3
+requires = { not = { any = [{ gear-of = "eyeware" }, { gear = "bio/cats-eyes" }, { quality = "quality/night-blindness" }] } }
+effects = [{ dice = { pool = { skill = "skill/perception" }, by = 1 } }]
+
+[[quality]]
 id = "quality/inspired"
 kind = "positive"
 karma-parts.skill = [{ id = "artisan", karma = 4 }, { id = "performance", karma = 4 }]
@@ -1941,6 +1950,15 @@ karma = 2
 effects = [
     { rank-discount = { skills = "all", from = 1, to = 5, karma = 1 } },
     { rank-discount = { skills = "all", from = 6, karma = -2 } },
+]
+
+[[quality]]
+id = "quality/lightning-reflexes"
+kind = "positive"
+karma = 20
+effects = [
+    { modify = { stat = "lightning-reflexes", by = 1 } },
+    { dice = { pool = { test = "defense" }, by = 1 } },
 ]
 
 [[quality]]
@@ -1963,6 +1981,13 @@ detail = true
 unmodelled = true
 
 [[quality]]
+id = "quality/night-vision"
+kind = "positive"
+karma = 2
+requires = { not = { any = [{ gear-of = "eyeware" }, { gear = "bio/cats-eyes" }, { quality = "quality/night-blindness" }] } }
+effects = [{ grant = { quality = "quality/low-light-vision" } }]
+
+[[quality]]
 id = "quality/outdoorsman"
 kind = "positive"
 karma = 3
@@ -1973,6 +1998,12 @@ effects = [
     { dice = { pool = { skill = "skill/perception" }, by = -1, when = "condition/in-urban-areas" } },
     { dice = { pool = { skill = "skill/survival" }, by = -1, when = "condition/in-urban-areas" } },
 ]
+
+[[quality]]
+id = "quality/overclocker"
+kind = "positive"
+karma = 5
+effects = [{ modify = { stat = "overclocking", by = 1 } }]
 
 [[quality]]
 id = "quality/perceptive"
@@ -2084,6 +2115,15 @@ effects = [
 ]
 
 [[quality]]
+id = "quality/tough-as-nails"
+kind = "positive"
+karma-parts.boxes = [{ id = "physical-1-stun-0", karma = 5 }, { id = "physical-0-stun-1", karma = 5 }, { id = "physical-2-stun-0", karma = 10 }, { id = "physical-1-stun-1", karma = 10 }, { id = "physical-0-stun-2", karma = 10 }, { id = "physical-3-stun-0", karma = 15 }, { id = "physical-2-stun-1", karma = 15 }, { id = "physical-1-stun-2", karma = 15 }, { id = "physical-0-stun-3", karma = 15 }, { id = "physical-3-stun-1", karma = 20 }, { id = "physical-2-stun-2", karma = 20 }, { id = "physical-1-stun-3", karma = 20 }]
+effects = [
+    { modify = { stat = "physical-monitor", by = { boxes = { physical-1-stun-0 = 1, physical-2-stun-0 = 2, physical-1-stun-1 = 1, physical-3-stun-0 = 3, physical-2-stun-1 = 2, physical-1-stun-2 = 1, physical-3-stun-1 = 3, physical-2-stun-2 = 2, physical-1-stun-3 = 1 } } } },
+    { modify = { stat = "stun-monitor", by = { boxes = { physical-0-stun-1 = 1, physical-1-stun-1 = 1, physical-0-stun-2 = 2, physical-2-stun-1 = 1, physical-1-stun-2 = 2, physical-0-stun-3 = 3, physical-3-stun-1 = 1, physical-2-stun-2 = 2, physical-1-stun-3 = 3 } } } },
+]
+
+[[quality]]
 id = "quality/trustworthy"
 kind = "positive"
 karma = 15
@@ -2092,6 +2132,15 @@ effects = [
     { dice = { pool = { skill = "skill/leadership" }, by = 1 } },
     { dice = { pool = { skill = "skill/negotiation" }, by = 1 } },
     { limit = { pool = { category = "social" }, by = 2, when = "condition/being-trusted" } },
+]
+
+[[quality]]
+id = "quality/vehicle-empathy"
+kind = "positive"
+karma = 7
+effects = [
+    { dice = { pool = { category = "vehicle" }, by = 1, when = "condition/steering-by-hand-or-cable" } },
+    { limit = { pool = { category = "vehicle" }, by = 1, when = "condition/steering-by-hand-or-cable" } },
 ]
 
 [[quality]]
@@ -2108,6 +2157,16 @@ id = "quality/witness-my-hate"
 kind = "positive"
 karma = 7
 requires = { skill = "skill/spellcasting" }
+
+[[quality]]
+id = "quality/albinism"
+kind = "negative"
+karma-parts.eyes = [{ id = "natural-eyes", karma = 8, requires = { not = { gear = "cyber/cybereyes" } } }, { id = "cybereyes", karma = 4, requires = { gear = "cyber/cybereyes" } }]
+requires = { not = { any = [{ quality = "quality/night-blindness" }] } }
+effects = [
+    { dice = { pool = "actions", by = -1, when = "condition/in-weak-glare" } },
+    { dice = { pool = "actions", by = -3, when = "condition/in-moderate-glare" } },
+]
 
 [[quality]]
 id = "quality/amnesia"
@@ -2143,6 +2202,19 @@ kind = "negative"
 karma = 5
 detail = true
 effects = [{ limit = { pool = { category = "social" }, by = -3, when = "condition/with-those-who-know-the-secret" } }]
+
+[[quality]]
+id = "quality/blind"
+kind = "negative"
+karma-parts.sight = [{ id = "mundane", karma = 15, requires = { not = "magic" } }, { id = "awakened", karma = 5, requires = "magic" }]
+requires = { not = { any = [{ gear = "cyber/cybereyes" }, { quality = "quality/night-blindness" }, { quality-option = { id = "quality/reduced-sense", options = ["sight"] } }] } }
+effects = [
+    { dice = { pool = { skill = "skill/perception" }, by = -4, when = "condition/perceiving-with-several-senses" } },
+    { dice = { pool = { test = "surprise" }, by = -3 } },
+    { dice = { pool = { category = "combat" }, by = { sight = { mundane = -6 } } } },
+    { dice = { pool = { category = "combat" }, by = { sight = { awakened = -6 } }, when = "condition/without-astral-perception" } },
+    { dice = { pool = "actions", by = { sight = { awakened = -2 } }, when = "condition/acting-physically-while-perceiving-astrally" } },
+]
 
 [[quality]]
 id = "quality/borrowed-time"
@@ -2245,10 +2317,28 @@ kind = "negative"
 karma = 10
 
 [[quality]]
+id = "quality/infirm"
+kind = "negative"
+ratings = [5, 10, 15, 20, 25]
+effects = [
+    { modify = { stat = { attribute-max = "body" }, by = [-1, -2, -3, -4, -5] } },
+    { modify = { stat = { attribute-max = "agility" }, by = [-1, -2, -3, -4, -5] } },
+    { modify = { stat = { attribute-max = "reaction" }, by = [-1, -2, -3, -4, -5] } },
+    { modify = { stat = { attribute-max = "strength" }, by = [-1, -2, -3, -4, -5] } },
+    { modify = { stat = "frail", by = 1 } },
+]
+
+[[quality]]
 id = "quality/liar"
 kind = "negative"
 karma = 7
 effects = [{ dice = { pool = { category = "social" }, by = -1 } }]
+
+[[quality]]
+id = "quality/night-blindness"
+kind = "negative"
+karma = 6
+requires = { not = { any = [{ gear = "cyber/cybereyes" }, { gear = "cyber/low-light-vision" }, { gear = "bio/cats-eyes" }, { quality = "quality/hawk-eye" }, { quality = "quality/night-vision" }, { quality = "quality/albinism" }, { quality = "quality/blind" }, { quality = "quality/cyclopean-eye" }, { quality = "quality/underwater-vision" }, { quality-option = { id = "quality/reduced-sense", options = ["sight"] } }] } }
 
 [[quality]]
 id = "quality/oblivious"
@@ -2277,6 +2367,16 @@ id = "quality/paranoia"
 kind = "negative"
 karma = 7
 effects = [{ dice = { pool = { category = "social" }, by = -2, when = "condition/with-strangers-or-loose-contacts" } }]
+
+[[quality]]
+id = "quality/paraplegic"
+kind = "negative"
+karma = 10
+effects = [
+    { modify = { stat = "wheelchair", by = 1 } },
+    { modify = { stat = "lifestyle-cost", by = 10 } },
+    { modify = { stat = "vehicle-cost", by = 5 } },
+]
 
 [[quality]]
 id = "quality/phobia"
@@ -2327,7 +2427,7 @@ ratings = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
 [[quality]]
 id = "quality/reduced-sense"
 kind = "negative"
-karma-parts.sense = [{ id = "smell", karma = 2 }, { id = "taste", karma = 2 }, { id = "hearing", karma = 5 }, { id = "sight", karma = 5 }, { id = "astral-sight", karma = 5 }, { id = "touch", karma = 10 }]
+karma-parts.sense = [{ id = "smell", karma = 2 }, { id = "taste", karma = 2 }, { id = "hearing", karma = 5, requires = { not = { any = [{ quality = "quality/deaf" }] } } }, { id = "sight", karma = 5, requires = { not = { any = [{ quality = "quality/blind" }, { quality = "quality/night-blindness" }] } } }, { id = "astral-sight", karma = 5 }, { id = "touch", karma = 10 }]
 karma-max = 25
 repeatable = "per-part"
 effects = [

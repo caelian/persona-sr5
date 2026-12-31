@@ -347,3 +347,150 @@ fn cyberarms_replace_the_second_pair_too() {
     // A third leg has no place.
     assert_eq!(c.gear[5].side, Some(Side::Left));
 }
+
+fn quality(id: &str, more: &str) -> String {
+    format!("[[quality]]\nid = \"quality/{id}\"\n{more}\n")
+}
+
+fn item(id: &str, more: &str) -> String {
+    format!("[[gear]]\nid = \"{id}\"\n{more}\n")
+}
+
+/// Whether the quality is said to lack what it requires.
+fn unmet(rules: &Rules, c: &Character, id: &str) -> bool {
+    let problem = format!("quality `quality/{id}`: requirements not met");
+    c.creation_report(rules).errors.texts().contains(&problem)
+}
+
+#[test]
+fn lightning_reflexes_do_not_add_to_other_initiative_dice() {
+    let rules = rules();
+    let reflexes = quality("lightning-reflexes", "");
+    let of = |picks: &str| {
+        let c = born("human", picks);
+        let initiative = c.derived(&rules).initiative;
+        let defense = c.test_pool(&rules, Test::Defense).total();
+        (initiative.base, initiative.dice, defense)
+    };
+    assert_eq!(of(""), (8, 1, 8));
+    assert_eq!(of(&reflexes), (9, 2, 9));
+    let wired = item("cyber/wired-reflexes", "rating = 1");
+    let (base, dice, defense) = of(&wired);
+    assert_eq!(of(&(reflexes + &wired)), (base, dice, defense + 1));
+}
+
+#[test]
+fn tough_as_nails_adds_boxes_where_chosen() {
+    let rules = rules();
+    let boxes = |picks: &str| {
+        let d = born("human", picks).derived(&rules);
+        (d.physical_monitor, d.stun_monitor)
+    };
+    assert_eq!(boxes(""), (10, 10));
+    let tough = quality("tough-as-nails", "parts.boxes = \"physical-3-stun-1\"");
+    assert_eq!(boxes(&tough), (13, 11));
+}
+
+#[test]
+fn nothing_raises_the_infirm_above_their_maximum() {
+    let rules = rules();
+    let infirm = |rating| quality("infirm", &format!("rating = {rating}"));
+    let max = |c: &Character, a| c.attribute_max(&rules, a).unwrap();
+    let weakest = born("human", &infirm(5));
+    assert_eq!(max(&weakest, Attribute::Strength), 1);
+    assert_eq!(max(&weakest, Attribute::Logic), 6);
+
+    let toner = item("bio/muscle-toner", "rating = 3");
+    let agility = |picks: &str| born("human", picks).attribute(&rules, Attribute::Agility);
+    assert_eq!(agility(&toner), 7);
+    assert_eq!(agility(&(toner + &infirm(1))), 5);
+    // Nor a limb of their own.
+    let arm = item("cyber/obvious-full-arm", "strength = 5\nside = \"left\"");
+    let strength = |picks: &str| {
+        let c = born("human", picks);
+        c.limb_value(&rules, &c.gear[0], Attribute::Strength)
+    };
+    assert_eq!(strength(&arm), Some(5));
+    assert_eq!(strength(&(arm + &infirm(3))), Some(3));
+}
+
+#[test]
+fn a_wheelchair_has_its_own_rates_and_costs() {
+    let rules = rules();
+    let paraplegic = quality("paraplegic", "");
+    let moves = |metatype| {
+        let d = born(metatype, &paraplegic).derived(&rules);
+        (d.walk, d.run)
+    };
+    assert_eq!([moves("human"), moves("satyr")], [(12, 16); 2]);
+
+    let c = born("human", &paraplegic);
+    let cost = |picks: &str| c.cost_of(&rules, &born("human", picks).gear[0], None);
+    let bike = item("vehicle/dodge-scoot", "");
+    assert_eq!(cost(&bike), 3150);
+    let interface = "[[gear.with]]\nid = \"vehicle-mod/rigger-interface\"\n";
+    let rigged = format!("{bike}{interface}");
+    let plain = born("human", &rigged).gear[0].cost(&rules);
+    assert_eq!(cost(&rigged), plain);
+    let drone = item("drone/shiawase-kanmushi", "");
+    assert_eq!(cost(&drone), born("human", &drone).gear[0].cost(&rules));
+
+    // The refit is not given back.
+    let before = born("human", &format!("{paraplegic}{bike}"));
+    let after = born("human", &format!("{paraplegic}{rigged}"));
+    let trade = after.trade_since(&before, &rules);
+    assert_eq!((trade.bought, trade.gone), (plain - 3000, 0));
+}
+
+#[test]
+fn eyes_and_astral_sight_decide_the_karma() {
+    let rules = rules();
+    let blind = |sight: &str| quality("blind", &format!("parts.sight = \"{sight}\""));
+    let mage = "attributes.magic = 1\n[magic]\ntype = \"magic-type/magician\"\n";
+    for (head, sight, fits) in [
+        ("", "mundane", true),
+        ("", "awakened", false),
+        (mage, "awakened", true),
+        (mage, "mundane", false),
+    ] {
+        let c = born("human", &format!("{head}{}", blind(sight)));
+        assert_eq!(unmet(&rules, &c, "blind"), !fits, "{sight}");
+    }
+    let c = born("human", &blind("mundane"));
+    let pistols = c.dice_pool(&rules, "skill/pistols", None).unwrap();
+    assert_eq!(pistols.bonuses.iter().map(|b| b.by).sum::<i32>(), -6);
+
+    let albino = |eyes: &str| quality("albinism", &format!("parts.eyes = \"{eyes}\""));
+    let eyes = item("cyber/cybereyes", "rating = 1");
+    let albinos = [
+        (albino("natural-eyes"), true),
+        (albino("cybereyes"), false),
+        (albino("natural-eyes") + &eyes, false),
+        (albino("cybereyes") + &eyes, true),
+    ];
+    for (picks, fits) in albinos {
+        let c = born("human", &picks);
+        assert_eq!(unmet(&rules, &c, "albinism"), !fits, "{picks}");
+    }
+}
+
+#[test]
+fn eye_qualities_rule_each_other_out() {
+    let rules = rules();
+    let night = quality("night-vision", "");
+    let c = born("human", &night);
+    assert!(c.has_aid(&rules, crate::rules::Aid::LowLight));
+    assert!(!unmet(&rules, &c, "night-vision"));
+    let smartlink = item("cyber/smartlink", "");
+    let c = born("human", &(night.clone() + &smartlink));
+    assert!(unmet(&rules, &c, "night-vision"));
+    let night_blind = quality("night-blindness", "");
+    let c = born("human", &(night + &night_blind));
+    assert!(unmet(&rules, &c, "night-vision") && unmet(&rules, &c, "night-blindness"));
+    // What an elf sees by nature is no quality it has chosen.
+    let elf = born("elf", &night_blind);
+    assert!(!unmet(&rules, &elf, "night-blindness"));
+    let dull = quality("reduced-sense", "parts.sense = \"sight\"");
+    let c = born("human", &(night_blind + &dull));
+    assert!(unmet(&rules, &c, "reduced-sense"));
+}

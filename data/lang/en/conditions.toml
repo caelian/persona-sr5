@@ -6,6 +6,10 @@ source = { book = "book/sr5", page = 322 }
 name = "Forced to stay somewhere better than Squatter"
 source = { book = "book/rf", page = 155 }
 
+["condition/acting-physically-while-perceiving-astrally"]
+name = "Actions on the physical plane while perceiving astrally"
+source = { book = "book/rf", page = 153 }
+
 ["condition/acting-without-a-plan"]
 name = "Doing anything without a plan; on a failure not before there is one"
 source = { book = "book/sr5", page = 323 }
@@ -346,6 +350,10 @@ source = { book = "book/rf", page = 121 }
 name = "Matrix tests in your Home Ground host"
 source = { book = "book/sr5", page = 75 }
 
+["condition/in-moderate-glare"]
+name = "Actions on a sunny day"
+source = { book = "book/rf", page = 151 }
+
 ["condition/in-scent-range"]
 name = "Acting and Influence group skills on someone at conversation distance who can smell you, never for magic"
 source = { book = "book/sr5", page = 460 }
@@ -401,6 +409,10 @@ source = { book = "book/sota-adl", page = 121 }
 ["condition/in-urban-areas"]
 name = "In urban areas"
 source = { book = "book/rf", page = 145 }
+
+["condition/in-weak-glare"]
+name = "Actions in normal indoor light, or outside on a bright, overcast day"
+source = { book = "book/rf", page = 151 }
 
 ["condition/in-withdrawal"]
 name = "In withdrawal"
@@ -822,6 +834,10 @@ source = { book = "book/sr5", page = 321 }
 name = "Start of combat; on a failure no actions causing Physical damage in this combat (retry each Combat Turn after you or your team took damage)"
 source = { book = "book/sg", page = 200 }
 
+["condition/steering-by-hand-or-cable"]
+name = "Steering a vehicle by hand or by cable, not jumped in"
+source = { book = "book/rf", page = 151 }
+
 ["condition/strong-disagreement"]
 name = "Someone strongly disagrees with you; on a failure attack them in any form, meaning to cause damage"
 source = { book = "book/sg", page = 200 }
@@ -969,6 +985,10 @@ source = { book = "book/rf", page = 86 }
 ["condition/without-a-new-home"]
 name = "Action skill tests for 3 weeks after leaving home for good, until there is a new home and routine"
 source = { book = "book/hs", page = 41 }
+
+["condition/without-astral-perception"]
+name = "Attacks while not perceiving astrally"
+source = { book = "book/rf", page = 153 }
 
 ["condition/without-the-favorite-item"]
 name = "Tests that would have used the lost favorite item, for six months"

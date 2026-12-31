@@ -1357,7 +1357,7 @@ fn implants(rules: &Rules, character: &Character) -> Vec<Implant> {
     let implants = known_gear(rules, character).filter(|(_, g)| g.is_implant());
     let implants = implants.map(|(pick, _)| {
         let limb = LIMB_ATTRIBUTES.into_iter().filter_map(|attribute| {
-            let value = pick.limb_attribute(rules, attribute)?;
+            let value = character.limb_value(rules, pick, attribute)?;
             Some(line(attribute_name(attribute), value))
         });
         Implant {

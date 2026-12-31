@@ -9,6 +9,9 @@ id = "condition/above-squatter"
 tests-open = true
 
 [[condition]]
+id = "condition/acting-physically-while-perceiving-astrally"
+
+[[condition]]
 id = "condition/acting-without-a-plan"
 
 [[condition]]
@@ -285,6 +288,9 @@ tests-open = true
 id = "condition/in-home-ground-host"
 
 [[condition]]
+id = "condition/in-moderate-glare"
+
+[[condition]]
 id = "condition/in-scent-range"
 
 [[condition]]
@@ -328,6 +334,9 @@ id = "condition/in-tight-spaces"
 [[condition]]
 id = "condition/in-urban-areas"
 tests-open = true
+
+[[condition]]
+id = "condition/in-weak-glare"
 
 [[condition]]
 id = "condition/in-withdrawal"
@@ -652,6 +661,9 @@ id = "condition/start-of-combat"
 id = "condition/start-of-combat-peaceful"
 
 [[condition]]
+id = "condition/steering-by-hand-or-cable"
+
+[[condition]]
 id = "condition/strong-disagreement"
 
 [[condition]]
@@ -768,6 +780,9 @@ tests-open = true
 
 [[condition]]
 id = "condition/without-a-new-home"
+
+[[condition]]
+id = "condition/without-astral-perception"
 
 [[condition]]
 id = "condition/without-the-favorite-item"
