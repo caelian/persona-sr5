@@ -593,9 +593,9 @@ source = { book = "book/sg-de", page = 209 }
 name = "Der Weg des Ausgebrannten"
 source = { book = "book/sg-de", page = 207 }
 notes = [
-    "Nur für Implantate, die nach dem Ausbrennen dazukommen, und nur für die Essenz, nicht für den Preis",
+    "Nur für Implantate, die nach dem Ausbrennen dazukommen (bei der Erschaffung: alle), und nur für die Essenz, nicht für den Preis",
     "Geht verloren, sobald die Magie um 2 Punkte gesteigert wurde; die Essenzkosten der Implantate bleiben, wie sie sind",
-    "Für den Erwerb im Spiel müssen Implantate mindestens 2 Punkte Magie gekostet haben",
+    "Implantate müssen vorher mindestens 2 Punkte Magie gekostet haben; im Spiel kostet er kein Karma",
 ]
 
 ["quality/invisible-way"]

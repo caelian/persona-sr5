@@ -761,6 +761,10 @@ pub struct GearPick {
     /// Of an implant and all its parts.
     #[serde(default, skip_serializing_if = "is_standard")]
     pub grade: Grade,
+    /// Of an implant in play: it came while the character was on the Burnout's Way, so a standard
+    /// one costs the Essence of alphaware, for good.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub burnout: bool,
     /// Not worn, or an implant, focus or soft that is switched off.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub stowed: bool,

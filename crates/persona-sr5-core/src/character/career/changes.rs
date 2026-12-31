@@ -201,7 +201,8 @@ impl Character {
     /// What it costs in play that `old`, a quality of `before`, became `new`, one of this
     /// character; `None` for one that came or went. Twice the listed Karma for what is better
     /// than before (Core p.106 / GRW p.106; the difference between two levels: ruling, user
-    /// 2026-12-27). Mastery qualities never cost more than listed (FA p.30 / VK p.33).
+    /// 2026-12-27). Mastery qualities never cost more than listed (FA p.30 / VK p.33), nor do Ways
+    /// (ruling, user 2026-12-31), and one taken for lost Magic costs no Karma.
     pub fn quality_price(
         &self,
         before: &Character,
@@ -219,7 +220,13 @@ impl Character {
             paid.map_or(0, |p| c.quality_worth(rules, p))
         };
         let (was, is) = (worth(before, old), worth(self, new));
-        let mut price = if mastery { 1 } else { 2 } * (is - was).max(0);
+        let times = match new.and_then(|pick| way_of(rules, pick)) {
+            Some(way) if way.magic_lost.is_some() => 0,
+            Some(_) => 1,
+            None if mastery => 1,
+            None => 2,
+        };
+        let mut price = times * (is - was).max(0);
         if let (Some(old), Some(new)) = (old, new) {
             if new.id == MENTOR_SPIRIT && old.mentor != new.mentor {
                 // Bought off like a negative quality, and bought anew (Core p.76 / GRW p.86).
@@ -467,6 +474,23 @@ impl Career {
             lost = gone.saturating_add(lost);
         }
         lost
+    }
+
+    /// Where the log has the quality come last; `None` when creation gave it.
+    pub(in crate::character) fn gained_at(&self, quality: &str) -> Option<usize> {
+        self.log.iter().rposition(|e| {
+            matches!(&e.advance, Some(Advance::Quality { after: Some(q), .. }) if q.id == quality)
+        })
+    }
+
+    /// Whether the character ever was on a Way that makes standard implants alphaware.
+    pub(super) fn was_burnout(&self, rules: &Rules) -> bool {
+        let gained = self.log.iter().filter_map(|e| match &e.advance {
+            Some(Advance::Quality { after, .. }) => after.as_deref(),
+            _ => None,
+        });
+        let mut picks = self.created.qualities.iter().chain(gained);
+        picks.any(|q| way_of(rules, q).is_some_and(|way| way.standard_as_alphaware))
     }
 
     /// Whether a magical group was joined in play, be it one left since.

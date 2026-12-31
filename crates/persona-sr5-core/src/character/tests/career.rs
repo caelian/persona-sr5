@@ -407,7 +407,7 @@ fn the_gamemaster_gives_mentors_and_ways() {
     way(InPlay::Given, "quality/warriors-way");
     way(InPlay::Bought, "quality/athletes-way");
     // Only the last one.
-    assert_eq!(spent(&c), before + 40);
+    assert_eq!(spent(&c), before + 20);
 }
 
 #[test]
@@ -440,9 +440,7 @@ fn war_makes_combat_skills_cheaper_in_play() {
 #[test]
 fn a_burnout_keeps_the_metamagics_of_the_way_before() {
     let (rules, _) = rules_and_human();
-    let mut c = started(&rules);
-    c.rules.books = vec!["book/sg".into()];
-    c.magic.as_mut().unwrap().kind = ADEPT.into();
+    let mut c = adept(&rules);
     let unmet = |c: &Character| {
         let errors = c.problems(&rules).errors.texts();
         let unmet = errors.iter().filter(|e| e.starts_with("metamagic `"));
@@ -474,6 +472,126 @@ fn a_burnout_keeps_the_metamagics_of_the_way_before() {
     assert!(!late.may_learn_metamagic(&rules, metamagic(prowess_id)));
     edited(&rules, &mut late, prowess);
     assert_eq!(unmet(&late), 1);
+}
+
+const BURNOUT: &str = "quality/burnouts-way";
+
+fn adept(rules: &Rules) -> Character {
+    let mut c = started(rules);
+    c.rules.books = vec!["book/sg".into()];
+    c.magic.as_mut().unwrap().kind = ADEPT.into();
+    c
+}
+
+/// Essence 1 as a standard implant.
+fn skin() -> GearPick {
+    toml::from_str("id = 'bio/orthoskin'\nrating = 4").unwrap()
+}
+
+/// What the report has about the Burnout's Way.
+fn about_burnout(rules: &Rules, c: &Character) -> Vec<String> {
+    let texts = c.creation_report(rules).errors.texts().into_iter();
+    texts.filter(|e| e.contains(BURNOUT)).collect()
+}
+
+#[test]
+fn ways_cost_what_is_listed_and_the_burnouts_way_magic() {
+    let (rules, _) = rules_and_human();
+    let mut c = adept(&rules);
+    let way = |id| move |c: &mut Character| set_way(&rules_and_human().0, c, Some(id));
+    assert_eq!(edited(&rules, &mut c, way("quality/athletes-way")), -20);
+    edited(&rules, &mut c, |c| c.gear.push(skin()));
+    // One point of Magic is not enough, and what comes later doesn't count.
+    let mut early = c.clone();
+    let spent = |c: &Character| c.karma_budget(&rules).0;
+    let before = spent(&early);
+    early.change_in_play(&rules, InPlay::Bought, way(BURNOUT));
+    assert_eq!(spent(&early), before);
+    edited(&rules, &mut early, |c| c.gear.push(skin()));
+    let missing = format!("quality `{BURNOUT}`: implants must have cost 2 Magic before, not 1");
+    assert_eq!(about_burnout(&rules, &early), [missing]);
+    edited(&rules, &mut c, |c| c.gear.push(skin()));
+    c.change_in_play(&rules, InPlay::Bought, way(BURNOUT));
+    assert!(about_burnout(&rules, &c).is_empty());
+}
+
+#[test]
+fn only_implants_from_after_burning_out_count_as_alphaware() {
+    let (rules, _) = rules_and_human();
+    let mut c = adept(&rules);
+    let essence = |c: &Character| c.essence(&rules).to_string();
+    let buy = |c: &mut Character| edited(&rules, c, |c| c.gear.push(skin()));
+    buy(&mut c);
+    buy(&mut c);
+    let before = c.clone();
+    edited(&rules, &mut c, |c| set_way(&rules, c, Some(BURNOUT)));
+    assert_eq!(essence(&c), "4");
+    assert_eq!(c.essence_cost_new(&rules, &skin()).to_string(), "0.8");
+    buy(&mut c);
+    assert_eq!(essence(&c), "3.2");
+    // What the file has is what was.
+    let read = Character::from_toml(&c.to_toml().unwrap()).unwrap();
+    assert_eq!(essence(&read), "3.2");
+    // Taken back, the Way never was.
+    let mut never = c.clone();
+    edited(&rules, &mut never, |c| set_way(&rules, c, None));
+    assert_eq!(essence(&never), "3");
+    assert_eq!(never.qualities, before.qualities);
+
+    // Two raises end it, though an implant took a point in between.
+    let raise = |c: &mut Character| {
+        let to = c.natural(&rules, Attribute::Magic) + 1;
+        edited(&rules, c, |c| c.set_natural(&rules, Attribute::Magic, to))
+    };
+    raise(&mut c);
+    buy(&mut c);
+    assert_eq!(essence(&c), "2.4");
+    assert!(about_burnout(&rules, &c).is_empty());
+    let once = c.clone();
+    raise(&mut c);
+    let over = format!("quality `{BURNOUT}`: lost, as Magic has risen by 2 since");
+    assert_eq!(about_burnout(&rules, &c), [over]);
+    assert_eq!(essence(&c), "2.4");
+    assert_eq!(c.essence_cost_new(&rules, &skin()).to_string(), "1");
+    // Lowering Magic again brings it back.
+    let rating = once.natural(&rules, Attribute::Magic);
+    let mut back = c.clone();
+    edited(&rules, &mut back, |c| {
+        c.set_natural(&rules, Attribute::Magic, rating)
+    });
+    assert!(about_burnout(&rules, &back).is_empty());
+    c.change_in_play(&rules, InPlay::Given, |c| set_way(&rules, c, None));
+    buy(&mut c);
+    assert_eq!(essence(&c), "1.4");
+}
+
+#[test]
+fn who_starts_burned_out_keeps_the_essence_of_creation() {
+    let (rules, _) = rules_and_human();
+    let mut c = Character::from_toml(include_str!("finished.psr5")).unwrap();
+    c.rules.books.push("book/sg".into());
+    // Makes room for the rest.
+    c.skills.truncate(4);
+    set_magic_type(&rules, &mut c, Some(ADEPT.into()));
+    c.set_natural(&rules, Attribute::Magic, 4);
+    c.gear_karma = 50;
+    set_way(&rules, &mut c, Some(BURNOUT));
+    let implant = |id: &str, rating| -> GearPick {
+        toml::from_str(&format!("id = '{id}'\nrating = {rating}")).unwrap()
+    };
+    c.gear = vec![implant("cyber/control-rig", 1)];
+    let missing = format!("quality `{BURNOUT}`: implants must have cost 2 Magic before, not 1");
+    assert_eq!(about_burnout(&rules, &c), [missing]);
+    c.gear.push(implant("cyber/cybereyes", 4));
+    let essence = |c: &Character| c.essence(&rules).to_string();
+    assert_eq!(essence(&c), "4.8");
+    assert_eq!(start_career(&rules, &mut c), Ok(()));
+    assert_eq!(essence(&c), "4.8");
+    c.change_in_play(&rules, InPlay::Given, |c| set_way(&rules, c, None));
+    assert_eq!(essence(&c), "4.8");
+    assert_eq!(c.implants_essence(&rules).to_string(), "1.2");
+    c.change_in_play(&rules, InPlay::Edited, |c| c.gear.push(skin()));
+    assert_eq!(essence(&c), "3.8");
 }
 
 #[test]

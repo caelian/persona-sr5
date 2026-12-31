@@ -709,7 +709,7 @@ mod tests {
         let both = [(InPlay::Edited, 0), (InPlay::Bought, -8)];
         assert_eq!(ways(&c, false, &better), both);
         let warrior = |r: &Rules, c: &mut Character| set_way(r, c, Some("quality/warriors-way"));
-        let both = [(InPlay::Edited, -40), (InPlay::Given, 0)];
+        let both = [(InPlay::Edited, -20), (InPlay::Given, 0)];
         assert_eq!(ways(&c, true, &warrior), both);
         // Nothing to ask about what creation gave.
         c.contacts = vec![Contact {

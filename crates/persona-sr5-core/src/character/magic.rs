@@ -361,7 +361,53 @@ impl Character {
 
     /// The Way the character follows (SG p.176).
     pub fn way<'a>(&self, rules: &'a Rules) -> Option<&'a Way> {
-        self.qualities.iter().find_map(|p| way_of(rules, p))
+        let ways = self.qualities.iter();
+        let mut ways = ways.filter_map(|p| Some((p, way_of(rules, p)?)));
+        let (_, way) = ways.find(|(p, way)| !self.outgrew(p, way))?;
+        Some(way)
+    }
+
+    /// Whether Magic was raised too often since the Way was taken to still be on it.
+    fn outgrew(&self, pick: &QualityPick, way: &Way) -> bool {
+        let (Some(career), Some(most)) = (&self.career, way.magic_regained) else {
+            return false;
+        };
+        let since = career.gained_at(&pick.id).map_or(0, |i| i + 1);
+        let magic = |e: &&Entry| {
+            let raised = Attribute::Magic;
+            matches!(e.advance, Some(Advance::Attribute { attribute, .. }) if attribute == raised)
+        };
+        career.log[since..].iter().filter(magic).count() >= most.into()
+    }
+
+    /// Ways that lack the Magic lost to implants, or are over since Magic rose again.
+    pub(super) fn way_report(&self, rules: &Rules, report: &mut CreationReport) {
+        for pick in &self.qualities {
+            let Some(way) = way_of(rules, pick) else {
+                continue;
+            };
+            let id = &pick.id;
+            let mut add = |problem| report.errors.add(Area::Quality(id.clone()), problem);
+            let lost = match &self.career {
+                Some(career) => career.implants_toll(rules, career.gained_at(id)),
+                None => self.implants_essence(rules).points_lost(),
+            };
+            if let Some(least) = way.magic_lost.filter(|least| lost < *least) {
+                add(tr!(
+                    "quality `{id}`: implants must have cost {least} Magic before, not {lost}",
+                    id,
+                    least,
+                    lost
+                ));
+            }
+            if self.outgrew(pick, way) {
+                add(tr!(
+                    "quality `{id}`: lost, as Magic has risen by {points} since",
+                    id,
+                    points = way.magic_regained.unwrap_or(0)
+                ));
+            }
+        }
     }
 
     /// The Drake quality's pick and rules.

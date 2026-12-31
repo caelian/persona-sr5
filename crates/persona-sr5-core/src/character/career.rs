@@ -476,8 +476,12 @@ impl Character {
         self.log_groups(before, rules, &mut career, how);
         self.log_foci(before, rules, &mut career, how);
         self.log_goods(before, rules, &mut career, how);
-        career.log_essence(self.implants_essence(rules), rules);
         self.career = Some(career);
+        self.mark_burnout_implants(before, rules);
+        let need = self.implants_essence(rules);
+        if let Some(career) = &mut self.career {
+            career.log_essence(need, rules);
+        }
         self.relive(rules);
     }
 

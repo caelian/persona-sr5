@@ -60,8 +60,12 @@ impl Character {
     pub fn essence_cost(&self, rules: &Rules, pick: &GearPick) -> Essence {
         let gear = pick.gear(rules);
         let standard = standard_essence(rules, pick);
-        // Cyberware and bioware alike (SG p.177, SG-DE p.208).
-        let burnout = self.way(rules).is_some_and(|w| w.standard_as_alphaware);
+        // Cyberware and bioware alike (SG p.177, SG-DE p.208). All that a character is created
+        // with counts (ruling, user 2026-12-31), in play what came on the Way.
+        let burnout = match self.career {
+            Some(_) => pick.burnout,
+            None => self.standard_as_alphaware(rules),
+        };
         let grade = match pick.grade {
             Grade::Standard if burnout => Grade::Alphaware,
             grade => grade,
@@ -77,6 +81,21 @@ impl Character {
             }
         }
         Essence(cost * i64::from(pick.quantity))
+    }
+
+    /// The same for one still to be bought.
+    pub fn essence_cost_new(&self, rules: &Rules, pick: &GearPick) -> Essence {
+        let new = GearPick {
+            burnout: self.standard_as_alphaware(rules),
+            ..pick.clone()
+        };
+        self.essence_cost(rules, &new)
+    }
+
+    /// Whether the character is on a Way that makes standard implants cost the Essence of
+    /// alphaware.
+    pub(crate) fn standard_as_alphaware(&self, rules: &Rules) -> bool {
+        self.way(rules).is_some_and(|w| w.standard_as_alphaware)
     }
 
     /// The picked quality that makes the body reject bioware.
