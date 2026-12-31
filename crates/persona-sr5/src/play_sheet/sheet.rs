@@ -239,6 +239,8 @@ struct Weapon {
     /// The vehicle, with its first way only, like the parts.
     on: Option<String>,
     parts: Option<String>,
+    /// A grenade or rocket, of which some may be gone.
+    used_up: bool,
 }
 
 #[derive(Debug, Serialize)]
@@ -1030,6 +1032,7 @@ impl Weapon {
             item: Vec::new(),
             on: None,
             parts: None,
+            used_up: false,
         }
     }
 }
@@ -1053,6 +1056,7 @@ fn weapons(rules: &Rules, character: &Character) -> Vec<Weapon> {
                 weapon.item.extend(slave_note(rules, character, pick));
                 weapon.on = on.map(|v| gear_label(rules, v));
                 weapon.parts = parts_text(rules, pick);
+                weapon.used_up = gear.used_up;
             }
             weapon
         })
@@ -1084,6 +1088,7 @@ fn weapons(rules: &Rules, character: &Character) -> Vec<Weapon> {
         item: Vec::new(),
         on: None,
         parts: None,
+        used_up: false,
     });
     by_name(ways.chain(itemless).chain(unarmed), |weapon| {
         weapon.name.clone()

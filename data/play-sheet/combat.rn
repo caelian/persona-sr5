@@ -16,6 +16,10 @@ pub fn chapter(c, sheet) {
                 e.values.remove(key);
             }
         }
+        // Its name says how many there are, the box is for how many are left.
+        if words::holds(weapon, "used_up") {
+            e.to_write = Some("ammo");
+        }
         e
     });
     #{

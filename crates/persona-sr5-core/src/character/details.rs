@@ -105,6 +105,11 @@ impl QualityPick {
                 let more = rules.addictions.iter().map(|a| a.id.as_str());
                 gear.map(|g| g.id.as_str()).chain(more).collect()
             }
+            // Only toxic magicians learn spells of the toxic ones (SG p.87, SG-DE p.91).
+            Some(q) if q.detail_element => {
+                let elements = rules.elements.iter().filter(|e| !e.toxic);
+                elements.map(|e| e.id.as_str()).collect()
+            }
             Some(q) => q.details.iter().map(String::as_str).collect(),
             None => Vec::new(),
         }

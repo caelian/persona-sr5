@@ -608,7 +608,7 @@ def ht(id, kind, karma, en, de, **more):
 ht("barrens-rat", P, 5, "Barrens Rat", "Slumratte",
    extra='effects = [{ modify = { stat = "hidden-items", by = -1 } }]')
 ht("elemental-focus", P, 10, "Elemental Focus", "Konzentriertes Element", requires=MAGIC,
-   extra='repeatable = "per-detail"\n'
+   extra='detail-element = true\nrepeatable = "per-detail"\n'
    'effects = [{ dice = { when = "condition/casting-the-focused-element", by = 2 } }]',
    note="Drain from these spells is elemental damage with its secondary effects.")
 ht("poisoner", P, 5, "Poisoner", "Giftmischer",

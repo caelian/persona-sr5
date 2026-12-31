@@ -2323,6 +2323,23 @@ fn an_unknown_detail_is_refused_and_own_text_is_marked() {
 }
 
 #[test]
+fn an_elemental_focus_is_on_a_listed_element_or_own_text() {
+    let server = started();
+    let magic = json!({ "edit": "set-magic-type", "id": "magic-type/magician" });
+    edit(&server, json!([magic]), false).unwrap();
+    let focus = |detail: Value| {
+        json!([{ "edit": "add-quality",
+            "pick": { "id": "quality/elemental-focus", "detail": detail } }])
+    };
+    // Only for toxic magicians.
+    let error = edit(&server, focus(json!("element/radiation")), false).unwrap_err();
+    assert!(error.contains("no detail `element/radiation`"), "{error}");
+    for good in [json!("element/fire"), json!({ "custom": "Sound" })] {
+        edit(&server, focus(good), false).unwrap();
+    }
+}
+
+#[test]
 fn money_comes_in_other_currencies() {
     let server = started();
     let finished = include_str!("../../persona-sr5-core/src/character/tests/finished.psr5");
