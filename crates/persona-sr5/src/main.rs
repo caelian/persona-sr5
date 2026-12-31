@@ -61,6 +61,7 @@ use persona_sr5_core::rules::{
     chooses_matrix_action, chooses_skill, chooses_spirit, data_dir,
 };
 use persona_sr5_core::tr;
+use velopack::VelopackApp;
 
 mod agents;
 mod attributes;
@@ -73,6 +74,8 @@ mod creation_choices;
 mod details;
 mod drake;
 mod drugs;
+#[cfg(windows)]
+mod file_association;
 mod gear;
 mod knowledge;
 mod lifestyles;
@@ -981,7 +984,28 @@ fn add_heading_font(cx: &App) {
     }
 }
 
+/// Has to come first: the installer runs the app for its own steps, which end here.
+fn run_installer_steps() {
+    let mut app = VelopackApp::build();
+    #[cfg(windows)]
+    {
+        let tell = |result: windows_registry::Result<()>| {
+            if let Err(e) = result {
+                eprintln!(".psr5 files can't be associated: {e}");
+            }
+        };
+        app = app
+            .on_after_install_fast_callback(move |_| {
+                let exe = std::env::current_exe().unwrap_or_default();
+                tell(file_association::add(&exe));
+            })
+            .on_before_uninstall_fast_callback(move |_| tell(file_association::remove()));
+    }
+    app.run();
+}
+
 fn main() {
+    run_installer_steps();
     gpui_platform::application()
         .with_assets(gpui_kit_assets::Assets)
         .with_quit_mode(QuitMode::LastWindowClosed)

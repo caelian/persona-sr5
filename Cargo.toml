@@ -31,6 +31,10 @@ sys-locale = "0.3.2"
 toml = "1.2.3"
 rmcp = { version = "3.17.0", default-features = false, features = ["macros", "server"] }
 tokio = "1"
+# The same version as in tools/package.py.
+velopack = "=1.2.161"
+windows = { version = "0.62", features = ["Win32_UI_Shell"] }
+windows-registry = "0.6.1"
 
 # Unoptimized a layout would run into its time limit.
 [profile.dev.package.rune]

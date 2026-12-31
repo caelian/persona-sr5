@@ -51,20 +51,18 @@ impl Rules {
     }
 }
 
-/// The rules folder of a shipped program or, for one in `target`, of the repository.
+/// The rules folder: `data` beside the program or, for a build in `target`, that of the repository.
 pub fn data_dir() -> PathBuf {
-    let exe = std::env::current_exe().unwrap_or_default();
-    // Without one, loading names the place it belongs.
-    find_data(&exe).unwrap_or_else(|| exe.with_file_name("data"))
+    data_of(&std::env::current_exe().unwrap_or_default())
 }
 
-/// The nearest `data` folder with rules in it, beside the exe or further up.
-// shortcut: the search upwards is for builds in `target`; distribution builds must only look in their own place, change it with packaging.
-fn find_data(exe: &Path) -> Option<PathBuf> {
-    exe.ancestors()
-        .skip(1)
-        .map(|folder| folder.join("data"))
-        .find(|data| data.join("books.toml").is_file())
+fn data_of(exe: &Path) -> PathBuf {
+    let beside = exe.with_file_name("data");
+    let target = exe.ancestors().find(|folder| folder.ends_with("target"));
+    match target {
+        Some(target) if !beside.is_dir() => target.with_file_name("data"),
+        _ => beside,
+    }
 }
 
 #[cfg(test)]
@@ -76,7 +74,17 @@ mod tests {
         let root = Path::new(env!("CARGO_MANIFEST_DIR")).ancestors().nth(2);
         let root = root.unwrap();
         let exe = root.join("target/release/persona-sr5.exe");
-        assert_eq!(find_data(&exe), Some(root.join("data")));
+        assert_eq!(data_of(&exe), root.join("data"));
+    }
+
+    #[test]
+    fn a_shipped_program_looks_only_beside_itself() {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR")).ancestors().nth(2);
+        let folder = root.unwrap().join("shipped");
+        assert_eq!(
+            data_of(&folder.join("persona-sr5.exe")),
+            folder.join("data")
+        );
     }
 
     #[test]

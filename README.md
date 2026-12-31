@@ -24,7 +24,7 @@ An agent can work on the characters you have open, while you watch: switch it on
 
 The MCP server lets an agent look up the rules and build, check and save characters, without the app running.
 
-1. Build it:
+1. Build it, or use the one that comes with the installed app, `%LocalAppData%\PersonaSR5\current\persona-sr5-mcp.exe`:
 
    ```sh
    cargo build --release -p persona-sr5-mcp
@@ -42,6 +42,16 @@ Good to know:
 - **Saving is explicit.** The agent works on a character in memory and writes a `.psr5` file only when it saves.
 - **Several characters at once.** One session can have more than one open, each with its own rules.
 - **One program per file.** Don't edit a character in the app and through this server at the same time: neither sees the other's changes.
+
+## Handing it out
+
+`python -I tools/package.py` builds the app and the MCP server and packs them with [Velopack](https://velopack.io/), into `target/package`. It needs the .NET SDK, 10 or newer; Windows only so far.
+
+- **`PersonaSR5-win-Setup.exe`** installs for the current user, without administrator rights, and opens `.psr5` files with Persona.
+- **`PersonaSR5-win-Portable.zip`** runs from any folder and leaves the system as it is: `.psr5` files are opened from the app, or by choosing it in "Open with".
+- The other files are for updates, which the app doesn't look for yet.
+
+Both keep the rules data in the folder `data` beside the program. An update replaces the program's whole folder, with any changes made in it.
 
 ## Adding sourcebook data
 
