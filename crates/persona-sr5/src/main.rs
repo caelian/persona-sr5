@@ -457,6 +457,9 @@ impl Persona {
             ImageFormat::Png,
             include_bytes!("../assets/logo.png").to_vec(),
         ));
+        // Made while packaging, so a development build has none.
+        let exe = std::env::current_exe().unwrap_or_default();
+        let licenses = Some(exe.with_file_name("licenses.html")).filter(|page| page.is_file());
         window.open_dialog(cx, move |dialog, _, _| {
             dialog.w(px(420.0)).child(
                 div()
@@ -468,6 +471,12 @@ impl Persona {
                     .child(concat!("Version ", env!("CARGO_PKG_VERSION")))
                     .child(tr!("Shadowrun 5 character builder"))
                     .child(tr!("Licensed under BSD-3-Clause"))
+                    .children(licenses.clone().map(|page| {
+                        Button::new("licenses")
+                            .link()
+                            .label(tr!("Licenses of the libraries"))
+                            .on_click(move |_, _, cx| cx.open_with_system(&page))
+                    }))
                     .child(div().text_sm().text_center().child(tr!(
                         "Unofficial fan tool. Shadowrun is a trademark of its owners."
                     ))),

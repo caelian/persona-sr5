@@ -45,13 +45,15 @@ Good to know:
 
 ## Handing it out
 
-`python -I tools/package.py` builds the app and the MCP server and packs them with [Velopack](https://velopack.io/), into `target/package`. It needs the .NET SDK, 10 or newer; Windows only so far.
+`python -I tools/package.py` builds the app and the MCP server and packs them with [Velopack](https://velopack.io/), into `target/package`. It needs the .NET SDK, 10 or newer, and [cargo-about](https://github.com/EmbarkStudios/cargo-about) (`cargo install --locked --features cli cargo-about`); Windows only so far.
 
 - **`PersonaSR5-win-Setup.exe`** installs for the current user, without administrator rights, and opens `.psr5` files with Persona.
 - **`PersonaSR5-win-Portable.zip`** runs from any folder and leaves the system as it is: `.psr5` files are opened from the app, or by choosing it in "Open with".
 - The other files are for updates, which the app doesn't look for yet.
 
 Both keep the rules data in the folder `data` beside the program. An update replaces the program's whole folder, with any changes made in it.
+
+The licenses of the libraries are in `licenses.html` beside the program, opened from Help > About. A library with a license that `tools/about.toml` doesn't list stops the packaging: add the license there if it may be handed out with Persona.
 
 ## Adding sourcebook data
 
