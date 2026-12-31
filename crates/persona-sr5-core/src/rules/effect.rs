@@ -94,13 +94,17 @@ pub enum Effect {
         #[serde(default)]
         specializations: bool,
     },
-    /// In play a rank in the set from rating `from` up costs this much less `karma`, but not that
-    /// of a group.
+    /// In play a rank in the set from rating `from` up, at most `to`, costs this much less
+    /// `karma`, or more if negative, but not that of a group. It costs at least 1.
     RankDiscount {
         skills: SkillSet,
         from: u8,
-        karma: u8,
+        to: Option<u8>,
+        karma: i8,
     },
+    /// At creation the ranks of these knowledge skills together cost half the points and half
+    /// the Karma, each rounded up; specializations cost the same as ever.
+    HalfPrice(KnowledgeKind),
     /// Percent more or less time to learn something in play.
     Training {
         of: Trained,
@@ -117,6 +121,8 @@ pub enum Trained {
     Attributes(AttributeKind),
     /// The group and its members.
     Group(String),
+    /// The ranks of languages.
+    Languages,
     /// The Magic attribute, magical skills, spells, preparations, rituals and enchantments.
     Magic,
 }
@@ -157,6 +163,10 @@ pub enum SkillSet {
     Category(SkillCategory),
     /// Knowledge skills of these kinds.
     Knowledge(Vec<KnowledgeKind>),
+    /// Knowledge skills that can't be learned without reading.
+    Reading,
+    /// Active, knowledge and language skills.
+    All,
     Skill(String),
 }
 

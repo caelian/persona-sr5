@@ -369,17 +369,61 @@ fn incompetent_skill_group() {
     );
 }
 
+/// The character `base` with `extra` and the quality.
+fn with(base: &str, extra: &str, quality: &str) -> Character {
+    let text = format!("{base}{extra}\n[[quality]]\nid = \"{quality}\"\n");
+    Character::from_toml(&text).unwrap()
+}
+
+/// The points used of the pool.
+fn used(rules: &Rules, c: &Character, name: &str) -> u32 {
+    let pools = c.pools(rules);
+    pools.iter().find(|p| p.name == name).unwrap().used
+}
+
+#[test]
+fn schooling_halves_the_ranks_of_its_kind_together() {
+    let rules = rules();
+    let skill = |name: &str, kind: &str, rest: &str| {
+        format!("\n[[knowledge]]\nname = {{ custom = \"{name}\" }}\nkind = \"{kind}\"\n{rest}\n")
+    };
+    let spec = "custom-specializations = [\"Any\"]";
+    for (quality, kind) in [
+        ("quality/college-education", "academic"),
+        ("quality/technical-school-education", "professional"),
+        ("quality/school-of-hard-knocks", "street"),
+        ("quality/linguist", "language"),
+    ] {
+        let change = |knowledge: &str| {
+            let [none, some] = ["", knowledge].map(|k| with(BRICK, k, quality));
+            let points = |c: &Character| used(&rules, c, "free knowledge points");
+            let [before, after] = [none.karma(&rules), some.karma(&rules)];
+            (
+                points(&some) - points(&none),
+                after.knowledge - before.knowledge,
+                after.specializations - before.specializations,
+            )
+        };
+        // 3 + 6 + 1 Karma, halved once; the specialization costs all of its 7.
+        let karma =
+            skill("A", kind, &format!("rating = 3\n{spec}")) + &skill("B", kind, "rating = 1");
+        // 1 + 2 + 3 + 1 = 7, rounded up.
+        assert_eq!(change(&karma), (0, 4, 7), "{quality}");
+        // 3 + 2 points together 3, and one more for the specialization.
+        let points = skill(
+            "A",
+            kind,
+            &format!("rating = 3\npoints = 3\n{spec}\nspecialization-points = 1"),
+        ) + &skill("B", kind, "rating = 2\npoints = 2");
+        assert_eq!(change(&points), (4, 0, 0), "{quality}");
+        assert_eq!(change(&skill("C", "interest", "rating = 3")), (0, 6, 0));
+    }
+}
+
 #[test]
 fn uncouth_and_uneducated() {
     let rules = rules();
-    let with = |base: &str, extra: &str, quality: &str| {
-        let text = format!("{base}{extra}\n[[quality]]\nid = \"{quality}\"\n");
-        Character::from_toml(&text).unwrap()
-    };
-    let used = |c: &Character, name: &str| {
-        let pools = c.pools(&rules);
-        pools.iter().find(|p| p.name == name).unwrap().used
-    };
+    let used = |c: &Character, name: &str| used(&rules, c, name);
     let skill_points = |c: &Character| used(c, "skill points");
 
     // Uncouth: Social ranks cost double skill points (etiquette, con 6 each),

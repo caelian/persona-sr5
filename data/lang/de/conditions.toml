@@ -914,6 +914,10 @@ source = { book = "book/vk", page = 44 }
 name = "Proben, bei denen kleine Werkzeuge oder Gegenstände mit den Händen benutzt werden (nach Maßgabe des Spielleiters; Geschickte Finger außerdem: Feuermodus Ändern, Gegenstand Benutzen, Ladestreifen Herausnehmen und Einschieben sind Freie Handlungen)"
 source = { book = "book/sg-de", page = 200 }
 
+["condition/using-the-electronics-of-others"]
+name = "Proben mit Computern, Kommlinks oder anderen elektronischen Geräten, die nicht dem Charakter gehören"
+source = { book = "book/sl-de", page = 130 }
+
 ["condition/vegetation-destroyed"]
 name = "Vegetation wird schwer beschädigt; sonst der Zerstörung mit allen Mitteln Einhalt gebieten"
 source = { book = "book/vk", page = 95 }
@@ -945,6 +949,10 @@ source = { book = "book/sl-de", page = 126 }
 ["condition/with-the-weapon-focus"]
 name = "Astralkampf mit dem Waffenfokus"
 source = { book = "book/sr5-de", page = 319 }
+
+["condition/with-those-who-know-of-the-illiteracy"]
+name = "Bei Leuten, die wissen, dass der Charakter nicht lesen kann"
+source = { book = "book/sl-de", page = 130 }
 
 ["condition/with-those-who-know-the-secret"]
 name = "Bei Leuten, die das Dunkle Geheimnis kennen"

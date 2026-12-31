@@ -462,6 +462,10 @@ C = [
      ("In einer depressiven Phase", 134, "sl-de")),
     ("with-those-who-know-the-secret", ("With people who know about the character's regret", 153, "rf"),
      ("Bei Leuten, die das Dunkle Geheimnis kennen", 131, "sl-de")),
+    ("with-those-who-know-of-the-illiteracy", ("With people who know that the character can't read", 155, "rf"),
+     ("Bei Leuten, die wissen, dass der Charakter nicht lesen kann", 130, "sl-de")),
+    ("using-the-electronics-of-others", ("Tests with computers, commlinks or other electronics that aren't the character's own", 155, "rf"),
+     ("Proben mit Computern, Kommlinks oder anderen elektronischen Geräten, die nicht dem Charakter gehören", 130, "sl-de")),
     ("using-electronics", ("Tests with computers, electronic devices or anything connected to the Matrix", 153, "rf"),
      ("Proben mit Computern, elektronischen Geräten oder mit der Matrix verbundenen Systemen", 131, "sl-de")),
     ("below-the-usual-lifestyle", ("For each Lifestyle category below the usual one", 153, "rf"),
@@ -524,6 +528,7 @@ TESTS_OPEN = {
     "unsteady-hands-episode",
     "with-strangers-or-loose-contacts",
     "with-the-group-of-the-rep",
+    "with-those-who-know-of-the-illiteracy",
     "with-those-who-know-the-secret",
 }
 assert TESTS_OPEN <= {c[0] for c in C}

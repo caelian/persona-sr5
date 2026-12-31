@@ -1135,6 +1135,82 @@ fn qualities_and_homes_change_the_training_from_then_on() {
 }
 
 #[test]
+fn qualities_change_the_price_of_ranks_in_play() {
+    let (rules, _) = rules_and_human();
+    let mut c = started(&rules);
+    let pick = |kind| KnowledgePick {
+        name: Picked::custom("Any"),
+        kind,
+        ..Default::default()
+    };
+    let known = |c: &Character, pick: &KnowledgePick| {
+        [1, 2, 3, 5, 6].map(|rating| c.knowledge_rank_price(&rules, pick, rating))
+    };
+    let active = |c: &Character| [1, 5, 6].map(|rating| c.rank_price(&rules, PISTOLS, rating));
+    let academic = pick(KnowledgeKind::Academic);
+    c.qualities = vec![quality("quality/college-education", None)];
+    assert_eq!(known(&c, &academic), [1, 2, 2, 4, 5]);
+    assert_eq!(known(&c, &pick(KnowledgeKind::Street)), [1, 2, 3, 5, 6]);
+    // Never less than 1; on top of the other discount.
+    c.qualities
+        .push(quality("quality/jack-of-all-trades", None));
+    assert_eq!(known(&c, &academic), [1, 1, 1, 3, 7]);
+    assert_eq!(active(&c), [1, 9, 14]);
+    c.qualities = vec![quality("quality/illiterate", None)];
+    let reading = KnowledgePick {
+        needs_reading: true,
+        ..academic.clone()
+    };
+    assert_eq!(known(&c, &academic), [1, 2, 3, 5, 6]);
+    assert_eq!(known(&c, &reading), [2, 4, 6, 10, 12]);
+}
+
+#[test]
+fn a_skill_that_needs_reading_is_paid_anew() {
+    let (rules, _) = rules_and_human();
+    let mut c = started(&rules);
+    c.qualities.push(quality("quality/illiterate", None));
+    let spent = |c: &Character| c.karma_budget(&rules).0;
+    let before = spent(&c);
+    edited(&rules, &mut c, |c| {
+        add_named_knowledge(&rules, c, Picked::custom("Law"), KnowledgeKind::Academic)
+    });
+    let i = c.knowledge.len() - 1;
+    edited(&rules, &mut c, |c| {
+        edit_knowledge(&rules, c, i, |k| k.rating = Some(3))
+    });
+    assert_eq!(spent(&c) - before, 6);
+    assert!(can_need_reading(&rules, &c, &c.knowledge[i]));
+    let reading = |c: &mut Character, on| {
+        edited(&rules, c, |c| {
+            edit_knowledge(&rules, c, i, |k| k.needs_reading = on)
+        });
+        spent(c) - before
+    };
+    assert_eq!(reading(&mut c, true), 12);
+    assert_eq!(reading(&mut c, false), 6);
+}
+
+#[test]
+fn a_linguist_learns_languages_in_half_the_time() {
+    let (rules, _) = rules_and_human();
+    let mut c = started(&rules);
+    c.qualities.push(quality("quality/linguist", None));
+    for (kind, time) in [
+        (KnowledgeKind::Language, "2 days"),
+        (KnowledgeKind::Street, "4 days"),
+    ] {
+        let name = Picked::custom(time);
+        edited(&rules, &mut c, |c| {
+            add_named_knowledge(&rules, c, name, kind);
+            let i = c.knowledge.len() - 1;
+            edit_knowledge(&rules, c, i, |k| k.rating = Some(4));
+        });
+        assert_eq!(trained(&c, 1), [time]);
+    }
+}
+
+#[test]
 fn earned_karma_is_not_less_for_losses() {
     let (rules, _) = rules_and_human();
     let mut c = started(&rules);

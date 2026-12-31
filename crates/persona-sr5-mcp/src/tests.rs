@@ -2015,6 +2015,34 @@ fn the_gamemaster_gives_ways_and_mentors() {
 }
 
 #[test]
+fn only_the_illiterate_in_play_pay_more_for_reading() {
+    let server = started();
+    let finished = include_str!("../../persona-sr5-core/src/character/tests/finished.psr5");
+    let seen = revision(&server.desk(), None);
+    let finished = Character::parse(finished).unwrap();
+    server.desk().replace(None, &seen, false, finished).unwrap();
+    let law = |on: bool| {
+        json!({ "edit": "set-knowledge", "name": { "custom": "Runes" }, "kind": "academic",
+            "rating": 2, "needs-reading": on })
+    };
+    let spent = |edits| {
+        let answer = edit(&server, edits, false)?;
+        Ok::<_, String>(answer["budgets"]["karma"]["spent"].as_u64().unwrap())
+    };
+    let start = json!([
+        { "edit": "start-career" },
+        { "edit": "add-reward", "note": "First run", "karma": 40, "nuyen": 0 },
+    ]);
+    assert!(spent(json!([law(true)])).is_err());
+    spent(start).unwrap();
+    assert!(spent(json!([law(true)])).is_err());
+    let illiterate = json!([{ "edit": "add-quality", "pick": { "id": "quality/illiterate" } }]);
+    let before = spent(illiterate).unwrap();
+    assert_eq!(spent(json!([law(true)])).unwrap() - before, 6);
+    assert_eq!(spent(json!([law(false)])).unwrap() - before, 3);
+}
+
+#[test]
 fn a_career_logs_what_edits_buy() {
     let server = started();
     // Its points are not spent yet.

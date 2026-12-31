@@ -547,6 +547,9 @@ pub struct KnowledgePick {
     pub points: u8,
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub native: bool,
+    /// Can't be learned without reading, which costs an illiterate character more.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub needs_reading: bool,
     /// Ids of those listed for the skill, or for the one that `answers` an open one of it.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub specializations: Vec<String>,

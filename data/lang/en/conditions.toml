@@ -914,6 +914,10 @@ source = { book = "book/fa", page = 46 }
 name = "Tests using small tools or items with the hands (gamemaster's discretion; Nimble Fingers also: Change Gun Mode, Insert Clip, Remove Clip and Use Simple Device are Free Actions)"
 source = { book = "book/sg", page = 173 }
 
+["condition/using-the-electronics-of-others"]
+name = "Tests with computers, commlinks or other electronics that aren't the character's own"
+source = { book = "book/rf", page = 155 }
+
 ["condition/vegetation-destroyed"]
 name = "Vegetation is badly damaged; on a failure stop it by all means"
 source = { book = "book/fa", page = 98 }
@@ -945,6 +949,10 @@ source = { book = "book/rf", page = 149 }
 ["condition/with-the-weapon-focus"]
 name = "Astral Combat with the weapon focus"
 source = { book = "book/sr5", page = 320 }
+
+["condition/with-those-who-know-of-the-illiteracy"]
+name = "With people who know that the character can't read"
+source = { book = "book/rf", page = 155 }
 
 ["condition/with-those-who-know-the-secret"]
 name = "With people who know about the character's regret"

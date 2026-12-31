@@ -396,6 +396,9 @@ pub enum Edit {
         points: Option<u8>,
         /// Languages only; a native language has no rating.
         native: Option<bool>,
+        /// Whether it can't be learned without reading: in play, for illiterate characters only,
+        /// who pay more for it.
+        needs_reading: Option<bool>,
         /// Ids listed for the skill; replaces the ones it has. One at creation, those in
         /// `custom-specializations` included, none for a native language.
         specializations: Option<Vec<String>>,
@@ -1741,6 +1744,7 @@ fn set_knowledge(rules: &Rules, c: &mut Character, edit: &Edit) -> Result<(), St
         rating,
         points,
         native,
+        needs_reading,
         specializations,
         custom_specializations,
         specialization_points,
@@ -1766,9 +1770,13 @@ fn set_knowledge(rules: &Rules, c: &mut Character, edit: &Edit) -> Result<(), St
         let range = edit::knowledge_range(rules, c, &c.knowledge[i]);
         within("the rating", rating, range)?;
     }
+    if needs_reading.is_some() && !edit::can_need_reading(rules, c, &c.knowledge[i]) {
+        return Err("`needs-reading` is for illiterate characters in play".into());
+    }
     edit::edit_knowledge(rules, c, i, |k| {
         k.kind = kind.unwrap_or(k.kind);
         k.native = native.unwrap_or(k.native);
+        k.needs_reading = needs_reading.unwrap_or(k.needs_reading);
         k.rating = rating.or(k.rating);
         if let Some(ids) = specializations {
             k.specializations.clone_from(ids);
