@@ -60,6 +60,13 @@ NOT_WEAK = '{ not = { quality = "quality/weak-immune-system" } }'
 Q = []
 def q(id, kind, cost, en, de, requires=None, extra=None, note=None):
     Q.append((id, kind, cost, requires, extra, note, en, de))
+def without(*requirements):
+    return f"{{ not = {{ any = [{', '.join(requirements)}] }} }}"
+def qualities(*ids):
+    return [f'{{ quality = "quality/{id}" }}' for id in ids]
+# A real SIN and none rule each other out, and so do two real ones.
+def only_sin(id):
+    return without(*qualities(*(other for other in ["sinner-layered", "volks-sin", "ex-con", "erased"] if other != id)))
 
 P, N = "positive", "negative"
 q("ambidextrous", P, "karma = 4", ("Ambidextrous", 71), ("Beidhändigkeit", 83),
@@ -278,7 +285,8 @@ q("sensitive-system", N, "karma = 12", ("Sensitive System", 83), ("Immunabstoßu
   extra="effects = [{ cyberware-essence = 2 }, \"no-bioware\"]")
 q("simsense-vertigo", N, "karma = 5", ("Simsense Vertigo", 83), ("Simsinn-Desorientierung", 93),
   extra='effects = [{ dice = { by = -2, when = "condition/using-ar-vr-simsense" } }]')
-q("sinner-layered", N, 'karma-parts.sin = [{ id = "national", karma = 5 }, { id = "criminal", karma = 10 }, { id = "corporate-limited", karma = 15 }, { id = "corporate", karma = 25 }]\ndetails = ["prison"]', ("SINner (Layered)", 84), ("SIN-Mensch", 93))
+q("sinner-layered", N, 'karma-parts.sin = [{ id = "national", karma = 5 }, { id = "criminal", karma = 10 }, { id = "corporate-limited", karma = 15 }, { id = "corporate", karma = 25 }]\ndetails = ["prison"]', ("SINner (Layered)", 84), ("SIN-Mensch", 93),
+  requires=only_sin("sinner-layered"))
 q("social-stress", N, "karma = 8", ("Social Stress", 85), ("Sozialstress", 94),
   extra='''effects = [
     { glitch = { pool = { skill = "skill/leadership" }, by = -1 } },
@@ -691,7 +699,7 @@ def adl(id, cost, en, de, page, **more):
 adl("arcology-fever", "karma = 10", "Arcology Fever", "Arkologiekoller", 147,
     extra='effects = [{ dice = { when = "condition/gripped-by-arcology-fever", by = -3 } }]')
 adl("volks-sin", 'karma-parts.sin = [{ id = "normal", karma = 3 }, { id = "criminal", karma = 10 }]',
-    "VolksSIN", "VolksSIN", 148, requires='{ not = { quality = "quality/sinner-layered" } }')
+    "VolksSIN", "VolksSIN", 148, requires=only_sin("volks-sin"))
 
 # Howling Shadows p.163-164 / Critterkompendium p.159-160.
 LATENT = '{ quality = "quality/latent-dracomorphosis" }'
@@ -727,10 +735,6 @@ def modify(stat, by):
     return f"{{ modify = {{ stat = {stat}, by = {by} }} }}"
 def skill(id):
     return f'{{ skill = "skill/{id}" }}'
-def without(*requirements):
-    return f"{{ not = {{ any = [{', '.join(requirements)}] }} }}"
-def qualities(*ids):
-    return [f'{{ quality = "quality/{id}" }}' for id in ids]
 def gear(*ids):
     return [f'{{ gear = "{id}" }}' for id in ids]
 def arrester(by):
@@ -999,7 +1003,7 @@ rf("emotional-attachment", N, "karma = 5", ("Emotional Attachment", 154), ("Lieb
    extra=effects(dice(-1, when="without-the-favorite-item")))
 # Its criminal SIN brings no Karma, so it can't be picked beside it.
 rf("ex-con", N, "karma = 15", ("Ex-Con", 155), ("Ex-Knacki", 131),
-   requires=f'{{ all = [{without(*qualities("sinner-layered", "volks-sin"))}, "legal-augmentations"] }}',
+   requires=f'{{ all = [{only_sin("ex-con")}, "legal-augmentations"] }}',
    extra=effects('{ grant = { quality = "quality/sinner-layered", detail = "prison", parts = { sin = "criminal" } } }'))
 rf("flashbacks", N, parts(frequency={"every-other-run": 7, "every-session": 15}), ("Flashbacks", 155), ("Flashbacks", 132))
 # One effect per attribute: each of them counts as 2 lower.
