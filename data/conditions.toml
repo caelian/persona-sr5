@@ -748,6 +748,10 @@ id = "condition/with-the-group-of-the-rep"
 tests-open = true
 
 [[condition]]
+id = "condition/with-the-public-under-the-authority"
+tests-open = true
+
+[[condition]]
 id = "condition/with-the-weapon-focus"
 
 [[condition]]
@@ -756,6 +760,10 @@ tests-open = true
 
 [[condition]]
 id = "condition/with-those-who-know-the-secret"
+tests-open = true
+
+[[condition]]
+id = "condition/within-the-own-organization"
 tests-open = true
 
 [[condition]]

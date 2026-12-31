@@ -640,3 +640,32 @@ fn packs_count_each_item() {
     let c = kyra("[[gear]]\nid = \"device/stealth-tags\"\nquantity = 2");
     assert_eq!(c.gear[0].amount(&rules), 20);
 }
+
+#[test]
+fn restricted_gear_covers_one_item_at_creation() {
+    let rules = rules();
+    let armor = "[[gear]]\nid = \"armor/full-body-armor\"\n";
+    let sealed = format!("{armor}[[gear.with]]\nid = \"armor/chemical-seal\"\n");
+    let stick = "[[gear]]\nid = \"identity/ebony-credstick\"\n";
+    let quality = |item: &str| {
+        let detail = format!("detail = {{ custom = \"{item}\" }}");
+        format!("[[quality]]\nid = \"quality/restricted-gear\"\n{detail}\n")
+    };
+    let beyond = |text: &str| {
+        let c = kyra(text);
+        let gear = c.gear.iter();
+        gear.filter(|p| c.gear_excess(&rules, p).is_some()).count()
+    };
+    let one = quality("Armor");
+    assert_eq!(beyond(armor), 1);
+    assert_eq!(beyond(&format!("{armor}{one}")), 0);
+    // 14 + 6: what adds to an item is no second one.
+    assert_eq!(beyond(&format!("{sealed}{one}")), 0);
+    assert_eq!(beyond(&format!("{armor}{stick}{one}")), 2);
+    assert_eq!(beyond(&format!("{armor}quantity = 2\n{one}")), 1);
+
+    let twice = kyra(&(one + &quality("Deck")));
+    let twice = twice.check(&rules).texts();
+    let most = "quality `quality/restricted-gear`: at most 10 Karma in all";
+    assert!(twice.iter().any(|e| e == most), "{twice:?}");
+}

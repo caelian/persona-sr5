@@ -946,6 +946,10 @@ source = { book = "book/rf", page = 157 }
 name = "With members of the group that holds the character in high regard"
 source = { book = "book/rf", page = 149 }
 
+["condition/with-the-public-under-the-authority"]
+name = "With members of the public over whom the character has authority"
+source = { book = "book/rf", page = 86 }
+
 ["condition/with-the-weapon-focus"]
 name = "Astral Combat with the weapon focus"
 source = { book = "book/sr5", page = 320 }
@@ -957,6 +961,10 @@ source = { book = "book/rf", page = 155 }
 ["condition/with-those-who-know-the-secret"]
 name = "With people who know about the character's regret"
 source = { book = "book/rf", page = 153 }
+
+["condition/within-the-own-organization"]
+name = "With others of the character's organization"
+source = { book = "book/rf", page = 86 }
 
 ["condition/without-a-new-home"]
 name = "Action skill tests for 3 weeks after leaving home for good, until there is a new home and routine"

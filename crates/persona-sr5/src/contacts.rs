@@ -43,7 +43,6 @@ pub(super) fn contact_order(character: &Character) -> Vec<usize> {
     contacts.into_iter().map(|(i, _)| i).collect()
 }
 
-/// At creation Connection and Loyalty together stay within a limit, in play each within its own.
 pub(super) fn contacts(
     rules: &Rules,
     character: &Character,
@@ -52,15 +51,6 @@ pub(super) fn contacts(
 ) -> impl IntoElement {
     let limits = &rules.creation;
     let playing = character.career.is_some();
-    let sum = limits.contact_karma_max as u8;
-    // The most of one rating beside the other.
-    let max = |most: u8, other: u8| {
-        if playing {
-            most
-        } else {
-            sum.saturating_sub(other)
-        }
-    };
     let mut rows = Vec::new();
     if !character.contacts.is_empty() {
         let head = head_row(cx)
@@ -77,6 +67,7 @@ pub(super) fn contacts(
         let (Some(contact), Some(name), Some(notes)) = row else {
             continue;
         };
+        let [connections, loyalties] = contact_ranges(rules, character, contact);
         let edit = |f: fn(&mut Contact, u8)| {
             move |_: &Rules, c: &mut Character, v: u8| {
                 if let Some(contact) = c.contacts.get_mut(i) {
@@ -117,14 +108,14 @@ pub(super) fn contacts(
                         .child(cell(STEPPER).flex_none().child(stepper(
                             format!("contact-{i}-connection"),
                             contact.connection,
-                            1..=max(limits.connection_max, contact.loyalty),
+                            connections,
                             cx,
                             edit(|c, v| c.connection = v),
                         )))
                         .child(cell(STEPPER).flex_none().child(stepper(
                             format!("contact-{i}-loyalty"),
                             contact.loyalty,
-                            1..=max(limits.loyalty_max, contact.connection),
+                            loyalties,
                             cx,
                             edit(|c, v| c.loyalty = v),
                         )))
@@ -170,8 +161,16 @@ pub(super) fn contacts(
             connection = limits.connection_max,
             loyalty = limits.loyalty_max
         )
+    } else if character.high_contact_karma(rules) > 0 {
+        tr!(
+            "Connection and Loyalty together at most {max}, except from Connection 8 up",
+            max = limits.contact_karma_max
+        )
     } else {
-        tr!("Connection and Loyalty together at most {max}", max = sum)
+        tr!(
+            "Connection and Loyalty together at most {max}",
+            max = limits.contact_karma_max
+        )
     };
     let head = list_head(tr!("Contacts"), about, vec![add.into_any_element()], cx);
     magic_list(head, rows, tr!("No contacts added"), cx)

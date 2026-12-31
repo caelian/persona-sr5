@@ -128,6 +128,7 @@
 "skill points" = "Fertigkeitspunkte"
 "skill group points" = "Fertigkeitsgruppenpunkte"
 "free knowledge points" = "freie Wissenspunkte"
+"influential contact points" = "Punkte für einflussreiche Connections"
 "Free contacts" = "Freie Connections"
 "Free spells" = "Freie Zauber"
 "Free complex forms" = "Freie Komplexe Formen"
@@ -1479,6 +1480,7 @@
 
 "Add contact" = "Connection hinzufügen"
 "No contacts added" = "Keine Connections hinzugefügt"
+"Connection and Loyalty together at most {max}, except from Connection 8 up" = "Einfluss und Loyalität zusammen höchstens {max}, außer ab Einfluss 8"
 "Connection and Loyalty together at most {max}" = "Einfluss und Loyalität zusammen höchstens {max}"
 
 # What bonuses go to
@@ -1507,6 +1509,10 @@
 "Lifestyle cost" = "Lebensstilkosten"
 "Counts as 1 social stigma; every 3 lower the Social limit by 1" = "Zählt als 1 soziales Stigma; je 3 senken das Soziale Limit um 1"
 "Monthly upkeep below a High lifestyle" = "Monatlicher Unterhalt unter Lebensstil Oberschicht"
+"Most Karma to turn into nuyen at creation" = "Bei der Charaktererschaffung höchstens in Nuyen umzuwandeln"
+"Nuyen at creation, but none for Karma" = "Nuyen bei der Charaktererschaffung, aber keine für Karma"
+"Free Karma per Charisma at creation for contacts of Connection 8 and up" = "Freies Karma je Punkt Charisma bei der Charaktererschaffung für Connections ab Einfluss 8"
+"Items of Availability up to 24 at creation" = "Gegenstände mit Verfügbarkeit bis 24 bei der Charaktererschaffung"
 "Programs at the same time" = "Programme zur selben Zeit"
 "Hardened armor" = "Gehärtete Panzerung"
 "Walk rate" = "Gehgeschwindigkeit"

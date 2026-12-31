@@ -188,7 +188,7 @@ mod tests {
     use std::path::Path;
 
     use super::*;
-    use crate::character::Character;
+    use crate::character::{Character, QualityPick};
     use crate::edit::{new_character, rules_and_human};
     use crate::wording::{noun, term};
 
@@ -287,7 +287,11 @@ mod tests {
         }
         document_terms(&schema, &mut texts);
         let (rules, _) = rules_and_human();
-        let character = new_character(&rules, None).unwrap();
+        let mut character = new_character(&rules, None).unwrap();
+        character.qualities.push(QualityPick {
+            id: "quality/friends-in-high-places".into(),
+            ..QualityPick::default()
+        });
         texts.extend(character.pools(&rules).iter().map(|p| p.name.to_owned()));
 
         let german: BTreeSet<_> = GERMAN.keys().map(|k| (*k).to_owned()).collect();

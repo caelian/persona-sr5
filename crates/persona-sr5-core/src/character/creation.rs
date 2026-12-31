@@ -846,8 +846,10 @@ impl Character {
     fn budget_report(&self, rules: &Rules, report: &mut CreationReport) {
         let CreationReport { errors, warnings } = report;
         let limits = &rules.creation;
+        self.contact_report(rules, errors);
         for c in &self.contacts {
-            if u16::from(c.connection) + u16::from(c.loyalty) > limits.contact_karma_max {
+            let limited = !self.is_high_contact(rules, c);
+            if limited && c.karma() > limits.contact_karma_max.into() {
                 errors.add(
                     Area::Contacts,
                     tr!(
@@ -1098,6 +1100,18 @@ impl Character {
             available: free,
             exact: false,
         });
+        let available = self.high_contact_karma(rules);
+        if available > 0 {
+            let contacts = self.contacts.iter();
+            let high = contacts.filter(|c| self.is_high_contact(rules, c));
+            pools.push(Pool {
+                name: "influential contact points",
+                area: Area::Contacts,
+                used: high.map(Contact::karma).sum(),
+                available,
+                exact: false,
+            });
+        }
         pools
     }
 

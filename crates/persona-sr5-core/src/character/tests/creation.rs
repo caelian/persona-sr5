@@ -2372,3 +2372,72 @@ fn masteries_require_their_choices() {
     let error = "quality `quality/chain-breaker`: unknown choice `spirit/none`";
     assert!(unknown.iter().any(|e| e == error));
 }
+
+#[test]
+fn qualities_change_what_karma_is_worth_in_nuyen() {
+    let rules = rules();
+    let of = |base: &str, quality: &str| {
+        let c = with(base, "", quality);
+        let before = Character::from_toml(base).unwrap().nuyen(&rules);
+        (c.gear_karma_max(&rules), c.nuyen(&rules) - before)
+    };
+    let debt = "quality/in-debt\"\nrating = 15\ndetail = \"";
+    assert_eq!(of(PRIORITY, "quality/lucky"), (5, 0));
+    assert_eq!(of(PRIORITY, "quality/born-rich"), (40, 0));
+    // No less than what point-buy allows anyway.
+    assert_eq!(of(BRICK, "quality/born-rich"), (225, 0));
+    assert_eq!(of(PRIORITY, debt), (0, 75_000));
+}
+
+#[test]
+fn friends_in_high_places_have_karma_of_their_own() {
+    let rules = rules();
+    let contact = |connection: u8, loyalty: u8| {
+        format!("\n[[contact]]\nconnection = {connection}\nloyalty = {loyalty}\n")
+    };
+    let friends = "quality/friends-in-high-places";
+    let of = |contacts: &str, quality: &str| {
+        let c = with(PRIORITY, contacts, quality);
+        let errors = c.creation_report(&rules).errors.texts();
+        let errors: Vec<_> = errors
+            .into_iter()
+            .filter(|e| e.contains("contact"))
+            .collect();
+        (c.karma(&rules).contacts, errors)
+    };
+    let usual = of("", friends).0;
+    // Charisma 4 pays for 16, whatever the others cost.
+    let fits = contact(8, 1) + &contact(3, 2);
+    assert_eq!(of(&fits, friends), (usual + 5, vec![]));
+    let high = contact(8, 1);
+    let (karma, errors) = of(&high, "quality/lucky");
+    assert_eq!((karma, errors.len()), (usual + 9, 1));
+    let (karma, errors) = of(&contact(12, 5), friends);
+    assert_eq!(karma, usual);
+    assert_eq!(
+        errors,
+        ["influential contact points: 17 spent, 16 available"]
+    );
+    // One below 8 stays within the usual 7 Karma.
+    assert_eq!(of(&contact(7, 1), friends).1.len(), 1);
+    assert!(of(&contact(8, 7), friends).1[0].ends_with("Loyalty 7, at most 6"));
+}
+
+#[test]
+fn some_qualities_need_a_contact() {
+    let rules = rules();
+    let bare = &PRIORITY[..PRIORITY.find("[[contact]]").unwrap_or(PRIORITY.len())];
+    let unmet = |quality: &str, connection: u8| {
+        let mut c = with(bare, "", quality);
+        c.contacts = vec![Contact {
+            connection,
+            loyalty: 1,
+            ..Contact::default()
+        }];
+        let errors = c.creation_report(&rules).errors.texts();
+        errors.contains(&format!("quality `{quality}`: requirements not met"))
+    };
+    assert!(unmet("quality/sensei", 2));
+    assert!(!unmet("quality/sensei", 3));
+    assert!(!unmet("quality/black-market-pipeline", 1));
+}

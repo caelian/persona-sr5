@@ -1865,6 +1865,20 @@ karma = 3
 effects = [{ dice = { by = 2, when = "condition/influencing-animals" } }]
 
 [[quality]]
+id = "quality/black-market-pipeline"
+kind = "positive"
+karma = 10
+requires = { contact = 1 }
+detail = true
+
+[[quality]]
+id = "quality/born-rich"
+kind = "positive"
+karma = 5
+creation-only = true
+effects = [{ modify = { stat = "gear-karma", by = 40 } }]
+
+[[quality]]
 id = "quality/city-slicker"
 kind = "positive"
 karma = 7
@@ -1903,6 +1917,12 @@ effects = [
     { dice = { pool = { skill = "skill/intimidation" }, by = 2, when = "condition/intimidating-criminals" } },
     { dice = { pool = { skill = "skill/etiquette" }, by = -2, when = "condition/dealing-with-upright-citizens" } },
 ]
+
+[[quality]]
+id = "quality/friends-in-high-places"
+kind = "positive"
+karma = 8
+effects = [{ modify = { stat = "high-contacts", by = 4 } }]
 
 [[quality]]
 id = "quality/inspired"
@@ -1984,6 +2004,26 @@ requires = { quality-option = { id = "quality/sinner-layered", options = ["natio
 detail = true
 
 [[quality]]
+id = "quality/rank"
+kind = "positive"
+karma-parts.rank = [{ id = "rank-1", karma = 5 }, { id = "rank-2", karma = 10 }, { id = "rank-3", karma = 15 }, { id = "force-1", karma = 20 }, { id = "force-2", karma = 25 }, { id = "force-3", karma = 30 }]
+detail = true
+effects = [
+    { limit = { pool = { category = "social" }, by = { rank = { rank-1 = 1, rank-2 = 2, rank-3 = 3, force-1 = 1, force-2 = 2, force-3 = 3 } }, when = "condition/within-the-own-organization" } },
+    { limit = { pool = { category = "social" }, by = { rank = { force-1 = 1, force-2 = 2, force-3 = 3 } }, when = "condition/with-the-public-under-the-authority" } },
+]
+
+[[quality]]
+id = "quality/restricted-gear"
+kind = "positive"
+karma = 10
+detail = true
+karma-max = 30
+creation-karma-max = 10
+repeatable = "per-detail"
+effects = [{ modify = { stat = "restricted-gear", by = 1 } }]
+
+[[quality]]
 id = "quality/school-of-hard-knocks"
 kind = "positive"
 karma = 4
@@ -1997,6 +2037,13 @@ id = "quality/sense-of-direction"
 kind = "positive"
 karma = 3
 effects = [{ dice = { pool = { skill = "skill/navigation" }, by = 1 } }]
+
+[[quality]]
+id = "quality/sensei"
+kind = "positive"
+karma-parts.teaches = [{ id = "skill", karma = 5 }, { id = "group", karma = 5 }]
+requires = { contact = 3 }
+detail = true
 
 [[quality]]
 id = "quality/solid-legendary-rep"
@@ -2185,6 +2232,12 @@ effects = [
     { dice = { by = -2, when = "condition/using-the-electronics-of-others" } },
     { cost = { skills = "reading", factor = 2 } },
 ]
+
+[[quality]]
+id = "quality/in-debt"
+kind = "negative"
+ratings = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+effects = [{ modify = { stat = "borrowed-nuyen", by = [5000, 10000, 15000, 20000, 25000, 30000, 35000, 40000, 45000, 50000, 55000, 60000, 65000, 70000, 75000] } }]
 
 [[quality]]
 id = "quality/incomplete-deprogramming"

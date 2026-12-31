@@ -4,6 +4,9 @@ use super::*;
 use crate::language::grouped;
 use crate::rules::{Aim, Fits, Gear, GearCategory, GearChoice, Legality, Mount, PartKind, Weapon};
 
+/// The highest availability that Restricted Gear allows at creation (RF p.149, SL-DE p.128).
+const RESTRICTED_GEAR_MAX: u32 = 24;
+
 /// An item's availability; the number is 0 for goods sold freely.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Availability {
@@ -118,16 +121,28 @@ impl GearPick {
                 legality: gear.and_then(|g| g.legality),
             }
         };
-        let with_dose = self.gear(rules).is_some_and(|g| g.dose_avail);
-        let adding = self.with.iter();
-        let adding = adding.filter(|p| {
-            let gear = p.gear(rules);
-            gear.is_some_and(|g| g.adds_avail || with_dose && g.is_substance())
-        });
+        let adding = self.with.iter().filter(|p| self.counts_avail_of(rules, p));
         adding.map(own).fold(own(self), |sum, part| Availability {
             number: sum.number + part.number,
             legality: sum.legality.max(part.legality),
         })
+    }
+
+    /// Whether the availability of its part adds to its own.
+    fn counts_avail_of(&self, rules: &Rules, part: &GearPick) -> bool {
+        let with_dose = self.gear(rules).is_some_and(|g| g.dose_avail);
+        let part = part.gear(rules);
+        part.is_some_and(|g| g.adds_avail || with_dose && g.is_substance())
+    }
+
+    /// How many items of an availability above `max` it is, with its parts. A part that adds to
+    /// it is no item of its own.
+    fn items_above(&self, rules: &Rules, max: u32) -> u32 {
+        let above = self.availability(rules).number > max;
+        let parts = self.with.iter();
+        let parts = parts.filter(|p| !(above && self.counts_avail_of(rules, p)));
+        let parts = parts.map(|p| p.in_grade(self.grade).items_above(rules, max));
+        parts.sum::<u32>() + if above { self.quantity.into() } else { 0 }
     }
 
     /// The Capacity its parts use.
@@ -626,8 +641,14 @@ impl Character {
         )
     }
 
+    /// Whether Restricted Gear covers all items above the usual availability `max`.
+    fn has_restricted_gear(&self, rules: &Rules, max: u32) -> bool {
+        let above = self.gear.iter().map(|p| p.items_above(rules, max));
+        above.sum::<u32>() <= self.stat_bonus(rules, Stat::RestrictedGear).max(0) as u32
+    }
+
     /// How the item, without its parts' own problems, is beyond the creation limits; in play
-    /// there are none.
+    /// there are none. The character has the item already.
     pub fn gear_excess(&self, rules: &Rules, pick: &GearPick) -> Option<String> {
         if self.career.is_some() {
             return None;
@@ -645,7 +666,9 @@ impl Character {
                 rating,
                 max = rating_max
             ))
-        } else if avail > avail_max {
+        } else if avail > avail_max
+            && !(avail <= RESTRICTED_GEAR_MAX && self.has_restricted_gear(rules, avail_max))
+        {
             Some(tr!(
                 "availability {avail}, at most {max}",
                 avail,

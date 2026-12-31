@@ -1698,9 +1698,9 @@ fn draft_details(
     bought.change_in_play(rules, InPlay::Bought, into);
     let after = nuyen_left(rules, &bought);
     // A part may push the item it goes into beyond the limit.
-    let excess = character.gear_excess(rules, shown).or_else(|| {
+    let excess = bought.gear_excess(rules, shown).or_else(|| {
         let host = pick_at(&bought.gear, place)?;
-        character.gear_excess(rules, &host.in_grade(pick.grade))
+        bought.gear_excess(rules, &host.in_grade(pick.grade))
     });
 
     let room = room(rules, &character.gear, place);

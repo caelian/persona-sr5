@@ -376,13 +376,8 @@ impl Character {
         }
     }
 
-    /// What play doesn't allow of contacts and qualities.
-    pub(super) fn report_things(
-        &self,
-        rules: &Rules,
-        created: &Character,
-        errors: &mut Vec<Problem>,
-    ) {
+    /// Contacts above the highest ratings there are.
+    pub(in crate::character) fn contact_report(&self, rules: &Rules, errors: &mut Vec<Problem>) {
         let limits = &rules.creation;
         for c in &self.contacts {
             for (what, rating, max) in [
@@ -401,6 +396,16 @@ impl Character {
                 }
             }
         }
+    }
+
+    /// What play doesn't allow of contacts and qualities.
+    pub(super) fn report_things(
+        &self,
+        rules: &Rules,
+        created: &Character,
+        errors: &mut Vec<Problem>,
+    ) {
+        self.contact_report(rules, errors);
         for pick in &self.qualities {
             if listed(rules, pick).is_some_and(|q| q.creation_only)
                 && !created.qualities.iter().any(|q| q.id == pick.id)

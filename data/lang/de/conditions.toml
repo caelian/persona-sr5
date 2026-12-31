@@ -946,6 +946,10 @@ source = { book = "book/sl-de", page = 134 }
 name = "Bei Mitgliedern der Gruppe, in der der Charakter seinen Ruf hat"
 source = { book = "book/sl-de", page = 126 }
 
+["condition/with-the-public-under-the-authority"]
+name = "Bei gewöhnlichen Bürgern, die der Amtsgewalt des Charakters unterstehen"
+source = { book = "book/sl-de", page = 171 }
+
 ["condition/with-the-weapon-focus"]
 name = "Astralkampf mit dem Waffenfokus"
 source = { book = "book/sr5-de", page = 319 }
@@ -957,6 +961,10 @@ source = { book = "book/sl-de", page = 130 }
 ["condition/with-those-who-know-the-secret"]
 name = "Bei Leuten, die das Dunkle Geheimnis kennen"
 source = { book = "book/sl-de", page = 131 }
+
+["condition/within-the-own-organization"]
+name = "Bei anderen aus der Organisation des Charakters"
+source = { book = "book/sl-de", page = 171 }
 
 ["condition/without-a-new-home"]
 name = "Proben mit Aktionsfertigkeiten für 3 Wochen nach endgültigem Verlassen des Zuhauses, bis ein neues Heim und neue Routinen gefunden sind"
