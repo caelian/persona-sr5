@@ -625,6 +625,9 @@ pub struct Quality {
     /// the choice text `detail` says what.
     #[serde(default)]
     pub detail: bool,
+    /// The `detail` is an element; another can be typed.
+    #[serde(default, rename = "detail-element")]
+    pub detail_element: bool,
     pub choices: Option<Choices>,
     /// The lowest rating the chosen skill may have.
     #[serde(rename = "skill-min")]

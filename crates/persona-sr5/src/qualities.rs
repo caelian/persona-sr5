@@ -1232,6 +1232,15 @@ mod tests {
         add(&rules, &mut c, fire, Repeatable::PerDetail);
         assert_eq!(missing(finish(&c, focus, "Fire")), "Already listed");
         assert!(finish(&c, focus, "Water").is_ok());
+        let quality = rules.qualities.iter().find(|q| q.id == focus).unwrap();
+        let listed = |c: &Character| -> Vec<String> {
+            let options = quality_options(&rules, c, &new_pick(c, quality).unwrap());
+            options.into_iter().map(|(name, _)| name).collect()
+        };
+        assert_eq!(listed(&c), ["Acid", "Cold", "Electricity", "Fire"]);
+        // Its other two are toxic.
+        c.rules.books.push("book/sg".into());
+        assert_eq!(listed(&c), ["Acid", "Cold", "Electricity", "Fire", "Water"]);
         assert_eq!(
             missing(finish(&c, "quality/allergy", "")),
             "Enter the allergen"

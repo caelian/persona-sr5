@@ -930,6 +930,25 @@ mod tests {
     }
 
     #[test]
+    fn grenades_and_rockets_have_a_box_for_what_is_left() {
+        let (rules, mut character) = rules_and_human();
+        let gear = r#"
+            gear = [
+                { id = "weapon/katana" },
+                { id = "explosive/smoke-grenade", quantity = 5 },
+                { id = "explosive/fragmentation-rocket", quantity = 2 },
+            ]
+        "#;
+        let gear: BTreeMap<String, Vec<GearPick>> = toml::from_str(gear).unwrap();
+        character.gear = gear.into_values().flatten().collect();
+        let sheet = told(&rules, &character);
+        let weapons = sheet["weapons"].as_array().unwrap().iter();
+        let boxes = weapons.filter(|w| w["used_up"].as_bool().unwrap());
+        let boxes: Vec<_> = boxes.map(|w| w["name"].as_str().unwrap()).collect();
+        assert_eq!(boxes, ["Fragmentation rocket × 2", "Smoke grenade × 5"]);
+    }
+
+    #[test]
     fn echoes_stand_beside_the_complex_forms() {
         let (rules, mut character) = rules_and_human();
         let magic = r#"

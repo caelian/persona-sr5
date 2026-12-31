@@ -13,6 +13,8 @@ pub fn entry(name) {
     #{
         group: None, common: [], name, source: None, figure: None, sub: "", values: #{}, cells: [], about: "", cost: None,
         notes: [], tracks: [], skills: [], sign: "",
+        // The column with a box to write in.
+        to_write: None,
     }
 }
 

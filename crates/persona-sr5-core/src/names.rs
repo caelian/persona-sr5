@@ -140,12 +140,13 @@ pub fn detail_list(rules: &Rules, id: &str) -> Option<&'static str> {
 }
 
 /// The categories whose entries can be a detail.
-pub(crate) const DETAIL_LISTS: [&str; 5] = [
+pub(crate) const DETAIL_LISTS: [&str; 6] = [
     "gear",
     "qualities",
     "knowledge-skills",
     "spells",
     "addictions",
+    "elements",
 ];
 
 /// What the item is for or called, where the player says so.

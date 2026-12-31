@@ -1463,6 +1463,7 @@ kind = "positive"
 karma = 10
 requires = "magic"
 detail = true
+detail-element = true
 repeatable = "per-detail"
 effects = [{ dice = { when = "condition/casting-the-focused-element", by = 2 } }]
 # Drain from these spells is elemental damage with its secondary effects.
