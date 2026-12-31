@@ -68,7 +68,7 @@ impl Breakdown {
                 CostPart::Option(id) => display_name(rules, "lifestyle-options", id),
                 CostPart::People => tr!("More people").into(),
                 CostPart::Others => tr!("Paid by the others").into(),
-                CostPart::Own(source) => source_label(rules, *source),
+                CostPart::Own(source) | CostPart::TrustFund(source) => source_label(rules, *source),
             };
             (label, signed_nuyen(*by))
         };

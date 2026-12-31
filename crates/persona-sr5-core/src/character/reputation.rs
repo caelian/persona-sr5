@@ -10,6 +10,9 @@ const BAD_REP: &str = "quality/bad-rep";
 /// The Street Cred that has to be given up to remove 1 Notoriety.
 pub const CLEARING_COST: i32 = 2;
 
+/// The most Public Awareness of someone erased (RF p.146, SL-DE p.125).
+const ERASED_AWARENESS_MAX: i32 = 1;
+
 impl Character {
     /// What the log's entries gave, and what they took.
     fn awarded(&self, of: fn(&Entry) -> i32) -> [(BasePart, i32); 2] {
@@ -43,8 +46,19 @@ impl Character {
         }
     }
 
-    pub fn public_awareness(&self) -> Value<'_> {
-        reputation(None, self.awarded(|e| e.public_awareness))
+    pub fn public_awareness<'a>(&'a self, rules: &'a Rules) -> Value<'a> {
+        let mut value = Value {
+            bonuses: self.stat_value(rules, Stat::PublicAwareness).bonuses,
+            ..reputation(None, self.awarded(|e| e.public_awareness))
+        };
+        let above = i32::from(value.total()) - ERASED_AWARENESS_MAX;
+        let erased = self.stat_value(rules, Stat::Erased).bonuses.pop();
+        value.bonuses.extend(
+            erased
+                .filter(|_| above > 0)
+                .map(|b| Bonus { by: -above, ..b }),
+        );
+        value
     }
 
     /// Whether there is Street Cred to give up, and Notoriety that can go for it.

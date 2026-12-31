@@ -200,6 +200,7 @@ impl Character {
                     | Effect::Cost { .. }
                     | Effect::RankDiscount { .. }
                     | Effect::HalfPrice(_)
+                    | Effect::TrustFund(_)
                     | Effect::Training { .. } => visit(effect, pick),
                 }
             }
@@ -1055,7 +1056,7 @@ impl Character {
             no_wound_modifiers: stat(0, Stat::NoWoundModifiers) > 0,
             street_cred: self.street_cred().total(),
             notoriety: self.notoriety(rules).total(),
-            public_awareness: self.public_awareness().total(),
+            public_awareness: self.public_awareness(rules).total(),
             sustain_free: stat(0, Stat::SustainFree),
         }
     }

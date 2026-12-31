@@ -145,6 +145,16 @@ impl GearPick {
         parts.sum::<u32>() + if above { self.quantity.into() } else { 0 }
     }
 
+    /// Whether it is or has a restricted or forbidden implant, or such a part in one.
+    pub(super) fn has_illegal_implant(&self, rules: &Rules, implanted: bool) -> bool {
+        let implanted = implanted || self.gear(rules).is_some_and(Gear::is_implant);
+        implanted && self.availability(rules).legality.is_some()
+            || self
+                .with
+                .iter()
+                .any(|p| p.has_illegal_implant(rules, implanted))
+    }
+
     /// The Capacity its parts use.
     pub fn capacity_used(&self, rules: &Rules) -> u32 {
         self.with.iter().map(|p| p.slots(rules)).sum()

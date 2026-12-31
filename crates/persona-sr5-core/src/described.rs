@@ -83,13 +83,15 @@ fn told_bonus(rules: &Rules, bonus: &SourceBonus, source: Option<Source>) -> Tol
             // Always by 1, which their texts say.
             | Stat::Stigma
             | Stat::LifestyleLevel
-            | Stat::LightningReflexes,
+            | Stat::LightningReflexes
+            | Stat::Erased,
         ) => String::new(),
         BonusTo::Stat(Stat::LifestyleCost | Stat::ClothingCost | Stat::VehicleCost) => {
             format!("{:+}%", bonus.by)
         }
         BonusTo::Stat(Stat::GearKarma) => tr!("{karma} Karma", karma = bonus.by),
-        BonusTo::Stat(Stat::BorrowedNuyen) => nuyen(bonus.by.unsigned_abs()),
+        BonusTo::Stat(Stat::SalaryFactor) => format!("×{}", bonus.by),
+        BonusTo::Stat(Stat::BorrowedNuyen | Stat::Salary) => nuyen(bonus.by.unsigned_abs()),
         BonusTo::Stat(Stat::Upkeep) => format!("+{}", nuyen(bonus.by.unsigned_abs())),
         _ => by_text(bonus.kind, bonus.by),
     };
@@ -161,6 +163,10 @@ fn told_bonus(rules: &Rules, bonus: &SourceBonus, source: Option<Source>) -> Tol
             Stat::BiofeedbackFiltering => tr!("Biofeedback filtering").into(),
             Stat::Reach => tr!("Reach").into(),
             Stat::Notoriety => tr!("Notoriety").into(),
+            Stat::PublicAwareness => tr!("Public Awareness").into(),
+            Stat::Erased => tr!("Public Awareness never rises above 1").into(),
+            Stat::Salary => tr!("Salary a month").into(),
+            Stat::SalaryFactor => tr!("Salary of a day job").into(),
             Stat::Overflow => tr!("Overflow").into(),
             Stat::PhysicalMonitor => tr!("Physical monitor").into(),
             Stat::StunMonitor => tr!("Stun monitor").into(),
@@ -417,6 +423,20 @@ fn told_effect(rules: &Rules, effect: &Effect, source: Source, skills: &[SkillSe
             set(&SkillSet::Knowledge(vec![*kind])),
             "×½",
         ),
+        Effect::TrustFund(funds) => {
+            let Source::Quality(pick) = source else {
+                return Vec::new();
+            };
+            let mut options = pick.parts.values();
+            let Some(fund) = options.find_map(|option| funds.get(option)) else {
+                return Vec::new();
+            };
+            let lifestyle = display_name(rules, "lifestyles", &fund.lifestyle);
+            Told::new(
+                tr!("Each month the {lifestyle} lifestyle and", lifestyle),
+                fund_text(fund),
+            )
+        }
         Effect::Training { of, percent } => {
             let of = match of {
                 Trained::Ratings => tr!("Attributes and skills").to_owned(),

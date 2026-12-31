@@ -7,6 +7,10 @@ pub struct Month {
     pub used: Vec<usize>,
     pub rolls: Vec<HomeRolls>,
     pub unpaid: Unpaid,
+    /// What doesn't come this month. A trust fund then doesn't pay its lifestyle either.
+    pub withheld: Vec<Income>,
+    /// The sum of the dice rolled for a trust fund that has some; 0 without.
+    pub fund_roll: u8,
 }
 
 /// What was rolled for a home, of its [`MonthTests`].
@@ -98,9 +102,12 @@ pub enum Unfed {
     Die,
 }
 
-/// What is due when a month passes, in nuyen; the numbers before are places in the lists.
+/// What comes in and is due when a month passes, in nuyen; the numbers before are places in the
+/// lists.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Bills {
+    /// With what is withheld left out.
+    pub income: Vec<(Income, u32)>,
     pub rent: Vec<(usize, u32)>,
     pub food: u32,
     pub dues: Vec<(usize, u32)>,
@@ -154,6 +161,41 @@ impl Month {
     pub fn rolls_for(&self, home: usize) -> HomeRolls {
         let rolls = self.rolls.iter().find(|r| r.lifestyle == home);
         rolls.copied().unwrap_or_default()
+    }
+
+    /// The dice whose sum is rolled for the trust fund.
+    pub fn fund_dice(&self, rules: &Rules, c: &Character) -> Option<u8> {
+        let (fund, _) = c.trust_fund(rules)?;
+        let comes = fund.dice > 0 && !self.withheld.contains(&Income::TrustFund);
+        comes.then_some(fund.dice)
+    }
+
+    /// The home that the trust fund pays for this month.
+    fn paid_home(&self, rules: &Rules, c: &Character) -> Option<usize> {
+        let withheld = self.withheld.contains(&Income::TrustFund);
+        c.trust_home(rules).filter(|_| !withheld)
+    }
+
+    fn check_income(&self, rules: &Rules, c: &Character) -> Result<(), String> {
+        let has = |income: &Income| match income {
+            Income::Salary => c.salary(rules) > 0,
+            Income::TrustFund => c.trust_fund(rules).is_some(),
+        };
+        if !self.withheld.iter().all(has) {
+            return Err(tr!("the character has no such income").into());
+        }
+        let dice = self.fund_dice(rules, c).unwrap_or(0);
+        let (min, max) = (dice, dice.saturating_mul(6));
+        match (min..=max).contains(&self.fund_roll) {
+            true => Ok(()),
+            false if dice == 0 => Err(tr!("nothing is rolled for a trust fund").into()),
+            false => Err(tr!(
+                "the trust fund needs the sum of {dice}D6, {min} to {max}",
+                dice,
+                min,
+                max
+            )),
+        }
     }
 
     fn check_rolls(&self, rules: &Rules, c: &Character) -> Result<(), String> {
@@ -213,10 +255,12 @@ fn comforts_change(rules: &Rules, pick: &LifestylePick, rolls: &HomeRolls) -> i8
     i8::try_from(now - level).unwrap_or(0)
 }
 
-/// The bills of the month to come; only its `used` and `rolls` count.
+/// What comes in and is due in the month to come, whatever stays `unpaid`.
 pub fn bills(rules: &Rules, c: &Character, month: &Month) -> Bills {
     let homes = c.lifestyles.iter().enumerate();
-    let homes = homes.filter(|(i, pick)| is_due(rules, pick, month.used.contains(i)));
+    let paid = month.paid_home(rules, c);
+    let homes =
+        homes.filter(|(i, pick)| paid != Some(*i) && is_due(rules, pick, month.used.contains(i)));
     let rent = homes.filter_map(|(i, pick)| {
         let hits = month.rolls_for(i).business;
         let costs = c.costs_of_homes(rules, std::slice::from_ref(pick), hits);
@@ -225,17 +269,24 @@ pub fn bills(rules: &Rules, c: &Character, month: &Month) -> Bills {
             .filter(|cost| cost.month > 0)
             .map(|cost| (i, cost.month))
     });
+    let fund = c.trust_fund(rules).map_or(0, |(fund, _)| {
+        fund.nuyen + u32::from(month.fund_roll) * FUND_DICE_NUYEN
+    });
+    let income = [(Income::Salary, c.salary(rules)), (Income::TrustFund, fund)];
+    let comes = |(income, n): &(Income, u32)| *n > 0 && !month.withheld.contains(income);
     let food = c.upkeep(rules).iter().map(|(_, cost)| cost).sum();
     let groups = c.magical_groups().iter().enumerate();
     let dues = groups.map(|(i, group)| (i, c.dues_in_nuyen(rules, group)));
     Bills {
+        income: income.into_iter().filter(comes).collect(),
         rent: rent.collect(),
         food,
         dues: dues.filter(|(_, dues)| *dues > 0).collect(),
     }
 }
 
-/// A month passes in play: all bills are paid but for the `unpaid` ones, and each is logged.
+/// A month passes in play: income comes in, all bills are paid but for the `unpaid` ones, and each
+/// is logged.
 /// Changes nothing when that is not possible.
 pub fn pass_month(rules: &Rules, c: &mut Character, month: &Month) -> Result<(), String> {
     let Month { used, unpaid, .. } = month;
@@ -247,6 +298,8 @@ pub fn pass_month(rules: &Rules, c: &mut Character, month: &Month) -> Result<(),
         return Err(tr!("lifestyle {place}: costs the same used or not", place));
     }
     month.check_rolls(rules, c)?;
+    month.check_income(rules, c)?;
+    let paid_home = month.paid_home(rules, c);
     let bills = bills(rules, c, month);
     check_unpaid(c, &bills, unpaid)?;
 
@@ -265,11 +318,11 @@ pub fn pass_month(rules: &Rules, c: &mut Character, month: &Month) -> Result<(),
 
     c.change_in_play(rules, InPlay::Given, |c| {
         for (i, pick) in c.lifestyles.iter_mut().enumerate() {
-            let paid = match asks_if_used(rules, pick) {
+            let ahead = match asks_if_used(rules, pick) {
                 true => used.contains(&i) && pick.months > 0,
                 false => !pick.permanent && pick.months > 1,
             };
-            if paid {
+            if ahead && paid_home != Some(i) {
                 pick.months -= 1;
                 pick.missed = 0;
             }
@@ -317,6 +370,9 @@ pub fn pass_month(rules: &Rules, c: &mut Character, month: &Month) -> Result<(),
         dues.push((Bill::Dues { group }, paid.then_some(nuyen), money));
     }
     if let Some(career) = &mut c.career {
+        for (from, nuyen) in bills.income {
+            career.log_income(from, nuyen);
+        }
         for (bill, paid) in logged {
             career.log_bill(bill, paid);
         }
@@ -574,6 +630,58 @@ mod tests {
         );
         let read = Character::from_toml(&c.to_toml().unwrap()).unwrap();
         assert_eq!(read, c);
+    }
+
+    #[test]
+    fn income_comes_unless_it_is_withheld() {
+        let (rules, mut c) = living(&["lifestyle/middle"]);
+        let quality = |id: &str, option: &str| QualityPick {
+            id: id.into(),
+            rating: option.is_empty().then_some(1),
+            parts: [("fund".to_owned(), option.to_owned())]
+                .into_iter()
+                .filter(|(_, option)| !option.is_empty())
+                .collect(),
+            ..QualityPick::default()
+        };
+        let withheld = |withheld: &[Income]| Month {
+            withheld: withheld.into(),
+            ..Month::default()
+        };
+        assert!(pass_month(&rules, &mut c, &withheld(&[Income::Salary])).is_err());
+        c.qualities = vec![quality("quality/day-job", "")];
+        c.qualities
+            .push(quality("quality/trust-fund", "middle-deal"));
+        c.lifestyles[0].months = 2;
+        let rolled = |fund_roll| Month {
+            fund_roll,
+            ..Month::default()
+        };
+        for wrong in [0, 5, 37] {
+            assert!(pass_month(&rules, &mut c, &rolled(wrong)).is_err());
+        }
+        pass_month(&rules, &mut c, &rolled(20)).unwrap();
+        assert_eq!(c.lifestyles[0].months, 2);
+        let income = [
+            "Salary of the day job (+1000 nuyen)",
+            "Money of the trust fund (+5000 nuyen)",
+        ];
+        assert_eq!(log(&rules, &c), income);
+        let read = Character::from_toml(&c.to_toml().unwrap()).unwrap();
+        assert_eq!(read, c);
+
+        // Then what was paid in advance is used up, and the rent is due after that.
+        let none = withheld(&[Income::TrustFund]);
+        pass_month(&rules, &mut c, &none).unwrap();
+        assert_eq!(c.lifestyles[0].months, 1);
+        pass_month(&rules, &mut c, &none).unwrap();
+        assert_eq!(
+            log(&rules, &c).last().unwrap(),
+            "Rent of Middle (-5000 nuyen)"
+        );
+        let mut rolled = rolled(20);
+        rolled.withheld = none.withheld;
+        assert!(pass_month(&rules, &mut c, &rolled).is_err());
     }
 
     #[test]

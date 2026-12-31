@@ -4,15 +4,15 @@ use std::collections::BTreeMap;
 
 use crate::character::{
     Advance, Base, BasePart, Bill, Bonus, BonusKind, Character, ComplexFormPick, Contact,
-    CreationMethod, EntertainmentPick, Entry, Essence, Formula, GearPick, Initiative,
+    CreationMethod, EntertainmentPick, Entry, Essence, Formula, GearPick, Income, Initiative,
     KnowledgeKind, Level, LifestylePick, LimbTest, MentorSide, Money, Penalty, Picked, PowerPick,
     QualityPick, RitualPick, Scope, Side, Source, Specialized, Stricture, Striking, TestLimbs,
     changed_part, ritual_spirit,
 };
-use crate::language::filled;
+use crate::language::{filled, nuyen};
 use crate::rules::{
-    Attribute, Book, Limit, MatrixAttribute, QualityKind, RAW, Rules, Sense, SkillCategory,
-    SpellAttack, SpellCategory, Test,
+    Attribute, Book, FUND_DICE_NUYEN, Fund, Limit, MatrixAttribute, QualityKind, RAW, Rules, Sense,
+    SkillCategory, SpellAttack, SpellCategory, Test,
 };
 use crate::tr;
 
@@ -254,6 +254,25 @@ pub fn lifestyle_label(rules: &Rules, pick: &LifestylePick) -> String {
     with_choice(display_name(rules, "lifestyles", &pick.id), &pick.name)
 }
 
+pub fn income_name(income: Income) -> &'static str {
+    match income {
+        Income::Salary => tr!("Salary of the day job"),
+        Income::TrustFund => tr!("Money of the trust fund"),
+    }
+}
+
+/// "500¥ + 3D6 × 100¥".
+pub fn fund_text(fund: &Fund) -> String {
+    let fixed = nuyen(fund.nuyen);
+    match fund.dice {
+        0 => fixed,
+        dice => format!(
+            "{fixed} + {}",
+            tr!("{dice}D6 × {nuyen}", dice, nuyen = nuyen(FUND_DICE_NUYEN))
+        ),
+    }
+}
+
 /// "Rent of Low (Attic)" or "Dues of Illuminates".
 fn bill_label(rules: &Rules, bill: &Bill) -> String {
     match bill {
@@ -433,6 +452,7 @@ pub fn entry_label(rules: &Rules, entry: &Entry) -> String {
         Advance::Lifestyle { before, after } => {
             lifestyle_change(rules, before.as_deref(), after.as_deref(), entry.price())
         }
+        Advance::Income { from } => income_name(*from).into(),
         Advance::Bill { bill, paid } => {
             let what = bill_label(rules, bill);
             match paid {

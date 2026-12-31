@@ -55,7 +55,7 @@ impl Reputation {
         Self {
             street_cred: character.street_cred().total(),
             notoriety: character.notoriety(rules).total(),
-            public_awareness: character.public_awareness().total(),
+            public_awareness: character.public_awareness(rules).total(),
         }
     }
 }
@@ -73,17 +73,21 @@ pub(super) fn paragraphs(text: &str) -> Vec<String> {
 
 pub(super) fn identities(rules: &Rules, character: &Character) -> Vec<Identity> {
     let sinner = "quality/sinner-layered";
-    let real = character.qualities.iter().filter(|q| q.id == sinner);
-    let real = real.map(|pick| {
+    let picked = character.qualities.iter().filter(|q| q.id == sinner);
+    let picked = picked.map(|q| (q.parts.get("sin"), q.detail.clone()));
+    let granted = character.granted_qualities(rules).into_iter();
+    let granted = granted.filter(|g| g.id == sinner);
+    let granted = granted.map(|g| (g.parts.get("sin"), g.detail.map(Picked::listed)));
+    let real = picked.chain(granted).map(|(sin, detail)| {
         let named = |choice: &str| choice_name(rules, "qualities", sinner, choice);
-        let of = pick.parts.get("sin").map(|kind| named(kind));
+        let of = sin.map(|kind| named(kind));
         Identity {
             kind: [Some(named("sin")), of]
                 .into_iter()
                 .flatten()
                 .collect::<Vec<_>>()
                 .join(": "),
-            name: pick.detail.as_ref().map_or(String::new(), |d| {
+            name: detail.as_ref().map_or(String::new(), |d| {
                 detail_name(rules, ("qualities", sinner), d)
             }),
             rating: None,
@@ -199,6 +203,12 @@ mod tests {
         );
         // A criminal SIN is known.
         assert_eq!(Reputation::of(&rules, &character).notoriety, 1);
+        character.qualities[0] = toml::from_str("id = \"quality/ex-con\"").unwrap();
+        let given = &identities(&rules, &character)[0];
+        assert_eq!(
+            (&*given.kind, &*given.name),
+            ("SIN: Criminal", "Local prison corporation")
+        );
     }
 
     #[test]

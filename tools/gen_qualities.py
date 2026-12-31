@@ -278,7 +278,7 @@ q("sensitive-system", N, "karma = 12", ("Sensitive System", 83), ("Immunabstoßu
   extra="effects = [{ cyberware-essence = 2 }, \"no-bioware\"]")
 q("simsense-vertigo", N, "karma = 5", ("Simsense Vertigo", 83), ("Simsinn-Desorientierung", 93),
   extra='effects = [{ dice = { by = -2, when = "condition/using-ar-vr-simsense" } }]')
-q("sinner-layered", N, 'karma-parts.sin = [{ id = "national", karma = 5 }, { id = "criminal", karma = 10 }, { id = "corporate-limited", karma = 15 }, { id = "corporate", karma = 25 }]', ("SINner (Layered)", 84), ("SIN-Mensch", 93))
+q("sinner-layered", N, 'karma-parts.sin = [{ id = "national", karma = 5 }, { id = "criminal", karma = 10 }, { id = "corporate-limited", karma = 15 }, { id = "corporate", karma = 25 }]\ndetails = ["prison"]', ("SINner (Layered)", 84), ("SIN-Mensch", 93))
 q("social-stress", N, "karma = 8", ("Social Stress", 85), ("Sozialstress", 94),
   extra='''effects = [
     { glitch = { pool = { skill = "skill/leadership" }, by = -1 } },
@@ -848,9 +848,30 @@ rf("college-education", P, "karma = 4", ("College Education", 145), ("College-Ab
 rf("common-sense", P, "karma = 3", ("Common Sense", 145), ("Gesunder Menschenverstand", 125))
 rf("daredevil", P, "karma = 6", ("Daredevil", 146), ("Draufgänger", 125))
 # Treated as by Prejudiced people: -2 (Core p.140, GRW p.140).
+# A real SIN, or a fake one of at least this Rating.
+SINS = qualities("sinner-layered", "volks-sin", "ex-con")
+def with_sin(rating):
+    return f"{{ any = [{', '.join([*SINS, f'{{ fake-sin = {rating} }}'])}] }}"
+rf("digital-doppelganger", P, "karma = 7", ("Digital Doppelganger", 146), ("Digitaler Doppelgänger", 125), requires=with_sin(4))
 rf("disgraced", P, "karma = 2", ("Disgraced", 146), ("In Ungnade", 126),
    extra=effects(dice(2, skill("intimidation"), "intimidating-criminals"),
                  dice(-2, skill("etiquette"), "dealing-with-upright-citizens")))
+# They "had a SIN": no real one now, nor any records of it.
+rf("erased", P, "karma = 8", ("Erased", 146), ("Gelöscht", 125),
+   requires=without(*SINS, *qualities("records-on-file")), extra=effects(modify('"erased"', 1)))
+# DE: the +2 of the nation holds outside the home sprawl (DE wins).
+def by_fame(values):
+    return f"{{ fame = {{ {', '.join(f'{id} = {n}' for id, n in values.items())} }} }}"
+def famous(place, limits, dices):
+    return limit(by_fame(limits), SOCIAL, place), dice(by_fame(dices), SOCIAL, place)
+rf("fame", P, parts(fame={"local": 4, "national": 8, "megacorporate": 12, "global": 16}), ("Fame", 146), ("Berühmt", 123),
+   requires=with_sin(3), extra=effects(
+       *famous("famous-in-the-home-sprawl", {"local": 1, "national": 1, "megacorporate": 1}, {"local": 1, "national": 2, "megacorporate": 1}),
+       *famous("famous-in-the-home-nation", {"national": 2, "megacorporate": 1}, {"national": 1, "megacorporate": 1}),
+       *famous("famous-in-the-own-megacorporation", {"megacorporate": 2}, {"megacorporate": 2}),
+       *famous("famous-worldwide", {"global": 3}, {"global": 3}),
+       modify('"public-awareness"', by_fame({"local": 2, "national": 3, "megacorporate": 5, "global": 8})),
+       modify('"salary-factor"', by_fame({"local": 2, "national": 4, "megacorporate": 6, "global": 10}))))
 rf("friends-in-high-places", P, "karma = 8", ("Friends in High Places", 147), ("Hochgestellte Freunde", 126),
    extra=effects(modify('"high-contacts"', 4)))
 # Street Cred raises the Social limit (ruling, user 2026-12-28). DE names the skills, EN "skills".
@@ -919,6 +940,12 @@ rf("tough-as-nails", P, parts(boxes={id: 5 * sum(n) for id, n in TOUGHNESS.items
 rf("trustworthy", P, "karma = 15", ("Trustworthy", 151), ("Glaubwürdig", 126),
    extra=effects(*(dice(1, skill(id)) for id in ["etiquette", "leadership", "negotiation"]),
                  limit(2, SOCIAL, "being-trusted")))
+def fund(lifestyle, nuyen, dice=0):
+    return f'{{ lifestyle = "lifestyle/{lifestyle}", nuyen = {nuyen}{f", dice = {dice}" if dice else ""} }}'
+FUNDS = {"middle": fund("middle", 500), "low-deal": fund("low", 2000, 3), "high": fund("high", 1000), "middle-deal": fund("middle", 3000, 6)}
+rf("trust-fund", P, parts(fund={id: 5 * n for n, id in enumerate(FUNDS, 1)}), ("Trust Fund", 151), ("Treuhandfonds", 129),
+   requires='{ quality-option = { id = "quality/sinner-layered", options = ["national", "corporate-limited", "corporate"] } }',
+   extra=effects(f"{{ trust-fund = {{ {', '.join(f'{id} = {each}' for id, each in FUNDS.items())} }} }}"))
 # Handling is a limit, as with Gearhead.
 rf("vehicle-empathy", P, "karma = 7", ("Vehicle Empathy", 151), ("Fahrzeugempathie", 125),
    extra=effects(dice(1, '{ category = "vehicle" }', "steering-by-hand-or-cable"),
@@ -958,6 +985,8 @@ rf("creature-of-comfort", N, parts(lifestyle={"middle": 10, "high": 17, "luxury"
    ("Creature of Comfort", 153), ("Luxusgeschöpf", 134),
    extra=effects(*(dice(-1, pool, "below-the-usual-lifestyle")
                    for pool in [SOCIAL, '{ test = "stun-recovery" }', '{ test = "physical-recovery" }'])))
+rf("day-job", N, "ratings = [5, 10, 15]", ("Day Job", 154), ("Fester Job", 132), requires=with_sin(4),
+   extra=effects(modify('"salary"', [1000, 2500, 5000])))
 rf("deaf", N, "karma = 15", ("Deaf", 154), ("Taub", 137),
    requires='{ not = { quality-option = { id = "quality/reduced-sense", options = ["hearing"] } } }',
    extra=effects(dice(-2, skill("perception"), "perceiving-with-several-senses"), dice(-3, '{ test = "surprise" }')))
@@ -968,6 +997,10 @@ rf("driven", N, 'karma = 2\ndetails = ["destruction"]', ("Driven", 154), ("Getri
    extra=effects(dice(1, '{ attribute = "willpower" }', "pursuing-the-obsession")))
 rf("emotional-attachment", N, "karma = 5", ("Emotional Attachment", 154), ("Lieblingsspielzeug", 133),
    extra=effects(dice(-1, when="without-the-favorite-item")))
+# Its criminal SIN brings no Karma, so it can't be picked beside it.
+rf("ex-con", N, "karma = 15", ("Ex-Con", 155), ("Ex-Knacki", 131),
+   requires=f'{{ all = [{without(*qualities("sinner-layered", "volks-sin"))}, "legal-augmentations"] }}',
+   extra=effects('{ grant = { quality = "quality/sinner-layered", detail = "prison", parts = { sin = "criminal" } } }'))
 rf("flashbacks", N, parts(frequency={"every-other-run": 7, "every-session": 15}), ("Flashbacks", 155), ("Flashbacks", 132))
 # One effect per attribute: each of them counts as 2 lower.
 rf("hobo-with-a-shotgun", N, "karma = 10", ("Hobo with a Shotgun", 155), ("Penner mit Knarre", 135),
@@ -1015,7 +1048,8 @@ poor_self_control("compulsive", parts(
     scope={"personal": 2, "public-single": 3, "public-broad": 4}), "Compulsive", "Zwanghaft")
 poor_self_control("thrill-seeker", "karma = 4", "Thrill-Seeker", "Adrenalinjunkie")
 poor_self_control("vindictive", "karma = 5", "Vindictive", "Rachsucht")
-rf("records-on-file", N, f"ratings = {list(range(1, 11))}", ("Records on File", 158), ("Dossier", 131))
+rf("records-on-file", N, f"ratings = {list(range(1, 11))}", ("Records on File", 158), ("Dossier", 131),
+   requires=without(*qualities("erased")))
 # EN up to 29, the sum of all six, DE up to 25 (DE wins).
 rf("reduced-sense", N, parts(sense={"smell": 2, "taste": 2, "hearing": (5, without(*qualities("deaf"))),
                                       "sight": (5, without(*qualities("blind", "night-blindness"))), "astral-sight": 5, "touch": 10}) + "\nkarma-max = 25",
@@ -1092,7 +1126,8 @@ CHOICES = {
         ("sin", "SIN", "SIN"), ("national", "National", "Staatlich"),
         ("criminal", "Criminal", "Kriminell"),
         ("corporate-limited", "Corporate limited", "Eingeschränkte Konzern-SIN"),
-        ("corporate", "Corporate", "Konzernbürger"), ("detail", "Issuer", "Aussteller")],
+        ("corporate", "Corporate", "Konzernbürger"), ("detail", "Issuer", "Aussteller"),
+        ("prison", "Local prison corporation", "Lokaler Gefängnisanbieter")],
     "volks-sin": [("sin", "SIN", "SIN"), ("normal", "Normal", "Normal"),
                   ("criminal", "Criminal", "Kriminell")],
     "code-of-honor": [
@@ -1142,6 +1177,16 @@ CHOICES = {
     "restricted-gear": [("detail", "Item", "Gegenstand")],
     "sensei": [("teaches", "Teaches", "Lehrt"), ("skill", "A skill", "Eine Fertigkeit"),
                ("group", "A skill group", "Eine Fertigkeitsgruppe"), ("detail", "Name", "Name")],
+    "digital-doppelganger": [("detail", "SIN", "SIN")],
+    "fame": [("fame", "Known", "Bekannt"), ("local", "Local", "Lokal"), ("national", "National", "National"),
+             ("megacorporate", "Megacorporate", "Im Megakonzern"), ("global", "Global", "Weltweit"),
+             ("detail", "Sprawl, nation, corporation", "Sprawl, Land, Konzern")],
+    "trust-fund": [("fund", "Pays each month", "Zahlt jeden Monat"),
+                   ("middle", "Middle lifestyle and 500¥", "Lebensstil Mittelschicht und 500 ¥"),
+                   ("low-deal", "Low lifestyle and 2,000¥ + 3D6 × 100¥", "Lebensstil Unterschicht und 2.000 ¥ + 3W6 × 100 ¥"),
+                   ("high", "High lifestyle and 1,000¥", "Lebensstil Oberschicht und 1.000 ¥"),
+                   ("middle-deal", "Middle lifestyle and 3,000¥ + 6D6 × 100¥", "Lebensstil Mittelschicht und 3.000 ¥ + 6W6 × 100 ¥")],
+    "day-job": [("detail", "Job", "Arbeit")],
     "made-man": [("detail", "Syndicate", "Syndikat")],
     "tough-as-nails": [("boxes", "More boxes", "Mehr Kästchen"),
                        *((id, ", ".join(f"{n} {name}" for n, name in zip(each, ("Physical", "Stun")) if n),
@@ -1358,6 +1403,12 @@ NOTES = {
     "poor-self-control-combat-monster": ["Fights on until all opponents are out, unless a Composure (3) test succeeds to break off"],
     "poor-self-control-compulsive": ["Has to give in to the compulsion, unless a Composure test against the chosen threshold succeeds"],
     "poor-self-control-thrill-seeker": ["Always picks the most dangerous option, unless a Composure (2) test succeeds", "The rush gives Initiative Score +1 for 5 Combat Turns"],
+    "digital-doppelganger": ["Matrix Searches for the character by this SIN have a threshold 2 higher", "Goes with this one SIN: a real one, or a fake one of Rating 4 or more"],
+    "erased": ["Matrix searches about the character find nothing, only word of mouth does", "Can use no fake SIN, nor its licenses, for longer than three months", "After a month of a High lifestyle or better, at least a month of a Low one or worse; otherwise the character can be found by the Matrix again and may gain Public Awareness"],
+    "fame": ["The dice only help to win someone over who knows of the fame", "Recognized with Intuition + Logic: (2), but (1) in the home sprawl from National on and in the character's own megacorporation; global fame also with any rank in a fitting Knowledge skill", "National: at least 4 ranks in the native language of the country", "Disguised: an Opposed Test, Disguise + Intuition [Mental] sets the threshold for Perception + Intuition [Mental]", "With a Day Job, 10% more hours from National on, 25% with Global"],
+    "trust-fund": ["The lifestyle can't be paid from elsewhere, and nobody else can live there for long", "At the gamemaster's discretion the trustee holds the money back when the character is caught breaking the law"],
+    "day-job": ["Hours a week: 10 / 20 / 40", "Neglected for a run: first a warning, the next time the job is lost, with 2 Street Cred and a month's salary", "With a fake SIN: once it is burned or tied to a crime, the police step in and the job is lost until that is cleared up"],
+    "ex-con": ["The police and the prison corporation have a full file on the character, down to a material link", "Parole: reports twice a week by the Matrix and once in person; the parole officer can visit at any time", "Corporate contacts need Loyalty 4 or more, those in law enforcement 5 or more", "Once the parole is over or a new life begins: buy off the quality, or replace it with others worth as much"],
     "records-on-file": ["Per level one of the Big Ten has up-to-date records of the character: its agents get +2 dice to identify the character by them, and to find the character where the security rating is C or better"],
     "reduced-sense": ["Holds for every test with this sense; several reduced senses add up when a test takes them all", "If the sense is repaired, the quality has to be bought off at the same time"],
     "sensory-overload-syndrome": ["Among many AROs, or when using sensory enhancement: Willpower + Edge (4) test; on a failure a seizure for 5 - hits minutes", "Turning off the enhancements or the commlink, or running it silent, may avoid it"],
@@ -1540,6 +1591,12 @@ NOTES_DE = {
     "poor-self-control-combat-monster": ["Kämpft, bis alle Gegner ausgeschaltet sind, außer eine Selbstbeherrschungsprobe (3) zum Abbrechen gelingt"],
     "poor-self-control-compulsive": ["Muss dem Zwang nachgeben, außer eine Selbstbeherrschungsprobe gegen den gewählten Schwellenwert gelingt"],
     "poor-self-control-thrill-seeker": ["Wählt immer die gefährlichste Möglichkeit, außer eine Selbstbeherrschungsprobe (2) gelingt", "Der Rausch gibt 5 Kampfrunden lang Initiativeergebnis +1"],
+    "digital-doppelganger": ["Matrixsuchen nach dem Charakter über diese SIN haben einen um 2 höheren Schwellenwert", "Gehört zu dieser einen SIN: einer echten oder einer gefälschten ab Stufe 4"],
+    "erased": ["Matrixsuchen nach dem Charakter finden nichts, nur Beinarbeit hilft", "Kann keine gefälschte SIN und keine ihrer Lizenzen länger als drei Monate benutzen", "Nach einem Monat mit Lebensstil Oberschicht oder besser mindestens ein Monat Unterschicht oder schlechter; sonst ist der Charakter über die Matrix wieder auffindbar und erwirbt vielleicht Prominenz"],
+    "fame": ["Die Würfel helfen nur, um jemanden für sich einzunehmen, der den Charakter erkennt", "Wird mit Intuition + Logik erkannt: (2), aber (1) im Heimatsprawl ab Nationaler Berühmtheit und im eigenen Megakonzern; bei weltweiter auch mit einer passenden Wissensfertigkeit", "National: die Muttersprache des Landes mindestens auf Stufe 4", "Verkleidet: Vergleichende Probe, Verkleiden + Intuition [Geistig] gibt den Schwellenwert für Wahrnehmung + Intuition [Geistig] vor", "Mit Festem Job ab Nationaler Berühmtheit 10 % mehr Arbeitszeit, bei weltweiter 25 %"],
+    "trust-fund": ["Der Lebensstil kann aus keiner anderen Quelle bezahlt und nicht auf Dauer mit anderen geteilt werden", "Nach Maßgabe des Spielleiters werden die Zahlungen verweigert, wenn der Charakter bei einem Verbrechen erwischt wird"],
+    "day-job": ["Wochenstunden: 10 / 20 / 40", "Für einen Run vernachlässigt: erst eine Abmahnung, beim nächsten Mal ist der Job weg, dazu 2 Straßenruf und ein Monatslohn", "Mit gefälschter SIN: fliegt sie auf oder wird mit einem Verbrechen verbunden, schaltet sich die Polizei ein, und der Job ist weg, bis das geklärt ist"],
+    "ex-con": ["Polizei und Gefängnisanbieter haben eine vollständige Akte über den Charakter, bis hin zu einer materiellen Verbindung", "Bewährung: meldet sich zweimal pro Woche über die Matrix und einmal persönlich; der Bewährungshelfer kann jederzeit vorbeikommen", "Connections in Konzernen brauchen Loyalität 4 oder mehr, die bei der Polizei 5 oder mehr", "Ist die Bewährung vorbei oder beginnt ein neues Leben: den Nachteil abkaufen oder durch andere im gleichen Wert ersetzen"],
     "records-on-file": ["Pro Stufe hat einer der Großen Zehn aktuelle Akten über den Charakter: seine Leute erhalten +2 Würfel, um ihn damit zu identifizieren, und um ihn in Gegenden mit Sicherheitsstufe C oder besser zu finden"],
     "reduced-sense": ["Gilt für jede Probe mit diesem Sinn; mehrere schwache Sinne addieren sich, wenn eine Probe sie alle braucht", "Wird der Sinn wiederhergestellt, muss der Nachteil gleichzeitig entfernt werden"],
     "sensory-overload-syndrome": ["Bei sehr vielen AROs oder beim Benutzen von Sinnesverstärkung: Probe auf Willenskraft + Edge (4); misslingt sie, 5 - Erfolge Minuten lang ein epileptischer Anfall", "Abgeschaltete Verstärkung, ein ausgeschaltetes Kommlink oder Schleichfahrt können das verhindern"],

@@ -500,6 +500,14 @@ C = [
      ("Angriffe, solange der Charakter nicht astral wahrnimmt", 131, "sl-de")),
     ("acting-physically-while-perceiving-astrally", ("Actions on the physical plane while perceiving astrally", 153, "rf"),
      ("Handlungen auf der physischen Ebene, während der Charakter astral wahrnimmt", 131, "sl-de")),
+    ("famous-in-the-home-sprawl", ("In the home sprawl, with those who know of the character's fame", 146, "rf"),
+     ("Im Heimatsprawl, bei allen, die den Charakter erkennen", 124, "sl-de")),
+    ("famous-in-the-home-nation", ("In the home nation outside the home sprawl, with those who know of the character's fame", 146, "rf"),
+     ("Im Heimatland außerhalb des Heimatsprawls, bei allen, die den Charakter erkennen", 124, "sl-de")),
+    ("famous-in-the-own-megacorporation", ("In the character's megacorporation, with those who know of their fame", 147, "rf"),
+     ("Im eigenen Megakonzern, bei allen, die den Charakter erkennen", 124, "sl-de")),
+    ("famous-worldwide", ("Anywhere, with those who know who the character is", 147, "rf"),
+     ("Überall, bei allen, die den Charakter erkennen", 124, "sl-de")),
 ]
 
 assert len({c[0] for c in C}) == len(C)
@@ -522,6 +530,10 @@ TESTS_OPEN = {
     "dealing-with-the-disliked",
     "face-not-hidden",
     "facing-the-phobia",
+    "famous-in-the-home-nation",
+    "famous-in-the-home-sprawl",
+    "famous-in-the-own-megacorporation",
+    "famous-worldwide",
     "from-1-box-of-fatigue",
     "from-2-boxes-of-fatigue",
     "from-8-boxes-of-fatigue",

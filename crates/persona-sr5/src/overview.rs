@@ -397,7 +397,9 @@ fn lifestyle_costs(rules: &Rules, character: &Character, cx: &mut Context<Person
     });
     let upkeep = upkeep(rules, character).into_iter();
     let upkeep = upkeep.map(|(label, cost)| line(label, nuyen(cost), false, cx));
-    let rows: Vec<_> = rows.chain(upkeep).collect();
+    let income = income(rules, character).into_iter();
+    let income = income.map(|(label, n)| line(label, n, false, cx));
+    let rows: Vec<_> = rows.chain(upkeep).chain(income).collect();
     (!rows.is_empty()).then(|| {
         section(tr!("Lifestyle"), String::new(), cx, |this| {
             this.tab = Tab::Lifestyle

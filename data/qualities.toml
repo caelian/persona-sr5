@@ -489,6 +489,7 @@ effects = [{ dice = { by = -2, when = "condition/using-ar-vr-simsense" } }]
 id = "quality/sinner-layered"
 kind = "negative"
 karma-parts.sin = [{ id = "national", karma = 5 }, { id = "criminal", karma = 10 }, { id = "corporate-limited", karma = 15 }, { id = "corporate", karma = 25 }]
+details = ["prison"]
 detail = true
 effects = [{ modify = { stat = "notoriety", by = { sin = { criminal = 1 } } } }]
 
@@ -1912,12 +1913,45 @@ kind = "positive"
 karma = 6
 
 [[quality]]
+id = "quality/digital-doppelganger"
+kind = "positive"
+karma = 7
+requires = { any = [{ quality = "quality/sinner-layered" }, { quality = "quality/volks-sin" }, { quality = "quality/ex-con" }, { fake-sin = 4 }] }
+detail = true
+
+[[quality]]
 id = "quality/disgraced"
 kind = "positive"
 karma = 2
 effects = [
     { dice = { pool = { skill = "skill/intimidation" }, by = 2, when = "condition/intimidating-criminals" } },
     { dice = { pool = { skill = "skill/etiquette" }, by = -2, when = "condition/dealing-with-upright-citizens" } },
+]
+
+[[quality]]
+id = "quality/erased"
+kind = "positive"
+karma = 8
+requires = { not = { any = [{ quality = "quality/sinner-layered" }, { quality = "quality/volks-sin" }, { quality = "quality/ex-con" }, { quality = "quality/records-on-file" }] } }
+effects = [{ modify = { stat = "erased", by = 1 } }]
+
+[[quality]]
+id = "quality/fame"
+kind = "positive"
+karma-parts.fame = [{ id = "local", karma = 4 }, { id = "national", karma = 8 }, { id = "megacorporate", karma = 12 }, { id = "global", karma = 16 }]
+requires = { any = [{ quality = "quality/sinner-layered" }, { quality = "quality/volks-sin" }, { quality = "quality/ex-con" }, { fake-sin = 3 }] }
+detail = true
+effects = [
+    { limit = { pool = { category = "social" }, by = { fame = { local = 1, national = 1, megacorporate = 1 } }, when = "condition/famous-in-the-home-sprawl" } },
+    { dice = { pool = { category = "social" }, by = { fame = { local = 1, national = 2, megacorporate = 1 } }, when = "condition/famous-in-the-home-sprawl" } },
+    { limit = { pool = { category = "social" }, by = { fame = { national = 2, megacorporate = 1 } }, when = "condition/famous-in-the-home-nation" } },
+    { dice = { pool = { category = "social" }, by = { fame = { national = 1, megacorporate = 1 } }, when = "condition/famous-in-the-home-nation" } },
+    { limit = { pool = { category = "social" }, by = { fame = { megacorporate = 2 } }, when = "condition/famous-in-the-own-megacorporation" } },
+    { dice = { pool = { category = "social" }, by = { fame = { megacorporate = 2 } }, when = "condition/famous-in-the-own-megacorporation" } },
+    { limit = { pool = { category = "social" }, by = { fame = { global = 3 } }, when = "condition/famous-worldwide" } },
+    { dice = { pool = { category = "social" }, by = { fame = { global = 3 } }, when = "condition/famous-worldwide" } },
+    { modify = { stat = "public-awareness", by = { fame = { local = 2, national = 3, megacorporate = 5, global = 8 } } } },
+    { modify = { stat = "salary-factor", by = { fame = { local = 2, national = 4, megacorporate = 6, global = 10 } } } },
 ]
 
 [[quality]]
@@ -2135,6 +2169,13 @@ effects = [
 ]
 
 [[quality]]
+id = "quality/trust-fund"
+kind = "positive"
+karma-parts.fund = [{ id = "middle", karma = 5 }, { id = "low-deal", karma = 10 }, { id = "high", karma = 15 }, { id = "middle-deal", karma = 20 }]
+requires = { quality-option = { id = "quality/sinner-layered", options = ["national", "corporate-limited", "corporate"] } }
+effects = [{ trust-fund = { middle = { lifestyle = "lifestyle/middle", nuyen = 500 }, low-deal = { lifestyle = "lifestyle/low", nuyen = 2000, dice = 3 }, high = { lifestyle = "lifestyle/high", nuyen = 1000 }, middle-deal = { lifestyle = "lifestyle/middle", nuyen = 3000, dice = 6 } } }]
+
+[[quality]]
 id = "quality/vehicle-empathy"
 kind = "positive"
 karma = 7
@@ -2238,6 +2279,14 @@ effects = [
 ]
 
 [[quality]]
+id = "quality/day-job"
+kind = "negative"
+ratings = [5, 10, 15]
+requires = { any = [{ quality = "quality/sinner-layered" }, { quality = "quality/volks-sin" }, { quality = "quality/ex-con" }, { fake-sin = 4 }] }
+detail = true
+effects = [{ modify = { stat = "salary", by = [1000, 2500, 5000] } }]
+
+[[quality]]
 id = "quality/deaf"
 kind = "negative"
 karma = 15
@@ -2272,6 +2321,13 @@ kind = "negative"
 karma = 5
 detail = true
 effects = [{ dice = { by = -1, when = "condition/without-the-favorite-item" } }]
+
+[[quality]]
+id = "quality/ex-con"
+kind = "negative"
+karma = 15
+requires = { all = [{ not = { any = [{ quality = "quality/sinner-layered" }, { quality = "quality/volks-sin" }] } }, "legal-augmentations"] }
+effects = [{ grant = { quality = "quality/sinner-layered", detail = "prison", parts = { sin = "criminal" } } }]
 
 [[quality]]
 id = "quality/flashbacks"
@@ -2423,6 +2479,7 @@ karma = 5
 id = "quality/records-on-file"
 kind = "negative"
 ratings = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+requires = { not = { any = [{ quality = "quality/erased" }] } }
 
 [[quality]]
 id = "quality/reduced-sense"

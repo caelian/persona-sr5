@@ -1,8 +1,9 @@
 use super::*;
 use persona_sr5_core::character::{
-    CategoryLevel, EntertainmentPick, LifestylePick, LifestylePoints, PERMANENT_MONTHS,
+    CategoryLevel, EntertainmentPick, Income, LifestylePick, LifestylePoints, PERMANENT_MONTHS,
     lifestyle_option,
 };
+use persona_sr5_core::names::{fund_text, income_name};
 use persona_sr5_core::rules::{
     Entertainment, EntertainmentKind, HARD_TARGETS, LevelRange, Lifestyle, LifestyleCategory,
     LifestyleOption, OptionOn, RUN_FASTER, StartingNuyen,
@@ -20,11 +21,15 @@ pub(super) fn lifestyles(rules: &Rules, character: &Character, cx: &mut Context<
     let spent: Vec<_> = spent
         .map(|(label, cost)| line(label, nuyen(cost), false, cx))
         .collect();
+    let income = income(rules, character).into_iter();
+    let income: Vec<_> = income.map(|(label, n)| line(label, n, false, cx)).collect();
     let summary = div()
         .v_flex()
         .flex_1()
         .children((!spent.is_empty()).then(|| heading(costs_title(character), cx)))
         .children(spent)
+        .children((!income.is_empty()).then(|| heading(tr!("Income"), cx)))
+        .children(income)
         .children(debt(character, None, cx));
     let rows: Vec<_> = picks
         .enumerate()
@@ -163,6 +168,17 @@ pub(super) fn upkeep(rules: &Rules, character: &Character) -> Vec<(String, u32)>
     let expenses = expenses(rules, character).into_iter();
     let expenses = expenses.map(|(source, cost)| (tr!("{source}, a month", source), cost));
     expenses.collect()
+}
+
+/// What comes in every month.
+pub(super) fn income(rules: &Rules, character: &Character) -> Vec<(String, String)> {
+    let salary = Some(character.salary(rules)).filter(|n| *n > 0);
+    let salary = salary.map(|n| (Income::Salary, nuyen(n)));
+    let fund = character.trust_fund(rules);
+    let fund = fund.map(|(fund, _)| (Income::TrustFund, fund_text(fund)));
+    let income = salary.into_iter().chain(fund);
+    let income = income.map(|(from, n)| (tr!("{source}, a month", source = income_name(from)), n));
+    income.collect()
 }
 
 /// "3D6 × 60¥".

@@ -3,7 +3,8 @@
 use std::cell::RefCell;
 use std::ops::RangeInclusive;
 
-use persona_sr5_core::character::Stricture;
+use persona_sr5_core::character::{Income, Stricture};
+use persona_sr5_core::names::income_name;
 
 use super::*;
 
@@ -21,6 +22,7 @@ pub(super) fn ask_month(this: &mut Persona, window: &mut Window, cx: &mut Contex
     let hits = character.lifestyles.iter();
     let hits = hits.map(|_| cx.new(|cx| InputState::new(window, cx).placeholder("0")));
     let hits: Vec<_> = hits.collect();
+    let fund_roll = cx.new(|cx| InputState::new(window, cx).placeholder("0"));
     let Some(picker) = CurrencyPicker::new(this, MoneyFor::Price, (None, 0), window, cx) else {
         return;
     };
@@ -29,6 +31,10 @@ pub(super) fn ask_month(this: &mut Persona, window: &mut Window, cx: &mut Contex
     window.open_dialog(cx, move |dialog, _, cx| {
         let mut month = chosen.borrow().clone();
         let typed_hits = add_hits(&mut month, &rules, &character, &hits, cx);
+        let fund_dice = month.fund_dice(&rules, &character);
+        // Anything but a number is no valid roll either.
+        let typed_roll = fund_roll.read(cx).value().trim().parse();
+        month.fund_roll = fund_dice.map_or(0, |_| typed_roll.unwrap_or(0));
         let bills = bills(&rules, &character, &month);
         // A home may count as used no more.
         let due = |home: usize| bills.rent.iter().any(|(i, _)| *i == home);
@@ -58,9 +64,14 @@ pub(super) fn ask_month(this: &mut Persona, window: &mut Window, cx: &mut Contex
         let uses = used_rows(&rules, &character, &month.used, &chosen);
         let rolls = roll_rows(&rules, &character, &month, &hits, &chosen, cx);
         let unpaid = &month.unpaid;
-        let nothing = bills.rent.is_empty() && bills.food == 0 && bills.dues.is_empty();
-        let rows = rent_rows(&rules, &character, &bills, unpaid, &debts, &chosen, cx)
+        let income = income_rows(&rules, &character, &month, &bills, &fund_roll, &chosen, cx);
+        let nothing =
+            income.is_empty() && bills.rent.is_empty() && bills.food == 0 && bills.dues.is_empty();
+        let rows = income
             .into_iter()
+            .chain(rent_rows(
+                &rules, &character, &bills, unpaid, &debts, &chosen, cx,
+            ))
             .chain(food_row(&bills, unpaid, &chosen, cx))
             .chain(dues_rows(&rules, &character, &bills, unpaid, &chosen, cx));
         let rows: Vec<_> = rows.collect();
@@ -311,6 +322,48 @@ fn bill_row(
         .gap_2()
         .child(head.child(cost))
         .children(more)
+}
+
+/// What comes in, with a mark unless it is withheld.
+fn income_rows(
+    rules: &Rules,
+    character: &Character,
+    month: &Month,
+    bills: &Bills,
+    fund_roll: &Entity<InputState>,
+    chosen: &Chosen,
+    cx: &App,
+) -> Vec<Div> {
+    let salary = (character.salary(rules) > 0).then_some(Income::Salary);
+    let fund = character.trust_fund(rules).map(|_| Income::TrustFund);
+    let rows = salary.into_iter().chain(fund).map(|income| {
+        let comes = !month.withheld.contains(&income);
+        let get = choosing(chosen, move |c: &mut Month, comes: &bool| {
+            c.withheld.retain(|other| *other != income);
+            if !comes {
+                c.withheld.push(income);
+            }
+        });
+        let mut more = Vec::new();
+        if income == Income::TrustFund && comes {
+            let home = character
+                .trust_home(rules)
+                .map(|i| &character.lifestyles[i]);
+            more.extend(home.map(|pick| {
+                let text = tr!("Pays for {home}", home = lifestyle_label(rules, pick));
+                muted(text, cx).text_sm().into_any_element()
+            }));
+            more.extend(month.fund_dice(rules, character).map(|dice| {
+                let label = tr!("Sum of {dice}D6", dice);
+                field(label, Input::new(fund_roll), cx).into_any_element()
+            }));
+        }
+        let nuyen_of = bills.income.iter().find(|(from, _)| *from == income);
+        let amount = signed_nuyen(nuyen_of.map_or(0, |(_, n)| i64::from(*n)));
+        let id = format!("month-income-{income:?}");
+        bill_row(id, (income_name(income).into(), amount), comes, get, more)
+    });
+    rows.collect()
 }
 
 fn rent_rows(

@@ -222,6 +222,22 @@ source = { book = "book/sota-adl", page = 123 }
 name = "While the trigger of the phobia is present"
 source = { book = "book/rf", page = 157 }
 
+["condition/famous-in-the-home-nation"]
+name = "In the home nation outside the home sprawl, with those who know of the character's fame"
+source = { book = "book/rf", page = 146 }
+
+["condition/famous-in-the-home-sprawl"]
+name = "In the home sprawl, with those who know of the character's fame"
+source = { book = "book/rf", page = 146 }
+
+["condition/famous-in-the-own-megacorporation"]
+name = "In the character's megacorporation, with those who know of their fame"
+source = { book = "book/rf", page = 147 }
+
+["condition/famous-worldwide"]
+name = "Anywhere, with those who know who the character is"
+source = { book = "book/rf", page = 147 }
+
 ["condition/fighting-considerately"]
 name = "Sparing objects or bystanders in combat; on a failure -2 on all actions"
 source = { book = "book/sota-adl", page = 123 }

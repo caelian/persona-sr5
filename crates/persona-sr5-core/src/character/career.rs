@@ -203,6 +203,10 @@ pub enum Advance {
         power: Option<Box<PowerPick>>,
         bonded: bool,
     },
+    /// What a month brought.
+    Income {
+        from: Income,
+    },
     /// What a month cost, or a debt.
     Bill {
         bill: Bill,
@@ -229,6 +233,16 @@ pub enum Bill {
     Debt,
 }
 
+/// What a quality pays every month.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Serialize, JsonSchema)]
+#[serde(rename_all = "kebab-case")]
+pub enum Income {
+    /// Of the day job.
+    Salary,
+    /// What the trust fund leaves after the lifestyle it pays.
+    TrustFund,
+}
+
 impl Career {
     pub fn new(created: Character) -> Self {
         Career {
@@ -247,6 +261,14 @@ impl Career {
                 bill,
                 paid: paid.is_some(),
             }),
+            ..Entry::default()
+        });
+    }
+
+    pub(crate) fn log_income(&mut self, from: Income, nuyen: u32) {
+        self.log.push(Entry {
+            nuyen: signed(nuyen, false),
+            advance: Some(Advance::Income { from }),
             ..Entry::default()
         });
     }

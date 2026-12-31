@@ -36,6 +36,7 @@ mod foci;
 mod gear;
 mod groups;
 mod implants;
+mod income;
 mod initiation;
 mod karma;
 mod lifestyles;
@@ -63,7 +64,7 @@ mod weapons;
 
 pub use addiction::Habit;
 pub use autosofts::{Autopilot, AutopilotTest, VehicleMatrix};
-pub use career::{Advance, Bill, Career, Entry, InPlay, Toll, Trade, changed_part};
+pub use career::{Advance, Bill, Career, Entry, InPlay, Income, Toll, Trade, changed_part};
 pub use creation::*;
 pub use defending::{Defending, DefenseWay};
 pub use details::unknown_detail;
@@ -405,6 +406,14 @@ impl Character {
             Requirement::NotorietyMax(max) => {
                 i32::from(self.notoriety(rules).total()) <= i32::from(*max)
             }
+            Requirement::FakeSin(min) => {
+                let mut picks = self.gear.iter().flat_map(GearPick::all);
+                picks.any(|p| p.is_fake_sin() && !p.burned && p.rating.unwrap_or(1) >= *min)
+            }
+            Requirement::LegalAugmentations => !self
+                .gear
+                .iter()
+                .any(|p| p.has_illegal_implant(rules, false)),
             Requirement::Contact(min) => self.contacts.iter().any(|c| c.connection >= *min),
             Requirement::Unavailable => false,
         }
