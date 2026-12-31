@@ -1,5 +1,7 @@
 //! Display names, in the language in use, of the rules data and of what a character picked from it.
 
+use std::collections::BTreeMap;
+
 use crate::character::{
     Advance, Base, BasePart, Bill, Bonus, BonusKind, Character, ComplexFormPick, Contact,
     CreationMethod, EntertainmentPick, Entry, Essence, Formula, GearPick, Initiative,
@@ -406,11 +408,19 @@ pub fn entry_label(rules: &Rules, entry: &Entry) -> String {
         Advance::Quality { before, after } => {
             quality_change(rules, before.as_deref(), after.as_deref())
         }
-        Advance::Group { before, after } => match (before, after) {
+        Advance::Group {
+            before,
+            after,
+            lost,
+        } => match (before, after) {
             (_, Some(name)) => tr!("Magical group {name} joined", name),
             (name, None) => {
                 let name = name.as_deref().unwrap_or("");
-                tr!("Magical group {name} left", name)
+                let left = tr!("Magical group {name} left", name);
+                match lost.is_empty() {
+                    true => left,
+                    false => format!("{left}. {}", lost_for_good(lost)),
+                }
             }
         },
         Advance::Contact { before, after } => {
@@ -668,6 +678,19 @@ pub fn sense_name(sense: Sense) -> &'static str {
         Sense::ThermographicVision => tr!("Thermographic Vision"),
         Sense::Smell => tr!("Smell"),
     }
+}
+
+/// "Body -1, Magic -2"
+pub fn attribute_losses(losses: &BTreeMap<Attribute, u8>) -> String {
+    let losses = losses.iter();
+    let losses = losses.map(|(a, n)| format!("{} -{n}", attribute_name(*a)));
+    losses.collect::<Vec<_>>().join(", ")
+}
+
+/// What stays lost once a magical group is left.
+pub fn lost_for_good(losses: &BTreeMap<Attribute, u8>) -> String {
+    let losses = attribute_losses(losses);
+    tr!("Lost for good: {losses}", losses)
 }
 
 pub fn attribute_name(a: Attribute) -> &'static str {

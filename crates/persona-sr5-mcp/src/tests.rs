@@ -1871,6 +1871,11 @@ fn an_agent_initiates_the_character() {
     let answer = edit(&server, json!([join("Lodge"), cripple]), true).unwrap();
     let changes = answer["changes"].to_string();
     assert!(changes.contains("Cripple body"), "{changes}");
+    // Whoever leaves without atonement keeps the loss.
+    let over = json!({ "edit": "leave-group", "group": 0, "in-play": "given" });
+    let answer = edit(&server, json!([join("Lodge"), cripple, over]), true).unwrap();
+    let changes = answer["changes"].to_string();
+    assert!(changes.contains("Lost for good: Body -1"), "{changes}");
     let error = edit(&server, json!([join("Lodge"), join("Lodge")]), true).unwrap_err();
     assert!(error.contains("of that name"), "{error}");
     let society = |id: &str| json!({ "edit": "join-society", "id": id });

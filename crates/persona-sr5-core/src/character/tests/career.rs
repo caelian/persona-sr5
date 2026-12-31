@@ -1895,6 +1895,104 @@ fn penalties_last_until_a_stricture_is_atoned_for() {
 }
 
 #[test]
+fn unatoned_losses_stay_when_a_group_is_left() {
+    let (rules, _) = rules_and_human();
+    let mut c = started(&rules);
+    let [body, magic] = [Attribute::Body, Attribute::Magic];
+    let raise = |c: &mut Character, attribute, rating| {
+        edited(&rules, c, |c| {
+            rate_attribute(&rules, c, attribute, 1, rating)
+        })
+    };
+    // Broken twice over, so each penalty takes two points.
+    let lodge = || MagicalGroup {
+        name: "Lodge".into(),
+        strictures: [(Stricture::Deed, true), (Stricture::Secrecy, true)].into(),
+        penalties: [Penalty::CrippleBody, Penalty::MagicLoss].into(),
+        ..MagicalGroup::default()
+    };
+    let ratings = |c: &Character| [body, magic].map(|a| c.natural(&rules, a));
+    let texts = |c: &Character| -> Vec<String> {
+        let errors = c.creation_report(&rules).errors.into_iter();
+        errors.map(|p| p.text).collect()
+    };
+    let leave = |c: &mut Character| leave_group(c, 0);
+
+    assert_eq!(raise(&mut c, body, 5), -(4 + 5) * 5);
+    let grade = |c: &mut Character, id| edited(&rules, c, |c| initiate(c, initiation(id)));
+    grade(&mut c, "centering");
+    edited(&rules, &mut c, |c| join_group(c, lodge()));
+    let (errors, checks) = (texts(&c), c.check(&rules));
+
+    // A joining taken back leaves nothing.
+    let mut back = c.clone();
+    edited(&rules, &mut back, leave);
+    assert_eq!(ratings(&back), [5, 4]);
+
+    let most = c.attribute_max(&rules, magic);
+    for (how, karma) in [(InPlay::Bought, 1), (InPlay::Given, 0)] {
+        let mut left = c.clone();
+        let spent = left.karma_budget(&rules).0;
+        left.change_in_play(&rules, how, leave);
+        assert_eq!(left.karma_budget(&rules).0 - spent, karma);
+        assert_eq!(ratings(&left), [3, 2]);
+        assert_eq!(left.attribute(&rules, body), 3);
+        assert_eq!(left.attribute_max(&rules, magic), most);
+        assert_eq!(
+            (texts(&left), left.check(&rules)),
+            (errors.clone(), checks.clone())
+        );
+        let text = Character::from_toml(&left.to_toml().unwrap()).unwrap();
+        assert_eq!(text, left);
+
+        // Karma raises them again, at the price of the rating.
+        assert_eq!(raise(&mut left, magic, 3), -15);
+        assert_eq!(raise(&mut left, body, 4), -20);
+        assert_eq!(ratings(&left), [4, 3]);
+        assert_eq!(raise(&mut left, body, 3), 20);
+        assert_eq!(ratings(&left), [3, 3]);
+    }
+
+    // A step from before the loss that is taken back leaves the later one as the lower step.
+    let mut once = c.clone();
+    set_group(&mut once, 0, |g| {
+        g.strictures.insert(Stricture::Deed, false);
+    });
+    once.change_in_play(&rules, InPlay::Given, leave);
+    assert_eq!(ratings(&once), [4, 3]);
+    assert_eq!(raise(&mut once, body, 3), 25);
+    assert_eq!(ratings(&once), [3, 3]);
+
+    // Magic takes the newest grade along when it falls below it.
+    let mut weak = c.clone();
+    weak.change_in_play(&rules, InPlay::Given, leave);
+    grade(&mut weak, "masking");
+    for left in [[1, 0], [0, 0]] {
+        edited(&rules, &mut weak, |c| join_group(c, lodge()));
+        weak.change_in_play(&rules, InPlay::Given, leave);
+        assert_eq!((ratings(&weak), weak.initiate_grade()), (left, 0));
+    }
+    assert_eq!(attribute_range(&rules, &weak, body, 1), 0..=6);
+
+    // A mystic adept's bought Power Points go too, and later ones are whole.
+    let (mut rules, _) = rules_and_human();
+    rules.creation.power_point_in_play = 5;
+    let mut mystic = started(&rules);
+    mystic.career = None;
+    let own = mystic.magic.as_mut().unwrap();
+    (own.kind, own.power_points) = ("magic-type/mystic-adept".into(), Some(1));
+    begin(&mut mystic);
+    edited(&rules, &mut mystic, |c| join_group(c, lodge()));
+    let points = |c: &Character| c.power_points(&rules).1;
+    mystic.change_in_play(&rules, InPlay::Given, leave);
+    assert_eq!((mystic.natural(&rules, magic), points(&mystic)), (2, 0.0));
+    assert_eq!(mystic.bought_points_range(&rules), 1..=3);
+    let one_more = |c: &mut Character| c.magic.as_mut().unwrap().power_points = Some(2);
+    assert_eq!(edited(&rules, &mut mystic, one_more), -5);
+    assert_eq!(points(&mystic), 1.0);
+}
+
+#[test]
 fn reputation_is_earned_awarded_and_given_up() {
     let (rules, _) = rules_and_human();
     let mut c = started(&rules);

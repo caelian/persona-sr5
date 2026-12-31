@@ -127,8 +127,20 @@ impl Character {
     /// The part of the loss that comes off a bought rating. It hits what the attribute
     /// has before Karma: the start and the points on it, down to 0 (ruling, user
     /// 2026-12-23); only the maximum falls by all of it. What goes in play comes off the
-    /// rating as it is then, see `relive_magic`.
+    /// rating as it is then, see `relive_magic`. So does what magical groups took for good, of
+    /// Physical attributes too, but it leaves the maximum.
     pub fn rating_loss(&self, rules: &Rules, attribute: Attribute) -> u8 {
+        let loss = self.essence_rating_loss(rules, attribute);
+        loss.saturating_add(self.lost_to_groups(attribute))
+    }
+
+    /// The points of the attribute that magical groups took for good.
+    pub fn lost_to_groups(&self, attribute: Attribute) -> u8 {
+        let career = self.career.as_ref();
+        career.map_or(0, |career| career.lost_to_groups(attribute))
+    }
+
+    fn essence_rating_loss(&self, rules: &Rules, attribute: Attribute) -> u8 {
         if !matches!(attribute, Attribute::Magic | Attribute::Resonance) {
             return 0;
         }
@@ -147,13 +159,13 @@ impl Character {
         }
     }
 
-    /// The natural rating, Essence loss included; 0 without the attribute.
+    /// The natural rating, less what was lost; 0 without the attribute.
     pub fn natural(&self, rules: &Rules, attribute: Attribute) -> u8 {
         let bought = self.attributes.get(&attribute).copied().unwrap_or(0);
         bought.saturating_sub(self.rating_loss(rules, attribute))
     }
 
-    /// Buys the attribute up to the natural `rating`, what Essence loss eats included.
+    /// Buys the attribute up to the natural `rating`, what was lost included.
     pub fn set_natural(&mut self, rules: &Rules, attribute: Attribute, rating: u8) {
         let bought = rating.saturating_add(self.rating_loss(rules, attribute));
         self.attributes.insert(attribute, bought);

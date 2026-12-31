@@ -101,7 +101,7 @@ fn is_zero_essence(essence: &Essence) -> bool {
 pub enum Advance {
     Attribute {
         attribute: Attribute,
-        /// Essence loss included.
+        /// Less what Essence loss and broken strictures took.
         rating: u8,
     },
     Skill {
@@ -161,6 +161,10 @@ pub enum Advance {
         before: Option<String>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         after: Option<String>,
+        /// What broken strictures had taken when it was left: gone for good, but Karma raises it
+        /// again.
+        #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+        lost: BTreeMap<Attribute, u8>,
     },
     /// Gained without `before`, gone without `after`.
     Quality {
@@ -480,10 +484,11 @@ impl Character {
     /// Works out anew what hangs on the order of the log's entries.
     pub(crate) fn relive(&mut self, rules: &Rules) {
         self.relive_magic(rules);
+        self.relive_physical(rules);
         self.log_training(rules);
     }
 
-    /// The rating stored for the attribute, before Essence loss.
+    /// The rating stored for the attribute, before [`rating_loss`](Self::rating_loss).
     fn stored(&self, rules: &Rules, attribute: Attribute) -> u8 {
         let stored = self.attributes.get(&attribute).copied();
         let stored = stored.or_else(|| attribute_start(rules, self, attribute));

@@ -52,6 +52,20 @@ impl Career {
     }
 }
 
+impl Entry {
+    /// Makes the step of an attribute one up to this rating, at the price of that.
+    fn step_to(&mut self, rules: &Rules, to: u8) {
+        if let Some(Advance::Attribute { rating, .. }) = &mut self.advance
+            && *rating != to
+        {
+            *rating = to;
+            let price = u32::from(to) * u32::from(rules.point_buy.attribute);
+            self.karma = signed(price, true);
+            self.training = 0;
+        }
+    }
+}
+
 impl Character {
     /// Works out Magic or Resonance and the initiate grade from what creation gave, what was
     /// bought and what Essence loss took, one after the other. Without a loss that was taken
@@ -67,13 +81,8 @@ impl Character {
         for (entry, toll) in career.log.iter_mut().zip(tolls) {
             course.pass(entry, toll);
             match &mut entry.advance {
-                Some(Advance::Attribute { attribute, rating })
-                    if *attribute == course.attribute && *rating != course.natural =>
-                {
-                    *rating = course.natural;
-                    let price = u32::from(*rating) * u32::from(rules.point_buy.attribute);
-                    entry.karma = signed(price, true);
-                    entry.training = 0;
+                Some(Advance::Attribute { attribute, .. }) if *attribute == course.attribute => {
+                    entry.step_to(rules, course.natural);
                 }
                 Some(Advance::Initiation { grade, .. }) if *grade != course.grade() => {
                     *grade = course.grade();
@@ -86,5 +95,27 @@ impl Character {
             magic.initiations = course.initiations;
         }
         self.set_natural(rules, course.attribute, course.natural);
+    }
+
+    /// The same for the steps of Physical attributes that a magical group took points of: one
+    /// taken back from before the loss leaves the later ones lower.
+    pub(super) fn relive_physical(&mut self, rules: &Rules) {
+        let Some(career) = &mut self.career else {
+            return;
+        };
+        for attribute in Penalty::ALL.into_iter().filter_map(Penalty::lowers) {
+            if attribute == Attribute::Magic || career.lost_to_groups(attribute) == 0 {
+                continue;
+            }
+            let mut natural = career.created.natural(rules, attribute);
+            for entry in &mut career.log {
+                natural = natural.saturating_sub(entry.lost_to_group(attribute));
+                if matches!(&entry.advance, Some(Advance::Attribute { attribute: a, .. }) if *a == attribute)
+                {
+                    natural = natural.saturating_add(1);
+                    entry.step_to(rules, natural);
+                }
+            }
+        }
     }
 }

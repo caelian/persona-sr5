@@ -44,11 +44,11 @@ pub(super) fn magic(
     }
     // An adept keeps those bought as a mystic adept until they are cleared here.
     if powers && (split || magic.power_points.is_some()) {
-        form = form.child(field(
-            tr!("Power Points bought"),
-            bought_points(rules, character, cx),
-            cx,
-        ));
+        let lost = power_point_losses(character);
+        let lost = (!lost.is_empty()).then(|| muted(lost, cx).text_sm());
+        let points = bought_points(rules, character, cx);
+        let points = div().h_flex().gap_2p5().child(points).children(lost);
+        form = form.child(field(tr!("Power Points bought"), points, cx));
     }
     let mut left = div().v_flex().gap_6().child(form);
     let mut right = div().v_flex().gap_6();
@@ -197,6 +197,16 @@ pub(super) fn tradition_lines(rules: &Rules, tradition: &Tradition) -> Vec<(&'st
         ]);
     }
     lines
+}
+
+/// How many Power Points broken strictures took: "1 lost for good, 1 until atoned for".
+fn power_point_losses(character: &Character) -> String {
+    let lost = character.power_points_lost();
+    let lost = (lost > 0).then(|| tr!("{lost} lost for good", lost));
+    let loss = character.stricture_loss(Attribute::Magic);
+    let loss = (loss > 0).then(|| tr!("{loss} until atoned for", loss));
+    let losses: Vec<_> = lost.into_iter().chain(loss).collect();
+    losses.join(", ")
 }
 
 /// A mystic adept's stepper for the Power Points bought with Karma.
@@ -372,9 +382,7 @@ pub(super) fn group_lines(
             penalties
         )
     });
-    let losses = character.group_losses(group).into_iter();
-    let losses = losses.map(|(a, n)| format!("{} -{n}", attribute_name(a)));
-    let losses = losses.collect::<Vec<_>>().join(", ");
+    let losses = attribute_losses(&character.group_losses(group));
     let losses =
         (!losses.is_empty()).then(|| tr!("Until atoned for: {losses} (counted in)", losses));
     let lines = [dues_text(rules, group), strictures]
@@ -2120,4 +2128,21 @@ fn a_power_is_set_up_within_its_limits_before_it_is_added() {
     listed.magic.as_mut().unwrap().powers.push(other);
     let shown = with_power(&rules, &listed, attribute, pick.clone()).1;
     assert_eq!(shown.id, pick.id);
+}
+
+#[test]
+fn the_power_points_say_what_strictures_took() {
+    let (rules, mut c) = rules_and_human();
+    c.magic = Some(toml::from_str("type = 'magic-type/mystic-adept'\npower-points = 2").unwrap());
+    c.attributes.insert(Attribute::Magic, 3);
+    c.career = Some(Career::new(c.clone()));
+    assert_eq!(power_point_losses(&c), "");
+    let group = "name = 'Lodge'\nstrictures = { deed = true }\npenalties = ['magic-loss']";
+    let join = |c: &mut Character| join_group(c, toml::from_str(group).unwrap());
+    c.change_in_play(&rules, InPlay::Bought, join);
+    assert_eq!(power_point_losses(&c), "1 until atoned for");
+    c.change_in_play(&rules, InPlay::Given, |c| leave_group(c, 0));
+    c.change_in_play(&rules, InPlay::Bought, join);
+    let both = "1 lost for good, 1 until atoned for";
+    assert_eq!(power_point_losses(&c), both);
 }
