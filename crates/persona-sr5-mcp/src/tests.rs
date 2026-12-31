@@ -1866,6 +1866,11 @@ fn an_agent_initiates_the_character() {
         changes.contains("Magical group Lodge joined (-5 Karma)"),
         "{changes}"
     );
+    let cripple = json!({ "edit": "set-group", "group": 0, "strictures": { "secrecy": true },
+        "penalties": ["cripple-body", "magic-loss"] });
+    let answer = edit(&server, json!([join("Lodge"), cripple]), true).unwrap();
+    let changes = answer["changes"].to_string();
+    assert!(changes.contains("Cripple body"), "{changes}");
     let error = edit(&server, json!([join("Lodge"), join("Lodge")]), true).unwrap_err();
     assert!(error.contains("of that name"), "{error}");
     let society = |id: &str| json!({ "edit": "join-society", "id": id });

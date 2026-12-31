@@ -85,7 +85,10 @@ impl Character {
         let mut foci = Foci {
             force_max: magic * u32::from(per_magic),
             magic,
-            safe_force: magic.saturating_add_signed(self.stat_bonus(rules, Stat::FocusAddiction)),
+            // Bonds stay while a stricture is broken, but bear less.
+            safe_force: u32::from(self.magic_left(rules))
+                .min(magic)
+                .saturating_add_signed(self.stat_bonus(rules, Stat::FocusAddiction)),
             ..Foci::default()
         };
         for (pick, count) in self.bonded_foci() {

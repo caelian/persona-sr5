@@ -898,7 +898,7 @@ impl Character {
 
     /// The augmented rating: natural plus what `augmented` effects raise it by, at most
     /// `AUGMENTED_MAX` or what two implants made for it add together, less what others lower it
-    /// by and the penalty for armor too heavy; 0 without the attribute.
+    /// by, the penalty for armor too heavy and what broken strictures take; 0 without the attribute.
     pub fn attribute(&self, rules: &Rules, attribute: Attribute) -> u8 {
         if !self.attributes.contains_key(&attribute) {
             return 0;
@@ -927,7 +927,8 @@ impl Character {
             Attribute::Agility | Attribute::Reaction => self.worn_armor(rules).penalty,
             _ => 0,
         };
-        clamped(i32::from(natural) + raised.min(max) - lowered - i32::from(penalty))
+        lowered += i32::from(penalty) + i32::from(self.stricture_loss(attribute));
+        clamped(i32::from(natural) + raised.min(max) - lowered)
     }
 
     /// Of a quality and drugs only the highest counts (ruling, user 2026-12-25).

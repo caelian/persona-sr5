@@ -979,13 +979,16 @@ mod tests {
         // A broken stricture makes both harder.
         let group = r#"name = "Lodge"
             dues = 50
-            strictures = { secrecy = true, dues = false }"#;
+            strictures = { secrecy = true, dues = false }
+            penalties = ["cripple-body", "branding"]"#;
         let magic = character.magic.as_mut().unwrap();
         magic.groups.push(toml::from_str(group).unwrap());
         let sheet = told(&rules, &character);
         assert_eq!(drain(&sheet), ["Force - 4", "Force - 3"]);
         let group = with(&sheet["groups"], "name", "Lodge")[0].to_string();
-        for shown in ["50¥ a month", "Secrecy (broken)"] {
+        let penalties = "Penalties for each broken stricture: Branding, Cripple body";
+        let loss = "Until atoned for: Body -1 (counted in)";
+        for shown in ["50¥ a month", "Secrecy (broken)", penalties, loss] {
             assert!(group.contains(shown), "{shown}: {group}");
         }
         let dues = with(&sheet["expenses"], "label", "Dues of Lodge")[0];

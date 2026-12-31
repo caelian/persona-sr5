@@ -795,8 +795,14 @@ impl Character {
                 );
             }
             let (spent, available) = self.power_points(rules);
+            let atoned = available + f64::from(self.stricture_loss(Attribute::Magic));
             if spent > available {
-                errors.add(
+                // What comes back with atonement is no reason to give up a power for good.
+                let problems = match spent > atoned {
+                    true => &mut errors,
+                    false => &mut warnings,
+                };
+                problems.add(
                     Area::Powers,
                     tr!(
                         "Power Points: {spent} spent, {available} available",

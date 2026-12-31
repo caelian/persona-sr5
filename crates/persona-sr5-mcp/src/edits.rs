@@ -1,4 +1,4 @@
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::ops::RangeInclusive;
 use std::path::PathBuf;
 
@@ -9,8 +9,9 @@ mod magic;
 use persona_sr5_core::character::{
     Appearance, Career, Character, ComplexFormPick, Contact, Creation, CreationMethod, DrugPhase,
     Entry, Essence, Formula, GearPick, Grip, InPlay, Initiation, KnowledgeKind, Level, Loaded,
-    MENTOR_SPIRIT, MagicalGroup, MentorSide, Picked, Portrait, PowerPick, Priority, QualityPick,
-    RitualPick, Side, SkillPick, SpritePick, Stricture, WeaponModification, is_way, unknown_detail,
+    MENTOR_SPIRIT, MagicalGroup, MentorSide, Penalty, Picked, Portrait, PowerPick, Priority,
+    QualityPick, RitualPick, Side, SkillPick, SpritePick, Stricture, WeaponModification, is_way,
+    unknown_detail,
 };
 use persona_sr5_core::edit::{self, gear, qualities};
 use persona_sr5_core::names::{choice_name, listed_specialization};
@@ -340,6 +341,9 @@ pub enum Edit {
         /// All of them; `true` for one that is broken and not atoned for. Each such adds 1 to
         /// the Drain of all magical skills.
         strictures: Option<BTreeMap<Stricture, bool>>,
+        /// All of them, at most one for each stricture. Every broken stricture brings all: a point
+        /// off Magic, with a Power Point, or off a Physical attribute until atoned for.
+        penalties: Option<BTreeSet<Penalty>>,
     },
     LeaveGroup {
         /// Its place in `group` of `magic`.
@@ -1202,6 +1206,7 @@ fn make(
             currency,
             dues_per_year,
             strictures,
+            penalties,
         } => {
             let old = at(&magic::of(c)?.groups, *place, "magical group")?.clone();
             let group = MagicalGroup {
@@ -1213,6 +1218,7 @@ fn make(
                     None => currency.clone().or(old.currency),
                 },
                 strictures: strictures.as_ref().unwrap_or(&old.strictures).clone(),
+                penalties: penalties.as_ref().unwrap_or(&old.penalties).clone(),
             };
             if let Some(problem) = c.magical_group_problem(rules, &group.name, Some(*place)) {
                 return Err(problem.into());
