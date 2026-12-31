@@ -335,7 +335,7 @@ fn choices(
     }
     let name = |part: &str| choice_name(rules, "qualities", &quality.id, part);
     for (part, options) in &quality.karma_parts {
-        let options = options.iter().filter(|o| o.allowed(&character.rules));
+        let options = options.iter().filter(|o| character.may_choose(rules, o));
         let options = options.filter_map(|o| {
             let mut other = pick.clone();
             other.parts.insert(part.clone(), o.id.clone());
@@ -730,8 +730,8 @@ fn typed_picks(
 }
 
 /// A valid new pick: rating 1 and the cheapest options, or the first others not taken.
-fn new_pick(character: &Character, quality: &Quality) -> Option<QualityPick> {
-    let allowed = |o: &&PartOption| o.allowed(&character.rules);
+fn new_pick(rules: &Rules, character: &Character, quality: &Quality) -> Option<QualityPick> {
+    let allowed = |o: &&PartOption| character.may_choose(rules, o);
     let first = QualityPick {
         id: quality.id.clone(),
         rating: (!quality.ratings.is_empty()).then_some(1),
@@ -793,7 +793,7 @@ fn offered<'a>(
         // Without a price it can only be granted.
         .filter(|q| q.karma.is_some() || !q.ratings.is_empty() || !q.karma_parts.is_empty())
         .filter(|q| allowed(rules, character, "qualities", &q.id))
-        .filter_map(|q| Some((q, new_pick(character, q)?)))
+        .filter_map(|q| Some((q, new_pick(rules, character, q)?)))
         .filter(|(q, base)| character.meets_quality(rules, q, base))
         .map(|(quality, base)| Offered {
             name: display_name(rules, "qualities", &quality.id),
@@ -1225,7 +1225,7 @@ mod tests {
         c.rules.books = vec!["book/ht".into()];
         let finish = |c: &Character, id: &str, text: &str| {
             let quality = rules.qualities.iter().find(|q| q.id == id).unwrap();
-            let base = new_pick(c, quality).unwrap();
+            let base = new_pick(&rules, c, quality).unwrap();
             finished(&rules, c, quality, &base, text)
         };
         let missing = |result: Result<QualityPick, String>| result.unwrap_err();
@@ -1242,7 +1242,7 @@ mod tests {
         assert!(finish(&c, focus, "Water").is_ok());
         let quality = rules.qualities.iter().find(|q| q.id == focus).unwrap();
         let listed = |c: &Character| -> Vec<String> {
-            let options = quality_options(&rules, c, &new_pick(c, quality).unwrap());
+            let options = quality_options(&rules, c, &new_pick(&rules, c, quality).unwrap());
             options.into_iter().map(|(name, _)| name).collect()
         };
         assert_eq!(listed(&c), ["Acid", "Cold", "Electricity", "Fire"]);
@@ -1257,7 +1257,7 @@ mod tests {
         let honor = "quality/code-of-honor";
         assert_eq!(missing(finish(&c, honor, "")), "Enter the group");
         let quality = rules.qualities.iter().find(|q| q.id == honor).unwrap();
-        let mut creed = new_pick(&c, quality).unwrap();
+        let mut creed = new_pick(&rules, &c, quality).unwrap();
         creed.parts = BTreeMap::from([("code".into(), "assassins-creed".into())]);
         let creed = finished(&rules, &c, quality, &creed, "").unwrap();
         assert_eq!(creed.detail, None);
@@ -1266,7 +1266,8 @@ mod tests {
         // Never begins with an option of a book that is not allowed.
         let quality = rules.qualities.iter_mut().find(|q| q.id == honor).unwrap();
         quality.karma_parts.get_mut("code").unwrap()[0].book = Some("book/rf".into());
-        let code = |c: &Character| new_pick(c, quality).unwrap().parts["code"].clone();
+        let quality = rules.qualities.iter().find(|q| q.id == honor).unwrap();
+        let code = |c: &Character| new_pick(&rules, c, quality).unwrap().parts["code"].clone();
         assert_ne!(code(&c), "protected-group");
         c.rules.books.push("book/rf".into());
         assert_eq!(code(&c), "protected-group");

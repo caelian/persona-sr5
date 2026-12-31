@@ -54,6 +54,7 @@ impl GearPick {
             chosen: false,
             persona: false,
             arrangement: None,
+            overclocked: None,
             with: self.with.iter().map(GearPick::goods).collect(),
             ..self.clone()
         }
@@ -147,7 +148,15 @@ impl Character {
 
     /// How much more the new item is worth than the old one, by the list.
     fn worth(&self, rules: &Rules, old: Option<&GearPick>, new: Option<&GearPick>) -> i64 {
-        let cost = |pick: Option<&GearPick>| pick.map_or(0, |p| self.cost_of(rules, p, None));
+        let rigged = |pick: Option<&GearPick>| pick.map(|p| p.is_rigged(rules));
+        // What was paid to refit a vehicle doesn't come back with a rigger interface.
+        let refitted = old.is_some() && new.is_some() && rigged(old) != rigged(new);
+        let cost = |pick: Option<&GearPick>| {
+            pick.map_or(0, |p| match refitted {
+                true => p.cost(rules),
+                false => self.cost_of(rules, p, None),
+            })
+        };
         i64::from(cost(new)) - i64::from(cost(old))
     }
 

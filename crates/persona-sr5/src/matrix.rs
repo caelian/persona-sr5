@@ -1,7 +1,9 @@
 use super::gear::{capacity_gauge, effects_text};
 use super::*;
 use persona_sr5_core::character::{MatrixPersona, SimMode, VirtualReality};
-use persona_sr5_core::edit::gear::{arrange, run_persona, slaving_stopped_by, stopped_by, switch};
+use persona_sr5_core::edit::gear::{
+    arrange, can_overclock, overclock, run_persona, slaving_stopped_by, stopped_by, switch,
+};
 
 /// The width of the left column.
 const DEVICE: f32 = 320.0;
@@ -57,6 +59,22 @@ fn device(
         let value = attribute_value(rules, persona, attribute, cx);
         let name = matrix_attribute_name(attribute).into();
         lines.push(line(name, value, false, cx));
+    }
+    if let Some((place, deck)) = &persona.device
+        && can_overclock(rules, character, deck)
+    {
+        let name = |a: Option<MatrixAttribute>| a.map_or("–", matrix_attribute_name).to_owned();
+        let choices = std::iter::once(None).chain(MatrixAttribute::ALL.map(Some));
+        let options = choices.map(|a| (name(a), a)).collect();
+        let place = place.clone();
+        let choice = select(
+            "matrix-overclocked",
+            name(deck.overclocked),
+            options,
+            cx,
+            move |_, c, a| overclock(c, &place, a),
+        );
+        lines.push(line(tr!("Overclocked").into(), choice, false, cx));
     }
     let array = |pick: &GearPick| pick.gear(rules)?.attribute_array;
     let about = match &persona.device {

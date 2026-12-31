@@ -67,7 +67,7 @@ impl GearPick {
 
     /// The limb's own Strength or Agility, enhancements included. The usual +4 is no limit
     /// to it (GRW p.461).
-    pub fn limb_attribute(&self, rules: &Rules, attribute: Attribute) -> Option<u8> {
+    pub(super) fn limb_attribute(&self, rules: &Rules, attribute: Attribute) -> Option<u8> {
         self.gear(rules)?.limb?;
         let base = self.limb_base(attribute)?;
         let enhances = |p: &&GearPick| p.gear(rules).is_some_and(|g| g.enhances == Some(attribute));
@@ -127,13 +127,19 @@ impl Character {
         self.limbs(rules).filter(|(p, _)| self.in_use(p))
     }
 
+    /// The Strength or Agility of the limb as the body can stand it.
+    pub fn limb_value(&self, rules: &Rules, pick: &GearPick, attribute: Attribute) -> Option<u8> {
+        let value = pick.limb_attribute(rules, attribute)?;
+        Some(self.frail(rules, attribute, value))
+    }
+
     /// The value of the cyberlimb that replaces all of an arm, a leg or the like. What is left of
     /// a partly natural one is moved by the body.
     pub(super) fn full_limb(&self, rules: &Rules, attribute: Attribute, spot: Spot) -> Option<i32> {
         let mut limbs = self.working_limbs(rules);
         let (pick, _) =
             limbs.find(|(p, l)| l.extent == LimbExtent::Full && p.spot(rules) == Some(spot))?;
-        pick.limb_attribute(rules, attribute).map(i32::from)
+        self.limb_value(rules, pick, attribute).map(i32::from)
     }
 
     /// The values of each cyberlimb, then of those used together where one of them is cyber
@@ -147,7 +153,8 @@ impl Character {
             dice: [values[0] - body[0], values[1] - body[1]],
         };
         let single = self.working_limbs(rules).map(|(pick, _)| {
-            let values = LIMB_ATTRIBUTES.map(|a| pick.limb_attribute(rules, a).unwrap_or(0).into());
+            let values =
+                LIMB_ATTRIBUTES.map(|a| self.limb_value(rules, pick, a).unwrap_or(0).into());
             test(TestLimbs::One(pick), false, values)
         });
         let mut tests: Vec<_> = single.collect();

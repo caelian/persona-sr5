@@ -28,9 +28,13 @@ impl<'a> MatrixPersona<'a> {
     /// With what the programs or echoes add.
     pub fn attribute(&self, rules: &'a Rules, attribute: MatrixAttribute) -> Option<Value<'a>> {
         let value = self.values[attribute as usize]?;
+        let mut bonuses = self.program_bonuses(rules, BonusTo::Stat(&Stat::Matrix(attribute)));
+        if let Some((_, deck)) = &self.device {
+            bonuses.extend(self.character.overclocking(rules, deck, attribute));
+        }
         Some(Value {
             base: Base::Sum(vec![(BasePart::Matrix(attribute), value.into())]),
-            bonuses: self.program_bonuses(rules, BonusTo::Stat(&Stat::Matrix(attribute))),
+            bonuses,
         })
     }
 }
@@ -68,6 +72,9 @@ impl GearPick {
             if different.len() < order.len() {
                 problems.push(tr!("needs each Matrix attribute once").to_owned());
             }
+        }
+        if self.overclocked.is_some() && gear.attribute_array.is_none() {
+            problems.push(tr!("has no Matrix attributes to overclock").to_owned());
         }
         problems
     }
@@ -112,6 +119,24 @@ impl Character {
             device_rating: gear.device_rating_at(pick.rating)?,
             values: MatrixAttribute::ALL.map(|a| pick.matrix_value(gear, a)),
         })
+    }
+
+    /// Whether the character gets more out of cyberdecks (RF p.148, SL-DE p.129).
+    pub fn is_overclocker(&self, rules: &Rules) -> bool {
+        self.stat_bonus(rules, Stat::Overclocking) > 0
+    }
+
+    /// What that adds to the attribute of the deck.
+    pub(super) fn overclocking<'a>(
+        &'a self,
+        rules: &'a Rules,
+        deck: &GearPick,
+        attribute: MatrixAttribute,
+    ) -> Vec<Bonus<'a>> {
+        match deck.overclocked == Some(attribute) {
+            true => self.stat_value(rules, Stat::Overclocking).bonuses,
+            false => Vec::new(),
+        }
     }
 
     /// Core p.250-251, GRW p.249.

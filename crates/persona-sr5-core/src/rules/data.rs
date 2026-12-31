@@ -710,6 +710,7 @@ pub struct PartOption {
     pub detail: bool,
     /// The book it comes from, if not that of the quality.
     pub book: Option<String>,
+    pub requires: Option<Requirement>,
 }
 
 impl PartOption {

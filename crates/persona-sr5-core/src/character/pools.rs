@@ -876,7 +876,15 @@ impl Character {
     pub fn initiative<'a>(&'a self, rules: &'a Rules) -> Value<'a> {
         let base = [Attribute::Reaction, Attribute::Intuition].map(|a| self.part(rules, a));
         let dice = BonusKind::InitiativeDice;
-        self.value(rules, base.into(), dice, &[Stat::InitiativeDice])
+        let mut value = self.value(rules, base.into(), dice, &[Stat::InitiativeDice]);
+        // Not cumulative with any other enhancement (RF p.148, SL-DE p.124).
+        if !value.bonuses.iter().any(|b| b.by > 0) {
+            for kind in [BonusKind::Value, dice] {
+                let natural = self.value(rules, Vec::new(), kind, &[Stat::LightningReflexes]);
+                value.bonuses.extend(natural.bonuses);
+            }
+        }
+        value
     }
 
     /// The Physical monitor from Body and the cyberlimbs, the Stun monitor from Willpower.
@@ -886,7 +894,7 @@ impl Character {
                 self.limb_boxes(rules),
                 &[Stat::ConditionMonitors, Stat::PhysicalMonitor],
             ),
-            _ => (0, &[Stat::ConditionMonitors]),
+            _ => (0, &[Stat::ConditionMonitors, Stat::StunMonitor]),
         };
         Value {
             base: Base::Monitor(self.part(rules, attribute), limbs),
@@ -967,7 +975,17 @@ impl Character {
             _ => 0,
         };
         lowered += i32::from(penalty) + i32::from(self.stricture_loss(attribute));
-        clamped(i32::from(natural) + raised.min(max) - lowered)
+        let value = clamped(i32::from(natural) + raised.min(max) - lowered);
+        self.frail(rules, attribute, value)
+    }
+
+    /// The value, at most the natural maximum of a Physical attribute if the body is too frail
+    /// for more.
+    pub(super) fn frail(&self, rules: &Rules, attribute: Attribute, value: u8) -> u8 {
+        let physical = AttributeKind::Physical.attributes().contains(&attribute);
+        let frail = physical && self.stat_bonus(rules, Stat::Frail) > 0;
+        let max = self.attribute_max(rules, attribute).filter(|_| frail);
+        max.map_or(value, |max| value.min(max))
     }
 
     /// Of a quality and drugs only the highest counts (ruling, user 2026-12-25).
@@ -993,10 +1011,15 @@ impl Character {
         let limit = |limit| self.limit(rules, limit).total();
         let (str, int) = (a(Attribute::Strength), a(Attribute::Intuition));
         let initiative = self.initiative(rules);
+        let (walk_rate, run_rate) = match self.stat_bonus(rules, Stat::Wheelchair) {
+            1.. => WHEELCHAIR_RATES,
+            _ => (stat(2, Stat::WalkRate), stat(4, Stat::RunRate)),
+        };
         Derived {
             initiative: Initiative {
-                base: clamped(initiative.base.value()),
-                dice: clamped(1 + initiative.bonus()).min(INITIATIVE_DICE_MAX),
+                base: clamped(initiative.base.value() + initiative.bonus_of(BonusKind::Value)),
+                dice: clamped(1 + initiative.bonus_of(BonusKind::InitiativeDice))
+                    .min(INITIATIVE_DICE_MAX),
             },
             astral_initiative: self.can_project(rules).then_some(Initiative {
                 base: int * 2,
@@ -1011,8 +1034,8 @@ impl Character {
             overflow: self.overflow(rules).total(),
             lift: u16::from(str) * 15,
             carry: u16::from(str) * 10,
-            walk: a(Attribute::Agility).saturating_mul(stat(2, Stat::WalkRate)),
-            run: a(Attribute::Agility).saturating_mul(stat(4, Stat::RunRate)),
+            walk: a(Attribute::Agility).saturating_mul(walk_rate),
+            run: a(Attribute::Agility).saturating_mul(run_rate),
             sprint_per_hit: stat(
                 rules
                     .metatype(&self.metatype)
@@ -1126,6 +1149,10 @@ const THREADING: &str = "resonance-action/thread-complex-form";
 /// Core p.159, GRW p.161.
 const INITIATIVE_DICE_MAX: u8 = 5;
 
+/// What Agility is multiplied by to walk and to run, whatever else would change it
+/// (RF p.157, SL-DE p.135).
+const WHEELCHAIR_RATES: (u8, u8) = (3, 4);
+
 /// The most all sources together add to an attribute (GRW p.78).
 const AUGMENTED_MAX: i32 = 4;
 
@@ -1150,6 +1177,7 @@ impl<'a> SourceBonus<'a> {
                     Stat::InitiativeDice | Stat::HotSimDice => BonusKind::InitiativeDice,
                     Stat::ConditionMonitors
                     | Stat::PhysicalMonitor
+                    | Stat::StunMonitor
                     | Stat::WoundBoxesIgnored
                     | Stat::WoundBoxesShared
                     | Stat::HighPainTolerance => BonusKind::Boxes,
@@ -1367,6 +1395,11 @@ impl Value<'_> {
 
     fn bonus(&self) -> i32 {
         self.bonuses.iter().map(|b| b.by).sum()
+    }
+
+    fn bonus_of(&self, kind: BonusKind) -> i32 {
+        let bonuses = self.bonuses.iter().filter(|b| b.kind == kind);
+        bonuses.map(|b| b.by).sum()
     }
 }
 

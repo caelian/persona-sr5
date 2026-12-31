@@ -471,9 +471,15 @@ pub enum Stat {
     ReducedToOne(Attribute),
     /// Initiative Dice beyond the first.
     InitiativeDice,
+    /// As many points of Initiative and Initiative Dice, but none beside other Initiative Dice.
+    LightningReflexes,
     /// Added to the Initiative Score for one Combat Turn once the power is used, so no part of
     /// Initiative.
     InitiativeBoost,
+    /// Above 0: nothing raises a Physical attribute above its natural maximum.
+    Frail,
+    /// Added to the attribute of a cyberdeck that `GearPick::overclocked` names.
+    Overclocking,
     /// Initiative Dice of a living persona in hot-sim beyond those of hot-sim.
     HotSimDice,
     /// Free native languages at creation.
@@ -502,6 +508,8 @@ pub enum Stat {
     WalkRate,
     /// Added to the 4 that Agility is multiplied by for the Run rate.
     RunRate,
+    /// Above 0: the character moves by wheelchair, at its rates.
+    Wheelchair,
     /// Meters more for each hit on a Sprint test.
     SprintPerHit,
     Armor,
@@ -537,6 +545,7 @@ pub enum Stat {
     /// Boxes on both condition monitors.
     ConditionMonitors,
     PhysicalMonitor,
+    StunMonitor,
     /// Spells learned for free besides the magic option's, the only ones an
     /// adept may have.
     FreeSpells,
@@ -544,6 +553,9 @@ pub enum Stat {
     LifestyleCost,
     /// Percent on top of what clothing and armor cost, without the parts in them.
     ClothingCost,
+    /// Percent on top of what vehicles cost without the parts in them, but not drones nor what has
+    /// a rigger interface.
+    VehicleCost,
     /// How many levels above the one chosen a lifestyle is paid for.
     LifestyleLevel,
     /// Nuyen a month, unless a lifestyle covers it.

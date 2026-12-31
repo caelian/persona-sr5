@@ -1,7 +1,8 @@
 use super::vehicles::gear;
 use super::*;
 use crate::edit::gear::{
-    arrange, buy, misfit, new_pick, run_persona, set_rating, stopped_by, switch,
+    arrange, buy, can_overclock, misfit, new_pick, overclock, run_persona, set_rating, stopped_by,
+    switch,
 };
 
 const BRUTE_FORCE: &str = "matrix-action/brute-force";
@@ -65,6 +66,34 @@ fn a_deck_is_arranged_by_trading_values() {
     c = with(&device("device/hermes-ikon"));
     c.gear[0].arrangement = Some(MatrixAttribute::ALL);
     assert!(ends(&c, "has no Matrix attributes to arrange"));
+}
+
+#[test]
+fn an_overclocker_raises_one_attribute_of_a_deck() {
+    let rules = rules();
+    let mut c = with(&device("device/hermes-chariot"));
+    let firewall = Some(MatrixAttribute::Firewall);
+    assert!(!can_overclock(&rules, &c, &c.gear[0]));
+    overclock(&mut c, &vec![0], firewall);
+    let all = |c: &Character| values(&rules, c).1.map(Option::unwrap);
+    let defense = |c: &Character| c.device_defense(&rules, &c.gear[0]).unwrap().firewall;
+    assert_eq!((all(&c), defense(&c)), ([5, 4, 4, 2], 2));
+    c.qualities.push(QualityPick {
+        id: "quality/overclocker".into(),
+        ..Default::default()
+    });
+    assert!(can_overclock(&rules, &c, &c.gear[0]));
+    assert_eq!((all(&c), defense(&c)), ([5, 4, 4, 3], 3));
+    let saved = Character::from_toml(&c.to_toml().unwrap()).unwrap();
+    assert_eq!(all(&saved), [5, 4, 4, 3]);
+    overclock(&mut c, &vec![0], None);
+    assert_eq!(all(&c), [5, 4, 4, 2]);
+
+    c.gear = with(&device("device/hermes-ikon")).gear;
+    assert!(!can_overclock(&rules, &c, &c.gear[0]));
+    c.gear[0].overclocked = firewall;
+    let problems = c.check(&rules).texts();
+    assert!(problems[0].ends_with("has no Matrix attributes to overclock"));
 }
 
 #[test]

@@ -490,6 +490,16 @@ C = [
      ("Im Umgang mit Unbekannten und Connections mit Loyalität 3 oder weniger", 134, "sl-de")),
     ("facing-the-phobia", ("While the trigger of the phobia is present", 157, "rf"),
      ("Solange der Auslöser der Phobie da ist", 135, "sl-de")),
+    ("steering-by-hand-or-cable", ("Steering a vehicle by hand or by cable, not jumped in", 151, "rf"),
+     ("Ein Fahrzeug manuell oder per Kabel steuern, nicht hineingesprungen", 125, "sl-de")),
+    ("in-weak-glare", ("Actions in normal indoor light, or outside on a bright, overcast day", 151, "rf"),
+     ("Handlungen bei normaler Innenbeleuchtung oder draußen bei leichter Bewölkung", 129, "sl-de")),
+    ("in-moderate-glare", ("Actions on a sunny day", 151, "rf"),
+     ("Handlungen an sonnigen Tagen", 129, "sl-de")),
+    ("without-astral-perception", ("Attacks while not perceiving astrally", 153, "rf"),
+     ("Angriffe, solange der Charakter nicht astral wahrnimmt", 131, "sl-de")),
+    ("acting-physically-while-perceiving-astrally", ("Actions on the physical plane while perceiving astrally", 153, "rf"),
+     ("Handlungen auf der physischen Ebene, während der Charakter astral wahrnimmt", 131, "sl-de")),
 ]
 
 assert len({c[0] for c in C}) == len(C)

@@ -40,6 +40,7 @@ pub fn new_pick(gear: &Gear) -> GearPick {
         chosen: false,
         persona: false,
         arrangement: None,
+        overclocked: None,
         factory: false,
         with: Vec::new(),
     }
@@ -126,6 +127,17 @@ pub fn arrange(c: &mut Character, place: &Place, attribute: MatrixAttribute, n: 
             p.arrangement = (order != MatrixAttribute::ALL).then_some(order);
         }
     });
+}
+
+/// Whether the character can raise an attribute of the item by overclocking it.
+pub fn can_overclock(rules: &Rules, c: &Character, pick: &GearPick) -> bool {
+    let gear = pick.gear(rules);
+    gear.is_some_and(|g| g.attribute_array.is_some()) && c.is_overclocker(rules)
+}
+
+/// Raises that attribute of the cyberdeck in place of another, or none.
+pub fn overclock(c: &mut Character, place: &Place, attribute: Option<MatrixAttribute>) {
+    edit_at(c, place, |p| p.overclocked = attribute);
 }
 
 /// Sets the Rating, also of the parts that share it and had the same one.

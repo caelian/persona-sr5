@@ -6,6 +6,10 @@ source = { book = "book/sr5-de", page = 320 }
 name = "Gezwungen, an einem Ort über Squatter-Niveau zu bleiben"
 source = { book = "book/sl-de", page = 135 }
 
+["condition/acting-physically-while-perceiving-astrally"]
+name = "Handlungen auf der physischen Ebene, während der Charakter astral wahrnimmt"
+source = { book = "book/sl-de", page = 131 }
+
 ["condition/acting-without-a-plan"]
 name = "Bei irgendetwas ganz ohne Plan vorgehen; sonst erst, wenn es einen gibt"
 source = { book = "book/sr5-de", page = 320 }
@@ -346,6 +350,10 @@ source = { book = "book/sl-de", page = 98 }
 name = "Matrixproben im Host des Vertrauten Terrains"
 source = { book = "book/sr5-de", page = 87 }
 
+["condition/in-moderate-glare"]
+name = "Handlungen an sonnigen Tagen"
+source = { book = "book/sl-de", page = 129 }
+
 ["condition/in-scent-range"]
 name = "Schauspielerei- und Einfluss-Fertigkeiten bei Personen in Unterhaltungsentfernung, die den Charakter riechen können, nie für Magie"
 source = { book = "book/sr5-de", page = 465 }
@@ -401,6 +409,10 @@ source = { book = "book/sota-adl", page = 121 }
 ["condition/in-urban-areas"]
 name = "In städtischer Umgebung"
 source = { book = "book/sl-de", page = 126 }
+
+["condition/in-weak-glare"]
+name = "Handlungen bei normaler Innenbeleuchtung oder draußen bei leichter Bewölkung"
+source = { book = "book/sl-de", page = 129 }
 
 ["condition/in-withdrawal"]
 name = "Auf Entzug"
@@ -822,6 +834,10 @@ source = { book = "book/sr5-de", page = 322 }
 name = "Kampfbeginn; sonst keine Handlungen, die Körperlichen Schaden verursachen (neue Probe pro Kampfrunde, wenn das Team Schaden erlitten hat)"
 source = { book = "book/sg-de", page = 232 }
 
+["condition/steering-by-hand-or-cable"]
+name = "Ein Fahrzeug manuell oder per Kabel steuern, nicht hineingesprungen"
+source = { book = "book/sl-de", page = 125 }
+
 ["condition/strong-disagreement"]
 name = "Jemand vertritt eine stark abweichende Meinung; sonst Angriff in beliebiger Form mit der Absicht, zu verletzen"
 source = { book = "book/sg-de", page = 231 }
@@ -969,6 +985,10 @@ source = { book = "book/sl-de", page = 171 }
 ["condition/without-a-new-home"]
 name = "Proben mit Aktionsfertigkeiten für 3 Wochen nach endgültigem Verlassen des Zuhauses, bis ein neues Heim und neue Routinen gefunden sind"
 source = { book = "book/ck", page = 42 }
+
+["condition/without-astral-perception"]
+name = "Angriffe, solange der Charakter nicht astral wahrnimmt"
+source = { book = "book/sl-de", page = 131 }
 
 ["condition/without-the-favorite-item"]
 name = "Proben, bei denen das verlorene Lieblingsspielzeug benutzt worden wäre, sechs Monate lang"
