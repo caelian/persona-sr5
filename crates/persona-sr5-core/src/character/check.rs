@@ -444,6 +444,16 @@ impl Character {
             if self.qualities[..i].iter().any(twice) {
                 errors.add(area(), tr!("{name}: listed twice", name));
             }
+            // Told once, at the pick that goes over it.
+            if let Some(max) = quality.karma_max {
+                let karma = |picks: &[QualityPick]| -> u16 {
+                    let same = picks.iter().filter(|p| p.id == pick.id);
+                    same.map(|p| self.quality_karma(quality, p)).sum()
+                };
+                if karma(&self.qualities[..i]) <= max && karma(&self.qualities[..=i]) > max {
+                    errors.add(area(), tr!("{name}: at most {max} Karma in all", name, max));
+                }
+            }
             match pick.rating {
                 None if !quality.ratings.is_empty() => {
                     errors.add(area(), tr!("{name}: needs a rating", name))
@@ -967,6 +977,20 @@ impl Character {
                         tr!("{name} `{id}`: not in the allowed books", name, id),
                     );
                 }
+            }
+        }
+        for pick in &self.qualities {
+            let quality = rules.qualities.iter().find(|q| q.id == pick.id);
+            let chosen = quality
+                .into_iter()
+                .flat_map(|q| q.chosen_options(&pick.parts));
+            for option in chosen.filter(|o| !o.allowed(&self.rules)) {
+                let name = tr!("quality `{id}`", id = pick.id);
+                let part = &option.id;
+                errors.add(
+                    Area::Quality(pick.id.clone()),
+                    tr!("{name}, `{part}`: not in the allowed books", name, part),
+                );
             }
         }
         errors

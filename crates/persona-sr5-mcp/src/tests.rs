@@ -2274,6 +2274,12 @@ fn a_quality_without_the_name_it_needs_is_refused() {
     let error = add("protected-group", Value::Null).unwrap_err();
     assert!(error.contains("needs a `detail`: Group"), "{error}");
     add("assassins-creed", Value::Null).unwrap();
+    // A code of Run Faster, which is not among the allowed books.
+    let error = add("omerta", Value::Null).unwrap_err();
+    assert!(
+        error.contains("`omerta`: not in the allowed books"),
+        "{error}"
+    );
     let unnamed = json!({ "id": "quality/code-of-honor", "parts": { "code": "protected-group" } });
     let change = json!([{ "edit": "set-quality", "quality": 0, "pick": unnamed }]);
     let error = edit(&server, change, false).unwrap_err();

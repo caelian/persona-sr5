@@ -314,6 +314,20 @@ code = "Kodex"
 protected-group = "Geschützte Gruppe"
 assassins-creed = "Credo des Assassinen"
 warriors-code = "Kriegerkodex"
+samurai = "Weg des Samurai"
+omerta = "Omertà"
+streets = "Kodex der Straße"
+shaman = "Harmonie mit der Natur (Kodex des Schamanen)"
+hackers = "White Hats (Kodex der Hacker)"
+wuxia = "Kodex des Wuxia"
+paladin = "Kodex des Paladins"
+hippocratic = "Hippokratischer Eid"
+soldier = "Kodex des Soldaten"
+akichita = "Akichita-Kodex"
+bushido = "Bushido 2.0"
+corporate-hackers = "Kodex der Konzernhacker"
+good-cop = "Kodex des Guten Bullen"
+hermetic = "Hermetischer Kodex"
 detail = "Gruppe"
 
 ["quality/code-of-honor".choice-notes]
@@ -327,6 +341,82 @@ assassins-creed = [
 ]
 warriors-code = [
     "1 Karma weniger für jede unbewaffnete oder wehrlose Person, die der Charakter tötet oder töten lässt",
+]
+samurai = [
+    "Tötet niemanden aus dem Hinterhalt oder durch Verrat",
+    "Bricht nie ein gegebenes Wort",
+    "1 Karma weniger für jeden Verstoß, bei ständigen Verstößen auch mehr",
+]
+omerta = [
+    "Tötet keine Polizisten",
+    "Widersetzt sich niemandem, der in der Familie höher steht",
+    "Sagt den Behörden nichts",
+    "1 Karma weniger für jeden Verstoß, bei ständigen Verstößen auch mehr",
+]
+streets = [
+    "Trägt immer die Farben der Gang",
+    "Gibt der Gang die Hälfte aller Einkünfte, die über den Lebensstil hinausgehen",
+    "1 Karma weniger für jeden Verstoß, bei ständigen Verstößen auch mehr",
+]
+shaman = [
+    "Bindet Geister nur, wenn ein fairer Austausch von Diensten vereinbart ist",
+    "Behandelt Geister mit Respekt und hält jede Abmachung mit ihnen",
+    "1 Karma weniger für jeden Verstoß, bei ständigen Verstößen auch mehr",
+]
+hackers = [
+    "Vernichtet oder löscht nie Informationen",
+    "Verändert sie nur, wenn es eine sichere, leicht wiederherstellbare Kopie gibt",
+    "1 Karma weniger für jeden Verstoß, bei ständigen Verstößen auch mehr",
+]
+wuxia = [
+    "Verletzt keine Unschuldigen",
+    "Nimmt kein Bestechungsgeld, missbraucht keine Macht und dient keinen korrupten Leuten",
+    "1 Karma weniger für jeden Verstoß, bei ständigen Verstößen auch mehr",
+]
+paladin = [
+    "Bricht nie sein Wort",
+    "Verletzt keine Unschuldigen",
+    "Lässt nicht zu, dass Kunst oder Schönheit Schaden nimmt",
+    "1 Karma weniger für jeden Verstoß, bei ständigen Verstößen auch mehr",
+]
+hippocratic = [
+    "Leistet medizinische Hilfe, wann immer es möglich ist",
+    "Verabreicht keine tödliche Medizin",
+    "Behandelt Informationen über Patienten vertraulich",
+    "1 Karma weniger für jeden Verstoß, bei ständigen Verstößen auch mehr",
+]
+soldier = [
+    "Gehorcht Vorgesetzten und belügt sie nie",
+    "Plündert keine Toten und lässt es auch nicht zu",
+    "Verhält sich ehrenhaft nach dem Kriegsrecht; foltert oder verletzt keine Gefangenen",
+    "1 Karma weniger für jeden Verstoß, bei ständigen Verstößen auch mehr",
+]
+akichita = [
+    "Zeigt nie Angst und misst sich mit würdigen Gegnern",
+    "Lässt weder sich noch die Seinen dekadent oder träge werden",
+    "Verletzt nie Schwache oder Unschuldige",
+    "1 Karma weniger für jeden Verstoß, bei ständigen Verstößen auch mehr",
+]
+bushido = [
+    "Befolgt immer die Befehle von Vorgesetzten, was es auch kostet",
+    "1 Karma weniger für jeden Verstoß, bei ständigen Verstößen auch mehr",
+]
+corporate-hackers = [
+    "Nutzt gesetzestreue Matrixnutzer nicht aus",
+    "Setzt keinen tödlichen Code gegen andere Decker ein",
+    "1 Karma weniger für jeden Verstoß, bei ständigen Verstößen auch mehr",
+]
+good-cop = [
+    "Vertritt das Gesetz ohne Angst, Bevorzugung oder Diskriminierung",
+    "Schützt Schutzbedürftige, im Notfall mit dem eigenen Leben",
+    "Verhält sich tadellos und macht seiner Organisation keine Schande",
+    "1 Karma weniger für jeden Verstoß, bei ständigen Verstößen auch mehr",
+]
+hermetic = [
+    "Vernichtet nie Informationen, vor allem kein magisches Wissen",
+    "Sagt immer die Wahrheit und prangert Falschheit an",
+    "Sichert Seltenes und Unbekanntes, statt es zu vernichten",
+    "1 Karma weniger für jeden Verstoß, bei ständigen Verstößen auch mehr",
 ]
 
 ["quality/codeblock"]
@@ -1400,13 +1490,6 @@ notes = [
     "Während der Tagesstunden sind die Geistigen Attribute um 1 niedriger: das senkt auch die Initiative um 1 und das Geistige und Soziale Limit, die von ihnen abhängen",
 ]
 
-["quality/poor-self-control-vindictive"]
-name = "Schlechte Selbstbeherrschung (Rachsucht)"
-source = { book = "book/sl-de", page = 136 }
-notes = [
-    "Vergilt jede Kränkung sofort, wenn keine Selbstbeherrschungsprobe (2) gelingt; selbst dann kommt der Übeltäter auf die Abschussliste",
-]
-
 ["quality/striking-skin-pigmentation"]
 name = "Auffällige Hautpigmentierung"
 source = { book = "book/sl-de", page = 97 }
@@ -1428,3 +1511,462 @@ source = { book = "book/sl-de", page = 100 }
 notes = [
     "Andere erhalten +1 Würfel, um den Charakter zu suchen, zu identifizieren oder zu finden, auch in der Matrix",
 ]
+
+["quality/adrenaline-surge"]
+name = "Adrenalinschub"
+source = { book = "book/sl-de", page = 123 }
+notes = [
+    "Sofern nicht überrascht: handelt im ersten Initiativedurchgang eines Kampfs als Erster, egal wie hoch das Initiativeergebnis ist",
+    "Mehrere mit diesem Vorteil, oder die mit Edge die Initiative ergreifen, handeln in Reihenfolge ihrer Initiativeergebnisse",
+]
+
+["quality/animal-empathy"]
+name = "Tierempathie"
+source = { book = "book/sl-de", page = 129 }
+
+["quality/city-slicker"]
+name = "Großstädter"
+source = { book = "book/sl-de", page = 126 }
+
+["quality/common-sense"]
+name = "Gesunder Menschenverstand"
+source = { book = "book/sl-de", page = 125 }
+notes = [
+    "Bis zu Edge mal pro Spielsitzung muss der Spielleiter vor einer dummen Idee warnen",
+]
+
+["quality/daredevil"]
+name = "Draufgänger"
+source = { book = "book/sl-de", page = 125 }
+notes = [
+    "Eine besonders mutige Tat bringt 2 Punkte Edge zurück statt 1",
+]
+
+["quality/disgraced"]
+name = "In Ungnade"
+source = { book = "book/sl-de", page = 126 }
+
+["quality/inspired"]
+name = "Inspiriert"
+source = { book = "book/sl-de", page = 126 }
+
+["quality/inspired".choices]
+skill = "Fertigkeit"
+artisan = "Handwerk"
+performance = "Vorführung"
+
+["quality/made-man"]
+name = "Mafiasoldat"
+source = { book = "book/sl-de", page = 127 }
+notes = [
+    "Das Syndikat kauft Diebesgut für 30 % des Listenpreises",
+    "Es verkauft gestohlene und eingeschränkt erhältliche Ware 10 % billiger, mit +1 Würfel auf die Verfügbarkeitsprobe",
+    "Kostet pro Woche etwa 20 Stunden Arbeit für das Syndikat",
+]
+
+["quality/made-man".choices]
+detail = "Syndikat"
+
+["quality/outdoorsman"]
+name = "Naturmensch"
+source = { book = "book/sl-de", page = 127 }
+
+["quality/perceptive"]
+name = "Aufmerksamkeit"
+source = { book = "book/sl-de", page = 123 }
+
+["quality/perfect-time"]
+name = "Innere Uhr"
+source = { book = "book/sl-de", page = 126 }
+notes = [
+    "Kennt die Zeit immer auf die Minute genau, außer nach langer Isolation, Bewusstlosigkeit oder durch Drogen, Chips oder langen Aufenthalt in der Matrix",
+    "Eine zusätzliche Freie Handlung in jeder Handlungsphase",
+]
+
+["quality/poor-link"]
+name = "Schwache Verbindung"
+source = { book = "book/sl-de", page = 128 }
+notes = [
+    "Andere erhalten -2 Würfel, um ein Ritual zu besiegeln, das auf den Charakter gerichtet ist, auch ein hilfreiches",
+]
+
+["quality/privileged-family-name"]
+name = "Angesehener Familienname"
+source = { book = "book/sl-de", page = 123 }
+notes = [
+    "Im Heimatsprawl erledigt der Name kleinere Vergehen wie unerlaubtes Waffentragen oder Fahren ohne Führerschein",
+    "Unbedeutende NSCs von dort erhalten -2 Würfel auf Proben mit Sozialen Fertigkeiten gegen den Charakter",
+    "Ist leicht zu identifizieren für Leute, die nichts auf den Namen geben",
+]
+
+["quality/privileged-family-name".choices]
+detail = "Heimatsprawl"
+
+["quality/sense-of-direction"]
+name = "Orientierungssinn"
+source = { book = "book/sl-de", page = 128 }
+notes = [
+    "Weiß immer, wo Norden ist, und kann bei Aufmerksamkeit zurückgelegte Wege auf wenige Meter genau schätzen",
+    "Mit Survival 1 oder mehr: findet immer den eigenen Weg zurück",
+]
+
+["quality/solid-legendary-rep"]
+name = "Guter/Legendärer Ruf"
+source = { book = "book/sl-de", page = 126 }
+notes = [
+    "Die Gruppe verzeiht viel: Schaden durch den Charakter hält sie für ein Missverständnis",
+]
+
+["quality/solid-legendary-rep".choices]
+detail = "Gruppe"
+
+["quality/speed-reading"]
+name = "Schnelllesen"
+source = { book = "book/sl-de", page = 128 }
+notes = [
+    "Liest eine Seite in etwa 5 Sekunden, 800 Seiten in einer Stunde, und versteht das Wesentliche; merkt sich alles nur mit Fotografischem Gedächtnis",
+    "Etwas Bestimmtes darin finden: Ausgedehnte Probe auf Logik + Intuition",
+]
+
+["quality/spike-resistance"]
+name = "Biofeedback-Resistenz"
+source = { book = "book/sl-de", page = 124 }
+
+["quality/spirit-whisperer"]
+name = "Geisterflüsterer"
+source = { book = "book/sl-de", page = 125 }
+notes = [
+    "Ein erfolgreich herbeigerufener Geist hat 1 Kraftstufe mehr als gewählt; für alles andere gilt die gewählte",
+    "Diese Geister sind seltsam neugierig auf die Vergangenheit des Charakters und sagen nicht, warum",
+]
+
+["quality/steely-eyed-wheelman"]
+name = "Meisterfahrer"
+source = { book = "book/sl-de", page = 127 }
+notes = [
+    "Geländemodifikatoren bei Fahrzeugproben sind um 1 niedriger (mindestens 0)",
+]
+
+["quality/trustworthy"]
+name = "Glaubwürdig"
+source = { book = "book/sl-de", page = 126 }
+
+["quality/water-sprite"]
+name = "Wasserratte"
+source = { book = "book/sl-de", page = 129 }
+notes = [
+    "Auch zum Luftanhalten und Wassertreten",
+]
+
+["quality/witness-my-hate"]
+name = "Spürt meinen Zorn"
+source = { book = "book/sl-de", page = 129 }
+notes = [
+    "Direkte Kampfzauber gegen ein einzelnes Ziel: Schaden +2 und Entzug +2",
+]
+
+["quality/amnesia"]
+name = "Amnesie"
+source = { book = "book/sl-de", page = 130 }
+
+["quality/amnesia".choices]
+loss = "Verlust"
+surface-loss = "Oberflächliche Gedächtnislücken"
+neural-deletion = "Gedächtnislöschung"
+
+["quality/amnesia".choice-notes]
+surface-loss = [
+    "Behält Aktionsfertigkeiten, hat aber keine Wissensfertigkeiten: der Spielleiter notiert sie mit der vergessenen Vergangenheit und kann verdeckt darauf würfeln",
+    "Im Spiel kostet eine Stufe in einer davon 2 Karma, in jeder anderen das Übliche",
+]
+neural-deletion = [
+    "Der Spielleiter erschafft den Charakter und enthüllt Attribute, Fertigkeiten, Vor- und Nachteile und Edge erst im Spiel",
+    "Entfernen kostet das Karma und die Ziele, die der Spielleiter setzt",
+]
+
+["quality/asthma"]
+name = "Asthma"
+source = { book = "book/sl-de", page = 130 }
+notes = [
+    "Muss Erschöpfungsschaden doppelt so oft widerstehen",
+    "Ab 4 Kästchen Erschöpfungsschaden widersteht er weiterem nur mit Willenskraft",
+]
+
+["quality/bi-polar"]
+name = "Manisch-Depressiv"
+source = { book = "book/sl-de", page = 134 }
+notes = [
+    "Der Spielleiter würfelt mindestens einmal am Tag 1W6: 1-2 depressiv, 3-4 manisch, 5-6 stabil",
+    "Medikamente halten den Charakter stabil: 500 ¥ im Monat mit Rezept und SIN oder 100 ¥ am Tag auf der Straße; nach 12 Stunden ohne sie wird wieder gewürfelt",
+]
+
+["quality/big-regret"]
+name = "Dunkles Geheimnis"
+source = { book = "book/sl-de", page = 131 }
+notes = [
+    "Kann erst entfernt werden, wenn es öffentlich bekannt ist: dann Schlechter Ruf +1 und kein Karma für anderes, bis der Nachteil entfernt ist",
+]
+
+["quality/big-regret".choices]
+detail = "Geheimnis"
+
+["quality/borrowed-time"]
+name = "Geborgte Zeit"
+source = { book = "book/sl-de", page = 132 }
+notes = [
+    "Der Spielleiter würfelt zu jeder Spielsitzung verdeckt 3W6: bei drei gleichen Zahlen stirbt der Charakter darin in einem dramatischen Moment",
+    "Kann nicht mit Karma entfernt werden; erst wenn es so weit ist, rettet das Verheizen des gesamten Edge den Charakter und beendet den Nachteil",
+]
+
+["quality/computer-illiterate"]
+name = "Computer-Analphabet"
+source = { book = "book/sl-de", page = 131 }
+notes = [
+    "Unter Stress kann schon eine Probe nötig sein, was andere einfach tun",
+]
+
+["quality/creature-of-comfort"]
+name = "Luxusgeschöpf"
+source = { book = "book/sl-de", page = 134 }
+
+["quality/creature-of-comfort".choices]
+lifestyle = "Gewöhnt an"
+middle = "Mittelschicht"
+high = "Oberschicht"
+luxury = "Luxus"
+
+["quality/deaf"]
+name = "Taub"
+source = { book = "book/sl-de", page = 137 }
+notes = [
+    "Wahrnehmungsproben allein mit dem Gehör misslingen immer",
+]
+
+["quality/did-you-just-call-me-dumb"]
+name = "Wie hast du mich genannt?"
+source = { book = "book/sl-de", page = 137 }
+notes = [
+    "Jeder Patzer bei einer Probe mit einer Sozialen Fertigkeit ist ein Kritischer Patzer",
+]
+
+["quality/dimmer-bulb"]
+name = "Keine große Leuchte"
+source = { book = "book/sl-de", page = 133 }
+
+["quality/driven"]
+name = "Getriebener"
+source = { book = "book/sl-de", page = 133 }
+notes = [
+    "Bei einem Hinweis oder einer Gelegenheit dazu: Probe auf Willenskraft + Logik (4); misslingt sie, lässt er alles stehen und liegen und geht der Sache um jeden Preis nach",
+    "Solange er ihr nachgeht, ist die Willenskraft um 1 höher, auch für die Limits, die davon abhängen",
+]
+
+["quality/driven".choices]
+detail = "Besessenheit"
+destruction = "Etwas Bedeutendes zerstören"
+
+["quality/emotional-attachment"]
+name = "Lieblingsspielzeug"
+source = { book = "book/sl-de", page = 133 }
+notes = [
+    "Benutzt immer diesen Gegenstand, auch wenn es einen besseren gibt, und riskiert alles, um ihn zurückzubekommen",
+    "Ist er endgültig verloren: den Nachteil sofort entfernen oder sechs Monate den Malus tragen; danach gilt der Nachteil für den Ersatz",
+]
+
+["quality/emotional-attachment".choices]
+detail = "Gegenstand"
+
+["quality/flashbacks"]
+name = "Flashbacks"
+source = { book = "book/sl-de", page = 132 }
+notes = [
+    "Beim Auslöser: Selbstbeherrschungsprobe (5); misslingt sie, für 5 - Erfolge Kampfrunden handlungsunfähig",
+]
+
+["quality/flashbacks".choices]
+frequency = "Häufigkeit"
+every-other-run = "Unregelmäßig"
+every-session = "Jede Spielsitzung"
+detail = "Auslöser"
+
+["quality/hobo-with-a-shotgun"]
+name = "Penner mit Knarre"
+source = { book = "book/sl-de", page = 135 }
+notes = [
+    "Bleibt nirgends, wo es besser ist als Squatter",
+    "Wird er gezwungen, sind die Geistigen Attribute um 2 niedriger bis nach einem Tag im Lebensstil Squatter oder Straße: das senkt auch die Initiative um 2 und die Geistigen und Sozialen Limits, die davon abhängen",
+]
+
+["quality/hung-out-to-dry"]
+name = "Kalte Schulter"
+source = { book = "book/sl-de", page = 133 }
+notes = [
+    "Connections melden sich nicht, neue ziehen sich zurück; den Grund kennt nur der Spielleiter. Auch die von Teammitgliedern, die nachfragen, werden womöglich schweigsam",
+    "Sobald es geklärt ist: den Nachteil entfernen oder durch andere mit mindestens demselben Karma ersetzen",
+]
+
+["quality/incomplete-deprogramming"]
+name = "Unvollständige Deprogrammierung"
+source = { book = "book/sl-de", page = 137 }
+notes = [
+    "Bei Stress wie Verhör, Kampf oder Verletzung: Selbstbeherrschungsprobe (4); misslingt sie, übernimmt die Deckidentität für 1W6 Minuten oder so lange, wie der Spielleiter will",
+    "Solange ist der Charakter ein harmloser Bürger ohne Erinnerungen und Fertigkeiten des Runners; neuer Stress bringt eine neue Probe",
+]
+
+["quality/liar"]
+name = "Lügner"
+source = { book = "book/sl-de", page = 133 }
+notes = [
+    "In jedem Gespräch würfelt der Spielleiter 1W6: bei einer 1 glaubt das Gegenüber nichts und bricht ab; bei jemandem, der schon einmal das Vertrauen verloren hat, bei 1 oder 2",
+    "Beim dritten Mal: Schlechter Ruf +1 und bei einer Connection Loyalität -1; bei 0 ist sie verloren",
+]
+
+["quality/oblivious"]
+name = "Unaufmerksamkeit"
+source = { book = "book/sl-de", page = 137 }
+
+["quality/pacifist"]
+name = "Pazifist"
+source = { book = "book/sl-de", page = 134 }
+notes = [
+    "Für 10 Karma: Gewalt nur zur Selbstverteidigung, wenn der Charakter, das Team oder Unschuldige bereits angegriffen wurden, auch nichttödliche; kein Wetwork",
+    "Für 15 Karma: niemals Gewalt; danach ein Malus, bis eine Ausgedehnte Probe auf Charisma + Willenskraft (20, 1 Tag) gelingt; nach 7 Tagen ohne Erfolg endet er, aber Willenskraft oder Charisma, der höhere Wert, verliert dauerhaft 1 Punkt",
+    "Für 15 Karma, nach einer Tötung, auch einer vermeintlichen: das Intervall beträgt 1 Woche, und das Geistige Limit ist dauerhaft um 1 niedriger",
+]
+
+["quality/paranoia"]
+name = "Paranoia"
+source = { book = "book/sl-de", page = 134 }
+notes = [
+    "Verrät niemandem die eigene Adresse und zieht alle paar Monate um",
+]
+
+["quality/phobia"]
+name = "Phobie"
+source = { book = "book/sl-de", page = 135 }
+
+["quality/phobia".choices]
+frequency = "Häufigkeit"
+uncommon = "Selten"
+common = "Häufig"
+severity = "Schwere"
+mild = "Leicht"
+moderate = "Mittel"
+severe = "Schwer"
+detail = "Auslöser"
+
+["quality/phobia".choice-notes]
+moderate = [
+    "In seiner Gegenwart: Selbstbeherrschungsprobe (2); misslingt sie, muss er sich davon entfernen",
+]
+severe = [
+    "In seiner Gegenwart: Selbstbeherrschungsprobe (5); misslingt sie, flieht er mindestens 5 - Erfolge Kampfrunden davor",
+]
+
+["quality/pie-iesu-domine"]
+name = "Flagellant"
+source = { book = "book/sl-de", page = 132 }
+notes = [
+    "Beginnt jeden Tag mit 1 Kästchen Körperlichem Schaden; ist es geheilt, fügt er es sich so bald wie möglich wieder zu",
+]
+
+["quality/poor-self-control-braggart"]
+name = "Schlechte Selbstbeherrschung (Aufschneider)"
+source = { book = "book/sl-de", page = 136 }
+notes = [
+    "Muss jeden Erfolg anderer übertreffen, notfalls mit Lügen, außer eine Selbstbeherrschungsprobe (3) gelingt",
+]
+
+["quality/poor-self-control-combat-monster"]
+name = "Schlechte Selbstbeherrschung (Kampfmonster)"
+source = { book = "book/sl-de", page = 136 }
+notes = [
+    "Kämpft, bis alle Gegner ausgeschaltet sind, außer eine Selbstbeherrschungsprobe (3) zum Abbrechen gelingt",
+]
+
+["quality/poor-self-control-compulsive"]
+name = "Schlechte Selbstbeherrschung (Zwanghaft)"
+source = { book = "book/sl-de", page = 136 }
+notes = [
+    "Muss dem Zwang nachgeben, außer eine Selbstbeherrschungsprobe gegen den gewählten Schwellenwert gelingt",
+]
+
+["quality/poor-self-control-compulsive".choices]
+threshold = "Schwellenwert der Selbstbeherrschung"
+threshold-1 = "1"
+threshold-2 = "2"
+threshold-3 = "3"
+threshold-4 = "4"
+scope = "Betrifft"
+personal = "Eigene Umgebung"
+public-single = "Ein bestimmtes Merkmal in der Öffentlichkeit"
+public-broad = "Ständig Vorkommendes in der Öffentlichkeit"
+detail = "Zwang"
+
+["quality/poor-self-control-thrill-seeker"]
+name = "Schlechte Selbstbeherrschung (Adrenalinjunkie)"
+source = { book = "book/sl-de", page = 136 }
+notes = [
+    "Wählt immer die gefährlichste Möglichkeit, außer eine Selbstbeherrschungsprobe (2) gelingt",
+    "Der Rausch gibt 5 Kampfrunden lang Initiativeergebnis +1",
+]
+
+["quality/poor-self-control-vindictive"]
+name = "Schlechte Selbstbeherrschung (Rachsucht)"
+source = { book = "book/sl-de", page = 136 }
+notes = [
+    "Vergilt jede Kränkung sofort, wenn keine Selbstbeherrschungsprobe (2) gelingt; selbst dann kommt der Übeltäter auf die Abschussliste",
+]
+
+["quality/records-on-file"]
+name = "Dossier"
+source = { book = "book/sl-de", page = 131 }
+notes = [
+    "Pro Stufe hat einer der Großen Zehn aktuelle Akten über den Charakter: seine Leute erhalten +2 Würfel, um ihn damit zu identifizieren, und um ihn in Gegenden mit Sicherheitsstufe C oder besser zu finden",
+]
+
+["quality/reduced-sense"]
+name = "Schwacher Sinn"
+source = { book = "book/sl-de", page = 136 }
+notes = [
+    "Gilt für jede Probe mit diesem Sinn; mehrere schwache Sinne addieren sich, wenn eine Probe sie alle braucht",
+    "Wird der Sinn wiederhergestellt, muss der Nachteil gleichzeitig entfernt werden",
+]
+
+["quality/reduced-sense".choices]
+sense = "Sinn"
+smell = "Geruch"
+taste = "Geschmack"
+hearing = "Gehör"
+sight = "Gesichtssinn"
+astral-sight = "Astrale Wahrnehmung"
+touch = "Tastsinn"
+
+["quality/sensory-overload-syndrome"]
+name = "Reizüberflutungs-Syndrom"
+source = { book = "book/sl-de", page = 136 }
+notes = [
+    "Bei sehr vielen AROs oder beim Benutzen von Sinnesverstärkung: Probe auf Willenskraft + Edge (4); misslingt sie, 5 - Erfolge Minuten lang ein epileptischer Anfall",
+    "Abgeschaltete Verstärkung, ein ausgeschaltetes Kommlink oder Schleichfahrt können das verhindern",
+]
+
+["quality/signature"]
+name = "Markenzeichen"
+source = { book = "book/sl-de", page = 134 }
+notes = [
+    "Muss das Erkennungszeichen bei jedem Job hinterlassen: andere erhalten Straßenruf + Prominenz als zusätzliche Würfel, um die Beteiligung des Charakters zu erkennen",
+]
+
+["quality/signature".choices]
+detail = "Erkennungszeichen"
+
+["quality/vendetta"]
+name = "Vendetta"
+source = { book = "book/sl-de", page = 137 }
+notes = [
+    "Bei einer Begegnung mit dem Erzfeind: Selbstbeherrschungsprobe (3); misslingt sie, sucht er sofort die gewalttätige Auseinandersetzung",
+    "Ist der Erzfeind ausgeschaltet: den Nachteil entfernen, oder ein neuer tritt an seine Stelle",
+]
+
+["quality/vendetta".choices]
+detail = "Erzfeind"

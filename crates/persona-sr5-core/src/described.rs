@@ -222,6 +222,13 @@ fn pool_name(rules: &Rules, pool: &PoolTarget, source: Option<Source>) -> String
             }
         }
         PoolTarget::Attribute(a) => tr!("Tests with {attribute}", attribute = attribute_name(*a)),
+        PoolTarget::AnyAttribute(any) => {
+            let names: Vec<_> = any.iter().map(|a| attribute_name(*a)).collect();
+            tr!(
+                "Tests with {attribute}",
+                attribute = names.join(tr!(" or "))
+            )
+        }
         PoolTarget::Knowledge => tr!("Knowledge skills").into(),
         PoolTarget::Language => tr!("Languages").into(),
         PoolTarget::Category(category) => skills_name(*category).into(),

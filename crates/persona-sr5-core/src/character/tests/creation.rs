@@ -1710,6 +1710,21 @@ fn mastery_requirements() {
     assert!(met("{ rating-max = 1 }", 1, ""));
     assert!(!met("{ rating-max = 1 }", 2, ""));
     assert!(!met("\"unavailable\"", 1, ""));
+
+    let bad_rep = "[[quality]]\nid = \"quality/bad-rep\"\n";
+    assert!(met("{ notoriety-max = 1 }", 1, ""));
+    assert!(met("{ notoriety-max = 3 }", 1, bad_rep));
+    assert!(!met("{ notoriety-max = 2 }", 1, bad_rep));
+    // Picked or from the tradition.
+    let pacifist = "{ quality = \"quality/pacifist\" }";
+    let vigilia = "magic = { type = \"magic-type/adept\", tradition = \"tradition/christian-theurgy-vigilia\" }";
+    assert!(met(pacifist, 1, vigilia));
+    assert!(met(
+        pacifist,
+        1,
+        "[[quality]]\nid = \"quality/pacifist\"\nrating = 1\n"
+    ));
+    assert!(!met(pacifist, 1, sioux));
 }
 
 #[test]

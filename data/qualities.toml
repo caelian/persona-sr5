@@ -336,7 +336,21 @@ effects = [{ modify = { stat = "notoriety", by = 3 } }]
 id = "quality/code-of-honor"
 kind = "negative"
 # The group is any the gamemaster accepts; other codes than the printed ones are house rules.
-karma-parts.code = [{ id = "protected-group", karma = 15, detail = true }, { id = "assassins-creed", karma = 15 }, { id = "warriors-code", karma = 15 }]
+karma-parts.code = [{ id = "protected-group", karma = 15, detail = true }, { id = "assassins-creed", karma = 15 }, { id = "warriors-code", karma = 15 },
+    { id = "samurai", karma = 15, book = "book/rf" },
+    { id = "omerta", karma = 15, book = "book/rf" },
+    { id = "streets", karma = 15, book = "book/rf" },
+    { id = "shaman", karma = 15, book = "book/rf" },
+    { id = "hackers", karma = 15, book = "book/rf" },
+    { id = "wuxia", karma = 15, book = "book/rf" },
+    { id = "paladin", karma = 15, book = "book/rf" },
+    { id = "hippocratic", karma = 15, book = "book/rf" },
+    { id = "soldier", karma = 15, book = "book/rf" },
+    { id = "akichita", karma = 15, book = "book/rf" },
+    { id = "bushido", karma = 15, book = "book/rf" },
+    { id = "corporate-hackers", karma = 15, book = "book/rf" },
+    { id = "good-cop", karma = 15, book = "book/rf" },
+    { id = "hermetic", karma = 15, book = "book/rf" }]
 
 [[quality]]
 id = "quality/codeblock"
@@ -1209,10 +1223,11 @@ karma = 5
 requires = { all = [
     "magic",
     { adept-power = "adept-power/cool-resolve" },
-    "unavailable",
+    { quality = "quality/pacifist" },
+    { notoriety-max = 1 },
 ] }
 mastery = {}
-# Needs the Pacifist quality (not in the catalogue) and Notoriety below 2. Violence nearby loses limit.
+# Violence nearby loses limit.
 unmodelled = true
 
 [[quality]]
@@ -1816,10 +1831,6 @@ effects = [
 ]
 
 [[quality]]
-id = "quality/poor-self-control-vindictive"
-kind = "negative"
-
-[[quality]]
 id = "quality/striking-skin-pigmentation"
 kind = "negative"
 requires = { not = { any = [{ gear = "cyber/dermal-plating" }, { gear = "bio/orthoskin" }, { gear = "bio/skin-pocket" }, { quality = "quality/bark-skin" }, { quality = "quality/photometabolism" }] } }
@@ -1841,3 +1852,396 @@ effects = [
 id = "quality/unusual-hair"
 kind = "negative"
 requires = { not = { any = [{ quality = "quality/photometabolism" }] } }
+
+[[quality]]
+id = "quality/adrenaline-surge"
+kind = "positive"
+karma = 12
+
+[[quality]]
+id = "quality/animal-empathy"
+kind = "positive"
+karma = 3
+effects = [{ dice = { by = 2, when = "condition/influencing-animals" } }]
+
+[[quality]]
+id = "quality/city-slicker"
+kind = "positive"
+karma = 7
+effects = [
+    { dice = { pool = { skill = "skill/navigation" }, by = 1, when = "condition/in-urban-areas" } },
+    { dice = { pool = { skill = "skill/survival" }, by = 1, when = "condition/in-urban-areas" } },
+    { dice = { pool = { skill = "skill/tracking" }, by = 1, when = "condition/in-urban-areas" } },
+    { dice = { pool = { skill = "skill/perception" }, by = -1, when = "condition/outside-urban-areas" } },
+    { dice = { pool = { skill = "skill/survival" }, by = -1, when = "condition/outside-urban-areas" } },
+]
+
+[[quality]]
+id = "quality/common-sense"
+kind = "positive"
+karma = 3
+
+[[quality]]
+id = "quality/daredevil"
+kind = "positive"
+karma = 6
+
+[[quality]]
+id = "quality/disgraced"
+kind = "positive"
+karma = 2
+effects = [
+    { dice = { pool = { skill = "skill/intimidation" }, by = 2, when = "condition/intimidating-criminals" } },
+    { dice = { pool = { skill = "skill/etiquette" }, by = -2, when = "condition/dealing-with-upright-citizens" } },
+]
+
+[[quality]]
+id = "quality/inspired"
+kind = "positive"
+karma-parts.skill = [{ id = "artisan", karma = 4 }, { id = "performance", karma = 4 }]
+effects = [
+    { dice = { pool = { skill = "skill/artisan" }, by = { skill = { artisan = 1 } } } },
+    { dice = { pool = { skill = "skill/performance" }, by = { skill = { performance = 1 } } } },
+    { limit = { pool = { category = "social" }, by = 2, when = "condition/among-fellow-artists" } },
+]
+
+[[quality]]
+id = "quality/made-man"
+kind = "positive"
+karma = 5
+detail = true
+# The syndicate as a free group contact comes with the contacts of Run Faster.
+unmodelled = true
+
+[[quality]]
+id = "quality/outdoorsman"
+kind = "positive"
+karma = 3
+effects = [
+    { dice = { pool = { skill = "skill/navigation" }, by = 2, when = "condition/in-the-country-or-wilderness" } },
+    { dice = { pool = { skill = "skill/survival" }, by = 2, when = "condition/in-the-country-or-wilderness" } },
+    { dice = { pool = { skill = "skill/tracking" }, by = 2, when = "condition/in-the-country-or-wilderness" } },
+    { dice = { pool = { skill = "skill/perception" }, by = -1, when = "condition/in-urban-areas" } },
+    { dice = { pool = { skill = "skill/survival" }, by = -1, when = "condition/in-urban-areas" } },
+]
+
+[[quality]]
+id = "quality/perceptive"
+kind = "positive"
+ratings = [5, 10]
+effects = [
+    { dice = { pool = { skill = "skill/perception" }, by = [1, 2] } },
+    { dice = { pool = { skill = "skill/assensing" }, by = [1, 2] } },
+    { dice = { pool = { matrix-action = "matrix-action/matrix-perception" }, by = [1, 2] } },
+]
+
+[[quality]]
+id = "quality/perfect-time"
+kind = "positive"
+karma = 5
+effects = [{ dice = { pool = { skill = "skill/performance" }, by = 1, when = "condition/performing-to-a-rhythm" } }]
+
+[[quality]]
+id = "quality/poor-link"
+kind = "positive"
+karma = 8
+effects = [{ dice = { by = 2, when = "condition/resisting-rituals" } }]
+
+[[quality]]
+id = "quality/privileged-family-name"
+kind = "positive"
+karma = 7
+requires = { quality-option = { id = "quality/sinner-layered", options = ["national", "corporate-limited", "corporate"] } }
+detail = true
+
+[[quality]]
+id = "quality/sense-of-direction"
+kind = "positive"
+karma = 3
+effects = [{ dice = { pool = { skill = "skill/navigation" }, by = 1 } }]
+
+[[quality]]
+id = "quality/solid-legendary-rep"
+kind = "positive"
+ratings = [2, 4]
+detail = true
+effects = [{ limit = { pool = { category = "social" }, by = [1, 2], when = "condition/with-the-group-of-the-rep" } }]
+
+[[quality]]
+id = "quality/speed-reading"
+kind = "positive"
+karma = 2
+
+[[quality]]
+id = "quality/spike-resistance"
+kind = "positive"
+ratings = [10, 20]
+effects = [{ dice = { pool = { test = "biofeedback-damage" }, by = [1, 2] } }]
+
+[[quality]]
+id = "quality/spirit-whisperer"
+kind = "positive"
+karma = 8
+effects = [{ opposed = { pool = { skill = "skill/summoning" }, by = 1 } }]
+
+[[quality]]
+id = "quality/steely-eyed-wheelman"
+kind = "positive"
+karma = 2
+
+[[quality]]
+id = "quality/trustworthy"
+kind = "positive"
+karma = 15
+effects = [
+    { dice = { pool = { skill = "skill/etiquette" }, by = 1 } },
+    { dice = { pool = { skill = "skill/leadership" }, by = 1 } },
+    { dice = { pool = { skill = "skill/negotiation" }, by = 1 } },
+    { limit = { pool = { category = "social" }, by = 2, when = "condition/being-trusted" } },
+]
+
+[[quality]]
+id = "quality/water-sprite"
+kind = "positive"
+karma = 6
+effects = [
+    { dice = { pool = { skill = "skill/diving" }, by = 2 } },
+    { dice = { pool = { skill = "skill/swimming" }, by = 2 } },
+]
+
+[[quality]]
+id = "quality/witness-my-hate"
+kind = "positive"
+karma = 7
+requires = { skill = "skill/spellcasting" }
+
+[[quality]]
+id = "quality/amnesia"
+kind = "negative"
+karma-parts.loss = [{ id = "surface-loss", karma = 4 }, { id = "neural-deletion", karma = 8 }]
+
+[[quality]]
+id = "quality/asthma"
+kind = "negative"
+karma = 8
+effects = [
+    { dice = { by = -1, when = "condition/physical-actions-while-wheezing" } },
+    { dice = { pool = "actions", by = -1, when = "condition/from-2-boxes-of-fatigue" } },
+    { dice = { pool = "actions", by = -1, when = "condition/from-8-boxes-of-fatigue" } },
+    { limit = { pool = { category = "social" }, by = -1, when = "condition/from-1-box-of-fatigue" } },
+    { limit = { pool = { category = "social" }, by = -1, when = "condition/from-2-boxes-of-fatigue" } },
+    { limit = { pool = { category = "social" }, by = -1, when = "condition/from-8-boxes-of-fatigue" } },
+]
+
+[[quality]]
+id = "quality/bi-polar"
+kind = "negative"
+karma = 7
+effects = [
+    { dice = { pool = { any-attribute = ["agility", "reaction"] }, by = 1, when = "condition/in-a-manic-phase" } },
+    { dice = { pool = { any-attribute = ["logic", "intuition"] }, by = -2, when = "condition/in-a-manic-phase" } },
+    { dice = { pool = { any-attribute = ["agility", "reaction", "logic", "intuition"] }, by = -2, when = "condition/in-a-depressive-phase" } },
+]
+
+[[quality]]
+id = "quality/big-regret"
+kind = "negative"
+karma = 5
+detail = true
+effects = [{ limit = { pool = { category = "social" }, by = -3, when = "condition/with-those-who-know-the-secret" } }]
+
+[[quality]]
+id = "quality/borrowed-time"
+kind = "negative"
+karma = 20
+
+[[quality]]
+id = "quality/computer-illiterate"
+kind = "negative"
+karma = 7
+effects = [{ dice = { by = -4, when = "condition/using-electronics" } }]
+
+[[quality]]
+id = "quality/creature-of-comfort"
+kind = "negative"
+karma-parts.lifestyle = [{ id = "middle", karma = 10 }, { id = "high", karma = 17 }, { id = "luxury", karma = 25 }]
+effects = [
+    { dice = { pool = { category = "social" }, by = -1, when = "condition/below-the-usual-lifestyle" } },
+    { dice = { pool = { test = "stun-recovery" }, by = -1, when = "condition/below-the-usual-lifestyle" } },
+    { dice = { pool = { test = "physical-recovery" }, by = -1, when = "condition/below-the-usual-lifestyle" } },
+]
+
+[[quality]]
+id = "quality/deaf"
+kind = "negative"
+karma = 15
+requires = { not = { quality-option = { id = "quality/reduced-sense", options = ["hearing"] } } }
+effects = [
+    { dice = { pool = { skill = "skill/perception" }, by = -2, when = "condition/perceiving-with-several-senses" } },
+    { dice = { pool = { test = "surprise" }, by = -3 } },
+]
+
+[[quality]]
+id = "quality/did-you-just-call-me-dumb"
+kind = "negative"
+karma = 3
+
+[[quality]]
+id = "quality/dimmer-bulb"
+kind = "negative"
+ratings = [5, 10, 15]
+effects = [{ dice = { pool = { any-attribute = ["logic", "intuition"] }, by = [-1, -2, -3] } }]
+
+[[quality]]
+id = "quality/driven"
+kind = "negative"
+karma = 2
+details = ["destruction"]
+detail = true
+effects = [{ dice = { pool = { attribute = "willpower" }, by = 1, when = "condition/pursuing-the-obsession" } }]
+
+[[quality]]
+id = "quality/emotional-attachment"
+kind = "negative"
+karma = 5
+detail = true
+effects = [{ dice = { by = -1, when = "condition/without-the-favorite-item" } }]
+
+[[quality]]
+id = "quality/flashbacks"
+kind = "negative"
+karma-parts.frequency = [{ id = "every-other-run", karma = 7 }, { id = "every-session", karma = 15 }]
+detail = true
+
+[[quality]]
+id = "quality/hobo-with-a-shotgun"
+kind = "negative"
+karma = 10
+effects = [
+    { dice = { pool = { attribute = "willpower" }, by = -2, when = "condition/above-squatter" } },
+    { dice = { pool = { attribute = "logic" }, by = -2, when = "condition/above-squatter" } },
+    { dice = { pool = { attribute = "intuition" }, by = -2, when = "condition/above-squatter" } },
+    { dice = { pool = { attribute = "charisma" }, by = -2, when = "condition/above-squatter" } },
+]
+
+[[quality]]
+id = "quality/hung-out-to-dry"
+kind = "negative"
+karma = 8
+
+[[quality]]
+id = "quality/incomplete-deprogramming"
+kind = "negative"
+karma = 10
+
+[[quality]]
+id = "quality/liar"
+kind = "negative"
+karma = 7
+effects = [{ dice = { pool = { category = "social" }, by = -1 } }]
+
+[[quality]]
+id = "quality/oblivious"
+kind = "negative"
+ratings = [6, 10]
+effects = [
+    { dice = { pool = { skill = "skill/perception" }, by = -2 } },
+    { dice = { pool = { skill = "skill/assensing" }, by = -2 } },
+    { dice = { pool = { matrix-action = "matrix-action/matrix-perception" }, by = -2 } },
+    { threshold = { pool = { skill = "skill/perception" }, by = [0, 1] } },
+    { threshold = { pool = { skill = "skill/assensing" }, by = [0, 1] } },
+    { threshold = { pool = { matrix-action = "matrix-action/matrix-perception" }, by = [0, 1] } },
+]
+
+[[quality]]
+id = "quality/pacifist"
+kind = "negative"
+ratings = [10, 15]
+effects = [
+    { dice = { pool = { attributes = "mental" }, by = [0, -1], when = "condition/after-own-violence" } },
+    { dice = { pool = { attributes = "mental" }, by = [0, -2], when = "condition/after-killing-someone" } },
+]
+
+[[quality]]
+id = "quality/paranoia"
+kind = "negative"
+karma = 7
+effects = [{ dice = { pool = { category = "social" }, by = -2, when = "condition/with-strangers-or-loose-contacts" } }]
+
+[[quality]]
+id = "quality/phobia"
+kind = "negative"
+karma-parts.frequency = [{ id = "uncommon", karma = 2 }, { id = "common", karma = 5 }]
+karma-parts.severity = [{ id = "mild", karma = 3 }, { id = "moderate", karma = 5 }, { id = "severe", karma = 10 }]
+detail = true
+effects = [{ dice = { pool = "actions", by = { severity = { mild = -1, moderate = -3, severe = -6 } }, when = "condition/facing-the-phobia" } }]
+
+[[quality]]
+id = "quality/pie-iesu-domine"
+kind = "negative"
+karma = 2
+effects = [{ modify = { stat = "high-pain-tolerance", by = 1 } }]
+
+[[quality]]
+id = "quality/poor-self-control-braggart"
+kind = "negative"
+karma = 5
+
+[[quality]]
+id = "quality/poor-self-control-combat-monster"
+kind = "negative"
+karma = 10
+
+[[quality]]
+id = "quality/poor-self-control-compulsive"
+kind = "negative"
+karma-parts.threshold = [{ id = "threshold-1", karma = 2 }, { id = "threshold-2", karma = 4 }, { id = "threshold-3", karma = 6 }, { id = "threshold-4", karma = 8 }]
+karma-parts.scope = [{ id = "personal", karma = 2 }, { id = "public-single", karma = 3 }, { id = "public-broad", karma = 4 }]
+detail = true
+
+[[quality]]
+id = "quality/poor-self-control-thrill-seeker"
+kind = "negative"
+karma = 4
+
+[[quality]]
+id = "quality/poor-self-control-vindictive"
+kind = "negative"
+karma = 5
+
+[[quality]]
+id = "quality/records-on-file"
+kind = "negative"
+ratings = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+
+[[quality]]
+id = "quality/reduced-sense"
+kind = "negative"
+karma-parts.sense = [{ id = "smell", karma = 2 }, { id = "taste", karma = 2 }, { id = "hearing", karma = 5 }, { id = "sight", karma = 5 }, { id = "astral-sight", karma = 5 }, { id = "touch", karma = 10 }]
+karma-max = 25
+repeatable = "per-part"
+effects = [
+    { dice = { pool = { skill = "skill/perception" }, by = { sense = { smell = -2 } }, when = "condition/noticing-by-smell" } },
+    { dice = { pool = { skill = "skill/perception" }, by = { sense = { taste = -2 } }, when = "condition/noticing-by-taste" } },
+    { dice = { pool = { skill = "skill/perception" }, by = { sense = { hearing = -2 } }, when = "condition/noticing-by-hearing" } },
+    { dice = { pool = { skill = "skill/perception" }, by = { sense = { sight = -2 } }, when = "condition/noticing-by-sight" } },
+    { dice = { pool = { skill = "skill/perception" }, by = { sense = { touch = -2 } }, when = "condition/noticing-by-touch" } },
+    { dice = { pool = { skill = "skill/assensing" }, by = { sense = { astral-sight = -2 } } } },
+]
+
+[[quality]]
+id = "quality/sensory-overload-syndrome"
+kind = "negative"
+karma = 15
+
+[[quality]]
+id = "quality/signature"
+kind = "negative"
+karma = 10
+detail = true
+
+[[quality]]
+id = "quality/vendetta"
+kind = "negative"
+karma = 7
+detail = true

@@ -2,6 +2,10 @@
 name = "Ein geplantes Vorgehen aufgeben und einem neuen Plan folgen; sonst am alten Plan festhalten, notfalls allein"
 source = { book = "book/sr5-de", page = 320 }
 
+["condition/above-squatter"]
+name = "Gezwungen, an einem Ort über Squatter-Niveau zu bleiben"
+source = { book = "book/sl-de", page = 135 }
+
 ["condition/acting-without-a-plan"]
 name = "Bei irgendetwas ganz ohne Plan vorgehen; sonst erst, wenn es einen gibt"
 source = { book = "book/sr5-de", page = 320 }
@@ -10,9 +14,17 @@ source = { book = "book/sr5-de", page = 320 }
 name = "Kampf- und Körperliche Fertigkeiten während der Zentrierung (Freie Handlung, auffällig), nur zum Ausgleich negativer Würfelpoolmodifikatoren"
 source = { book = "book/sr5-de", page = 324 }
 
+["condition/after-killing-someone"]
+name = "Nach einer Tötung, auch einer vermeintlichen, stattdessen"
+source = { book = "book/sl-de", page = 135 }
+
 ["condition/after-meeting-scorching-ic"]
 name = "Nach Begegnung mit dem IC, das den Charakter gezeichnet hat"
 source = { book = "book/sr5-de", page = 91 }
+
+["condition/after-own-violence"]
+name = "Nach eigener Gewaltanwendung"
+source = { book = "book/sl-de", page = 135 }
 
 ["condition/against-the-holy-text"]
 name = "Eine Handlung, die den Lehren der Schrift zuwiderläuft; sonst unterbleibt sie"
@@ -25,6 +37,10 @@ source = { book = "book/sr5-de", page = 88 }
 ["condition/allergen-exposure"]
 name = "Solange dem Allergen ausgesetzt"
 source = { book = "book/sr5-de", page = 89 }
+
+["condition/among-fellow-artists"]
+name = "Bei anderen Künstlern, die vom Charakter gehört haben"
+source = { book = "book/sl-de", page = 126 }
 
 ["condition/analysing-clues"]
 name = "Proben mit Logik zu Mustern, Hinweisen oder Rätseln"
@@ -57,6 +73,14 @@ source = { book = "book/sl-de", page = 100 }
 ["condition/balancing-climbing-jumping"]
 name = "Balancieren, Klettern oder Springen"
 source = { book = "book/sota-adl", page = 121 }
+
+["condition/being-trusted"]
+name = "Wenn es um Vertrauen in den Charakter geht"
+source = { book = "book/sl-de", page = 126 }
+
+["condition/below-the-usual-lifestyle"]
+name = "Für jede Kategorie, die der Lebensstil unter dem gewohnten liegt"
+source = { book = "book/sl-de", page = 134 }
 
 ["condition/broken-promise"]
 name = "Alle Handlungen, bis ein gebrochenes Versprechen wiedergutgemacht ist"
@@ -142,6 +166,10 @@ source = { book = "book/sr5-de", page = 87 }
 name = "Umgang mit der Gruppe, gegen die der Charakter Vorurteile hat"
 source = { book = "book/sr5-de", page = 96 }
 
+["condition/dealing-with-upright-citizens"]
+name = "Gebräuche gegenüber aufrechten Bürgern"
+source = { book = "book/sl-de", page = 126 }
+
 ["condition/deceiving-others"]
 name = "Andere absichtlich täuschen; sonst bei der Wahrheit bleiben"
 source = { book = "book/vk", page = 97 }
@@ -186,6 +214,10 @@ source = { book = "book/sg-de", page = 200 }
 name = "Lange Entscheidungsprozesse, Diskussionen oder Unentschlossenheit; sonst sofort die scheinbar beste Entscheidung umsetzen"
 source = { book = "book/sota-adl", page = 123 }
 
+["condition/facing-the-phobia"]
+name = "Solange der Auslöser der Phobie da ist"
+source = { book = "book/sl-de", page = 135 }
+
 ["condition/fighting-considerately"]
 name = "Im Kampf Rücksicht auf Gegenstände oder Unbeteiligte nehmen; sonst -2 auf alle Handlungen"
 source = { book = "book/sota-adl", page = 123 }
@@ -217,6 +249,18 @@ source = { book = "book/sg-de", page = 201 }
 ["condition/forgoing-a-prank"]
 name = "Das Unglück anderer nicht ausnutzen oder sich einen Trick oder Scherz verkneifen; sonst zuschlagen, auch zum Nachteil der Freunde"
 source = { book = "book/sr5-de", page = 322 }
+
+["condition/from-1-box-of-fatigue"]
+name = "Ab 1 Kästchen Erschöpfungsschaden"
+source = { book = "book/sl-de", page = 131 }
+
+["condition/from-2-boxes-of-fatigue"]
+name = "Ab 2 Kästchen Erschöpfungsschaden, zusätzlich"
+source = { book = "book/sl-de", page = 131 }
+
+["condition/from-8-boxes-of-fatigue"]
+name = "Ab 8 Kästchen Erschöpfungsschaden, zusätzlich"
+source = { book = "book/sl-de", page = 131 }
 
 ["condition/gang-knowledge"]
 name = "Wissensproben zu Gangs und deren Geschäften"
@@ -282,6 +326,14 @@ source = { book = "book/sr5-de", page = 323 }
 name = "Verkörperung, um eine Person oder ein Stimmerkennungssystem mit der Stimme zu täuschen (Stimmkontrolle außerdem: +1 Soziales Limit pro Stufe beim Einsatz)"
 source = { book = "book/sr5-de", page = 310 }
 
+["condition/in-a-depressive-phase"]
+name = "In einer depressiven Phase"
+source = { book = "book/sl-de", page = 134 }
+
+["condition/in-a-manic-phase"]
+name = "In einer manischen Phase"
+source = { book = "book/sl-de", page = 134 }
+
 ["condition/in-combat"]
 name = "In einer Kampfsituation"
 source = { book = "book/sr5-de", page = 92 }
@@ -305,6 +357,10 @@ source = { book = "book/sl-de", page = 100 }
 ["condition/in-the-bat-cave"]
 name = "Akademische Wissensfertigkeiten mit Werkzeugkiste in der Bat-Höhle"
 source = { book = "book/sl-de", page = 227 }
+
+["condition/in-the-country-or-wilderness"]
+name = "In ländlicher Umgebung oder Wildnis"
+source = { book = "book/sl-de", page = 127 }
 
 ["condition/in-the-cramped-home"]
 name = "Fertigkeitsproben mit Logik in der beengten Wohnung (Limit mindestens 1)"
@@ -342,6 +398,10 @@ source = { book = "book/sl-de", page = 227 }
 name = "In engen Räumen; sonst -1 auf alle Proben, solange man sich eingeengt fühlt"
 source = { book = "book/sota-adl", page = 121 }
 
+["condition/in-urban-areas"]
+name = "In städtischer Umgebung"
+source = { book = "book/sl-de", page = 126 }
+
 ["condition/in-withdrawal"]
 name = "Auf Entzug"
 source = { book = "book/sr5-de", page = 88 }
@@ -350,6 +410,10 @@ source = { book = "book/sr5-de", page = 88 }
 name = "Eine Menge von zehn oder mehr Personen beeinflussen"
 source = { book = "book/sh", page = 166 }
 
+["condition/influencing-animals"]
+name = "Tiere beeinflussen oder kontrollieren, auch Reiten, auch Erwachte ohne Vernunft"
+source = { book = "book/sl-de", page = 129 }
+
 ["condition/initiating-opposed-social-test"]
 name = "Vergleichende Proben auf Soziale Fertigkeiten, die man selbst initiiert"
 source = { book = "book/sg-de", page = 199 }
@@ -357,6 +421,10 @@ source = { book = "book/sg-de", page = 199 }
 ["condition/insight-into-feelings"]
 name = "Nach Einblicken in die Gefühlswelt eines anderen diskret bleiben; sonst das Thema ansprechen oder vertiefen"
 source = { book = "book/sota-adl", page = 122 }
+
+["condition/intimidating-criminals"]
+name = "Kriminelle wie Ganger oder Mitglieder eines Syndikats einschüchtern"
+source = { book = "book/sl-de", page = 126 }
 
 ["condition/jumped-in"]
 name = "In ein Fahrzeug oder eine Drohne hineingesprungen"
@@ -490,6 +558,18 @@ source = { book = "book/vk", page = 94 }
 name = "Verteidigung gegen langsame Projektile wie Granaten, Pfeile, Wurfmesser oder Shuriken (Unterbrechungshandlung, Initiativeergebnis -5, eine freie Hand)"
 source = { book = "book/sr5-de", page = 309 }
 
+["condition/perceiving-with-several-senses"]
+name = "Allgemeine Wahrnehmungsproben, nicht mit einem bestimmten Sinn"
+source = { book = "book/sl-de", page = 137 }
+
+["condition/performing-to-a-rhythm"]
+name = "Vorführungen, bei denen es auf Timing und Rhythmus ankommt"
+source = { book = "book/sl-de", page = 126 }
+
+["condition/physical-actions-while-wheezing"]
+name = "Körperliche Handlungen ab 1 Kästchen Erschöpfungsschaden"
+source = { book = "book/sl-de", page = 131 }
+
 ["condition/physical-combat-spells"]
 name = "Zauber, Rituale und Alchemische Erzeugnisse der Kategorie Kampf mit Art P"
 source = { book = "book/sg-de", page = 231 }
@@ -517,6 +597,10 @@ source = { book = "book/sg-de", page = 200 }
 ["condition/polluting-or-bullying"]
 name = "Alle Proben, je Tat, die die Umwelt verschmutzt oder Unschuldige bedroht hat, bis sie gesühnt ist"
 source = { book = "book/ck", page = 42 }
+
+["condition/pursuing-the-obsession"]
+name = "Solange der Charakter aktiv einer Spur seiner Besessenheit folgt"
+source = { book = "book/sl-de", page = 133 }
 
 ["condition/quick-drawing"]
 name = "Schnellziehen einer Waffe aus Holster oder Tragegurt (Kraft Schnellziehen: Freie Handlung)"
@@ -625,6 +709,10 @@ source = { book = "book/sr5-de", page = 69 }
 ["condition/resisting-physical-damage"]
 name = "Widerstand gegen Körperlichen Schaden"
 source = { book = "book/vk", page = 94 }
+
+["condition/resisting-rituals"]
+name = "Widerstand gegen Ritualmagie, auch gegen wohlmeinende"
+source = { book = "book/sl-de", page = 128 }
 
 ["condition/resisting-running-fatigue"]
 name = "Widerstand gegen Erschöpfungsschaden durch Laufen (Eiserne Lunge außerdem: Luft anhalten 20 Sekunden pro Stufe länger, dazu 6 Sekunden pro Stufe und Erfolg bei Tauchen + Willenskraft)"
@@ -806,6 +894,10 @@ source = { book = "book/sg-de", page = 184 }
 name = "Benutzen eines halbwegs komplizierten Geräts (nicht Bodytech)"
 source = { book = "book/sr5-de", page = 91 }
 
+["condition/using-electronics"]
+name = "Proben mit Computern, elektronischen Geräten oder mit der Matrix verbundenen Systemen"
+source = { book = "book/sl-de", page = 131 }
+
 ["condition/using-knowledge-or-language"]
 name = "Proben mit Wissens- oder Sprachfertigkeiten"
 source = { book = "book/sr5-de", page = 466 }
@@ -842,10 +934,26 @@ source = { book = "book/sr5-de", page = 455 }
 name = "Alle Handlungen, je Woche am selben Ort, bis man weiterzieht"
 source = { book = "book/hz", page = 131 }
 
+["condition/with-strangers-or-loose-contacts"]
+name = "Im Umgang mit Unbekannten und Connections mit Loyalität 3 oder weniger"
+source = { book = "book/sl-de", page = 134 }
+
+["condition/with-the-group-of-the-rep"]
+name = "Bei Mitgliedern der Gruppe, in der der Charakter seinen Ruf hat"
+source = { book = "book/sl-de", page = 126 }
+
 ["condition/with-the-weapon-focus"]
 name = "Astralkampf mit dem Waffenfokus"
 source = { book = "book/sr5-de", page = 319 }
 
+["condition/with-those-who-know-the-secret"]
+name = "Bei Leuten, die das Dunkle Geheimnis kennen"
+source = { book = "book/sl-de", page = 131 }
+
 ["condition/without-a-new-home"]
 name = "Proben mit Aktionsfertigkeiten für 3 Wochen nach endgültigem Verlassen des Zuhauses, bis ein neues Heim und neue Routinen gefunden sind"
 source = { book = "book/ck", page = 42 }
+
+["condition/without-the-favorite-item"]
+name = "Proben, bei denen das verlorene Lieblingsspielzeug benutzt worden wäre, sechs Monate lang"
+source = { book = "book/sl-de", page = 133 }

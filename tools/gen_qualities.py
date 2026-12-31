@@ -198,8 +198,26 @@ q("astral-beacon", N, "karma = 10", ("Astral Beacon", 78), ("Astrales Leuchtfeue
   requires=MAGIC)
 q("bad-luck", N, "karma = 12", ("Bad Luck", 79), ("Unglück", 95))
 q("bad-rep", N, "karma = 7", ("Bad Rep", 79), ("Berüchtigt", 89))
+# Run Faster p.22-32 / Schattenläufer p.22-32: id, en, de.
+RF_CODES = [
+    ("samurai", "Path of the Samurai", "Weg des Samurai"),
+    ("omerta", "Omertà", "Omertà"),
+    ("streets", "Code of the Streets", "Kodex der Straße"),
+    ("shaman", "Harmony with Nature (Shaman's Code)", "Harmonie mit der Natur (Kodex des Schamanen)"),
+    ("hackers", "White Hats (Code of the Hacker)", "White Hats (Kodex der Hacker)"),
+    ("wuxia", "Code of Wuxia", "Kodex des Wuxia"),
+    ("paladin", "Paladin's Code", "Kodex des Paladins"),
+    ("hippocratic", "Hippocratic Oath", "Hippokratischer Eid"),
+    ("soldier", "Soldier's Code", "Kodex des Soldaten"),
+    ("akichita", "Akichita Code", "Akichita-Kodex"),
+    ("bushido", "Bushido 2.0", "Bushido 2.0"),
+    ("corporate-hackers", "Code of the White Hat", "Kodex der Konzernhacker"),
+    ("good-cop", "Code of the Good Cop", "Kodex des Guten Bullen"),
+    ("hermetic", "Hermetic Code", "Hermetischer Kodex"),
+]
 # The group is any the gamemaster accepts; other codes than the printed ones are house rules.
-q("code-of-honor", N, 'karma-parts.code = [{ id = "protected-group", karma = 15, detail = true }, { id = "assassins-creed", karma = 15 }, { id = "warriors-code", karma = 15 }]', ("Code of Honor", 79), ("Ehrenkodex", 89))
+q("code-of-honor", N, 'karma-parts.code = [{ id = "protected-group", karma = 15, detail = true }, { id = "assassins-creed", karma = 15 }, { id = "warriors-code", karma = 15 }'
+  + "".join(f',\n    {{ id = "{id}", karma = 15, book = "book/rf" }}' for id, _, _ in RF_CODES) + "]", ("Code of Honor", 79), ("Ehrenkodex", 89))
 q("codeblock", N, "karma = 10", ("Codeblock", 80), ("Programmierniete", 92),
   extra='''# Not on actions the character is never likely to take (Core p.80 / GRW p.92):
 # left to the GM, not checked.
@@ -550,8 +568,8 @@ mastery("mystic-foreman", 10, ("Mystic Foreman", 38), ("Mystischer Bauleiter", 3
         note="Shape [Material]: Force as a penalty to Object Resistance, Force × 2 Structure per turn.")
 mastery("mystic-pitcher", 10, ("Mystic Pitcher", 38), ("Mystischer Werfer", 39), spells(1, "fling"),
         rated("spellcasting", 4, specs=MANIPULATION), note="Fling: range one category better, called shots +1 die.")
-mastery("pacifist-adept", 5, ("Pacifist Adept", 39), ("Pazifistenadept", 39), power("cool-resolve"), NOT_YET,
-        note="Needs the Pacifist quality (not in the catalogue) and Notoriety below 2. Violence nearby loses limit.")
+mastery("pacifist-adept", 5, ("Pacifist Adept", 39), ("Pazifistenadept", 39), power("cool-resolve"),
+        '{ quality = "quality/pacifist" }', "{ notoriety-max = 1 }", note="Violence nearby loses limit.")
 mastery("potion-maker", 15, ("Potion Maker", 39), ("Trankmischer", 42), rated("alchemy", 4), rated("chemistry", 4),
         note="No extra Drain from basic triggers with a liquid lynchpin.")
 mastery("practiced-alchemist", 5, ("Practiced Alchemist", 39), ("Versierter Alchemist", 43), rated("alchemy", 6),
@@ -778,7 +796,6 @@ racial("nocturnal", N, ("Nocturnal", 121), ("Nachtaktiv", 98),
   extra=effects(*(dice(-1, f'{{ attribute = "{a}" }}', "in-daylight-hours")
                   for a in ["willpower", "logic", "intuition", "charisma"])),
   requires=without(*qualities("photometabolism")))
-racial("poor-self-control-vindictive", N, ("Poor Self Control (Vindictive)", 158), ("Schlechte Selbstbeherrschung (Rachsucht)", 136))
 # EN rules out bioware on the skin only, DE every change of the skin (DE wins).
 racial("striking-skin-pigmentation", N, ("Striking Skin Pigmentation", 122), ("Auffällige Hautpigmentierung", 97),
   requires=without(*SKIN_GEAR, *qualities("bark-skin", "photometabolism")))
@@ -790,6 +807,143 @@ racial("symbiosis", N, ("Symbiosis", 122), ("Symbiose", 99),
                 dice(-2, '{ attributes = "physical" }', "attuned-area-in-trouble"),
                 dice(-1, '{ test = "attunement" }', "resisting-attunement")))
 racial("unusual-hair", N, ("Unusual Hair", 122), ("Ungewöhnliches Haar", 100), requires=without(*qualities("photometabolism")))
+
+# Run Faster p.145-159 / Schattenläufer p.123-137.
+def rf(id, kind, cost, en, de, **more):
+    q(id, kind, cost, (*en, "rf"), (*de, "sl-de"), **more)
+def limit(by, pool, when):
+    return f'{{ limit = {{ pool = {pool}, by = {by}, when = "condition/{when}" }} }}'
+def parts(**options):
+    return "\n".join(
+        f"karma-parts.{part} = [{', '.join(f'{{ id = {chr(34)}{id}{chr(34)}, karma = {karma} }}' for id, karma in each.items())}]"
+        for part, each in options.items())
+OUTDOORS = ["navigation", "survival", "tracking"]
+# Every way to perceive: astral and in the Matrix too.
+PERCEIVING = [skill("perception"), skill("assensing"), '{ matrix-action = "matrix-action/matrix-perception" }']
+THINKING = '{ any-attribute = ["logic", "intuition"] }'
+MENTAL = ["willpower", "logic", "intuition", "charisma"]
+
+rf("adrenaline-surge", P, "karma = 12", ("Adrenaline Surge", 145), ("Adrenalinschub", 123))
+# EN with Awakened species, DE only those without sapience (DE wins).
+rf("animal-empathy", P, "karma = 3", ("Animal Empathy", 145), ("Tierempathie", 129),
+   extra=effects(dice(2, when="influencing-animals")))
+rf("city-slicker", P, "karma = 7", ("City Slicker", 145), ("Großstädter", 126),
+   extra=effects(*(dice(1, skill(id), "in-urban-areas") for id in OUTDOORS),
+                 *(dice(-1, skill(id), "outside-urban-areas") for id in ["perception", "survival"])))
+rf("common-sense", P, "karma = 3", ("Common Sense", 145), ("Gesunder Menschenverstand", 125))
+rf("daredevil", P, "karma = 6", ("Daredevil", 146), ("Draufgänger", 125))
+# Treated as by Prejudiced people: -2 (Core p.140, GRW p.140).
+rf("disgraced", P, "karma = 2", ("Disgraced", 146), ("In Ungnade", 126),
+   extra=effects(dice(2, skill("intimidation"), "intimidating-criminals"),
+                 dice(-2, skill("etiquette"), "dealing-with-upright-citizens")))
+# Street Cred raises the Social limit (ruling, user 2026-12-28). DE names the skills, EN "skills".
+rf("inspired", P, parts(skill={"artisan": 4, "performance": 4}), ("Inspired", 147), ("Inspiriert", 126),
+   extra=effects(*(dice(f"{{ skill = {{ {id} = 1 }} }}", skill(id)) for id in ["artisan", "performance"]),
+                 limit(2, SOCIAL, "among-fellow-artists")))
+rf("made-man", P, "karma = 5", ("Made Man", 148), ("Mafiasoldat", 127),
+   note="The syndicate as a free group contact comes with the contacts of Run Faster.")
+rf("outdoorsman", P, "karma = 3", ("Outdoorsman", 148), ("Naturmensch", 127),
+   extra=effects(*(dice(2, skill(id), "in-the-country-or-wilderness") for id in OUTDOORS),
+                 *(dice(-1, skill(id), "in-urban-areas") for id in ["perception", "survival"])))
+rf("perceptive", P, "ratings = [5, 10]", ("Perceptive", 148), ("Aufmerksamkeit", 123),
+   extra=effects(*(dice("[1, 2]", pool) for pool in PERCEIVING)))
+rf("perfect-time", P, "karma = 5", ("Perfect Time", 148), ("Innere Uhr", 126),
+   extra=effects(dice(1, skill("performance"), "performing-to-a-rhythm")))
+rf("poor-link", P, "karma = 8", ("Poor Link", 148), ("Schwache Verbindung", 128),
+   extra=effects(dice(2, when="resisting-rituals")))
+# "Corporate" without saying which: both kinds.
+rf("privileged-family-name", P, "karma = 7", ("Privileged Family Name", 149), ("Angesehener Familienname", 123),
+   requires='{ quality-option = { id = "quality/sinner-layered", options = ["national", "corporate-limited", "corporate"] } }')
+rf("sense-of-direction", P, "karma = 3", ("Sense of Direction", 149), ("Orientierungssinn", 128),
+   extra=effects(dice(1, skill("navigation"))))
+# "Reputation" is Street Cred (ruling, user 2026-12-31).
+rf("solid-legendary-rep", P, "ratings = [2, 4]", ("Solid/Legendary Rep", 149), ("Guter/Legendärer Ruf", 126),
+   extra=effects(limit("[1, 2]", SOCIAL, "with-the-group-of-the-rep")))
+rf("speed-reading", P, "karma = 2", ("Speed Reading", 149), ("Schnelllesen", 128))
+# EN up to 3, DE up to 2 (DE wins).
+rf("spike-resistance", P, "ratings = [10, 20]", ("Spike Resistance", 150), ("Biofeedback-Resistenz", 124),
+   extra=effects(dice("[1, 2]", '{ test = "biofeedback-damage" }')))
+rf("spirit-whisperer", P, "karma = 8", ("Spirit Whisperer", 150), ("Geisterflüsterer", 125),
+   extra=effects(f"{{ opposed = {{ pool = {skill('summoning')}, by = 1 }} }}"))
+rf("steely-eyed-wheelman", P, "karma = 2", ("Steely Eyed Wheelman", 150), ("Meisterfahrer", 127))
+rf("trustworthy", P, "karma = 15", ("Trustworthy", 151), ("Glaubwürdig", 126),
+   extra=effects(*(dice(1, skill(id)) for id in ["etiquette", "leadership", "negotiation"]),
+                 limit(2, SOCIAL, "being-trusted")))
+rf("water-sprite", P, "karma = 6", ("Water Sprite", 151), ("Wasserratte", 129),
+   extra=effects(dice(2, skill("diving")), dice(2, skill("swimming"))))
+rf("witness-my-hate", P, "karma = 7", ("Witness My Hate", 151), ("Spürt meinen Zorn", 129),
+   requires=skill("spellcasting"))
+
+rf("amnesia", N, parts(loss={"surface-loss": 4, "neural-deletion": 8}), ("Amnesia", 152), ("Amnesie", 130))
+rf("asthma", N, "karma = 8", ("Asthma", 152), ("Asthma", 130),
+   extra=effects(dice(-1, when="physical-actions-while-wheezing"),
+                 dice(-1, '"actions"', "from-2-boxes-of-fatigue"), dice(-1, '"actions"', "from-8-boxes-of-fatigue"),
+                 *(limit(-1, SOCIAL, f"from-{boxes}-of-fatigue") for boxes in ["1-box", "2-boxes", "8-boxes"])))
+rf("bi-polar", N, "karma = 7", ("Bi-Polar", 152), ("Manisch-Depressiv", 134),
+   extra=effects(dice(1, '{ any-attribute = ["agility", "reaction"] }', "in-a-manic-phase"),
+                 dice(-2, THINKING, "in-a-manic-phase"),
+                 dice(-2, '{ any-attribute = ["agility", "reaction", "logic", "intuition"] }', "in-a-depressive-phase")))
+rf("big-regret", N, "karma = 5", ("Big Regret", 153), ("Dunkles Geheimnis", 131),
+   extra=effects(limit(-3, SOCIAL, "with-those-who-know-the-secret")))
+rf("borrowed-time", N, "karma = 20", ("Borrowed Time", 153), ("Geborgte Zeit", 132))
+rf("computer-illiterate", N, "karma = 7", ("Computer Illiterate", 153), ("Computer-Analphabet", 131),
+   extra=effects(dice(-4, when="using-electronics")))
+rf("creature-of-comfort", N, parts(lifestyle={"middle": 10, "high": 17, "luxury": 25}),
+   ("Creature of Comfort", 153), ("Luxusgeschöpf", 134),
+   extra=effects(*(dice(-1, pool, "below-the-usual-lifestyle")
+                   for pool in [SOCIAL, '{ test = "stun-recovery" }', '{ test = "physical-recovery" }'])))
+rf("deaf", N, "karma = 15", ("Deaf", 154), ("Taub", 137),
+   requires='{ not = { quality-option = { id = "quality/reduced-sense", options = ["hearing"] } } }',
+   extra=effects(dice(-2, skill("perception"), "perceiving-with-several-senses"), dice(-3, '{ test = "surprise" }')))
+rf("did-you-just-call-me-dumb", N, "karma = 3", ("Did You Just Call Me Dumb?", 154), ("Wie hast du mich genannt?", 137))
+rf("dimmer-bulb", N, "ratings = [5, 10, 15]", ("Dimmer Bulb", 154), ("Keine große Leuchte", 133),
+   extra=effects(dice("[-1, -2, -3]", THINKING)))
+rf("driven", N, 'karma = 2\ndetails = ["destruction"]', ("Driven", 154), ("Getriebener", 133),
+   extra=effects(dice(1, '{ attribute = "willpower" }', "pursuing-the-obsession")))
+rf("emotional-attachment", N, "karma = 5", ("Emotional Attachment", 154), ("Lieblingsspielzeug", 133),
+   extra=effects(dice(-1, when="without-the-favorite-item")))
+rf("flashbacks", N, parts(frequency={"every-other-run": 7, "every-session": 15}), ("Flashbacks", 155), ("Flashbacks", 132))
+# One effect per attribute: each of them counts as 2 lower.
+rf("hobo-with-a-shotgun", N, "karma = 10", ("Hobo with a Shotgun", 155), ("Penner mit Knarre", 135),
+   extra=effects(*(dice(-2, f'{{ attribute = "{a}" }}', "above-squatter") for a in MENTAL)))
+rf("hung-out-to-dry", N, "karma = 8", ("Hung Out to Dry", 155), ("Kalte Schulter", 133))
+rf("incomplete-deprogramming", N, "karma = 10", ("Incomplete Deprogramming", 156), ("Unvollständige Deprogrammierung", 137))
+rf("liar", N, "karma = 7", ("Liar", 156), ("Lügner", 133), extra=effects(dice(-1, SOCIAL)))
+rf("oblivious", N, "ratings = [6, 10]", ("Oblivious", 157), ("Unaufmerksamkeit", 137),
+   extra=effects(*(dice(-2, pool) for pool in PERCEIVING),
+                 *(f"{{ threshold = {{ pool = {pool}, by = [0, 1] }} }}" for pool in PERCEIVING)))
+rf("pacifist", N, "ratings = [10, 15]", ("Pacifist", 157), ("Pazifist", 134),
+   extra=effects(dice("[0, -1]", '{ attributes = "mental" }', "after-own-violence"),
+                 dice("[0, -2]", '{ attributes = "mental" }', "after-killing-someone")))
+rf("paranoia", N, "karma = 7", ("Paranoia", 157), ("Paranoia", 134),
+   extra=effects(dice(-2, SOCIAL, "with-strangers-or-loose-contacts")))
+rf("phobia", N, parts(frequency={"uncommon": 2, "common": 5}, severity={"mild": 3, "moderate": 5, "severe": 10}),
+   ("Phobia", 157), ("Phobie", 135),
+   extra=effects(dice("{ severity = { mild = -1, moderate = -3, severe = -6 } }", '"actions"', "facing-the-phobia")))
+rf("pie-iesu-domine", N, "karma = 2", ("Pie Iesu Domine. Dona Eis Requiem.", 158), ("Flagellant", 132),
+   extra=effects(modify('"high-pain-tolerance"', 1)))
+# Each form is a quality of its own, once.
+def poor_self_control(id, cost, en, de):
+    rf(f"poor-self-control-{id}", N, cost, (f"Poor Self Control ({en})", 158), (f"Schlechte Selbstbeherrschung ({de})", 136))
+poor_self_control("braggart", "karma = 5", "Braggart", "Aufschneider")
+poor_self_control("combat-monster", "karma = 10", "Combat Monster", "Kampfmonster")
+# Twice the threshold, and more for how much it touches.
+poor_self_control("compulsive", parts(
+    threshold={f"threshold-{n}": 2 * n for n in range(1, 5)},
+    scope={"personal": 2, "public-single": 3, "public-broad": 4}), "Compulsive", "Zwanghaft")
+poor_self_control("thrill-seeker", "karma = 4", "Thrill-Seeker", "Adrenalinjunkie")
+poor_self_control("vindictive", "karma = 5", "Vindictive", "Rachsucht")
+rf("records-on-file", N, f"ratings = {list(range(1, 11))}", ("Records on File", 158), ("Dossier", 131))
+# EN up to 29, the sum of all six, DE up to 25 (DE wins).
+rf("reduced-sense", N, parts(sense={"smell": 2, "taste": 2, "hearing": 5, "sight": 5, "astral-sight": 5, "touch": 10}) + "\nkarma-max = 25",
+   ("Reduced Sense", 159), ("Schwacher Sinn", 136),
+   extra='repeatable = "per-part"\n' + effects(
+       *(dice(f"{{ sense = {{ {sense} = -2 }} }}", skill("perception"), f"noticing-by-{sense}")
+         for sense in ["smell", "taste", "hearing", "sight", "touch"]),
+       dice("{ sense = { astral-sight = -2 } }", skill("assensing"))))
+rf("sensory-overload-syndrome", N, "karma = 15", ("Sensory Overload Syndrome", 159), ("Reizüberflutungs-Syndrom", 136))
+rf("signature", N, "karma = 10", ("Signature", 159), ("Markenzeichen", 134))
+rf("vendetta", N, "karma = 7", ("Vendetta", 159), ("Vendetta", 137))
 
 # Notoriety per quality (see the header comment it writes).
 NOTORIETY = {id: -1 for id in ["blandness", "first-impression", "lucky"]}
@@ -861,7 +1015,7 @@ CHOICES = {
     "code-of-honor": [
         ("code", "Code", "Kodex"), ("protected-group", "Protected group", "Geschützte Gruppe"),
         ("assassins-creed", "Assassin's Creed", "Credo des Assassinen"),
-        ("warriors-code", "Warrior's Code", "Kriegerkodex"),
+        ("warriors-code", "Warrior's Code", "Kriegerkodex"), *RF_CODES,
         ("detail", "Group", "Gruppe")],
     "distinctive-style": [("detail", "Style", "Stil"), ("glamour", "Glamour", "Feenglanz")],
     "scorched": [
@@ -892,6 +1046,34 @@ CHOICES = {
         ("choice", "Spell type", "Zauberart"), ("physical", "Physical", "Physisch"),
         ("mana", "Mana", "Mana")],
     "practice-practice-practice": [("detail", "Skill", "Fertigkeit")],
+    "inspired": [("skill", "Skill", "Fertigkeit"), ("artisan", "Artisan", "Handwerk"), ("performance", "Performance", "Vorführung")],
+    "made-man": [("detail", "Syndicate", "Syndikat")],
+    "privileged-family-name": [("detail", "Home sprawl", "Heimatsprawl")],
+    "solid-legendary-rep": [("detail", "Group", "Gruppe")],
+    "amnesia": [("loss", "Loss", "Verlust"), ("surface-loss", "Surface loss", "Oberflächliche Gedächtnislücken"),
+                ("neural-deletion", "Neural deletion", "Gedächtnislöschung")],
+    "big-regret": [("detail", "Regret", "Geheimnis")],
+    "creature-of-comfort": [("lifestyle", "Used to", "Gewöhnt an"), ("middle", "Middle", "Mittelschicht"),
+                            ("high", "High", "Oberschicht"), ("luxury", "Luxury", "Luxus")],
+    "driven": [("detail", "Obsession", "Besessenheit"),
+               ("destruction", "Destroying something that matters", "Etwas Bedeutendes zerstören")],
+    "emotional-attachment": [("detail", "Item", "Gegenstand")],
+    "flashbacks": [("frequency", "Frequency", "Häufigkeit"), ("every-other-run", "About every other run", "Unregelmäßig"),
+                   ("every-session", "Every game session", "Jede Spielsitzung"), ("detail", "Trigger", "Auslöser")],
+    "phobia": [("frequency", "Frequency", "Häufigkeit"), ("uncommon", "Uncommon", "Selten"), ("common", "Common", "Häufig"),
+               *SEVERITY, ("detail", "Trigger", "Auslöser")],
+    "poor-self-control-compulsive": [
+        ("threshold", "Composure threshold", "Schwellenwert der Selbstbeherrschung"),
+        *((f"threshold-{n}", str(n), str(n)) for n in range(1, 5)), ("scope", "Concerns", "Betrifft"),
+        ("personal", "Personal surroundings", "Eigene Umgebung"),
+        ("public-single", "One thing in public", "Ein bestimmtes Merkmal in der Öffentlichkeit"),
+        ("public-broad", "Something everywhere in public", "Ständig Vorkommendes in der Öffentlichkeit"),
+        ("detail", "Compulsion", "Zwang")],
+    "reduced-sense": [("sense", "Sense", "Sinn"), ("smell", "Smell", "Geruch"), ("taste", "Taste", "Geschmack"),
+                      ("hearing", "Hearing", "Gehör"), ("sight", "Sight", "Gesichtssinn"),
+                      ("astral-sight", "Astral sight", "Astrale Wahrnehmung"), ("touch", "Touch", "Tastsinn")],
+    "signature": [("detail", "Calling card", "Erkennungszeichen")],
+    "vendetta": [("detail", "Foe", "Erzfeind")],
 }
 TAKES_DETAIL = {id for id, names in CHOICES.items() if any(name[0] == "detail" for name in names)}
 TAKES_DETAIL -= {"code-of-honor"}  # only with one of its options
@@ -1023,6 +1205,46 @@ NOTES = {
     "taboo-transformer": ["Can cast Shapechange and [Critter] Form on involuntary targets: Spellcasting + Magic [Force] against Body (+ Counterspelling), with a Force of at least the target's Body", "Each net hit lowers the animal's Physical attributes by 1 (at least 1); the target keeps its Mental attributes"],
     "vexcraft": ["Suppress Focus, in line of sight: Disenchanting + Magic [Astral] against the focus's Force + its owner's Magic; the focus is off for net hits Combat Turns", "Grounding Focus, needs Disenchanting 10: the same test; the owner takes Force + net hits as Stun damage, not resisted, or Physical for 1 point of Edge. Works on fetishes too (Force 0) and destroys them", "Drain: the hits of the other side, Physical if the Force is above Magic; impossible above twice Magic"],
     "worship-leader": ["As leader of a ritual: +1 die and limit +1 on its spells and its sealing for every 60 / Charisma mundane participants who believe in the tradition, at most the rating in Ritual Spellcasting"],
+    "adrenaline-surge": ["Unless surprised: goes first in the first Initiative Pass of a fight, whatever the Initiative Score", "Several with this quality, or who seize the initiative with Edge, go in order of their Initiative Scores"],
+    "common-sense": ["Up to Edge times per game session the gamemaster has to warn of a foolish idea"],
+    "daredevil": ["An exceptionally daring action gives back 2 points of Edge instead of 1"],
+    "made-man": ["The syndicate buys stolen goods for 30% of their value", "It sells stolen and restricted goods 10% cheaper, with +1 die on the Availability Test", "Takes about 20 hours of work for the syndicate a week"],
+    "perfect-time": ["Always knows the time to the minute, unless isolated for long, unconscious, or misled by drugs, chips or a long stay in the Matrix", "One more Free Action in every Action Phase"],
+    "poor-link": ["Others get -2 dice to seal a ritual aimed at the character, a helpful one too"],
+    "privileged-family-name": ["In the home sprawl the name settles minor offenses, such as carrying a weapon or driving without a license", "Minor NPCs there get -2 dice on tests with Social skills against the character", "Is easy to identify for people who don't care about the name"],
+    "sense-of-direction": ["Always knows where north is and, while alert, how far they have come, to within a few meters", "With Survival 1 or more: always finds their own way back"],
+    "solid-legendary-rep": ["The group forgives a lot: it takes misdeeds for a misunderstanding"],
+    "speed-reading": ["Reads a page in about 5 seconds, 800 pages in an hour, and gets the gist; remembers it all only with Photographic Memory", "Finding something specific in it: Logic + Intuition Extended Test"],
+    "spirit-whisperer": ["A spirit that is summoned successfully has 1 more Force than chosen; everything else goes by the chosen Force", "These spirits are oddly curious about the character's past and won't say why"],
+    "steely-eyed-wheelman": ["Terrain modifiers on Vehicle tests are 1 lower (at least 0)"],
+    "water-sprite": ["Also to hold one's breath and tread water"],
+    "witness-my-hate": ["Direct Combat spells against a single target: +2 damage and +2 Drain"],
+    "asthma": ["Has to resist Fatigue damage twice as often", "From 4 boxes of Fatigue damage on, resists more of it with Willpower alone"],
+    "bi-polar": ["The gamemaster rolls 1D6 at least once a day: 1-2 depressive, 3-4 manic, 5-6 stable", "Medication keeps the character stable: 500¥ a month with a prescription and a SIN, or 100¥ a day on the street; 12 hours without it bring the roll back"],
+    "big-regret": ["Can be bought off only once it is public: then Notoriety +1, and no Karma for anything else until it is bought off"],
+    "borrowed-time": ["The gamemaster secretly rolls 3D6 each game session: on three of a kind the character dies at a dramatic moment of it", "Can't be bought off; only when that moment comes, burning all Edge saves the character and ends the quality"],
+    "computer-illiterate": ["Under stress, may need a test even for what others simply do"],
+    "deaf": ["Perception tests by hearing alone always fail"],
+    "did-you-just-call-me-dumb": ["Every glitch on a test with a Social skill is a critical glitch"],
+    "driven": ["At a clue or chance to get closer to it: Willpower + Logic (4) test; on a failure drops everything and pursues it at any price", "While pursuing it, Willpower is 1 higher, for the limits that go by it too"],
+    "emotional-attachment": ["Always uses this item, even when there is a better one, and risks everything to get it back", "Once it is gone for good: buy off the quality at once, or take the penalty for six months, after which it goes to the replacement"],
+    "flashbacks": ["On meeting the trigger: Composure (5) test; on a failure incapacitated for 5 - hits Combat Turns"],
+    "hobo-with-a-shotgun": ["Won't stay anywhere better than Squatter", "If forced to, the Mental attributes are 2 lower until a day in a Squatter or Street lifestyle: this also lowers Initiative by 2 and the Mental and Social limits that go by them"],
+    "hung-out-to-dry": ["Contacts don't answer and new ones withdraw, for a reason only the gamemaster knows; those of teammates who ask around may go silent too", "Once it is resolved: buy off the quality or replace it with others of at least the same Karma"],
+    "incomplete-deprogramming": ["Under stress, such as an interrogation, combat or an injury: Composure (4) test; on a failure the cover identity takes over for 1D6 minutes or as long as the gamemaster likes", "Meanwhile the character is a harmless citizen without the runner's memories and skills; new stress brings a new test"],
+    "liar": ["In every conversation the gamemaster rolls 1D6: on a 1 the other believes nothing and breaks it off; with someone who has lost trust before, on a 1 or 2", "The third time: Notoriety +1 and, for a contact, Loyalty -1; at 0 the contact is lost"],
+    "pacifist": ["For 10 Karma: violence only in self-defense, once the character, the team or innocents have been attacked, nonlethal attacks too; no wetwork", "For 15 Karma: no violence whatever happens; after it, a penalty until a Charisma + Willpower (20, 1 day) Extended Test succeeds; after 7 days without success it ends, but Willpower or Charisma, the higher one, loses 1 point for good", "For 15 Karma, after killing someone, or believing so: the interval is 1 week, and the Mental limit is 1 lower for good"],
+    "paranoia": ["Never tells anyone where they live, and moves every few months"],
+    "pie-iesu-domine": ["Starts each day with 1 box of Physical damage; once it is healed, inflicts it anew as soon as possible"],
+    "poor-self-control-braggart": ["Has to top any success of others, by lying if need be, unless a Composure (3) test succeeds"],
+    "poor-self-control-combat-monster": ["Fights on until all opponents are out, unless a Composure (3) test succeeds to break off"],
+    "poor-self-control-compulsive": ["Has to give in to the compulsion, unless a Composure test against the chosen threshold succeeds"],
+    "poor-self-control-thrill-seeker": ["Always picks the most dangerous option, unless a Composure (2) test succeeds", "The rush gives Initiative Score +1 for 5 Combat Turns"],
+    "records-on-file": ["Per level one of the Big Ten has up-to-date records of the character: its agents get +2 dice to identify the character by them, and to find the character where the security rating is C or better"],
+    "reduced-sense": ["Holds for every test with this sense; several reduced senses add up when a test takes them all", "If the sense is repaired, the quality has to be bought off at the same time"],
+    "sensory-overload-syndrome": ["Among many AROs, or when using sensory enhancement: Willpower + Edge (4) test; on a failure a seizure for 5 - hits minutes", "Turning off the enhancements or the commlink, or running it silent, may avoid it"],
+    "signature": ["Has to leave the calling card at every job: others get Street Cred + Public Awareness as extra dice to recognize the character's work or track them"],
+    "vendetta": ["On meeting the foe: Composure (3) test; on a failure seeks a violent confrontation at once", "Once the foe is out of the way: buy off the quality, or a new foe takes over"],
 }
 NOTES_DE = {
     "low-light-vision": ["Teilbeleuchtung und Schwache Beleuchtung gelten als Gute Beleuchtung"],
@@ -1150,6 +1372,46 @@ NOTES_DE = {
     "taboo-transformer": ["Kann Gestaltwandlung und Verwandlung in [Critter] auf unfreiwillige Ziele wirken: Spruchzauberei + Magie [Kraftstufe] gegen Konstitution (+ Antimagie), mit einer Kraftstufe von mindestens der Konstitution des Ziels", "Jeder Nettoerfolg senkt die Körperlichen Attribute des Tiers um 1 (mindestens 1); das Ziel behält seine Geistigen Attribute"],
     "vexcraft": ["Fokus Unterdrücken, im Blickfeld: Entzaubern + Magie [Astral] gegen Kraftstufe des Fokus + Magie des Besitzers; der Fokus ist für Nettoerfolge Kampfrunden deaktiviert", "Fokus-Kurzschluss, braucht Entzaubern 10: dieselbe Probe; der Besitzer erleidet Kraftstufe + Nettoerfolge als Geistigen Schaden ohne Widerstandsprobe, für 1 Punkt Edge Körperlich. Geht auch gegen Fetische (Kraftstufe 0) und zerstört sie", "Entzug: die Erfolge der Gegenseite, Körperlich, wenn die Kraftstufe über der Magie liegt; über dem Doppelten der Magie unmöglich"],
     "worship-leader": ["Als Ritualleiter: +1 Würfel und Limit +1 auf Zauber des Rituals und das Besiegeln je 60 / Charisma mundane Teilnehmer, die an die Tradition glauben, höchstens die Stufe in Ritualzauberei"],
+    "adrenaline-surge": ["Sofern nicht überrascht: handelt im ersten Initiativedurchgang eines Kampfs als Erster, egal wie hoch das Initiativeergebnis ist", "Mehrere mit diesem Vorteil, oder die mit Edge die Initiative ergreifen, handeln in Reihenfolge ihrer Initiativeergebnisse"],
+    "common-sense": ["Bis zu Edge mal pro Spielsitzung muss der Spielleiter vor einer dummen Idee warnen"],
+    "daredevil": ["Eine besonders mutige Tat bringt 2 Punkte Edge zurück statt 1"],
+    "made-man": ["Das Syndikat kauft Diebesgut für 30 % des Listenpreises", "Es verkauft gestohlene und eingeschränkt erhältliche Ware 10 % billiger, mit +1 Würfel auf die Verfügbarkeitsprobe", "Kostet pro Woche etwa 20 Stunden Arbeit für das Syndikat"],
+    "perfect-time": ["Kennt die Zeit immer auf die Minute genau, außer nach langer Isolation, Bewusstlosigkeit oder durch Drogen, Chips oder langen Aufenthalt in der Matrix", "Eine zusätzliche Freie Handlung in jeder Handlungsphase"],
+    "poor-link": ["Andere erhalten -2 Würfel, um ein Ritual zu besiegeln, das auf den Charakter gerichtet ist, auch ein hilfreiches"],
+    "privileged-family-name": ["Im Heimatsprawl erledigt der Name kleinere Vergehen wie unerlaubtes Waffentragen oder Fahren ohne Führerschein", "Unbedeutende NSCs von dort erhalten -2 Würfel auf Proben mit Sozialen Fertigkeiten gegen den Charakter", "Ist leicht zu identifizieren für Leute, die nichts auf den Namen geben"],
+    "sense-of-direction": ["Weiß immer, wo Norden ist, und kann bei Aufmerksamkeit zurückgelegte Wege auf wenige Meter genau schätzen", "Mit Survival 1 oder mehr: findet immer den eigenen Weg zurück"],
+    "solid-legendary-rep": ["Die Gruppe verzeiht viel: Schaden durch den Charakter hält sie für ein Missverständnis"],
+    "speed-reading": ["Liest eine Seite in etwa 5 Sekunden, 800 Seiten in einer Stunde, und versteht das Wesentliche; merkt sich alles nur mit Fotografischem Gedächtnis", "Etwas Bestimmtes darin finden: Ausgedehnte Probe auf Logik + Intuition"],
+    "spirit-whisperer": ["Ein erfolgreich herbeigerufener Geist hat 1 Kraftstufe mehr als gewählt; für alles andere gilt die gewählte", "Diese Geister sind seltsam neugierig auf die Vergangenheit des Charakters und sagen nicht, warum"],
+    "steely-eyed-wheelman": ["Geländemodifikatoren bei Fahrzeugproben sind um 1 niedriger (mindestens 0)"],
+    "water-sprite": ["Auch zum Luftanhalten und Wassertreten"],
+    "witness-my-hate": ["Direkte Kampfzauber gegen ein einzelnes Ziel: Schaden +2 und Entzug +2"],
+    "asthma": ["Muss Erschöpfungsschaden doppelt so oft widerstehen", "Ab 4 Kästchen Erschöpfungsschaden widersteht er weiterem nur mit Willenskraft"],
+    "bi-polar": ["Der Spielleiter würfelt mindestens einmal am Tag 1W6: 1-2 depressiv, 3-4 manisch, 5-6 stabil", "Medikamente halten den Charakter stabil: 500 ¥ im Monat mit Rezept und SIN oder 100 ¥ am Tag auf der Straße; nach 12 Stunden ohne sie wird wieder gewürfelt"],
+    "big-regret": ["Kann erst entfernt werden, wenn es öffentlich bekannt ist: dann Schlechter Ruf +1 und kein Karma für anderes, bis der Nachteil entfernt ist"],
+    "borrowed-time": ["Der Spielleiter würfelt zu jeder Spielsitzung verdeckt 3W6: bei drei gleichen Zahlen stirbt der Charakter darin in einem dramatischen Moment", "Kann nicht mit Karma entfernt werden; erst wenn es so weit ist, rettet das Verheizen des gesamten Edge den Charakter und beendet den Nachteil"],
+    "computer-illiterate": ["Unter Stress kann schon eine Probe nötig sein, was andere einfach tun"],
+    "deaf": ["Wahrnehmungsproben allein mit dem Gehör misslingen immer"],
+    "did-you-just-call-me-dumb": ["Jeder Patzer bei einer Probe mit einer Sozialen Fertigkeit ist ein Kritischer Patzer"],
+    "driven": ["Bei einem Hinweis oder einer Gelegenheit dazu: Probe auf Willenskraft + Logik (4); misslingt sie, lässt er alles stehen und liegen und geht der Sache um jeden Preis nach", "Solange er ihr nachgeht, ist die Willenskraft um 1 höher, auch für die Limits, die davon abhängen"],
+    "emotional-attachment": ["Benutzt immer diesen Gegenstand, auch wenn es einen besseren gibt, und riskiert alles, um ihn zurückzubekommen", "Ist er endgültig verloren: den Nachteil sofort entfernen oder sechs Monate den Malus tragen; danach gilt der Nachteil für den Ersatz"],
+    "flashbacks": ["Beim Auslöser: Selbstbeherrschungsprobe (5); misslingt sie, für 5 - Erfolge Kampfrunden handlungsunfähig"],
+    "hobo-with-a-shotgun": ["Bleibt nirgends, wo es besser ist als Squatter", "Wird er gezwungen, sind die Geistigen Attribute um 2 niedriger bis nach einem Tag im Lebensstil Squatter oder Straße: das senkt auch die Initiative um 2 und die Geistigen und Sozialen Limits, die davon abhängen"],
+    "hung-out-to-dry": ["Connections melden sich nicht, neue ziehen sich zurück; den Grund kennt nur der Spielleiter. Auch die von Teammitgliedern, die nachfragen, werden womöglich schweigsam", "Sobald es geklärt ist: den Nachteil entfernen oder durch andere mit mindestens demselben Karma ersetzen"],
+    "incomplete-deprogramming": ["Bei Stress wie Verhör, Kampf oder Verletzung: Selbstbeherrschungsprobe (4); misslingt sie, übernimmt die Deckidentität für 1W6 Minuten oder so lange, wie der Spielleiter will", "Solange ist der Charakter ein harmloser Bürger ohne Erinnerungen und Fertigkeiten des Runners; neuer Stress bringt eine neue Probe"],
+    "liar": ["In jedem Gespräch würfelt der Spielleiter 1W6: bei einer 1 glaubt das Gegenüber nichts und bricht ab; bei jemandem, der schon einmal das Vertrauen verloren hat, bei 1 oder 2", "Beim dritten Mal: Schlechter Ruf +1 und bei einer Connection Loyalität -1; bei 0 ist sie verloren"],
+    "pacifist": ["Für 10 Karma: Gewalt nur zur Selbstverteidigung, wenn der Charakter, das Team oder Unschuldige bereits angegriffen wurden, auch nichttödliche; kein Wetwork", "Für 15 Karma: niemals Gewalt; danach ein Malus, bis eine Ausgedehnte Probe auf Charisma + Willenskraft (20, 1 Tag) gelingt; nach 7 Tagen ohne Erfolg endet er, aber Willenskraft oder Charisma, der höhere Wert, verliert dauerhaft 1 Punkt", "Für 15 Karma, nach einer Tötung, auch einer vermeintlichen: das Intervall beträgt 1 Woche, und das Geistige Limit ist dauerhaft um 1 niedriger"],
+    "paranoia": ["Verrät niemandem die eigene Adresse und zieht alle paar Monate um"],
+    "pie-iesu-domine": ["Beginnt jeden Tag mit 1 Kästchen Körperlichem Schaden; ist es geheilt, fügt er es sich so bald wie möglich wieder zu"],
+    "poor-self-control-braggart": ["Muss jeden Erfolg anderer übertreffen, notfalls mit Lügen, außer eine Selbstbeherrschungsprobe (3) gelingt"],
+    "poor-self-control-combat-monster": ["Kämpft, bis alle Gegner ausgeschaltet sind, außer eine Selbstbeherrschungsprobe (3) zum Abbrechen gelingt"],
+    "poor-self-control-compulsive": ["Muss dem Zwang nachgeben, außer eine Selbstbeherrschungsprobe gegen den gewählten Schwellenwert gelingt"],
+    "poor-self-control-thrill-seeker": ["Wählt immer die gefährlichste Möglichkeit, außer eine Selbstbeherrschungsprobe (2) gelingt", "Der Rausch gibt 5 Kampfrunden lang Initiativeergebnis +1"],
+    "records-on-file": ["Pro Stufe hat einer der Großen Zehn aktuelle Akten über den Charakter: seine Leute erhalten +2 Würfel, um ihn damit zu identifizieren, und um ihn in Gegenden mit Sicherheitsstufe C oder besser zu finden"],
+    "reduced-sense": ["Gilt für jede Probe mit diesem Sinn; mehrere schwache Sinne addieren sich, wenn eine Probe sie alle braucht", "Wird der Sinn wiederhergestellt, muss der Nachteil gleichzeitig entfernt werden"],
+    "sensory-overload-syndrome": ["Bei sehr vielen AROs oder beim Benutzen von Sinnesverstärkung: Probe auf Willenskraft + Edge (4); misslingt sie, 5 - Erfolge Minuten lang ein epileptischer Anfall", "Abgeschaltete Verstärkung, ein ausgeschaltetes Kommlink oder Schleichfahrt können das verhindern"],
+    "signature": ["Muss das Erkennungszeichen bei jedem Job hinterlassen: andere erhalten Straßenruf + Prominenz als zusätzliche Würfel, um die Beteiligung des Charakters zu erkennen"],
+    "vendetta": ["Bei einer Begegnung mit dem Erzfeind: Selbstbeherrschungsprobe (3); misslingt sie, sucht er sofort die gewalttätige Auseinandersetzung", "Ist der Erzfeind ausgeschaltet: den Nachteil entfernen, oder ein neuer tritt an seine Stelle"],
 }
 assert set(NOTES) <= {e[0] for e in [*TRAITS, *Q]}
 
@@ -1159,6 +1421,9 @@ def by_severity(craving, worse, often, fixes, steps):
             for level, o, f, s in zip(("mild", "moderate", "severe", "burnout"), often, fixes, steps)}
 def by_sin(taxes):
     return {sin: [taxes.format(n)] for sin, n in {"national": 15, "criminal": 15, "corporate-limited": 20, "corporate": 10}.items()}
+# For the codes of Run Faster (p.30, SL-DE p.30).
+BREACH = "1 Karma less for each breach, or more if it happens again and again"
+BREACH_DE = "1 Karma weniger für jeden Verstoß, bei ständigen Verstößen auch mehr"
 FORGETS = ["After slotting a BTL chip: forgets it and makes another Withdrawal Test at once; on a failure craving and withdrawal are back", "After meeting IC: Memory test; on a failure gaps in memory"]
 CHOICE_NOTES = {
     "close-combat-mage": {
@@ -1174,6 +1439,28 @@ CHOICE_NOTES = {
         "protected-group": ["When anyone tries to kill a member of the group: Charisma + Willpower (4) test; on a failure the character has to stop it at once", "Only nonlethal means against the group; the gamemaster rolls 1D6 each time, and a 1 brings a complication", "Each member killed: 1 Karma less for the adventure. Each one left alive who can remember the character: Public Awareness +1"],
         "assassins-creed": ["1 Karma less and Public Awareness +1 for each unpaid or unintended killing"],
         "warriors-code": ["1 Karma less for each unarmed or defenseless person killed or left to be killed"],
+        "samurai": ["Kills no one from ambush or by treachery", "Never breaks their word once given", BREACH],
+        "omerta": ["Kills no police officers", "Doesn't oppose superiors in the family", "Tells the authorities nothing", BREACH],
+        "streets": ["Always wears the gang's colors", "Gives the gang half of all income beyond the lifestyle", BREACH],
+        "shaman": ["Binds spirits only once a fair exchange of services is agreed", "Treats spirits with respect and keeps every deal with them", BREACH],
+        "hackers": ["Never destroys or deletes information", "Changes it only while a copy is safe and easy to restore", BREACH],
+        "wuxia": ["Harms no innocents", "Takes no bribes, abuses no authority and doesn't serve the corrupt", BREACH],
+        "paladin": ["Never breaks their word", "Harms no innocents", "Lets no harm come to art or beauty", BREACH],
+        "hippocratic": ["Gives medical aid whenever able", "Uses no lethal medicine", "Keeps what patients confide secret", BREACH],
+        "soldier": ["Obeys superiors and never lies to them", "Doesn't loot the dead, nor lets others do it", "Acts honorably by the rules of war; never tortures or harms prisoners", BREACH],
+        "akichita": ["Never shows fear and seeks worthy opponents", "Lets neither themself nor their loved ones grow decadent or lazy", "Never harms the weak or innocent", BREACH],
+        "bushido": ["Always follows the orders of superiors, whatever the personal cost", BREACH],
+        "corporate-hackers": ["Takes no advantage of law-abiding Matrix users", "Uses no lethal code against other deckers", BREACH],
+        "good-cop": ["Upholds the law without fear, favor or discrimination", "Protects those in need, at the cost of their own life if need be", "Behaves beyond reproach and brings no shame on their organization", BREACH],
+        "hermetic": ["Never destroys information, least of all magical knowledge", "Always tells the truth and denounces falsehood", "Secures rare and unknown things instead of destroying them", BREACH],
+    },
+    "amnesia": {
+        "surface-loss": ["Keeps active skills but has no Knowledge skills: the gamemaster notes them with the forgotten past, and may roll them in secret", "In play a rank in one of them costs 2 Karma, any other the usual"],
+        "neural-deletion": ["The gamemaster makes the character and reveals attributes, skills, qualities and Edge only in play", "To be rid of it takes the Karma and what the gamemaster sets as a goal"],
+    },
+    "phobia": {
+        "moderate": ["In its presence: Composure (2) test; on a failure has to get away from it"],
+        "severe": ["In its presence: Composure (5) test; on a failure flees from it for at least 5 - hits Combat Turns"],
     },
     "home-ground": {
         "astral-acclimation": ["Ignores up to 2 points of background count there"],
@@ -1223,6 +1510,28 @@ CHOICE_NOTES_DE = {
         "protected-group": ["Will jemand ein Mitglied der Gruppe töten: Probe auf Charisma + Willenskraft (4); misslingt sie, muss der Charakter sofort einschreiten", "Gegen die Gruppe nur nichttödliche Mittel; der Spielleiter würfelt jedes Mal 1W6, bei einer 1 gibt es eine Komplikation", "Jedes getötete Mitglied: 1 Karma weniger für den Run. Jedes überlebende, das sich an den Charakter erinnern kann: Prominenz +1"],
         "assassins-creed": ["1 Karma weniger und Prominenz +1 für jeden unbezahlten oder unabsichtlichen Mord"],
         "warriors-code": ["1 Karma weniger für jede unbewaffnete oder wehrlose Person, die der Charakter tötet oder töten lässt"],
+        "samurai": ["Tötet niemanden aus dem Hinterhalt oder durch Verrat", "Bricht nie ein gegebenes Wort", BREACH_DE],
+        "omerta": ["Tötet keine Polizisten", "Widersetzt sich niemandem, der in der Familie höher steht", "Sagt den Behörden nichts", BREACH_DE],
+        "streets": ["Trägt immer die Farben der Gang", "Gibt der Gang die Hälfte aller Einkünfte, die über den Lebensstil hinausgehen", BREACH_DE],
+        "shaman": ["Bindet Geister nur, wenn ein fairer Austausch von Diensten vereinbart ist", "Behandelt Geister mit Respekt und hält jede Abmachung mit ihnen", BREACH_DE],
+        "hackers": ["Vernichtet oder löscht nie Informationen", "Verändert sie nur, wenn es eine sichere, leicht wiederherstellbare Kopie gibt", BREACH_DE],
+        "wuxia": ["Verletzt keine Unschuldigen", "Nimmt kein Bestechungsgeld, missbraucht keine Macht und dient keinen korrupten Leuten", BREACH_DE],
+        "paladin": ["Bricht nie sein Wort", "Verletzt keine Unschuldigen", "Lässt nicht zu, dass Kunst oder Schönheit Schaden nimmt", BREACH_DE],
+        "hippocratic": ["Leistet medizinische Hilfe, wann immer es möglich ist", "Verabreicht keine tödliche Medizin", "Behandelt Informationen über Patienten vertraulich", BREACH_DE],
+        "soldier": ["Gehorcht Vorgesetzten und belügt sie nie", "Plündert keine Toten und lässt es auch nicht zu", "Verhält sich ehrenhaft nach dem Kriegsrecht; foltert oder verletzt keine Gefangenen", BREACH_DE],
+        "akichita": ["Zeigt nie Angst und misst sich mit würdigen Gegnern", "Lässt weder sich noch die Seinen dekadent oder träge werden", "Verletzt nie Schwache oder Unschuldige", BREACH_DE],
+        "bushido": ["Befolgt immer die Befehle von Vorgesetzten, was es auch kostet", BREACH_DE],
+        "corporate-hackers": ["Nutzt gesetzestreue Matrixnutzer nicht aus", "Setzt keinen tödlichen Code gegen andere Decker ein", BREACH_DE],
+        "good-cop": ["Vertritt das Gesetz ohne Angst, Bevorzugung oder Diskriminierung", "Schützt Schutzbedürftige, im Notfall mit dem eigenen Leben", "Verhält sich tadellos und macht seiner Organisation keine Schande", BREACH_DE],
+        "hermetic": ["Vernichtet nie Informationen, vor allem kein magisches Wissen", "Sagt immer die Wahrheit und prangert Falschheit an", "Sichert Seltenes und Unbekanntes, statt es zu vernichten", BREACH_DE],
+    },
+    "amnesia": {
+        "surface-loss": ["Behält Aktionsfertigkeiten, hat aber keine Wissensfertigkeiten: der Spielleiter notiert sie mit der vergessenen Vergangenheit und kann verdeckt darauf würfeln", "Im Spiel kostet eine Stufe in einer davon 2 Karma, in jeder anderen das Übliche"],
+        "neural-deletion": ["Der Spielleiter erschafft den Charakter und enthüllt Attribute, Fertigkeiten, Vor- und Nachteile und Edge erst im Spiel", "Entfernen kostet das Karma und die Ziele, die der Spielleiter setzt"],
+    },
+    "phobia": {
+        "moderate": ["In seiner Gegenwart: Selbstbeherrschungsprobe (2); misslingt sie, muss er sich davon entfernen"],
+        "severe": ["In seiner Gegenwart: Selbstbeherrschungsprobe (5); misslingt sie, flieht er mindestens 5 - Erfolge Kampfrunden davor"],
     },
     "home-ground": {
         "astral-acclimation": ["Ignoriert dort bis zu 2 Punkte Hintergrundstrahlung"],

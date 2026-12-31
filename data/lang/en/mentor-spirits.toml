@@ -210,8 +210,6 @@ notes = [
 name = "Tohu Wa-Bohu"
 source = { book = "book/fa", page = 97 }
 notes = [
-    "Magicians have the quality Witness My Hate for free: direct Combat spells on a single target do +2 Damage Value, with +2 Drain",
-    "Has the negative quality Driven without its Karma, about a chance to destroy something that matters: Willpower + Logic (4) test, or drops everything for it; +1 Willpower while at it",
     "Never benefits from teamwork or leadership",
 ]
 

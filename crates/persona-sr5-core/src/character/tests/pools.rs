@@ -2177,3 +2177,47 @@ fn more_dice_make_up_for_what_is_below_zero_first() {
     );
     assert_eq!((pool(2).sum(), pool(2).total()), (3, 3));
 }
+
+#[test]
+fn a_test_with_both_attributes_counts_once() {
+    let rules = rules();
+    let bulb = "\n[[quality]]\nid = \"quality/dimmer-bulb\"\nrating = 2\n";
+    let c = Character::from_toml(&format!("{BRICK}{bulb}")).unwrap();
+    let plain = Character::from_toml(BRICK).unwrap();
+    let dice = |skill| {
+        skill_dice(&c, &rules, skill).modifier() - skill_dice(&plain, &rules, skill).modifier()
+    };
+    assert_eq!((dice("skill/perception"), dice("skill/sneaking")), (-2, 0));
+    let effect =
+        "effects = [{ dice = { pool = { any-attribute = [\"willpower\", \"logic\"] }, by = -1 } }]";
+    let mut rules = rules;
+    let both = format!("id = \"both\"\nkind = \"negative\"\nkarma = 1\n{effect}");
+    rules.qualities.push(toml::from_str(&both).unwrap());
+    let c = Character::from_toml(&format!("{BRICK}\n[[quality]]\nid = \"both\"\n")).unwrap();
+    // Logic + Willpower.
+    let test = Test::Memory;
+    let lost = c.test_pool(&rules, test).modifier() - plain.test_pool(&rules, test).modifier();
+    assert_eq!(lost, -1);
+}
+
+#[test]
+fn tohu_wa_bohu_grants_its_qualities() {
+    let rules = rules();
+    let granted = |kind: &str| {
+        let text = magical(BRICK, &format!("type = \"{kind}\""), "magic = 1\n");
+        let mentor = "id = \"quality/mentor-spirit\"\nmentor = \"mentor/tohu-wa-bohu\"\nskill = \"skill/intimidation\"";
+        let c = Character::from_toml(&format!("{text}\n[[quality]]\n{mentor}\n")).unwrap();
+        let granted = c.granted_qualities(&rules).into_iter();
+        let mut granted: Vec<_> = granted
+            .filter(|g| matches!(g.by, Source::Mentor(_)))
+            .map(|g| (g.id.to_owned(), g.detail.map(str::to_owned)))
+            .collect();
+        granted.sort();
+        granted
+    };
+    let hate = ("quality/witness-my-hate".to_owned(), None);
+    let driven = ("quality/driven".to_owned(), Some("destruction".to_owned()));
+    let both = [driven, hate];
+    assert_eq!(granted("magic-type/adept"), both[..1]);
+    assert_eq!(granted("magic-type/magician"), both);
+}

@@ -388,9 +388,10 @@ test = { threshold = 4, when = ["condition/deceiving-others"] }
 id = "mentor/tohu-wa-bohu"
 skill-choice = [{ skill = "skill/intimidation" }, { skill = "skill/demolitions" }]
 all = [{ dice = { pool = { skill = "chosen" }, by = 2 } }]
+magician = [{ grant = { quality = "quality/witness-my-hate" } }]
 adept = [{ power = ["adept-power/adept-accident"] }]
-# Not in the catalogue yet: Witness My Hate for magicians (Schattenläufer p.129), Driven without
-# its Karma (Schattenläufer p.133). Never gains teamwork or leadership dice.
+disadvantage = [{ grant = { quality = "quality/driven", detail = "destruction" } }]
+# Never gains teamwork or leadership dice.
 unmodelled = true
 
 [[mentor]]

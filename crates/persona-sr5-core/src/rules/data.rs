@@ -6,7 +6,7 @@ use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
 use super::{Effect, FireMode, Limit, Requirement, SkillSet, Weapon};
-use crate::character::{GearPick, KnowledgeKind};
+use crate::character::{GearPick, KnowledgeKind, RuleChoices};
 use crate::tr;
 
 #[derive(Debug, Deserialize)]
@@ -351,11 +351,18 @@ fn one_or_more<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Vec<String>, D:
 impl Quality {
     /// Whether a pick with these `parts` has to name something as its `detail`.
     pub fn takes_detail(&self, parts: &BTreeMap<String, String>) -> bool {
-        self.detail
-            || parts.iter().any(|(part, chosen)| {
-                let options = self.karma_parts.get(part).into_iter().flatten();
-                options.into_iter().any(|o| o.detail && o.id == *chosen)
-            })
+        self.detail || self.chosen_options(parts).any(|o| o.detail)
+    }
+
+    /// The options `parts` names.
+    pub fn chosen_options<'a>(
+        &'a self,
+        parts: &'a BTreeMap<String, String>,
+    ) -> impl Iterator<Item = &'a PartOption> {
+        parts.iter().filter_map(|(part, chosen)| {
+            let mut options = self.karma_parts.get(part)?.iter();
+            options.find(|o| o.id == *chosen)
+        })
     }
 
     /// Whether `parts` names one option for each karma part.
@@ -613,6 +620,9 @@ pub struct Quality {
     /// Replaces `karma` for compound costs.
     #[serde(default, rename = "karma-parts")]
     pub karma_parts: BTreeMap<String, Vec<PartOption>>,
+    /// The most Karma all picks of a repeatable quality may add up to.
+    #[serde(rename = "karma-max")]
+    pub karma_max: Option<u16>,
     /// What a `grant` can name as the `detail`.
     #[serde(default)]
     pub details: Vec<String>,
@@ -695,6 +705,14 @@ pub struct PartOption {
     /// Only with this option the pick's `detail` names something; see `Quality::detail`.
     #[serde(default)]
     pub detail: bool,
+    /// The book it comes from, if not that of the quality.
+    pub book: Option<String>,
+}
+
+impl PartOption {
+    pub fn allowed(&self, books: &RuleChoices) -> bool {
+        self.book.as_ref().is_none_or(|book| books.allows(book))
+    }
 }
 
 /// What a quality lets choose besides, at no cost; the choice text `choice` says what it is.

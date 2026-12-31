@@ -2,6 +2,10 @@
 name = "Abandoning a planned course of action for a new one; on a failure stick to the old plan, alone if need be"
 source = { book = "book/sr5", page = 322 }
 
+["condition/above-squatter"]
+name = "Forced to stay somewhere better than Squatter"
+source = { book = "book/rf", page = 155 }
+
 ["condition/acting-without-a-plan"]
 name = "Doing anything without a plan; on a failure not before there is one"
 source = { book = "book/sr5", page = 323 }
@@ -10,9 +14,17 @@ source = { book = "book/sr5", page = 323 }
 name = "Combat and Physical skills while centering (Free Action, conspicuous), only to offset negative dice pool modifiers"
 source = { book = "book/sr5", page = 325 }
 
+["condition/after-killing-someone"]
+name = "After killing someone, or believing so, instead"
+source = { book = "book/rf", page = 157 }
+
 ["condition/after-meeting-scorching-ic"]
 name = "After meeting the kind of IC that scorched you"
 source = { book = "book/sr5", page = 83 }
+
+["condition/after-own-violence"]
+name = "After any act of violence of one's own"
+source = { book = "book/rf", page = 157 }
 
 ["condition/against-the-holy-text"]
 name = "Acting contrary to the teachings of the text; on a failure don't do it"
@@ -25,6 +37,10 @@ source = { book = "book/sr5", page = 78 }
 ["condition/allergen-exposure"]
 name = "While exposed to the allergen"
 source = { book = "book/sr5", page = 78 }
+
+["condition/among-fellow-artists"]
+name = "With other artists who have heard of the character"
+source = { book = "book/rf", page = 147 }
 
 ["condition/analysing-clues"]
 name = "Logic tests on patterns, evidence, clues or puzzles"
@@ -57,6 +73,14 @@ source = { book = "book/rf", page = 122 }
 ["condition/balancing-climbing-jumping"]
 name = "Balancing, climbing or jumping"
 source = { book = "book/sota-adl", page = 121 }
+
+["condition/being-trusted"]
+name = "When it is about trust in the character"
+source = { book = "book/rf", page = 151 }
+
+["condition/below-the-usual-lifestyle"]
+name = "For each Lifestyle category below the usual one"
+source = { book = "book/rf", page = 153 }
 
 ["condition/broken-promise"]
 name = "All actions until you make good on a broken promise"
@@ -142,6 +166,10 @@ source = { book = "book/sr5", page = 75 }
 name = "Dealing with the group you are prejudiced against"
 source = { book = "book/sr5", page = 82 }
 
+["condition/dealing-with-upright-citizens"]
+name = "Etiquette with upright citizens"
+source = { book = "book/rf", page = 146 }
+
 ["condition/deceiving-others"]
 name = "Purposefully deceiving others; on a failure stick to the truth"
 source = { book = "book/fa", page = 98 }
@@ -186,6 +214,10 @@ source = { book = "book/sg", page = 171 }
 name = "Long decisions, discussions or indecision; on a failure act at once on what seems the best choice"
 source = { book = "book/sota-adl", page = 123 }
 
+["condition/facing-the-phobia"]
+name = "While the trigger of the phobia is present"
+source = { book = "book/rf", page = 157 }
+
 ["condition/fighting-considerately"]
 name = "Sparing objects or bystanders in combat; on a failure -2 on all actions"
 source = { book = "book/sota-adl", page = 123 }
@@ -217,6 +249,18 @@ source = { book = "book/sg-de", page = 201 }
 ["condition/forgoing-a-prank"]
 name = "Not exploiting someone's misfortune or pulling a clever trick or prank; on a failure go through with it, even at your friends' cost"
 source = { book = "book/sr5", page = 323 }
+
+["condition/from-1-box-of-fatigue"]
+name = "From 1 box of Fatigue damage on"
+source = { book = "book/rf", page = 152 }
+
+["condition/from-2-boxes-of-fatigue"]
+name = "From 2 boxes of Fatigue damage on, on top"
+source = { book = "book/rf", page = 152 }
+
+["condition/from-8-boxes-of-fatigue"]
+name = "From 8 boxes of Fatigue damage on, on top"
+source = { book = "book/rf", page = 152 }
 
 ["condition/gang-knowledge"]
 name = "Knowledge tests about gangs or their operations"
@@ -282,6 +326,14 @@ source = { book = "book/sr5", page = 324 }
 name = "Impersonation to fool a person or voice recognition with your voice (Voice Control also: +1 Social limit per level while used)"
 source = { book = "book/sr5", page = 311 }
 
+["condition/in-a-depressive-phase"]
+name = "In a depressive phase"
+source = { book = "book/rf", page = 152 }
+
+["condition/in-a-manic-phase"]
+name = "In a manic phase"
+source = { book = "book/rf", page = 152 }
+
 ["condition/in-combat"]
 name = "Under fire or in a similar combat situation"
 source = { book = "book/sr5", page = 80 }
@@ -305,6 +357,10 @@ source = { book = "book/rf", page = 122 }
 ["condition/in-the-bat-cave"]
 name = "Academic knowledge skills with a kit in the bat cave"
 source = { book = "book/rf", page = 224 }
+
+["condition/in-the-country-or-wilderness"]
+name = "In the country or the wilderness"
+source = { book = "book/rf", page = 148 }
 
 ["condition/in-the-cramped-home"]
 name = "Skill tests with Logic in the cramped home (limit at least 1)"
@@ -342,6 +398,10 @@ source = { book = "book/rf", page = 224 }
 name = "In tight spaces; on a failure -1 on all tests while feeling confined"
 source = { book = "book/sota-adl", page = 121 }
 
+["condition/in-urban-areas"]
+name = "In urban areas"
+source = { book = "book/rf", page = 145 }
+
 ["condition/in-withdrawal"]
 name = "In withdrawal"
 source = { book = "book/sr5", page = 77 }
@@ -350,6 +410,10 @@ source = { book = "book/sr5", page = 77 }
 name = "Influencing a crowd of ten or more people"
 source = { book = "book/btb", page = 161 }
 
+["condition/influencing-animals"]
+name = "Influencing or controlling animals, riding too, Awakened ones unless sapient"
+source = { book = "book/rf", page = 145 }
+
 ["condition/initiating-opposed-social-test"]
 name = "Opposed Social skill tests you initiate"
 source = { book = "book/sg", page = 169 }
@@ -357,6 +421,10 @@ source = { book = "book/sg", page = 169 }
 ["condition/insight-into-feelings"]
 name = "Staying discreet after an insight into someone's feelings; on a failure bring it up or dig deeper"
 source = { book = "book/sota-adl", page = 122 }
+
+["condition/intimidating-criminals"]
+name = "Intimidating criminals such as gangers or members of a syndicate"
+source = { book = "book/rf", page = 146 }
 
 ["condition/jumped-in"]
 name = "Jumped into a vehicle or drone"
@@ -490,6 +558,18 @@ source = { book = "book/fa", page = 99 }
 name = "Defending against slow projectiles like arrows, thrown knives, grenades or shuriken (Interrupt Action, -5 Initiative Score, one empty hand)"
 source = { book = "book/sr5", page = 310 }
 
+["condition/perceiving-with-several-senses"]
+name = "Perception with all senses, not a certain one"
+source = { book = "book/rf", page = 154 }
+
+["condition/performing-to-a-rhythm"]
+name = "Performance that depends on timing and rhythm"
+source = { book = "book/rf", page = 148 }
+
+["condition/physical-actions-while-wheezing"]
+name = "Physical actions from 1 box of Fatigue damage on"
+source = { book = "book/rf", page = 152 }
+
 ["condition/physical-combat-spells"]
 name = "Physical-type Combat spells, preparations and rituals"
 source = { book = "book/sg", page = 199 }
@@ -517,6 +597,10 @@ source = { book = "book/sg", page = 173 }
 ["condition/polluting-or-bullying"]
 name = "All tests, for each job that polluted or threatened innocents, until atoned for"
 source = { book = "book/hs", page = 43 }
+
+["condition/pursuing-the-obsession"]
+name = "While actively following a lead of the obsession"
+source = { book = "book/rf", page = 154 }
 
 ["condition/quick-drawing"]
 name = "Quick-drawing a holstered or slung weapon (Rapid Draw: Free Action)"
@@ -625,6 +709,10 @@ source = { book = "book/sr5", page = 66 }
 ["condition/resisting-physical-damage"]
 name = "Resisting Physical damage"
 source = { book = "book/fa", page = 98 }
+
+["condition/resisting-rituals"]
+name = "Resisting ritual magic, helpful rituals too"
+source = { book = "book/rf", page = 148 }
 
 ["condition/resisting-running-fatigue"]
 name = "Resisting fatigue damage from running (Iron Lungs also: hold your breath 20 seconds longer per level, and 6 seconds per level for each hit on Diving + Willpower)"
@@ -806,6 +894,10 @@ source = { book = "book/sg", page = 159 }
 name = "Using a moderately sophisticated device (not implants)"
 source = { book = "book/sr5", page = 81 }
 
+["condition/using-electronics"]
+name = "Tests with computers, electronic devices or anything connected to the Matrix"
+source = { book = "book/rf", page = 153 }
+
 ["condition/using-knowledge-or-language"]
 name = "Tests with Knowledge or Language skills"
 source = { book = "book/sr5", page = 460 }
@@ -842,10 +934,26 @@ source = { book = "book/sr5", page = 451 }
 name = "All actions, for each week in the same place, until you move on"
 source = { book = "book/ht", page = 137 }
 
+["condition/with-strangers-or-loose-contacts"]
+name = "With strangers and contacts with a Loyalty of 3 or less"
+source = { book = "book/rf", page = 157 }
+
+["condition/with-the-group-of-the-rep"]
+name = "With members of the group that holds the character in high regard"
+source = { book = "book/rf", page = 149 }
+
 ["condition/with-the-weapon-focus"]
 name = "Astral Combat with the weapon focus"
 source = { book = "book/sr5", page = 320 }
 
+["condition/with-those-who-know-the-secret"]
+name = "With people who know about the character's regret"
+source = { book = "book/rf", page = 153 }
+
 ["condition/without-a-new-home"]
 name = "Action skill tests for 3 weeks after leaving home for good, until there is a new home and routine"
 source = { book = "book/hs", page = 41 }
+
+["condition/without-the-favorite-item"]
+name = "Tests that would have used the lost favorite item, for six months"
+source = { book = "book/rf", page = 154 }

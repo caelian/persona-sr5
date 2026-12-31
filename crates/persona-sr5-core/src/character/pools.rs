@@ -391,6 +391,7 @@ impl Character {
                 PoolTarget::Skill(SkillRef::Chosen) => everything(pick.skill_key() == Some(key)),
                 PoolTarget::Attribute(a) => everything(*a == attribute),
                 PoolTarget::Attributes(kind) => everything(kind.attributes().contains(&attribute)),
+                PoolTarget::AnyAttribute(any) => everything(any.contains(&attribute)),
                 PoolTarget::Dependency => everything(pick.withdrawal_affects(rules, &[attribute])),
                 PoolTarget::Category(c) => everything(*c == s.category),
                 PoolTarget::MatrixAction(r) => {
@@ -563,6 +564,7 @@ impl Character {
             }
             PoolTarget::Attribute(a) => *a == attribute,
             PoolTarget::Attributes(kind) => kind.attributes().contains(&attribute),
+            PoolTarget::AnyAttribute(any) => any.contains(&attribute),
             PoolTarget::Dependency => source.withdrawal_affects(rules, &[attribute]),
             PoolTarget::Knowledge => !language,
             PoolTarget::Language => language,
@@ -610,6 +612,7 @@ impl Character {
             PoolTarget::Attributes(kind) => {
                 attributes.iter().any(|a| kind.attributes().contains(a))
             }
+            PoolTarget::AnyAttribute(any) => attributes.iter().any(|a| any.contains(a)),
             PoolTarget::Dependency => source.withdrawal_affects(rules, attributes),
             PoolTarget::Test(t) => *t == test,
         };

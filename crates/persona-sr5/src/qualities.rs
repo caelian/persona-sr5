@@ -335,7 +335,8 @@ fn choices(
     }
     let name = |part: &str| choice_name(rules, "qualities", &quality.id, part);
     for (part, options) in &quality.karma_parts {
-        let options = options.iter().filter_map(|o| {
+        let options = options.iter().filter(|o| o.allowed(&character.rules));
+        let options = options.filter_map(|o| {
             let mut other = pick.clone();
             other.parts.insert(part.clone(), o.id.clone());
             // What only the option before had to name.
@@ -730,6 +731,7 @@ fn typed_picks(
 
 /// A valid new pick: rating 1 and the cheapest options, or the first others not taken.
 fn new_pick(character: &Character, quality: &Quality) -> Option<QualityPick> {
+    let allowed = |o: &&PartOption| o.allowed(&character.rules);
     let first = QualityPick {
         id: quality.id.clone(),
         rating: (!quality.ratings.is_empty()).then_some(1),
@@ -739,14 +741,20 @@ fn new_pick(character: &Character, quality: &Quality) -> Option<QualityPick> {
             .filter_map(|(part, options)| {
                 Some((
                     part.clone(),
-                    options.iter().min_by_key(|o| o.karma)?.id.clone(),
+                    options
+                        .iter()
+                        .filter(allowed)
+                        .min_by_key(|o| o.karma)?
+                        .id
+                        .clone(),
                 ))
             })
             .collect(),
         ..Default::default()
     };
     let parts = quality.karma_parts.iter();
-    let others = parts.flat_map(|(part, options)| options.iter().map(move |o| (part, o)));
+    let others =
+        parts.flat_map(|(part, options)| options.iter().filter(allowed).map(move |o| (part, o)));
     let others = others.map(|(part, option)| {
         let mut pick = first.clone();
         pick.parts.insert(part.clone(), option.id.clone());
@@ -1212,7 +1220,7 @@ mod tests {
 
     #[test]
     fn a_draft_names_what_is_missing() {
-        let (rules, mut c) = rules_and_human();
+        let (mut rules, mut c) = rules_and_human();
         set_magic_type(&rules, &mut c, Some("magic-type/magician".into()));
         c.rules.books = vec!["book/ht".into()];
         let finish = |c: &Character, id: &str, text: &str| {
@@ -1255,5 +1263,12 @@ mod tests {
         assert_eq!(creed.detail, None);
         // Not kept for a quality that names nothing.
         assert_eq!(finish(&c, "quality/catlike", "x").unwrap().detail, None);
+        // Never begins with an option of a book that is not allowed.
+        let quality = rules.qualities.iter_mut().find(|q| q.id == honor).unwrap();
+        quality.karma_parts.get_mut("code").unwrap()[0].book = Some("book/rf".into());
+        let code = |c: &Character| new_pick(c, quality).unwrap().parts["code"].clone();
+        assert_ne!(code(&c), "protected-group");
+        c.rules.books.push("book/rf".into());
+        assert_eq!(code(&c), "protected-group");
     }
 }
