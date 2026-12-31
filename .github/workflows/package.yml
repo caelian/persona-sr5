@@ -1,0 +1,59 @@
+name: Package
+
+# A version tag drafts a release. A pull request that changes what is packed, or by hand: only the files, with the run.
+on:
+  push:
+    tags: [ "v*" ]
+  pull_request:
+    branches: [ "main" ]
+    paths:
+    - .github/workflows/package.yml
+    - Cargo.lock
+    - tools/about.*
+    - tools/package.py
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  package:
+
+    runs-on: windows-latest
+    permissions:
+      contents: write
+
+    steps:
+    - uses: actions/checkout@v7
+    - name: Compare the tag with the version in Cargo.toml
+      if: github.ref_type == 'tag'
+      run: |
+        $version = [regex]::Match((Get-Content Cargo.toml -Raw), '(?m)^version = "(.+?)"').Groups[1].Value
+        if ($env:GITHUB_REF_NAME -ne "v$version") { throw "Tag $env:GITHUB_REF_NAME, but version $version" }
+    # Rune needs Rust 1.100.
+    - name: Update Rust
+      run: rustup update stable
+    - uses: actions/setup-dotnet@v6
+      with:
+        dotnet-version: 10.0.x
+    - uses: taiki-e/install-action@2e53f2042a857e0917426871cbe3f2a9280eba17 # v2.91.14
+      with:
+        tool: cargo-about@0.9.3
+    - name: Run tests
+      if: github.ref_type == 'tag'
+      run: cargo test --locked
+    - name: Package
+      run: python -I tools/package.py
+    - uses: actions/upload-artifact@v7
+      with:
+        name: packages
+        path: target/package
+        if-no-files-found: error
+    - name: Draft the release
+      if: github.ref_type == 'tag'
+      run: gh release create $env:GITHUB_REF_NAME (Get-ChildItem target/package).FullName --draft --verify-tag --generate-notes
+      env:
+        GH_TOKEN: ${{ github.token }}
