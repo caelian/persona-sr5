@@ -11,6 +11,10 @@ id = "condition/acting-without-a-plan"
 id = "condition/adept-centering"
 
 [[condition]]
+id = "condition/after-meeting-scorching-ic"
+tests-open = true
+
+[[condition]]
 id = "condition/against-the-holy-text"
 
 [[condition]]
@@ -103,6 +107,10 @@ tests-open = true
 
 [[condition]]
 id = "condition/damage-from-scorching-ic"
+
+[[condition]]
+id = "condition/dealing-with-home-ground-people"
+tests-open = true
 
 [[condition]]
 id = "condition/dealing-with-the-disliked"
@@ -518,6 +526,9 @@ id = "condition/same-hangout-again"
 
 [[condition]]
 id = "condition/same-mentor-spirit"
+
+[[condition]]
+id = "condition/scorched-migraines"
 
 [[condition]]
 id = "condition/sealing-contractual-rituals"

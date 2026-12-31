@@ -461,18 +461,18 @@ paranoia = "Paranoia/Anxiety"
 ["quality/scorched".choice-notes]
 short-term-memory = [
     "After slotting a BTL chip: forgets it and makes another Withdrawal Test at once; on a failure craving and withdrawal are back",
-    "After meeting IC: Memory test with a threshold 1 higher; on a failure gaps in memory",
+    "After meeting IC: Memory test; on a failure gaps in memory",
 ]
 long-term-memory = [
     "After slotting a BTL chip: forgets it and makes another Withdrawal Test at once; on a failure craving and withdrawal are back",
-    "After meeting IC: Memory test with a threshold 1 higher; on a failure gaps in memory",
+    "After meeting IC: Memory test; on a failure gaps in memory",
     "While it lasts, the character is unaware in one active skill",
 ]
 blackout = [
     "Remembers nothing of the time it lasts, and nothing can bring it back",
 ]
 migraines = [
-    "While it lasts: -2 dice on all Physical and Mental tests, sensitivity to light and nausea",
+    "While it lasts, sensitivity to light and nausea",
 ]
 paranoia = [
     "While it lasts, even simple contacts need a Social test (5), without a fitting skill with Charisma - 1; on a failure the character reacts with fear or paranoia",

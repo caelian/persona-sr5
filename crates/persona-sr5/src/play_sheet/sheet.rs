@@ -899,6 +899,7 @@ pub(super) fn made_of(pool: &DicePool, skill: Option<&str>) -> String {
         let name = match part {
             BasePart::Attribute(attribute) => abbreviation(*attribute),
             BasePart::Armor => tr!("Armor").into(),
+            BasePart::Level => tr!("Level").into(),
             BasePart::DeviceRating => tr!("Device Rating").into(),
             BasePart::Matrix(attribute) => matrix_attribute_name(*attribute).into(),
             BasePart::Rating | BasePart::Skillsoft => skill?.to_owned(),
@@ -972,7 +973,7 @@ fn spell_defense(rules: &Rules, character: &Character) -> Vec<Test> {
             _ => None,
         });
         Test {
-            label: test_name(test).to_owned(),
+            label: test_name(test),
             dice: dice(rules, &pool),
             made: attributes.collect::<Vec<_>>().join(" + "),
             limit: None,

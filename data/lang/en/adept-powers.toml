@@ -2,8 +2,8 @@
 name = "Adrenaline Boost"
 source = { book = "book/sr5", page = 308 }
 notes = [
-    "Free Action: +2 to the Initiative Score per level for this Combat Turn",
-    "Drain: the level",
+    "Free Action",
+    "Drain at the beginning of the next Combat Turn: the level",
 ]
 
 ["adept-power/astral-perception"]

@@ -10,6 +10,10 @@ source = { book = "book/sr5-de", page = 320 }
 name = "Kampf- und Körperliche Fertigkeiten während der Zentrierung (Freie Handlung, auffällig), nur zum Ausgleich negativer Würfelpoolmodifikatoren"
 source = { book = "book/sr5-de", page = 324 }
 
+["condition/after-meeting-scorching-ic"]
+name = "Nach Begegnung mit dem IC, das den Charakter gezeichnet hat"
+source = { book = "book/sr5-de", page = 91 }
+
 ["condition/against-the-holy-text"]
 name = "Eine Handlung, die den Lehren der Schrift zuwiderläuft; sonst unterbleibt sie"
 source = { book = "book/vk", page = 96 }
@@ -129,6 +133,10 @@ source = { book = "book/sota-adl", page = 121 }
 ["condition/damage-from-scorching-ic"]
 name = "Schadenswiderstand gegen das IC, das den Charakter gezeichnet hat"
 source = { book = "book/sr5-de", page = 91 }
+
+["condition/dealing-with-home-ground-people"]
+name = "Umgang mit Leuten aus dem Vertrauten Terrain, solange der Charakter es sich nicht verdirbt"
+source = { book = "book/sr5-de", page = 87 }
 
 ["condition/dealing-with-the-disliked"]
 name = "Umgang mit der Gruppe, gegen die der Charakter Vorurteile hat"
@@ -669,6 +677,10 @@ source = { book = "book/hz", page = 131 }
 ["condition/same-mentor-spirit"]
 name = "Proben auf Soziale Fertigkeiten beim Umgang mit anderen Zauberern, die demselben Schutzgeist folgen"
 source = { book = "book/sg-de", page = 208 }
+
+["condition/scorched-migraines"]
+name = "Alle Körperlichen und Geistigen Proben, solange die Migräne durch Gezeichnet anhält"
+source = { book = "book/sr5-de", page = 91 }
 
 ["condition/sealing-contractual-rituals"]
 name = "Besiegeln von Kontraktritualen"

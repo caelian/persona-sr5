@@ -1123,6 +1123,7 @@ fn values(rules: &Rules, c: &Character) -> Value {
         json!({
             "test": test_name(test),
             "threshold": c.test_threshold(rules, test),
+            "limit": c.test_limit(rules, test),
             "dice": pool_value(rules, &c.test_pool(rules, test)),
         })
     });

@@ -10,6 +10,10 @@ source = { book = "book/sr5", page = 323 }
 name = "Combat and Physical skills while centering (Free Action, conspicuous), only to offset negative dice pool modifiers"
 source = { book = "book/sr5", page = 325 }
 
+["condition/after-meeting-scorching-ic"]
+name = "After meeting the kind of IC that scorched you"
+source = { book = "book/sr5", page = 83 }
+
 ["condition/against-the-holy-text"]
 name = "Acting contrary to the teachings of the text; on a failure don't do it"
 source = { book = "book/fa", page = 96 }
@@ -129,6 +133,10 @@ source = { book = "book/sota-adl", page = 121 }
 ["condition/damage-from-scorching-ic"]
 name = "Resisting damage from the kind of IC that scorched you"
 source = { book = "book/sr5", page = 83 }
+
+["condition/dealing-with-home-ground-people"]
+name = "Dealing with people from your Home Ground, unless they have a reason to be unfriendly"
+source = { book = "book/sr5", page = 75 }
 
 ["condition/dealing-with-the-disliked"]
 name = "Dealing with the group you are prejudiced against"
@@ -669,6 +677,10 @@ source = { book = "book/ht", page = 137 }
 ["condition/same-mentor-spirit"]
 name = "Social skill tests with other magicians who follow the same mentor spirit"
 source = { book = "book/sg", page = 178 }
+
+["condition/scorched-migraines"]
+name = "All Physical and Mental tests while the migraine from being Scorched lasts"
+source = { book = "book/sr5", page = 83 }
 
 ["condition/sealing-contractual-rituals"]
 name = "Sealing Contractual rituals"

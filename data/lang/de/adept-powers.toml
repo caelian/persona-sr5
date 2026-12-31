@@ -2,8 +2,8 @@
 name = "Adrenalinschub"
 source = { book = "book/sr5-de", page = 308 }
 notes = [
-    "Freie Handlung: +2 auf das Initiativeergebnis pro Stufe für diese Kampfrunde",
-    "Entzug: die Stufe",
+    "Freie Handlung",
+    "Entzug zu Beginn der nächsten Kampfrunde: die Stufe",
 ]
 
 ["adept-power/astral-perception"]

@@ -875,6 +875,96 @@ fn adept_drain_is_body_and_willpower() {
 }
 
 #[test]
+fn powers_with_tests_of_their_own() {
+    let rules = rules();
+    let adept = |powers: &str| {
+        let magic = format!("type = \"magic-type/adept\"\npower = [{powers}]");
+        Character::from_toml(&magical(BRICK, &magic, "magic = 4\n")).unwrap()
+    };
+    let boosts = [
+        (Attribute::Agility, "agility", 2),
+        (Attribute::Strength, "strength", 1),
+    ];
+    let powers = boosts.map(|(_, id, level)| {
+        format!("{{ id = \"adept-power/attribute-boost\", attribute = \"{id}\", level = {level} }}")
+    });
+    let c = adept(&format!(
+        "{}, {{ id = \"adept-power/wall-running\" }}, {{ id = \"adept-power/adrenaline-boost\", level = 3 }}",
+        powers.join(", ")
+    ));
+    let own = [Test::WallRunning].into_iter();
+    let own: Vec<_> = own
+        .chain(boosts.map(|(a, ..)| Test::AttributeBoost(a)))
+        .collect();
+    assert!(c.attribute_tests(&rules).ends_with(&own));
+    let magic = c.attribute(&rules, Attribute::Magic);
+    for (attribute, _, level) in boosts {
+        let pool = c.test_pool(&rules, Test::AttributeBoost(attribute));
+        assert_eq!(pool.base(), i32::from(magic) + level);
+    }
+    let running = c.dice_pool(&rules, "skill/running", None).unwrap();
+    assert_eq!(c.test_pool(&rules, Test::WallRunning), running);
+    assert_eq!(c.test_limit(&rules, Test::WallRunning), Some(magic));
+    assert_eq!(c.test_limit(&rules, Test::Memory), None);
+    // For one Combat Turn, so not in Initiative.
+    assert_eq!(c.stat_value(&rules, Stat::InitiativeBoost).total(), 6);
+    let plain = adept("");
+    assert_eq!(
+        c.initiative(&rules).total(),
+        plain.initiative(&rules).total()
+    );
+    assert!(!plain.attribute_tests(&rules).contains(&Test::WallRunning));
+}
+
+#[test]
+fn scorched_and_friends_from_the_home_ground() {
+    let rules = rules();
+    let with = |pick: &str| {
+        let mut c = Character::from_toml(PRIORITY).unwrap();
+        c.qualities = vec![toml::from_str(pick).unwrap()];
+        c
+    };
+    let scorched =
+        |effect: &str| with(&format!("id = \"quality/scorched\"\ndetail = \"{effect}\""));
+    let threshold = |c: &Character| {
+        let pool = c.test_pool(&rules, Test::Memory);
+        let harder = pool.bonuses.iter();
+        let harder = harder.filter(|b| b.kind == BonusKind::Threshold);
+        harder
+            .map(|b| (b.when.map(str::to_owned), b.by))
+            .collect::<Vec<_>>()
+    };
+    let situational = |c: &Character| {
+        let dice = c.situational_dice(&rules);
+        dice.iter()
+            .map(|b| (b.when.map(str::to_owned), b.by))
+            .collect::<Vec<_>>()
+    };
+    let forgetful = scorched("long-term-memory");
+    let after = Some("condition/after-meeting-scorching-ic".to_owned());
+    assert_eq!(threshold(&forgetful), [(after, 1)]);
+    assert_eq!(situational(&forgetful), []);
+    let migraines = scorched("migraines");
+    assert_eq!(threshold(&migraines), []);
+    let lasts = Some("condition/scorched-migraines".to_owned());
+    assert_eq!(situational(&migraines), [(lasts, -2)]);
+    assert!(migraines.attribute_tests(&rules).contains(&Test::Scorched));
+    assert_eq!(migraines.test_threshold(&rules, Test::Scorched), Some(4));
+
+    let friends = |category: &str| {
+        let c = with(&format!(
+            "id = \"quality/home-ground\"\nparts.category = \"{category}\"\ndetail = {{ custom = \"Redmond\" }}"
+        ));
+        let pool = c.dice_pool(&rules, "skill/etiquette", None).unwrap();
+        let friendly = Some("condition/dealing-with-home-ground-people");
+        let mut dice = pool.bonuses.iter().filter(|b| b.when == friendly);
+        dice.next().map(|b| b.by)
+    };
+    assert_eq!(friends("you-know-a-guy"), Some(2));
+    assert_eq!(friends("on-the-lam"), None);
+}
+
+#[test]
 fn spirit_qualities() {
     let rules = rules();
     let skills: String = ["skill/summoning", "skill/binding", "skill/banishing"]

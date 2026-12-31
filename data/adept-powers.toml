@@ -11,8 +11,8 @@
 [[adept-power]]
 id = "adept-power/adrenaline-boost"
 per-level = 0.25
+effects = [{ modify = { stat = "initiative-boost", by = { per-level = 2 } } }]
 activated = true
-unmodelled = true
 
 [[adept-power]]
 id = "adept-power/astral-perception"
@@ -24,7 +24,6 @@ id = "adept-power/attribute-boost"
 per-level = 0.25
 choice = "attribute"
 activated = true
-unmodelled = true
 
 [[adept-power]]
 id = "adept-power/combat-sense"
@@ -161,7 +160,6 @@ effects = [{ dice = { by = { per-level = 1 }, when = "condition/healing" } }]
 id = "adept-power/wall-running"
 cost = 0.5
 activated = true
-unmodelled = true
 
 [[adept-power]]
 id = "adept-power/spell-resistance"

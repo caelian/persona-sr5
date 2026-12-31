@@ -966,6 +966,23 @@ fn technomancers_have_resonance_values() {
 }
 
 #[test]
+fn a_test_tells_its_limit() {
+    let server = started();
+    let edits = json!([
+        { "edit": "set-priority", "column": "magic", "letter": "B" },
+        { "edit": "set-magic-type", "id": "magic-type/adept" },
+        { "edit": "add-power", "pick": { "id": "adept-power/wall-running" } },
+    ]);
+    edit(&server, edits, false).unwrap();
+    let read = server.desk().read(None).unwrap();
+    let tests = read["values"]["tests"].as_array().unwrap();
+    let limit = |name: &str| &tests.iter().find(|t| t["test"] == name).unwrap()["limit"];
+    let magic = only(&server.desk()).attributes[&persona_sr5_core::rules::Attribute::Magic];
+    assert_eq!(limit("Wall Running"), magic);
+    assert!(limit("Memory").is_null());
+}
+
+#[test]
 fn gear_is_slaved_to_the_commlink() {
     let server = started();
     let gear = json!([

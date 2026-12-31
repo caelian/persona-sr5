@@ -159,6 +159,8 @@ effects = [
     { dice = { pool = { skill = "skill/sneaking" }, by = { category = { the-transporter = 2 } }, when = "condition/evading-on-home-ground" } },
     { dice = { when = "condition/finding-a-hideout", by = { category = { on-the-lam = 2 } } } },
     { dice = { pool = "knowledge", when = "condition/gang-knowledge", by = { category = { street-politics = 2 } } } },
+    # They are friendly (social modifiers, Core p.140, GRW p.140).
+    { dice = { pool = { category = "social" }, when = "condition/dealing-with-home-ground-people", by = { category = { you-know-a-guy = 2 } } } },
     # Street Cred, which raises the limit (Core p.368, GRW p.371).
     { limit = { pool = { skill = "skill/negotiation" }, when = "condition/negotiating-on-home-ground", by = { category = { you-know-a-guy = 2 } } } },
 ]
@@ -447,12 +449,15 @@ kind = "negative"
 karma = 10
 details = ["short-term-memory", "long-term-memory", "blackout", "migraines", "paranoia"]
 detail = true
+# Not checked, as the cause is not recorded: BTL requires a BTL addiction, Black or Psychotropic
+# IC a decker or technomancer. IC: Composure (4) test or panic (GRW p.91 errata). `Test::Scorched`
+# is the test for the effect.
 effects = [
     { dice = { pool = { test = "damage-resistance" }, by = -2, when = "condition/damage-from-scorching-ic" } },
+    { threshold = { pool = { test = "memory" }, by = { detail = { short-term-memory = 1, long-term-memory = 1 } }, when = "condition/after-meeting-scorching-ic" } },
+    { dice = { by = { detail = { migraines = -2 } }, when = "condition/scorched-migraines" } },
     { modify = { stat = "notoriety", by = 1 } },
 ]
-# BTL requires a BTL addiction; Black or Psychotropic IC requires a decker or technomancer. IC: Composure (4) test or panic (GRW p.91 errata).
-unmodelled = true
 
 [[quality]]
 id = "quality/sensitive-system"
