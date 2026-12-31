@@ -847,12 +847,12 @@ def schooled(kind, *more):
 rf("college-education", P, "karma = 4", ("College Education", 145), ("College-Abschluss", 124), extra=schooled("academic"))
 rf("common-sense", P, "karma = 3", ("Common Sense", 145), ("Gesunder Menschenverstand", 125))
 rf("daredevil", P, "karma = 6", ("Daredevil", 146), ("Draufgänger", 125))
-# Treated as by Prejudiced people: -2 (Core p.140, GRW p.140).
 # A real SIN, or a fake one of at least this Rating.
 SINS = qualities("sinner-layered", "volks-sin", "ex-con")
 def with_sin(rating):
     return f"{{ any = [{', '.join([*SINS, f'{{ fake-sin = {rating} }}'])}] }}"
 rf("digital-doppelganger", P, "karma = 7", ("Digital Doppelganger", 146), ("Digitaler Doppelgänger", 125), requires=with_sin(4))
+# Treated as by Prejudiced people: -2 (Core p.140, GRW p.140).
 rf("disgraced", P, "karma = 2", ("Disgraced", 146), ("In Ungnade", 126),
    extra=effects(dice(2, skill("intimidation"), "intimidating-criminals"),
                  dice(-2, skill("etiquette"), "dealing-with-upright-citizens")))
