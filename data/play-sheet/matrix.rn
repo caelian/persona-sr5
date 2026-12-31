@@ -2,7 +2,7 @@
 
 use crate::look::FRAME;
 use crate::pen::{board, paper_on_board, boxes_in, boxes_width, centered, fitted, headline, hexagon, in_two, letters, line, mix, monitor, monitor_height, note, noted, right, tracked};
-use crate::{flow, tables, words};
+use crate::{cards, flow, rules, tables, words};
 
 const LINE = 9.8;
 // Between the two columns of the persona, where the honeycomb is.
@@ -30,6 +30,7 @@ pub fn chapter(c, sheet, pages) {
         Some(matrix) => [
             flow::whole(c.tr("Persona"), flow::bare(persona), [asked(c, own, matrix)]),
             flow::half(c.tr("Matrix actions"), tables::table([("limited", c.tr("Attribute [Limit]"), 90.0)]), actions(c, matrix)),
+            flow::half(c.tr("Noise, icons and hosts"), cards::rows(rules::sign), rules::entries(c, own.rules.matrix_surroundings, #{})),
             devices(c, sheet, pages),
         ],
         None => [],

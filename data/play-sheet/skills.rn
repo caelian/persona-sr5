@@ -1,7 +1,7 @@
 // Skills with a rating, those without one, languages and knowledge, Edge and healing.
 
 use crate::pen::{letters, rect};
-use crate::{flow, rules, tables, words};
+use crate::{cards, flow, rules, tables, words};
 
 pub fn chapter(c, sheet) {
     let own = sheet.own;
@@ -38,6 +38,7 @@ pub fn chapter(c, sheet) {
             flow::whole(c.tr("Untrained, with the dice"), tables::legend(), untrained(c, own)),
             flow::half(c.tr("Tests with cyberlimbs"), tables::table(limbs), with_limbs(c, own, limbs)),
             flow::half(c.tr("Languages and knowledge"), tables::table(known), knowledge),
+            flow::half(c.tr("Using skills"), cards::rows(rules::sign), rules::entries(c, own.rules.using_skills, #{})),
             rules::edge_and_healing(c, own),
         ],
         ornament: meters,

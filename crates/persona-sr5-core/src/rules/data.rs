@@ -1002,6 +1002,8 @@ pub struct RuleCard {
 pub enum CardSection {
     HowToRoll,
     EdgeAndHealing,
+    /// Climbing, and what social tests are rolled against.
+    UsingSkills,
     ActionPhase,
     Actions,
     AttackConditions,
@@ -1021,6 +1023,8 @@ pub enum CardSection {
     SpriteTasks,
     /// The ways to be online, what is illegal, and how devices defend.
     Matrix,
+    /// Noise, finding icons, and hosts.
+    MatrixSurroundings,
     /// Vehicles, drones and foci.
     Gear,
     /// Reputation, fake SINs and contacts.
