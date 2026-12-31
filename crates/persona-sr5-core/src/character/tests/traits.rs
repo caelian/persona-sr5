@@ -530,6 +530,25 @@ fn some_qualities_need_a_sin() {
 }
 
 #[test]
+fn real_sins_and_being_erased_rule_each_other_out() {
+    let rules = rules();
+    let all = [
+        ("sinner-layered", "parts.sin = \"national\""),
+        ("volks-sin", "parts.sin = \"normal\""),
+        ("ex-con", ""),
+        ("erased", ""),
+    ];
+    for (id, more) in all {
+        let alone = quality(id, more);
+        assert!(!unmet(&rules, &born("human", &alone), id), "{id}");
+        for (other, more) in all.into_iter().filter(|(other, _)| *other != id) {
+            let c = born("human", &(alone.clone() + &quality(other, more)));
+            assert!(unmet(&rules, &c, id), "{id} beside {other}");
+        }
+    }
+}
+
+#[test]
 fn an_ex_con_has_a_criminal_sin_and_no_illegal_implants() {
     let rules = rules();
     let with = |more: &str| born("human", &(quality("ex-con", "") + more));

@@ -490,6 +490,7 @@ id = "quality/sinner-layered"
 kind = "negative"
 karma-parts.sin = [{ id = "national", karma = 5 }, { id = "criminal", karma = 10 }, { id = "corporate-limited", karma = 15 }, { id = "corporate", karma = 25 }]
 details = ["prison"]
+requires = { not = { any = [{ quality = "quality/volks-sin" }, { quality = "quality/ex-con" }, { quality = "quality/erased" }] } }
 detail = true
 effects = [{ modify = { stat = "notoriety", by = { sin = { criminal = 1 } } } }]
 
@@ -1632,7 +1633,7 @@ effects = [{ dice = { when = "condition/gripped-by-arcology-fever", by = -3 } }]
 id = "quality/volks-sin"
 kind = "negative"
 karma-parts.sin = [{ id = "normal", karma = 3 }, { id = "criminal", karma = 10 }]
-requires = { not = { quality = "quality/sinner-layered" } }
+requires = { not = { any = [{ quality = "quality/sinner-layered" }, { quality = "quality/ex-con" }, { quality = "quality/erased" }] } }
 effects = [{ modify = { stat = "notoriety", by = { sin = { criminal = 1 } } } }]
 
 [[quality]]
@@ -2326,7 +2327,7 @@ effects = [{ dice = { by = -1, when = "condition/without-the-favorite-item" } }]
 id = "quality/ex-con"
 kind = "negative"
 karma = 15
-requires = { all = [{ not = { any = [{ quality = "quality/sinner-layered" }, { quality = "quality/volks-sin" }] } }, "legal-augmentations"] }
+requires = { all = [{ not = { any = [{ quality = "quality/sinner-layered" }, { quality = "quality/volks-sin" }, { quality = "quality/erased" }] } }, "legal-augmentations"] }
 effects = [{ grant = { quality = "quality/sinner-layered", detail = "prison", parts = { sin = "criminal" } } }]
 
 [[quality]]
