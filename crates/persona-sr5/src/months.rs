@@ -303,7 +303,7 @@ fn add_debts(
     Ok(())
 }
 
-/// The bill with a mark while it is paid, and `more` below.
+/// The bill or income with a mark while it is paid, and `more` below.
 fn bill_row(
     id: String,
     (label, cost): (String, String),
@@ -359,7 +359,7 @@ fn income_rows(
             }));
         }
         let nuyen_of = bills.income.iter().find(|(from, _)| *from == income);
-        let amount = signed_nuyen(nuyen_of.map_or(0, |(_, n)| i64::from(*n)));
+        let amount = nuyen_change(nuyen_of.map_or(0, |(_, n)| i64::from(*n)));
         let id = format!("month-income-{income:?}");
         bill_row(id, (income_name(income).into(), amount), comes, get, more)
     });
@@ -418,7 +418,13 @@ fn rent_rows(
         }
         let label = tr!("Rent of {home}", home = lifestyle_label(rules, pick));
         let id = format!("month-rent-{i}");
-        bill_row(id, (label, nuyen(rent)), missed.is_none(), pay, more)
+        bill_row(
+            id,
+            (label, nuyen_change(-i64::from(rent))),
+            missed.is_none(),
+            pay,
+            more,
+        )
     });
     rows.collect()
 }
@@ -438,7 +444,10 @@ fn food_row(bills: &Bills, unpaid: &Unpaid, chosen: &Chosen, cx: &App) -> Option
         let fates = radio_row("month-unfed", fates, fate, choose);
         field(tr!("The gamemaster decides"), fates, cx).into_any_element()
     });
-    let bill = (tr!("Food of symbiotes").into(), nuyen(bills.food));
+    let bill = (
+        tr!("Food of symbiotes").into(),
+        nuyen_change(-i64::from(bills.food)),
+    );
     let more = fate.into_iter().collect();
     (bills.food > 0).then(|| {
         let paid = unpaid.food.is_none();
@@ -478,9 +487,10 @@ fn dues_rows(
             .currency
             .is_some()
             .then(|| dues_amount(rules, group, group.dues_a_month()));
+        let dues = nuyen_change(-i64::from(dues));
         let dues = match own {
-            Some(own) => format!("{own} ({})", nuyen(dues)),
-            None => nuyen(dues),
+            Some(own) => format!("-{own} ({dues})"),
+            None => dues,
         };
         bill_row(format!("month-dues-{i}"), (label, dues), paid, pay, more)
     });

@@ -28,7 +28,7 @@ pub(super) fn lifestyles(rules: &Rules, character: &Character, cx: &mut Context<
         .flex_1()
         .children((!spent.is_empty()).then(|| heading(costs_title(character), cx)))
         .children(spent)
-        .children((!income.is_empty()).then(|| heading(tr!("Income"), cx)))
+        .children((!income.is_empty()).then(|| heading(tr!("Income"), cx).pt_2()))
         .children(income)
         .children(debt(character, None, cx));
     let rows: Vec<_> = picks
