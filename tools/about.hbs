@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Persona: licenses</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { max-width: 50rem; margin: 2rem auto; padding: 0 1rem; font: 1rem/1.5 system-ui, sans-serif; }
+  pre { white-space: pre-wrap; font-size: .85rem; }
+</style>
+<h1>Licenses</h1>
+<p>Persona itself is under the BSD-3-Clause license, see the file <code>LICENSE</code>. The font of headings and play
+  sheets, DINish, is under the SIL Open Font License, see <code>data/play-sheet/fonts/OFL.txt</code>. Installer and
+  <code>Update.exe</code> are made by <a href="https://github.com/velopack/velopack">Velopack</a> (MIT).
+  Built into Persona are the libraries below.</p>
+{{#each licenses}}
+<details>
+  <summary>{{name}}: {{#each used_by}}{{#unless @first}}, {{/unless}}{{crate.name}}{{/each}}</summary>
+  <ul>
+    {{#each used_by}}
+    <li><a href="{{#if crate.repository}}{{crate.repository}}{{else}}https://crates.io/crates/{{crate.name}}{{/if}}">{{crate.name}} {{crate.version}}</a>{{#if crate.authors}}, by {{#each crate.authors}}{{#unless @first}}, {{/unless}}{{this}}{{/each}}{{/if}}</li>
+    {{/each}}
+  </ul>
+  <pre>{{text}}</pre>
+</details>
+{{/each}}
+</html>

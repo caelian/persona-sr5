@@ -1,5 +1,5 @@
 # Makes what is handed out, in target/package: an installer and a zip, both with the app, the MCP server and the data.
-# Usage: python -I tools/package.py    Needs Cargo and the .NET SDK, 10 or newer.
+# Usage: python -I tools/package.py    Needs Cargo, cargo-about 0.9 and the .NET SDK, 10 or newer.
 import pathlib, shutil, subprocess, tomllib
 
 # The same version as the crate in Cargo.toml.
@@ -15,6 +15,9 @@ for folder in (content, out):
 packages = [arg for name in PROGRAMS for arg in ("-p", name)]
 subprocess.run(["cargo", "build", "--release", "--locked", *packages], cwd=root, check=True)
 shutil.copytree(root / "data", content / "data")
+# Fails at a license that about.toml doesn't list. The app looks for the page under this name.
+subprocess.run(["cargo", "about", "generate", "--locked", "--workspace", "--fail", "-c", "tools/about.toml",
+                "-o", content / "licenses.html", "tools/about.hbs"], cwd=root, check=True)
 for file in [root / "LICENSE", *(root / f"target/release/{name}.exe" for name in PROGRAMS)]:
     shutil.copy2(file, content)
 subprocess.run([*VPK, "pack", "--packId", "PersonaSR5", "--packTitle", "Persona SR5", "--packVersion", version,
