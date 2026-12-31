@@ -43,6 +43,7 @@ impl GearPick {
             hand: None,
             loaded: Vec::new(),
             modifications: Vec::new(),
+            burnout: false,
             bonded: false,
             stowed: false,
             burned: false,

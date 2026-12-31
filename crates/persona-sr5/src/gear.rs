@@ -1585,7 +1585,7 @@ fn gear_offer(
     place: Place,
 ) -> Offer {
     let essence = room(rules, &character.gear, &place).is_none();
-    let essence = essence.then(|| character.essence_cost(rules, &pick));
+    let essence = essence.then(|| character.essence_cost_new(rules, &pick));
     let about = about(rules, &pick, essence);
     let note = [about, price].into_iter().filter(|s| !s.is_empty());
     let (limit, _) = character.gear_limits(rules);
@@ -1704,7 +1704,9 @@ fn draft_details(
     });
 
     let room = room(rules, &character.gear, place);
-    let essence = room.is_none().then(|| character.essence_cost(rules, shown));
+    let essence = room
+        .is_none()
+        .then(|| character.essence_cost_new(rules, shown));
     let about = about(rules, shown, essence);
     let title = div()
         .font_semibold()

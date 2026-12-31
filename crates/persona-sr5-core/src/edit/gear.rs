@@ -30,6 +30,7 @@ pub fn new_pick(gear: &Gear) -> GearPick {
         loaded: Vec::new(),
         modifications: Vec::new(),
         grade: Grade::Standard,
+        burnout: false,
         stowed: false,
         burned: false,
         dead: false,

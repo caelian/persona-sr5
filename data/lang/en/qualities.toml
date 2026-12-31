@@ -593,9 +593,9 @@ source = { book = "book/sg", page = 176 }
 name = "The Burnout's Way"
 source = { book = "book/sg", page = 177 }
 notes = [
-    "Only for implants the adept got after burning out, and only their Essence cost, not their price",
+    "Only for implants the adept got after burning out (at creation: all), and only their Essence cost, not their price",
     "Lost once Magic has been raised by 2 points; the implants keep the Essence they cost",
-    "To take it in play, implants must have cost at least 2 points of Magic",
+    "Implants must have cost at least 2 points of Magic before; in play it costs no Karma",
 ]
 
 ["quality/invisible-way"]

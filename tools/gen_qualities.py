@@ -333,7 +333,7 @@ way("beasts-way", 20, ("The Beast's Way", 176), ("Der Weg des Tiers", 209),
     { dice = { pool = { skill = "skill/animal-handling" }, by = 4, when = "condition/handling-mentors-animal" } },
 ]''')
 way("burnouts-way", 15, ("The Burnout's Way", 177), ("Der Weg des Ausgebrannten", 207),
-    after="standard-as-alphaware = true\nway.keeps-metamagics = true", note="Lost after +2 Magic (stage 10).")
+    after="standard-as-alphaware = true\nway.keeps-metamagics = true\nway.magic-lost = 2\nway.magic-regained = 2")
 way("invisible-way", 20, ("The Invisible Way", 177), ("Der Unsichtbare Weg", 209),
     ["blind-fighting", "combat-sense", "critical-strike", "enhanced-perception", "killing-hands",
      "motion-sense", "nerve-strike", "skate", "three-dimensional-memory", "traceless-walk", "wall-running"],
@@ -937,7 +937,7 @@ NOTES = {
     "artisans-way": ["Adept Centering also offsets dice pool penalties on tests with Vehicle and Technical skills"],
     "artists-way": ["Adept Centering also offsets dice pool penalties on tests for an artistic performance or to create a work of art with Artisan"],
     "athletes-way": ["Adept Centering for skills of the Athletics group: the initiate grade counts as 1 higher"],
-    "burnouts-way": ["Only for implants the adept got after burning out, and only their Essence cost, not their price", "Lost once Magic has been raised by 2 points; the implants keep the Essence they cost", "To take it in play, implants must have cost at least 2 points of Magic"],
+    "burnouts-way": ["Only for implants the adept got after burning out (at creation: all), and only their Essence cost, not their price", "Lost once Magic has been raised by 2 points; the implants keep the Essence they cost", "Implants must have cost at least 2 points of Magic before; in play it costs no Karma"],
     "magicians-way": ["Open to every metamagic whose requirements are met, even those not meant for adepts"],
     "speakers-way": ["+1 die when using the metamagics Flexible Signature and Masking"],
     "spirit-champion": ["Binding takes only Force × 20 drams of reagents"],
@@ -1064,7 +1064,7 @@ NOTES_DE = {
     "artisans-way": ["Adeptenzentrierung verringert auch Würfelpoolabzüge bei Proben mit Fahrzeug- und Technischen Fertigkeiten"],
     "artists-way": ["Adeptenzentrierung verringert auch Würfelpoolabzüge bei künstlerischen Vorführungen und beim Schaffen eines Kunstwerks mit Handwerk"],
     "athletes-way": ["Adeptenzentrierung für Fertigkeiten der Fertigkeitsgruppe Athletik: der Initiatengrad gilt als um 1 höher"],
-    "burnouts-way": ["Nur für Implantate, die nach dem Ausbrennen dazukommen, und nur für die Essenz, nicht für den Preis", "Geht verloren, sobald die Magie um 2 Punkte gesteigert wurde; die Essenzkosten der Implantate bleiben, wie sie sind", "Für den Erwerb im Spiel müssen Implantate mindestens 2 Punkte Magie gekostet haben"],
+    "burnouts-way": ["Nur für Implantate, die nach dem Ausbrennen dazukommen (bei der Erschaffung: alle), und nur für die Essenz, nicht für den Preis", "Geht verloren, sobald die Magie um 2 Punkte gesteigert wurde; die Essenzkosten der Implantate bleiben, wie sie sind", "Implantate müssen vorher mindestens 2 Punkte Magie gekostet haben; im Spiel kostet er kein Karma"],
     "magicians-way": ["Zugang zu allen metamagischen Fähigkeiten, deren Voraussetzungen erfüllt sind, auch denen für Nicht-Adepten"],
     "speakers-way": ["+1 Würfel bei den metamagischen Fähigkeiten Flexible Signatur und Maskierung"],
     "spirit-champion": ["Binden braucht nur Kraftstufe × 20 Dram Reagenzien"],

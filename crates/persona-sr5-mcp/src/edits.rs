@@ -473,7 +473,8 @@ pub enum Edit {
     SetWay {
         id: Option<String>,
         /// In play only: `given` when the gamemaster gave it or it was lost, else a new one costs
-        /// Karma. `bought` pays for it and keeps the log of one that was gained in play.
+        /// its listed Karma, the Burnout's Way none. `bought` pays for it and keeps the log of
+        /// one that was gained in play.
         in_play: Option<InPlay>,
     },
     /// Of the Way that brings one, else of the Mentor Spirit quality, which this adds or

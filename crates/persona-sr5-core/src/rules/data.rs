@@ -420,6 +420,14 @@ pub struct Way {
     /// Who came from another Way keeps the metamagics learned on it (SG p.177, SG-DE p.208).
     #[serde(default)]
     pub keeps_metamagics: bool,
+    /// Taken for so many points of Magic lost to implants, in play instead of Karma (SG p.177,
+    /// SG-DE p.208; at creation too: ruling, user 2026-12-31).
+    #[serde(default)]
+    pub magic_lost: Option<u8>,
+    /// Lost once Magic was raised by so many points since, whatever was lost in between (SG
+    /// p.177, SG-DE p.208; ruling, user 2026-12-31).
+    #[serde(default)]
+    pub magic_regained: Option<u8>,
     /// One discount may go to a power from another Way's `powers`.
     #[serde(default)]
     pub other_way: bool,

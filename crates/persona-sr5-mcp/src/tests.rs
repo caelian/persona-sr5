@@ -1989,6 +1989,12 @@ fn the_gamemaster_gives_ways_and_mentors() {
     assert_eq!(spent(&c), before);
     make(&mut c, mentor("mentor/bear", None)).unwrap();
     assert_eq!(spent(&c), before + 20);
+    // Paid for, a Way costs what is listed; the Burnout's Way no Karma.
+    let way = |id: &str| json!([{ "edit": "set-way", "id": id, "in-play": "bought" }]);
+    make(&mut c, way("quality/athletes-way")).unwrap();
+    assert_eq!(spent(&c), before + 40);
+    make(&mut c, way("quality/burnouts-way")).unwrap();
+    assert_eq!(spent(&c), before + 40);
 }
 
 #[test]

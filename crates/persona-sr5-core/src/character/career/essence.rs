@@ -3,6 +3,7 @@
 
 use super::initiation::Course;
 use super::*;
+use crate::rules::Gear;
 
 /// What an entry of the log took for good.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -37,6 +38,17 @@ impl Career {
         Essence(self.created.implants_essence(rules).0 + tolls.sum::<i64>())
     }
 
+    /// The points of Magic that implants had cost before the entry; `None` for at creation.
+    pub(in crate::character) fn implants_toll(&self, rules: &Rules, entry: Option<usize>) -> u8 {
+        let mut needed = self.created.implants_essence(rules);
+        let mut most = needed;
+        for entry in &self.log[..entry.unwrap_or(0)] {
+            needed.0 += entry.essence.0;
+            most = most.max(needed);
+        }
+        most.points_lost()
+    }
+
     /// What was lost by other means than implants.
     pub(in crate::character) fn essence_drained(&self) -> Essence {
         Essence(self.log.iter().map(|entry| entry.drained.0).sum())
@@ -67,6 +79,35 @@ impl Entry {
 }
 
 impl Character {
+    /// Marks all implants that creation gave, for a character created on such a Way.
+    pub(crate) fn mark_as_burnout(&mut self, rules: &Rules) {
+        let bare = Character {
+            gear: Vec::new(),
+            ..self.clone()
+        };
+        self.mark_burnout_implants(&bare, rules);
+    }
+
+    /// Marks the implants that are new since `before` on a Way that makes them cost less. When
+    /// taking such a Way is taken back, there was none that they came on.
+    pub(super) fn mark_burnout_implants(&mut self, before: &Character, rules: &Rules) {
+        if self.standard_as_alphaware(rules) {
+            let mut had: Vec<_> = before.gear.iter().map(|p| &p.id).collect();
+            for pick in &mut self.gear {
+                match had.iter().position(|id| **id == pick.id) {
+                    Some(i) => {
+                        had.swap_remove(i);
+                    }
+                    None => pick.burnout = pick.gear(rules).is_some_and(Gear::is_implant),
+                }
+            }
+        } else if !self.career.as_ref().is_some_and(|c| c.was_burnout(rules)) {
+            for pick in &mut self.gear {
+                pick.burnout = false;
+            }
+        }
+    }
+
     /// Works out Magic or Resonance and the initiate grade from what creation gave, what was
     /// bought and what Essence loss took, one after the other. Without a loss that was taken
     /// back, the steps bought after it lead to higher ratings and cost what those cost.

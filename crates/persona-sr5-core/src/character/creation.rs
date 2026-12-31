@@ -837,6 +837,7 @@ impl Character {
         self.gear_report(rules, &mut report);
         self.lifestyle_report(rules, &mut report);
         self.essence_report(rules, &mut report);
+        self.way_report(rules, &mut report);
         report
     }
 

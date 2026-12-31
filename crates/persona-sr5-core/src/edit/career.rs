@@ -16,6 +16,7 @@ pub fn start_career(rules: &Rules, c: &mut Character) -> Result<(), Vec<Problem>
             portrait: None,
             ..c.clone()
         }));
+        c.mark_as_burnout(rules);
     }
     Ok(())
 }
