@@ -55,6 +55,8 @@ Both keep the rules data in the folder `data` beside the program. An update repl
 
 The licenses of the libraries are in `licenses.html` beside the program, opened from Help > About. A library with a license that `tools/about.toml` doesn't list stops the packaging: add the license there if it may be handed out with Persona.
 
+To make a release, raise the version in `Cargo.toml` and push a tag with the same version, e.g. `v0.2.0`: GitHub runs the tests, builds the packages and drafts a release with them, to be published by hand.
+
 ## Adding sourcebook data
 
 Book text stays out of the repository: only values and page references go in.
