@@ -172,6 +172,7 @@ suppressive-fire = "Suppressive fire (FA): Complex | 20 | REA + Edge"
 enhanced-suppression = "Enhanced Suppression (FA): Complex | 20 | Same, if prone too"
 recoil = "Recoil: -1 die for each round beyond the RC, added up until you stop shooting"
 below-zero = "Below 0: What this takes beyond the target's last die, you get as extra dice"
+several-targets = "Several targets: Multiple Attacks with one burst take 6 rounds or more, at least 3 for each target, and targets within 1 meter; each loses its rounds - 1 in dice"
 too-few-rounds = "Too few rounds: the target loses one die less for each that is missing"
 
 ["rule-card/free"]
@@ -254,8 +255,8 @@ intercept = "Intercept: -5: hit who passes within 1 meter + Reach"
 hit-the-dirt = "Hit the Dirt: -5: prone, out of suppressive fire"
 push = "Push: -5: who comes into your Reach"
 dive-for-cover = "Dive for Cover: -5: prone behind cover within 4 meters"
-run-for-your-life = "Run for Your Life: -5: away from a grenade or area spell"
-dive-on-the-grenade = "Dive on the Grenade: -5: take all its damage alone"
+run-for-your-life = "Run for Your Life: -5: away from a grenade or area spell, with the movement you have left"
+dive-on-the-grenade = "Dive on the Grenade: -5: if you can still reach it: take all its damage alone; gas spreads half as far"
 protecting-the-principal = "Protecting the Principal: -5, 1 Edge: take a hit for someone within 2 meters, without defense"
 right-back-at-ya = "Right Back at Ya!: -10: AGI (2), then throw it back at -2 dice"
 counterstrike = "Counterstrike: -5: see Adept powers, page {page:adept-powers}"
@@ -295,7 +296,6 @@ source = { book = "book/sr5", page = 176 }
 ["rule-card/ranged-attack".choices]
 take-aim = "+1: Each Take Aim, on dice or Accuracy"
 running = "-2: Running"
-running-target = "-2: At a running target; -4 if it sprints"
 moving-vehicle = "-2: From a moving vehicle"
 off-hand = "-2: With the off hand, or a weapon in each"
 in-melee = "-3: While in melee"
@@ -383,6 +383,7 @@ long-burst = "-5: Against a long burst, or full auto as a Simple Action"
 full-auto = "-9: Against full auto as a Complex Action"
 below-zero = "Below 0: What bursts and full auto take beyond your last die, the attacker gets as extra dice"
 shotgun = "-1: Against a shotgun with narrow spread; medium -3, wide -5"
+sensors = "Sensors: A vehicle that locks on to you takes its net hits from your dice. Against that, and to break it with a Complex Action: Sneaking + AGI [Physical]"
 unaware = "none: Unaware of the attack: only dice for cover"
 
 ["rule-card/when-you-are-hit"]
@@ -392,6 +393,65 @@ source = { book = "book/sr5", page = 173 }
 ["rule-card/when-you-are-hit".choices]
 stun = "Stun: Instead of Physical, if the DV with net hits is below your Armor with AP"
 prone = "Prone: After more than {physical-limit} boxes from one attack, and always from 10"
+
+["rule-card/in-a-vehicle"]
+name = "In a vehicle"
+source = { book = "book/sr5", page = 205 }
+
+["rule-card/in-a-vehicle".choices]
+cover = "+4: On defense, as good cover, if the vehicle is closed; another +3 while it moves"
+no-room = "-2: On defense, as there is no room to move"
+armor = "Armor: Against damage, that of the vehicle adds to yours"
+both = "Both hit: By ramming, suppressive fire, shot and blasts. Any other attack hits either the vehicle or a passenger"
+suppressive-fire = "Suppressive fire: Hit the Dirt does not get you out of it. No damage unless the DV exceeds the Armor of the vehicle; the driver can get all of you out with REA + Edge"
+
+["rule-card/grenades-and-rockets"]
+name = "Grenades and rockets"
+source = { book = "book/sr5", page = 181 }
+
+["rule-card/grenades-and-rockets".choices]
+throw = "Throw: Throwing Weapons + AGI [Physical] (3): lands where you want it"
+launch = "Launch: Heavy Weapons + AGI [Accuracy] (3): lands where you want it, but does not go off within 5 meters"
+scatter-thrown = "Throw failed: Scatters 1D6 meters, aerodynamic 2D6, 1 less for each hit"
+scatter-launched = "Launch failed: Grenades scatter 3D6 meters, missiles 4D6 less their Sensor, rockets 5D6, 1 less for each hit"
+direction = "Direction: 2D6: 7 is past the target, 2 and 12 are back toward you"
+timer = "Timer: Goes off in the next Combat Turn, at your Initiative Score of now - 10, or at its end if you have less than 10"
+impact = "Impact: An attack that the target defends against; without net hits it scatters, then goes off. Glitch: twice as far. Critical glitch: goes off on you"
+wireless = "Wireless: Goes off when you want: Free Action by DNI, else a Simple Action in a later Action Phase"
+walls = "Walls: One that holds throws the blast back; add up the DV of both"
+at-once = "Two at once: The higher DV + half the lower one, rounded up; the best AP improves by 1"
+
+["rule-card/barriers"]
+name = "Barriers"
+source = { book = "book/sr5", page = 197 }
+notes = [
+    "Structure / Armor. As many boxes as its Structure for each square meter",
+]
+
+["rule-card/barriers".choices]
+fragile = "1 / 2: Ordinary glass"
+cheap = "2 / 4: Drywall, door, tire"
+average = "4 / 6: Furniture, plastic, ballistic glass"
+heavy = "6 / 8: Tree, hardwood, dataterm, light post"
+reinforced = "8 / 12: Security door, armored glass"
+structural = "10 / 16: Brick, plascrete"
+heavy-structural = "12 / 20: Concrete, metal beam"
+armored = "14 / 24: Reinforced concrete"
+hardened = "16+ / 32+: Bunker"
+body = "BOD / Armor: A body as a shield; if its BOD is higher than your STR, the difference is a penalty on AGI and REA"
+physical-barrier = "Hits / Hits: Your Physical Barrier, whole again at the start of each Combat Turn. Ends if it takes its Structure in boxes within one"
+
+["rule-card/through-barriers"]
+name = "Through a barrier"
+source = { book = "book/sr5", page = 197 }
+
+["rule-card/through-barriers".choices]
+hidden = "Hidden behind it: The attacker has -6 dice, the target no defense. If you can see through it, there is no cover either"
+held = "Held: Nothing gets through unless the DV with net hits exceeds its Armor with AP"
+piercing = "Bullets, points: It takes 1 box, 2 from 3 rounds, 3 from 6, 4 from 10; the rest goes through"
+other = "Anything else: It resists with Structure + Armor; only what exceeds its Structure goes through"
+destroy = "To destroy it: Attack without defense; only a critical glitch misses. Stun does nothing. Charges on it and anti-vehicle rockets: base DV × 2"
+hole = "Hole: 1 square meter each time the boxes reach its Structure"
 
 ["rule-card/body-parts"]
 name = "Parts of the body"
@@ -762,6 +822,8 @@ source = { book = "book/sr5", page = 199 }
 ["rule-card/vehicles-and-drones".choices]
 damage = "Damage: They ignore Stun damage, but electricity counts as Physical; no damage unless the DV exceeds the Armor"
 evasive-driving = "Evasive driving: Interrupt Action, -10 Initiative Score: +{intuition} dice on your Defense, but not against ramming"
+sensor-targeting = "Sensor targeting: Simple Action: Perception + INT [Sensor] against the sensor defense of the target. It loses your net hits in dice on defense, until it breaks the lock with a Complex Action"
+sensor-defense = "Sensor defense: With you at the controls: Sneaking, no higher than your skill with the vehicle, + REA [Handling]"
 remote-control = "Remote control: Control Device, with your usual skill and attribute; the limit is the usual one or your Data Processing, whichever is lower"
 jumped-in = "Jumped in: {jumped-in}"
 
@@ -771,6 +833,7 @@ source = { book = "book/sr5", page = 205 }
 
 ["rule-card/drones".choices]
 evasion = "Attacked: By itself it defends with Evasion"
+sensor-defense = "Sensor defense: By itself: Pilot + Stealth [Handling]"
 
 ["rule-card/using-foci"]
 name = "Using foci"

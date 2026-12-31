@@ -440,6 +440,7 @@ mod tests {
             "semi-automatic-burst",
             "recoil",
             "below-zero",
+            "several-targets",
             "too-few-rounds",
         ];
         assert_eq!(rows, all);
@@ -465,6 +466,43 @@ mod tests {
         assert_eq!(modes(&german).0, "SR5 S. 181, KF S. 120");
         // Mounted on a vehicle it is not at hand.
         assert_eq!(told(&more.actions, "complex", "Mounted Weapon"), None);
+    }
+
+    #[test]
+    fn explosives_and_barriers_are_for_those_who_use_them() {
+        let (rules, mut character) = rules_and_human();
+        let rows = |character: &Character, id: &str| -> Vec<String> {
+            let cards = RuleCards::of(&rules, character).attack_modifiers;
+            let card = cards.into_iter().find(|card| card.id == id);
+            card.map_or(Vec::new(), |card| {
+                card.rows.into_iter().map(|row| row.id).collect()
+            })
+        };
+        let explosives = "grenades-and-rockets";
+        let has = |rows: &[String], id: &str| rows.iter().any(|row| row == id);
+        assert!(rows(&character, explosives).is_empty());
+        assert!(!has(&rows(&character, "barriers"), "physical-barrier"));
+
+        let grenade = "id = \"explosive/fragmentation-grenade\"";
+        character.gear.push(toml::from_str(grenade).unwrap());
+        let thrown = rows(&character, explosives);
+        assert!(has(&thrown, "scatter-thrown") && !has(&thrown, "scatter-launched"));
+
+        let rocket = "id = \"explosive/fragmentation-rocket\"";
+        let launcher = rules.gear.iter().find(|gear| {
+            let mut weapons = gear.weapons.iter();
+            weapons.any(|weapon| weapon.specializations.contains(&"rocket-launchers".into()))
+        });
+        let launcher = format!("id = \"{}\"", launcher.unwrap().id);
+        character.gear = [rocket, &launcher]
+            .map(|pick| toml::from_str(pick).unwrap())
+            .into();
+        let launched = rows(&character, explosives);
+        assert!(has(&launched, "scatter-launched") && !has(&launched, "scatter-thrown"));
+
+        let mage = "type = \"magic-type/magician\"\nspell = [{ id = \"spell/physical-barrier\" }]";
+        character.magic = Some(toml::from_str(mage).unwrap());
+        assert!(has(&rows(&character, "barriers"), "physical-barrier"));
     }
 
     /// Core p.69: every magician perceives, only full ones project, adepts need the power.
