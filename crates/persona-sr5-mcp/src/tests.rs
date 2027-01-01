@@ -2244,6 +2244,30 @@ fn a_career_logs_what_edits_buy() {
     let twice = json!([{ "edit": "clear-name" }, { "edit": "clear-name" }]);
     assert!(edit(&server, twice, false).is_err());
 
+    let with_mum = |more: Value| {
+        let mut edits = vec![
+            json!({ "edit": "add-contact", "name": "Mum", "connection": 1, "loyalty": 1, "in-play": "given" }),
+            json!({ "edit": "set-contact", "contact": 0, "family": true, "payment": "drek-jobs", "chips": 3 }),
+        ];
+        edits.push(more);
+        edit(&server, json!(edits), true)
+    };
+    // Family takes one chip less than the new Loyalty.
+    let improve = json!({ "edit": "improve-loyalty", "contact": 0, "surcharge": "karma" });
+    let answer = with_mum(improve).unwrap();
+    let changes = answer["changes"].as_array().unwrap();
+    let logged = json!("Logged: Contact Mum: Connection 1, Loyalty 1 → 2 (-1 Chips)");
+    assert!(changes.contains(&logged), "{changes:?}");
+    let earned = json!("Logged: Contact Mum (+3 Chips)");
+    assert!(changes.contains(&earned), "{changes:?}");
+    with_mum(json!({ "edit": "set-contact", "contact": 0, "blackmail": true })).unwrap();
+    for refused in [
+        json!({ "edit": "set-contact", "contact": 0, "blackmail": true, "chips": 1 }),
+        json!({ "edit": "improve-loyalty", "contact": 1, "surcharge": "karma" }),
+    ] {
+        assert!(with_mum(refused.clone()).is_err(), "{refused}");
+    }
+
     let met = json!([
         { "edit": "add-contact", "name": "Fixer", "connection": 9, "loyalty": 3, "in-play": "given" },
         { "edit": "add-quality", "pick": { "id": "quality/gremlins", "rating": 1 } },

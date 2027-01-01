@@ -452,6 +452,14 @@ pub fn entry_label(rules: &Rules, entry: &Entry) -> String {
         Advance::Contact { before, after } => {
             contact_change(rules, before.as_ref(), after.as_ref())
         }
+        Advance::Chips { role, name } => {
+            let contact = Contact {
+                role: role.clone(),
+                name: name.clone(),
+                ..Contact::default()
+            };
+            tr!("Contact {name}", name = contact_label(rules, &contact))
+        }
         Advance::Gear { before, after } => {
             gear_change(rules, before.as_deref(), after.as_deref(), entry.price())
         }
@@ -635,12 +643,13 @@ fn with_end(label: String, less: bool, nuyen: i32) -> String {
     }
 }
 
-/// The changes to the reputation in the entry: "+1 Notoriety".
+/// The changes to the reputation and the chips in the entry: "+1 Notoriety".
 pub fn reputation_text(entry: &Entry) -> impl Iterator<Item = String> {
     let changes = [
         (entry.street_cred, tr!("Street Cred")),
         (entry.notoriety, tr!("Notoriety")),
         (entry.public_awareness, tr!("Public Awareness")),
+        (entry.chips, tr!("Chips")),
     ];
     let changes = changes.into_iter().filter(|(n, _)| *n != 0);
     changes.map(|(n, of)| format!("{n:+} {of}"))

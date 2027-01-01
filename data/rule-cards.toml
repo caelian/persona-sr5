@@ -1,5 +1,5 @@
 # Rules in a few words, as cards of the play sheet (Core p.44-57, 134, 141, 158-200, 205-209, 228-236,
-# 247-248, 250-256, 281-282, 300-304, 312-316, 318-319, 363-369, 387-389, 443, RG p.111-126, GRW p.46-59, 134, 141, 163-198, 204-207, 225-234, 244-245, 248-253, 445, 279-280, 299-302, 312-315, 317-319, 366-372, 387-390, KF p.110-126).
+# 247-248, 250-256, 281-282, 300-304, 312-316, 318-319, 363-369, 387-389, 443, RG p.111-126, RF p.176-179, GRW p.46-59, 134, 141, 163-198, 204-207, 225-234, 244-245, 248-253, 445, 279-280, 299-302, 312-315, 317-319, 366-372, 387-390, KF p.110-126, SL-DE p.180-183).
 # Their texts are in lang.
 
 [[rule-card]]
@@ -935,4 +935,51 @@ rows = [
     { id = "price" },
     { id = "haggling" },
     { id = "favors" },
+]
+
+[[rule-card]]
+id = "rule-card/chips"
+section = "profile"
+rows = [
+    { id = "owing" },
+    { id = "earning" },
+    { id = "spending" },
+    { id = "improving" },
+    { id = "deadline" },
+    { id = "overdue" },
+    { id = "refusing" },
+]
+
+[[rule-card]]
+id = "rule-card/testing-loyalty"
+section = "profile"
+rows = [
+    { id = "test" },
+    { id = "duress" },
+    { id = "family" },
+    { id = "losing-touch" },
+    { id = "intimidation" },
+    { id = "con" },
+    { id = "blackmail" },
+    { id = "zero" },
+]
+
+[[rule-card]]
+id = "rule-card/further-contacts"
+section = "profile"
+rows = [
+    { id = "know-a-guy" },
+    { id = "networking" },
+]
+
+[[rule-card]]
+id = "rule-card/do-i-know-you"
+section = "profile"
+rows = [
+    { id = "test" },
+    { id = "same-sprawl" },
+    { id = "same-country" },
+    { id = "same-continent" },
+    { id = "public" },
+    { id = "known" },
 ]

@@ -10,6 +10,8 @@ const FIRST_AID: &str = "skill/first-aid";
 const MEDICINE: &str = "skill/medicine";
 const HARDWARE: &str = "skill/hardware";
 const NEGOTIATION: &str = "skill/negotiation";
+const LEADERSHIP: &str = "skill/leadership";
+const CON: &str = "skill/con";
 const ASSENSING: &str = "skill/assensing";
 const ASTRAL_COMBAT: &str = "skill/astral-combat";
 /// What helps to heal, but only at times.
@@ -282,6 +284,9 @@ fn values(rules: &Rules, character: &Character) -> BTreeMap<&'static str, String
         ("charisma", charisma.to_string()),
         ("assensing", own(dice(ASSENSING, &astral))),
         ("negotiation", own(dice(NEGOTIATION, &social))),
+        ("leadership", own(dice(LEADERSHIP, &social))),
+        ("con", own(dice(CON, &social))),
+        ("memory", test(Test::Memory)),
         ("hardware", own(dice(HARDWARE, &mental))),
         ("astral-combat", own(dice(ASTRAL_COMBAT, &astral))),
         ("astral-defense", (intuition + logic).to_string()),

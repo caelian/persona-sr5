@@ -7,11 +7,11 @@ mod lifestyles;
 mod magic;
 
 use persona_sr5_core::character::{
-    Appearance, Career, Character, ComplexFormPick, Contact, ContactService, Creation,
-    CreationMethod, DrugPhase, Entry, Essence, Formula, GearPick, Grip, InPlay, Income, Initiation,
-    KnowledgeKind, Level, Loaded, MENTOR_SPIRIT, MagicalGroup, MentorSide, Penalty, Picked,
-    Portrait, PowerPick, Priority, QualityPick, RitualPick, Side, SkillPick, SpritePick, Stricture,
-    WeaponModification, is_way, unknown_detail,
+    Appearance, Career, Character, ComplexFormPick, Contact, ContactPayment, ContactService,
+    Creation, CreationMethod, DrugPhase, Entry, Essence, Formula, GearPick, Grip, InPlay, Income,
+    Initiation, KnowledgeKind, Level, Loaded, MENTOR_SPIRIT, MagicalGroup, MentorSide, Penalty,
+    Picked, Portrait, PowerPick, Priority, QualityPick, RitualPick, Side, SkillPick, SpritePick,
+    Stricture, WeaponModification, is_way, unknown_detail,
 };
 use persona_sr5_core::edit::{self, gear, qualities};
 use persona_sr5_core::names::{choice_name, listed_specialization};
@@ -465,8 +465,24 @@ pub enum Edit {
         family: Option<bool>,
         /// Blackmailed by the character: 2 Karma more at creation. Not for an organization.
         blackmail: Option<bool>,
+        /// How they like to be paid.
+        payment: Option<ContactPayment>,
+        /// In play only: the chips they owe the character now, below zero those the character
+        /// owes them. Not with an organization or someone blackmailed. Doing family a favor
+        /// earns 1 less.
+        chips: Option<i16>,
         /// Replaces those there are; empty for none.
         notes: Option<String>,
+    },
+    /// In play only: spends the chips a contact owes to raise their Loyalty by 1, as many as
+    /// the new Loyalty, 1 less for family. Takes as many weeks as the new Loyalty.
+    /// Lowering the Loyalty again with `set-contact` returns what was spent.
+    ImproveLoyalty {
+        /// Its place in `contact`.
+        contact: usize,
+        /// Ask the player: for every 2 points of Notoriety above Street Cred it costs 1 `karma`
+        /// or 2 `chips` more.
+        surcharge: edit::Surcharge,
     },
     RemoveContact {
         /// Its place in `contact`.
@@ -1358,10 +1374,12 @@ fn make(
             service,
             family,
             blackmail,
+            payment,
+            chips,
             notes,
         } => {
             let old = at(&c.contacts, *place, "contact")?;
-            let new = Contact {
+            let mut new = Contact {
                 role: match role {
                     Some(_) => some_role(role),
                     None => old.role.clone(),
@@ -1373,10 +1391,20 @@ fn make(
                 service: service.or(old.service),
                 family: family.unwrap_or(old.family),
                 blackmail: blackmail.unwrap_or(old.blackmail),
+                payment: payment.or(old.payment),
+                chips: chips.unwrap_or(old.chips),
                 ..old.clone()
             };
+            if chips.is_none() {
+                edit::settle_chips(&mut new);
+            }
             check_contact(rules, c, &new)?;
             c.contacts[*place] = new;
+        }
+        Edit::ImproveLoyalty { contact, surcharge } => {
+            career_of(c)?;
+            at(&c.contacts, *contact, "contact")?;
+            edit::improve_loyalty(rules, c, *contact, *surcharge)?;
         }
         Edit::RemoveContact { contact, .. } => {
             at(&c.contacts, *contact, "contact")?;
@@ -1744,6 +1772,9 @@ fn check_contact(rules: &Rules, c: &Character, contact: &Contact) -> Result<(), 
         && !edit::contact_services(contact).contains(&service)
     {
         return Err("an organization only helps with legwork and networking".into());
+    }
+    if contact.chips != 0 && !edit::has_chips(c, contact) {
+        return Err("chips are for play, without organizations and those blackmailed".into());
     }
     let [connections, loyalties] = edit::contact_ranges(rules, c, contact);
     within("connection", contact.connection, connections)?;

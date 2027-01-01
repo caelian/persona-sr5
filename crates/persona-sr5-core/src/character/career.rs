@@ -66,6 +66,9 @@ pub struct Entry {
         skip_serializing_if = "is_zero_i32"
     )]
     pub public_awareness: i32,
+    /// Of the contact it is about: earned, or below zero, spent or owed.
+    #[serde(default, skip_serializing_if = "is_zero_i32")]
+    pub chips: i32,
     /// How much more Essence the implants need since, below zero for less. It is only lost
     /// where they need more than ever before.
     #[serde(default, skip_serializing_if = "is_zero_essence")]
@@ -195,6 +198,13 @@ pub enum Advance {
         before: Option<Contact>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         after: Option<Contact>,
+    },
+    /// Chips that came and went with a contact, until something else happened.
+    Chips {
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        role: Option<Picked>,
+        #[serde(default, skip_serializing_if = "String::is_empty")]
+        name: String,
     },
     /// An item with all its parts, without what costs nothing, such as whether it is worn.
     /// Bought without `before`, gone without `after`.
