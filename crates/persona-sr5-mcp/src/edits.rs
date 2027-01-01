@@ -871,9 +871,43 @@ pub fn apply(
     Ok(())
 }
 
-/// How the edit is said to have come about in play.
-fn in_play(c: &Character, edit: &Edit) -> Result<InPlay, String> {
-    let (how, goods) = match edit {
+/// What an edit may say about play.
+enum Kind {
+    /// What creation gives or takes: that stays as it was in play.
+    Creation,
+    Plain,
+    /// How it came about in play, for what nuyen don't buy.
+    Given(Option<InPlay>),
+    /// The same for goods.
+    Goods(Option<InPlay>),
+}
+
+/// Names every edit, so that a new one can't be forgotten here.
+fn kind(edit: &Edit) -> Kind {
+    match edit {
+        Edit::SetMetatype { .. }
+        | Edit::SetMethod { .. }
+        | Edit::SetLevel { .. }
+        | Edit::SetPriority { .. }
+        | Edit::SetMagicType { .. }
+        | Edit::SetAspect { .. }
+        | Edit::AddFreeSkill { .. }
+        | Edit::RemoveFreeSkill { .. }
+        | Edit::SetSwappedSpells { .. }
+        | Edit::SetGearKarma { .. } => Kind::Creation,
+        Edit::SetAttribute {
+            points: Some(_), ..
+        } => Kind::Creation,
+        Edit::SetSkill {
+            points,
+            specialization_points,
+            ..
+        }
+        | Edit::SetKnowledge {
+            points,
+            specialization_points,
+            ..
+        } if points.is_some() || specialization_points.is_some() => Kind::Creation,
         Edit::AddContact { in_play, .. }
         | Edit::AddOrganization { in_play, .. }
         | Edit::RemoveContact { in_play, .. }
@@ -883,7 +917,7 @@ fn in_play(c: &Character, edit: &Edit) -> Result<InPlay, String> {
         | Edit::RemoveQuality { in_play, .. }
         | Edit::SetWay { in_play, .. }
         | Edit::SetMentor { in_play, .. }
-        | Edit::BondFocus { in_play, .. } => (*in_play, false),
+        | Edit::BondFocus { in_play, .. } => Kind::Given(*in_play),
         Edit::BuyGear { in_play, .. }
         | Edit::SetFocusPower { in_play, .. }
         | Edit::SetGearRating { in_play, .. }
@@ -894,8 +928,103 @@ fn in_play(c: &Character, edit: &Edit) -> Result<InPlay, String> {
         | Edit::SetLifestyle { in_play, .. }
         | Edit::RemoveLifestyle { in_play, .. }
         | Edit::RemoveLifestyleOption { in_play, .. }
-        | Edit::RemoveEntertainment { in_play, .. } => (*in_play, true),
-        _ => (None, false),
+        | Edit::RemoveEntertainment { in_play, .. } => Kind::Goods(*in_play),
+        Edit::SetName { .. }
+        | Edit::SetLook { .. }
+        | Edit::SetDescription { .. }
+        | Edit::SetBackground { .. }
+        | Edit::SetPortrait { .. }
+        | Edit::StartCareer { .. }
+        | Edit::EndCareer { .. }
+        | Edit::SetStartingRoll { .. }
+        | Edit::AddReward { .. }
+        | Edit::ClearName { .. }
+        | Edit::PassMonth { .. }
+        | Edit::PayDebt { .. }
+        | Edit::SetRate { .. }
+        | Edit::Exchange { .. }
+        | Edit::PayIn { .. }
+        | Edit::LoseEssence { .. }
+        | Edit::RemoveReward { .. }
+        | Edit::SetProfile { .. }
+        | Edit::AllowBook { .. }
+        | Edit::SetRuleOption { .. }
+        | Edit::SetMainHand { .. }
+        | Edit::SetTradition { .. }
+        | Edit::LearnSpell { .. }
+        | Edit::ForgetSpell { .. }
+        | Edit::LearnPreparation { .. }
+        | Edit::ForgetPreparation { .. }
+        | Edit::LearnRitual { .. }
+        | Edit::ForgetRitual { .. }
+        | Edit::LearnEnchantment { .. }
+        | Edit::ForgetEnchantment { .. }
+        | Edit::LearnEnhancement { .. }
+        | Edit::ForgetEnhancement { .. }
+        | Edit::LearnComplexForm { .. }
+        | Edit::ForgetComplexForm { .. }
+        | Edit::RegisterSprite { .. }
+        | Edit::SetSpriteTasks { .. }
+        | Edit::RemoveSprite { .. }
+        | Edit::SetPowerPoints { .. }
+        | Edit::Initiate { .. }
+        | Edit::Submerge { .. }
+        | Edit::SetInitiation { .. }
+        | Edit::JoinGroup { .. }
+        | Edit::JoinSociety { .. }
+        | Edit::SetGroup { .. }
+        | Edit::TakeBackInitiation { .. }
+        | Edit::SetAttribute { .. }
+        | Edit::SetSkillGroup { .. }
+        | Edit::SetSkill { .. }
+        | Edit::SetKnowledge { .. }
+        | Edit::RemoveKnowledge { .. }
+        | Edit::SetContact { .. }
+        | Edit::ImproveLoyalty { .. }
+        | Edit::SetMentorSide { .. }
+        | Edit::SetMentorAdvantage { .. }
+        | Edit::SetMentorSkill { .. }
+        | Edit::SetDrake { .. }
+        | Edit::SetDrakeType { .. }
+        | Edit::SetDrakeOwed { .. }
+        | Edit::SetDrakeElement { .. }
+        | Edit::SetDrakePower { .. }
+        | Edit::AddPower { .. }
+        | Edit::SetPower { .. }
+        | Edit::RemovePower { .. }
+        | Edit::SetGearPrice { .. }
+        | Edit::SetGearPurpose { .. }
+        | Edit::SetWeaponHand { .. }
+        | Edit::LoadWeapon { .. }
+        | Edit::SwitchGear { .. }
+        | Edit::BurnSin { .. }
+        | Edit::TakeDrug { .. }
+        | Edit::SwitchWifi { .. }
+        | Edit::SlaveGear { .. }
+        | Edit::UseConsole { .. }
+        | Edit::RunPersona { .. }
+        | Edit::ArrangeDeck { .. }
+        | Edit::OverclockDeck { .. }
+        | Edit::NameGear { .. }
+        | Edit::ModifyWeapon { .. }
+        | Edit::AddLifestyle { .. }
+        | Edit::SetPrimaryLifestyle { .. }
+        | Edit::RaiseLifestyle { .. }
+        | Edit::AddLifestyleOption { .. }
+        | Edit::AddEntertainment { .. }
+        | Edit::SetEntertainment { .. } => Kind::Plain,
+    }
+}
+
+/// How the edit is said to have come about in play. Refuses what is only for creation there.
+fn in_play(c: &Character, edit: &Edit) -> Result<InPlay, String> {
+    let (how, goods) = match kind(edit) {
+        Kind::Creation if c.career.is_some() => {
+            return Err("only at creation, and the character's career has started".into());
+        }
+        Kind::Creation | Kind::Plain => (None, false),
+        Kind::Given(how) => (how, false),
+        Kind::Goods(how) => (how, true),
     };
     let Some(how) = how else {
         return Ok(InPlay::Edited);
@@ -956,34 +1085,6 @@ fn career_of(c: &mut Character) -> Result<&mut Career, String> {
     c.career.as_mut().ok_or(NOT_STARTED.into())
 }
 
-/// Whether the edit is about what creation gives or takes: that stays as it was in play.
-fn only_at_creation(edit: &Edit) -> bool {
-    match edit {
-        Edit::SetMetatype { .. }
-        | Edit::SetMethod { .. }
-        | Edit::SetLevel { .. }
-        | Edit::SetPriority { .. }
-        | Edit::SetMagicType { .. }
-        | Edit::SetAspect { .. }
-        | Edit::AddFreeSkill { .. }
-        | Edit::RemoveFreeSkill { .. }
-        | Edit::SetSwappedSpells { .. }
-        | Edit::SetGearKarma { .. } => true,
-        Edit::SetAttribute { points, .. } => points.is_some(),
-        Edit::SetSkill {
-            points,
-            specialization_points,
-            ..
-        }
-        | Edit::SetKnowledge {
-            points,
-            specialization_points,
-            ..
-        } => points.is_some() || specialization_points.is_some(),
-        _ => false,
-    }
-}
-
 /// The edit functions trust their caller, so ids and ranges are checked here; what is only
 /// against the creation rules is left to the report.
 fn make(
@@ -992,9 +1093,6 @@ fn make(
     c: &mut Character,
     edit: &Edit,
 ) -> Result<(), String> {
-    if c.career.is_some() && only_at_creation(edit) {
-        return Err("only at creation, and the character's career has started".into());
-    }
     match edit {
         Edit::SetName { name } => c.name.clone_from(name),
         Edit::SetLook { look, text } => edit::set_look(c, *look, text.clone()),
