@@ -1,5 +1,8 @@
 //! What became of a character since creation: a log of what was earned and what it bought.
 
+use serde::Deserializer;
+use serde::de::Error as _;
+
 use super::gear::total;
 use super::*;
 use crate::edit::attribute_start;
@@ -72,6 +75,7 @@ pub struct Entry {
     #[serde(
         default,
         rename = "essence-drained",
+        deserialize_with = "drained",
         skip_serializing_if = "is_zero_essence"
     )]
     pub drained: Essence,
@@ -89,6 +93,18 @@ pub(super) fn is_zero_i32(n: &i32) -> bool {
 
 pub(super) fn is_zero_u32(n: &u32) -> bool {
     *n == 0
+}
+
+/// No file can give Essence back, or take more than there is.
+fn drained<'de, D: Deserializer<'de>>(from: D) -> Result<Essence, D::Error> {
+    let essence = Essence::deserialize(from)?;
+    if (Essence::default()..=ESSENCE_MAX).contains(&essence) {
+        return Ok(essence);
+    }
+    Err(D::Error::custom(tr!(
+        "Essence lost: from 0 to {max}",
+        max = ESSENCE_MAX
+    )))
 }
 
 fn is_zero_essence(essence: &Essence) -> bool {

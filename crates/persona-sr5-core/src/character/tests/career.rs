@@ -921,6 +921,23 @@ fn essence_lost_in_play_stays_lost() {
 }
 
 #[test]
+fn a_file_drains_only_the_essence_there_is() {
+    let (rules, _) = rules_and_human();
+    let mut c = started(&rules);
+    lose_essence(&rules, &mut c, Essence::from(0.5), String::new()).unwrap();
+    let text = c.to_toml().unwrap();
+    let with = |entry: &str| Character::parse(&text.replace("essence-drained = 0.5", entry));
+    assert!(with("essence-drained = 6").is_ok());
+    for refused in ["-1", "6.1", "1e300", "-1e300"] {
+        let error = with(&format!("essence-drained = {refused}")).unwrap_err();
+        assert!(error.ends_with("Essence lost: from 0 to 6"), "{error}");
+    }
+    // Nonsense of implants is shown as it is, without a crash.
+    let c = with("essence = 1e300").unwrap();
+    assert!(c.essence(&rules) < Essence::default());
+}
+
+#[test]
 fn drained_essence_leaves_no_hole() {
     let (rules, _) = rules_and_human();
     let mut c = started(&rules);
