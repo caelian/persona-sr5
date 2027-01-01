@@ -2090,6 +2090,32 @@ fn the_gamemaster_gives_ways_and_mentors() {
 }
 
 #[test]
+fn what_creation_gives_stays_in_play() {
+    let rules = rules_as_written();
+    let finished = include_str!("../../persona-sr5-core/src/character/tests/finished.psr5");
+    let mut c = Character::parse(finished).unwrap();
+    c.career = Some(persona_sr5_core::character::Career::new(c.clone()));
+    let refused = |edit: Value| make(&rules, &mut c.clone(), json!([edit])).unwrap_err();
+    for edit in [
+        json!({ "edit": "set-metatype", "id": "metatype/elf" }),
+        json!({ "edit": "set-method", "method": "point-buy" }),
+        json!({ "edit": "set-gear-karma", "karma": 1 }),
+        json!({ "edit": "set-attribute", "attribute": "body", "points": 1 }),
+        json!({ "edit": "set-skill", "id": "skill/pistols", "points": 1 }),
+        json!({ "edit": "set-skill", "id": "skill/pistols", "specialization-points": 1 }),
+    ] {
+        let why = refused(edit.clone());
+        assert!(why.contains("only at creation"), "{edit}: {why}");
+    }
+    let gift =
+        json!({ "edit": "add-contact", "connection": 1, "loyalty": 1, "in-play": { "paid": 5 } });
+    assert!(refused(gift).contains("only goods"));
+    // Without creation's points they are changed in play, too.
+    let rating = json!([{ "edit": "set-skill", "id": "skill/pistols", "rating": 7 }]);
+    make(&rules, &mut c, rating).unwrap();
+}
+
+#[test]
 fn friends_in_high_places_allow_high_connections() {
     let server = started();
     let friend = json!({ "edit": "add-contact", "name": "Senator", "connection": 8, "loyalty": 2 });
