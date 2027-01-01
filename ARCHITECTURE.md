@@ -67,6 +67,10 @@ An edit names the `revision` of the character the agent has read and is refused 
 
 The language is a setting of the thread. Texts for the player are written in English inside `tr!`, with the German ones in `language/german.toml`. Another thread starts in English: work that gives texts there has to run in `Language::during`.
 
+### Texts of the app
+
+What both a tab and the play sheet say, or several tabs, is in `texts/<topic>.rs` of the app: functions from the rules and the character to words. These modules name each of their imports and know nothing of GPUI; a tab never borrows a text from another tab. Words that agents read too are in `core`, in `names.rs` and `described.rs`.
+
 ### The play sheet
 
 `play_sheet/sheet.rs` collects what there is to show, `persona-sr5-print` runs the Rune script of the layout with it. Our own sheet has no shortcuts that another layout wouldn't have.
@@ -79,6 +83,7 @@ The language is a setting of the thread. Texts for the player are written in Eng
 | a new kind of effect | `Effect`, the place in `character/` where it counts, its words in `described.rs` |
 | a disputed rule | a file in `data/options/` and its text; a value in the data for the engine to read, if there is none yet |
 | a new edit | the function in `core::edit`, its use in the app, the variant of `Edit` with its `kind` and its arm in `make`, and `losses.rs` if it can drop something |
+| a text that several parts of the app show | `texts/<topic>.rs` |
 | a new choice in a character | a field in `model.rs`, `check` and `creation_report`, an edit |
 
 ## Rulings that shaped the code

@@ -1,8 +1,12 @@
 //! What vehicles and drones are like, in the words of the book tables.
 
-use super::*;
-use persona_sr5_core::character::{AutopilotTest, DeviceDefense, SimMode, VehicleMatrix};
-use persona_sr5_core::rules::Autosoft;
+use super::weapons::AttackText;
+use persona_sr5_core::character::{
+    AutopilotTest, Character, DeviceDefense, GearPick, Initiative, SimMode, Value, VehicleMatrix,
+};
+use persona_sr5_core::names::{display_name, initiative_text};
+use persona_sr5_core::rules::{Autosoft, Category, Gear, GearCategory, Rules};
+use persona_sr5_core::tr;
 
 /// "Handling 4/5 (limit 3/4)": the printed values stay, as a drone by itself goes by them.
 fn limit_text(rules: &Rules, character: &Character, name: &str, printed: [u8; 2]) -> String {
@@ -21,7 +25,7 @@ fn limit_text(rules: &Rules, character: &Character, name: &str, printed: [u8; 2]
 
 /// "Defense · Handling 4/5" and what evasive driving adds, with the dice of `character` when it is
 /// attacked.
-pub(super) fn driver_defense_text<'a>(
+pub(crate) fn driver_defense_text<'a>(
     rules: &'a Rules,
     character: &'a Character,
     pick: &GearPick,
@@ -43,7 +47,7 @@ pub(super) fn driver_defense_text<'a>(
 
 /// "Initiative 9 + 4D6 by cable · 5 + 3D6 in cold-sim · …", then the dice of hot-sim, which no pool
 /// counts. `None` without a control rig or an echo like one, or without a way in.
-pub(super) fn jumped_in_text(rules: &Rules, character: &Character) -> Option<String> {
+pub(crate) fn jumped_in_text(rules: &Rules, character: &Character) -> Option<String> {
     if !character.jumps_in(rules) {
         return None;
     }
@@ -80,7 +84,7 @@ pub(super) fn jumped_in_text(rules: &Rules, character: &Character) -> Option<Str
 
 /// The lines "Pilot Aircraft · Handling 4 · Speed 3 · Acceleration 2" and "Body 1 · Armor 0 · …"
 /// with the dice of `character` to drive it.
-pub(super) fn vehicle_text<'a>(
+pub(crate) fn vehicle_text<'a>(
     rules: &'a Rules,
     character: &'a Character,
     pick: &GearPick,
@@ -121,7 +125,7 @@ pub(super) fn vehicle_text<'a>(
 /// "By itself: Initiative 6 + 4D6 · Perception 5 (Sensor 3)": what the Pilot of a vehicle or a
 /// firing platform rolls, first with its autosofts, then without. Not for what only moves with
 /// someone at the controls.
-pub(super) fn autopilot_texts(
+pub(crate) fn autopilot_texts(
     rules: &Rules,
     character: &Character,
     pick: &GearPick,
@@ -188,7 +192,7 @@ fn matrix_texts(matrix: &VehicleMatrix, master: Option<&Gear>) -> [String; 4] {
 }
 
 /// "Firewall 2 (5 to defend, from the cyberdeck)" and "Resist Matrix damage 4".
-pub(super) fn defense_texts(defense: &DeviceDefense, master: Option<&Gear>) -> [String; 2] {
+pub(crate) fn defense_texts(defense: &DeviceDefense, master: Option<&Gear>) -> [String; 2] {
     let DeviceDefense {
         firewall,
         defense_firewall,
@@ -217,7 +221,7 @@ pub(super) fn defense_texts(defense: &DeviceDefense, master: Option<&Gear>) -> [
     ]
 }
 
-pub(super) fn master_title(master: &Gear) -> &'static str {
+pub(crate) fn master_title(master: &Gear) -> &'static str {
     match master.category {
         GearCategory::RiggerConsoles => tr!("rigger console"),
         GearCategory::Cyberdecks => tr!("cyberdeck"),
@@ -226,12 +230,12 @@ pub(super) fn master_title(master: &Gear) -> &'static str {
 }
 
 /// `master` by its `master_title`.
-pub(super) fn slave_text(master: &str) -> String {
+pub(crate) fn slave_text(master: &str) -> String {
     tr!("Slave of the {master}", master)
 }
 
 /// "Noise reduction up to 3 · Slaves 2 of 12": what the autosofts it shares leave of it.
-pub(super) fn console_text(
+pub(crate) fn console_text(
     rules: &Rules,
     character: &Character,
     pick: &GearPick,
@@ -256,7 +260,7 @@ pub(super) fn console_text(
 }
 
 /// "4/3" on and off the road, or one number for both.
-pub(super) fn road_text([road, off]: [u8; 2]) -> String {
+pub(crate) fn road_text([road, off]: [u8; 2]) -> String {
     if road == off {
         road.to_string()
     } else {

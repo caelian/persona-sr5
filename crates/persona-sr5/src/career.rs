@@ -222,12 +222,6 @@ fn signed(n: i64) -> String {
     }
 }
 
-/// "+3,000¥"
-pub(super) fn nuyen_change(amount: i64) -> String {
-    let sign = if amount > 0 { "+" } else { "" };
-    format!("{sign}{}", signed_nuyen(amount))
-}
-
 /// Asks what the dice for the starting nuyen added up to.
 fn ask_starting_roll(
     dice: u8,

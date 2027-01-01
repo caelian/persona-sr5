@@ -2,7 +2,6 @@
 
 use std::cell::RefCell;
 
-use persona_sr5_core::character::Money;
 use persona_sr5_core::rules::{Currency, Rate};
 
 use super::*;
@@ -88,7 +87,7 @@ impl CurrencyPicker {
         let chosen = match (present, wanted) {
             (Some(present), _) => Choice::Of(present.clone()),
             (None, MoneyFor::Exchange) => {
-                let held = held(&character)
+                let held = currencies_held(&character)
                     .next()
                     .map(|(currency, _)| currency.clone());
                 let first = || Some(Picked::listed(&*rules.currencies.first()?.id));
@@ -134,7 +133,7 @@ impl CurrencyPicker {
             .update(cx, |_, cx| menu("currency", label, items, cx));
         let left = match &chosen {
             Choice::Of(currency) => {
-                let held = held(&self.character).find(|(c, _)| *c == currency);
+                let held = currencies_held(&self.character).find(|(c, _)| *c == currency);
                 Some(held.map_or(0, |(_, left)| left))
             }
             Choice::Nuyen => Some(nuyen_left(&self.rules, &self.character)),
@@ -254,11 +253,6 @@ impl CurrencyPicker {
     }
 }
 
-/// Every other currency there is or was, and what is left of it.
-fn held(character: &Character) -> impl Iterator<Item = (&Picked, i64)> {
-    character.career.iter().flat_map(Career::currencies)
-}
-
 fn listed<'a>(rules: &'a Rules, choice: &Choice) -> Option<&'a Currency> {
     let Choice::Of(currency) = choice else {
         return None;
@@ -281,49 +275,11 @@ fn own_rate(rules: &Rules, character: &Character, choice: &Choice) -> String {
     rate.map(|rate| decimal(rate.into())).unwrap_or_default()
 }
 
-/// "+1,800 UCAS dollar"
-pub(super) fn money_change(rules: &Rules, money: &Money) -> String {
-    currency_change(rules, &money.currency, money.amount.into())
-}
-
-fn currency_change(rules: &Rules, currency: &Picked, amount: i64) -> String {
-    let sign = if amount > 0 { "+" } else { "" };
-    let currency = picked_name(rules, Category::Currencies, currency);
-    format!("{sign}{} {currency}", with_minus(amount, grouped))
-}
-
-/// What the character has more or less than before of nuyen and all else: "+900¥, +20 Euro".
-pub(super) fn money_since(rules: &Rules, before: &Character, after: &Character) -> String {
-    let nuyen = nuyen_left(rules, after) - nuyen_left(rules, before);
-    let mut others: BTreeMap<&Picked, i64> = held(after).collect();
-    for (currency, left) in held(before) {
-        *others.entry(currency).or_default() -= left;
-    }
-    others.retain(|_, change| *change != 0);
-    let nuyen = (nuyen != 0 || others.is_empty()).then(|| nuyen_change(nuyen));
-    let others = others.into_iter();
-    let others = others.map(|(currency, change)| currency_change(rules, currency, change));
-    nuyen
-        .into_iter()
-        .chain(others)
-        .collect::<Vec<_>>()
-        .join(", ")
-}
-
 /// What is left of each other currency, for below the nuyen.
 pub(super) fn currency_lines(rules: &Rules, character: &Character, cx: &App) -> Vec<Div> {
     let lines = currencies_left(rules, character);
     let lines = lines.map(|(name, left)| line(name, with_minus(left, grouped), left < 0, cx));
     lines.collect()
-}
-
-/// The names of the other currencies the character has or owes, and how much.
-pub(super) fn currencies_left(
-    rules: &Rules,
-    character: &Character,
-) -> impl Iterator<Item = (String, i64)> {
-    let held = held(character).filter(|(_, left)| *left != 0);
-    held.map(|(currency, left)| (picked_name(rules, Category::Currencies, currency), left))
 }
 
 /// Asks what is changed into which currency, or back, and for what fee.

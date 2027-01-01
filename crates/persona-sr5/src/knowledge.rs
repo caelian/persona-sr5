@@ -282,11 +282,6 @@ fn knowledge_specialization(
     specialization_menu(key, &of, specializations, answers, cx, set)
 }
 
-/// The skill's name, in the language in use if it is a listed one.
-pub(super) fn skill_name(rules: &Rules, k: &KnowledgePick) -> String {
-    picked_name(rules, Category::KnowledgeSkills, &k.name)
-}
-
 /// The names and ids of a listed skill's specializations.
 fn specialization_names(rules: &Rules, listed: &KnowledgeSkill) -> Vec<(String, String)> {
     let text = rules.text(Category::KnowledgeSkills, &listed.id);

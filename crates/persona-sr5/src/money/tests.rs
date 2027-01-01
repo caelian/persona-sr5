@@ -47,7 +47,7 @@ fn a_purchase_and_its_rate_are_one_change() {
     };
     payment.pay(&rules, &mut c, buy).unwrap();
     assert_eq!(nuyen_left(&rules, &c), start);
-    assert_eq!(held(&c).collect::<Vec<_>>(), [(&chips, -220)]);
+    assert_eq!(currencies_held(&c).collect::<Vec<_>>(), [(&chips, -220)]);
     assert_eq!(known_rate(&rules, &c, &chips), Ok(2.0.into()));
     // Taken back, it says what returns.
     let gone = |_: &Rules, c: &mut Character| c.gear.clear();

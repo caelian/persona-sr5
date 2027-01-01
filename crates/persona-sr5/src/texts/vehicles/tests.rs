@@ -1,4 +1,6 @@
 use super::*;
+use crate::rules_and_human;
+use persona_sr5_core::rules::Attribute;
 
 #[test]
 fn a_pilot_tells_what_it_does_by_itself() {

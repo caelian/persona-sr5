@@ -16,13 +16,6 @@ pub(super) struct Breakdown {
 /// Around the number in its button.
 const PADDING: Pixels = px(4.0);
 
-/// What applies under one condition, or always: sources and what each adds.
-#[derive(Debug, PartialEq)]
-struct BonusGroup {
-    condition: Option<String>,
-    bonuses: Vec<(String, String)>,
-}
-
 impl Breakdown {
     pub(super) fn pool(rules: &Rules, title: String, pool: &DicePool) -> Self {
         Self::pool_beside(rules, title, pool, &[])
@@ -39,7 +32,7 @@ impl Breakdown {
             title,
             total: pool.total().to_string(),
             base: Some((sum_text(&pool.base), pool.base())),
-            groups: groups(rules, &pool.bonuses),
+            groups: bonus_groups(rules, &pool.bonuses),
             below_zero: pool.below_zero(),
             marked: pool.bonuses.iter().any(|b| !b.is_counted(counted)),
         }
@@ -52,7 +45,7 @@ impl Breakdown {
             title,
             total,
             base: (!base.is_empty()).then(|| (base, value.base.value())),
-            groups: groups(rules, &value.bonuses),
+            groups: bonus_groups(rules, &value.bonuses),
             below_zero: None,
             marked: false,
         }
@@ -87,7 +80,7 @@ impl Breakdown {
 
     /// Bonuses to whatever test their condition describes.
     pub(super) fn situations(rules: &Rules, title: String, bonuses: &[Bonus]) -> Self {
-        let groups = groups(rules, bonuses);
+        let groups = bonus_groups(rules, bonuses);
         Breakdown {
             title,
             total: counted(groups.len() as u16, tr!("situation"), tr!("situations")),
@@ -173,43 +166,6 @@ impl Breakdown {
                     .map(|n| div().pt_2().child(below_zero_text(n))),
             )
     }
-}
-
-pub(super) fn below_zero_text(sum: i32) -> String {
-    tr!("Adds up to {sum}: more dice make up for that first", sum)
-}
-
-/// By condition, what always applies first.
-fn groups(rules: &Rules, bonuses: &[Bonus]) -> Vec<BonusGroup> {
-    let mut groups: BTreeMap<Option<String>, Vec<(String, String)>> = BTreeMap::new();
-    for bonus in bonuses {
-        let condition = bonus_condition(rules, bonus);
-        let text = (bonus_source(rules, bonus), by_text(bonus.kind, bonus.by));
-        groups.entry(condition).or_default().push(text);
-    }
-    let groups = groups.into_iter().map(|(condition, mut bonuses)| {
-        bonuses.sort();
-        BonusGroup { condition, bonuses }
-    });
-    groups.collect()
-}
-
-/// "Semi-Automatics +2 dice", "+1 limit (Skillwires 3)": what a pool's total and the
-/// values beside it leave out, see `Bonus::is_counted`.
-pub(super) fn left_out(rules: &Rules, bonuses: &[Bonus], counted: &[BonusKind]) -> Vec<String> {
-    let bonuses = bonuses.iter().filter(|b| !b.is_counted(counted));
-    let bonuses: Vec<_> = bonuses.cloned().collect();
-    let texts = groups(rules, &bonuses).into_iter().flat_map(|group| {
-        let by = group.bonuses.iter();
-        match group.condition {
-            Some(condition) => {
-                let by: Vec<_> = by.map(|(_, by)| by.as_str()).collect();
-                vec![format!("{condition} {}", by.join(", "))]
-            }
-            None => by.map(|(from, by)| format!("{by} ({from})")).collect(),
-        }
-    });
-    texts.collect()
 }
 
 #[cfg(test)]

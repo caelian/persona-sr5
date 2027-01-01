@@ -34,15 +34,14 @@ use gpui_component::{
     tooltip::Tooltip,
 };
 use persona_sr5_core::character::{
-    ADEPT, Appearance, Area, AttackValues, BasePart, Bonus, BonusKind, BonusTo, CLEARING_COST,
-    Career, Character, ComplexFormPick, Contact, ContactPayment, ContactService, CostPart,
-    Creation, CreationMethod, CreationReport, Derived, DicePool, ESSENCE_MAX, Entry as LogEntry,
-    Essence, Formula, GUNNERY, GearPick, Grip, InPlay, Initiative, KNOWLEDGE_POINTS, KnowledgeKind,
-    KnowledgePick, LETTERS, LIMB_ATTRIBUTES, Level, LifestyleCost, Loaded, MENTOR_SPIRIT,
-    MYSTIC_ADEPT, Magic, MentorSide, NATURAL, Picked, Portrait, PowerPick, Priorities, Priority,
-    Profile, QualityPick, RitualPick, RuleChoices, Scope, Side, SkillKey, SkillPick, Source,
-    SourceBonus, SpritePick, Toll, Value, is_mastery, is_way, mentor_offers_skill,
-    power_allows_skill, power_cost,
+    ADEPT, Appearance, Area, Bonus, BonusKind, BonusTo, CLEARING_COST, Career, Character,
+    ComplexFormPick, Contact, ContactPayment, ContactService, CostPart, Creation, CreationMethod,
+    CreationReport, Derived, DicePool, ESSENCE_MAX, Entry as LogEntry, Essence, Formula, GearPick,
+    Grip, InPlay, Initiative, KNOWLEDGE_POINTS, KnowledgeKind, KnowledgePick, LETTERS,
+    LIMB_ATTRIBUTES, Level, LifestyleCost, Loaded, MENTOR_SPIRIT, MYSTIC_ADEPT, Magic, MentorSide,
+    NATURAL, Picked, Portrait, PowerPick, Priorities, Priority, Profile, QualityPick, RitualPick,
+    RuleChoices, Scope, Side, SkillKey, SkillPick, Source, SourceBonus, SpritePick, Toll, Value,
+    is_mastery, is_way, mentor_offers_skill, power_allows_skill, power_cost,
 };
 use persona_sr5_core::described::*;
 use persona_sr5_core::edit::*;
@@ -53,14 +52,12 @@ use persona_sr5_core::language::{
 use persona_sr5_core::names::*;
 use persona_sr5_core::profiles::*;
 use persona_sr5_core::rules::{
-    ANY_SPIRIT, AdeptPower, Attribute, AttributeKind, CORE_BOOK, Category, Dependency, Drake,
-    DrakeAttack, DrakePower, Effect, FormTarget, Gear, GearCategory, GearChoice, Grade,
-    KnowledgeSkill, Legality, LimbPlace, Limit, MagicOption, MagicType, MatrixAttribute,
-    MatrixTest, MentorKind, MentorSpirit, PartOption, PowerChoice, PriorityRow, Quality, QualityId,
-    QualityKind, Repeatable, ResonanceTest, Rules, Skill, SkillCategory, SkillId, Spell,
-    SpellCategory, SpellDamage, SpellRange, SpellRule, SpellVersion, Sprite, Stat, Test, Tradition,
-    chooses_dependency, chooses_group, chooses_limit, chooses_matrix_action, chooses_skill,
-    chooses_spirit, data_dir,
+    AdeptPower, Attribute, AttributeKind, CORE_BOOK, Category, Dependency, DrakePower, Effect,
+    Gear, GearCategory, GearChoice, Grade, KnowledgeSkill, Legality, LimbPlace, Limit, MagicType,
+    MatrixAttribute, MatrixTest, MentorKind, MentorSpirit, PartOption, PowerChoice, PriorityRow,
+    Quality, QualityId, QualityKind, Repeatable, Rules, Skill, SkillCategory, SkillId, Spell,
+    SpellCategory, SpellRange, SpellRule, SpellVersion, Stat, Test, Tradition, chooses_dependency,
+    chooses_group, chooses_limit, chooses_matrix_action, chooses_skill, chooses_spirit, data_dir,
 };
 use persona_sr5_core::tr;
 use velopack::VelopackApp;
@@ -76,7 +73,6 @@ mod creation;
 mod creation_choices;
 mod details;
 mod drake;
-mod drugs;
 #[cfg(windows)]
 mod file_association;
 mod gear;
@@ -101,10 +97,9 @@ mod rules_tab;
 mod search_menu;
 mod settings;
 mod skills;
+mod texts;
 mod trade;
 mod undo;
-mod vehicles;
-mod weapons;
 mod widgets;
 
 use agents::*;
@@ -138,10 +133,9 @@ use rules_tab::*;
 use search_menu::*;
 use settings::*;
 use skills::*;
+use texts::*;
 use trade::*;
 use undo::*;
-use vehicles::*;
-use weapons::*;
 use widgets::*;
 
 actions!(

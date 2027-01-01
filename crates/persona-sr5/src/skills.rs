@@ -270,45 +270,6 @@ fn skill_list(
         .scrollbar(&view.scroll, ScrollbarAxis::Vertical)
 }
 
-/// A skill the character can roll, untrained ones included.
-pub(super) struct SkillPool<'a> {
-    pub(super) skill: &'a Skill,
-    pub(super) detail: Option<Picked>,
-    pub(super) name: String,
-    pub(super) pool: DicePool<'a>,
-    pub(super) trained: bool,
-}
-
-pub(super) fn skill_pools<'a>(
-    rules: &'a Rules,
-    character: &'a Character,
-) -> impl Iterator<Item = SkillPool<'a>> {
-    rules.skills.iter().flat_map(move |skill| {
-        let details = character.skill_details(rules, skill).into_iter();
-        details.filter_map(move |detail| {
-            let pool = character.dice_pool(rules, &skill.id, detail.as_ref())?;
-            Some(SkillPool {
-                skill,
-                name: skill_label(rules, &skill.id, detail.as_ref()),
-                pool,
-                trained: is_trained(rules, character, &skill.id, detail.as_ref()),
-                detail,
-            })
-        })
-    })
-}
-
-/// Whether the skill is learned or comes from an activesoft.
-pub(super) fn is_trained(
-    rules: &Rules,
-    character: &Character,
-    id: &SkillId,
-    detail: Option<&Picked>,
-) -> bool {
-    let pool = || character.dice_pool(rules, id, detail);
-    character.skill_rating(rules, id, detail) > 0 || pool().is_some_and(|p| p.skillsoft().is_some())
-}
-
 /// The button with a skill's dice; `None` when it can't be rolled.
 pub(super) fn dice_cell(dice: Option<AnyElement>) -> Div {
     let dice = dice.unwrap_or("–".into_any_element());
@@ -351,18 +312,6 @@ fn table_row(
         }
         cx.notify();
     }))
-}
-
-/// The linked attribute's usual abbreviation, e.g. AGI.
-pub(super) fn abbreviation(attribute: Attribute) -> String {
-    match attribute {
-        // Not the start of "Stärke".
-        Attribute::Strength => "STR".to_owned(),
-        other => {
-            let name = attribute_name(other).chars();
-            name.take(3).collect::<String>().to_uppercase()
-        }
-    }
 }
 
 /// Adds a pick of an exotic "(specific)" skill.
