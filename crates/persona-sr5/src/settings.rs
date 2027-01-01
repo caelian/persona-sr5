@@ -43,12 +43,7 @@ impl Settings {
         match read_settings() {
             Ok(settings) => (settings.unwrap_or_default(), None),
             Err(e) => {
-                let kept = settings_path().and_then(|path| {
-                    let aside = path.with_extension("broken.toml");
-                    std::fs::rename(&path, &aside).ok()?;
-                    let kept = tr!("The file was kept as {path}.", path = aside.display());
-                    Some(format!("\n{kept}"))
-                });
+                let kept = settings_path().and_then(|path| keep_aside(&path));
                 let kept = kept.unwrap_or_default();
                 let message = tr!(
                     "The settings can't be read, defaults are used: {e}{kept}",
@@ -71,14 +66,26 @@ impl Settings {
     }
 }
 
-/// Applies the change to every window and remembers it.
+/// Moves a broken file out of the way of the next save, and tells where to.
+fn keep_aside(path: &Path) -> Option<String> {
+    let aside = path.with_extension("broken.toml");
+    std::fs::rename(path, &aside).ok()?;
+    let kept = tr!("The file was kept as {path}.", path = aside.display());
+    Some(format!("\n{kept}"))
+}
+
+/// Applies the change to every window and remembers it. Returns what was wrong with the file,
+/// if it was written anew.
 pub(super) fn change_settings(
     cx: &mut App,
     has_character: bool,
     change: impl FnOnce(&mut Settings),
-) -> Result<(), String> {
+) -> Result<Option<String>, String> {
     // Another running copy of the app may have saved since.
-    let saved = read_settings().ok().flatten();
+    let (saved, broken) = match read_settings() {
+        Ok(saved) => (saved, None),
+        Err(e) => (None, Some(e)),
+    };
     let mut settings = saved.unwrap_or_else(|| cx.global::<Settings>().clone());
     change(&mut settings);
     cx.set_global(settings.clone());
@@ -86,7 +93,20 @@ pub(super) fn change_settings(
     set_menus(cx, has_character);
     apply_theme(cx);
     apply_agents(cx);
-    settings.save()
+    let problem = match broken {
+        None => None,
+        Some(e) => {
+            // What can't be kept isn't replaced either.
+            let kept = settings_path().and_then(|path| keep_aside(&path));
+            let kept = kept.ok_or_else(|| e.clone())?;
+            Some(tr!(
+                "The settings file couldn't be read and was written anew: {e}{kept}",
+                e,
+                kept
+            ))
+        }
+    };
+    settings.save().map(|()| problem)
 }
 
 /// Texts are looked up as they are shown, on the thread that shows the windows.
@@ -246,6 +266,20 @@ pub(super) fn set_menus(cx: &mut App, has_character: bool) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_broken_file_is_kept_aside() {
+        let folder = std::env::temp_dir().join(format!("persona-aside-{}", std::process::id()));
+        std::fs::create_dir_all(&folder).unwrap();
+        let path = folder.join("settings.toml");
+        assert_eq!(keep_aside(&path), None);
+        std::fs::write(&path, "theme = ").unwrap();
+        assert!(keep_aside(&path).unwrap().contains("settings.broken.toml"));
+        assert!(!path.exists());
+        let kept = std::fs::read_to_string(folder.join("settings.broken.toml"));
+        assert_eq!(kept.unwrap(), "theme = ");
+        std::fs::remove_dir_all(&folder).unwrap();
+    }
 
     #[test]
     fn settings_survive_a_round_trip_and_the_theme_parses() {

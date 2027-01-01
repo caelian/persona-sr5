@@ -490,8 +490,9 @@ impl Persona {
         cx: &mut Context<Self>,
         change: impl FnOnce(&mut Settings),
     ) {
-        if let Err(e) = change_settings(cx, self.character.is_some(), change) {
-            let message = tr!("The settings were not saved: {e}", e);
+        let problem = change_settings(cx, self.character.is_some(), change)
+            .unwrap_or_else(|e| Some(tr!("The settings were not saved: {e}", e)));
+        if let Some(message) = problem {
             window.push_notification(Notification::error(message), cx);
         }
     }
