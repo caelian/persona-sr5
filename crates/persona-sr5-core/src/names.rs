@@ -858,7 +858,8 @@ pub fn chosen_name(rules: &Rules, option: &str, choice: Option<&str>) -> String 
     }
 }
 
-/// What playing by `new` instead of `old` changes, by name.
+/// What playing by `new` instead of `old` changes, by name. A choice that is gone from the rules
+/// hides none of the others.
 pub fn rule_changes(rules: &Rules, old: &Character, new: &Character) -> Vec<String> {
     let books = rules.books.iter().filter_map(|book| {
         let on = new.rules.allows(&book.id);
@@ -869,7 +870,7 @@ pub fn rule_changes(rules: &Rules, old: &Character, new: &Character) -> Vec<Stri
         };
         (on != old.rules.allows(&book.id)).then(|| format!("{}: {state}", book.name))
     });
-    let [old, new] = [old, new].map(|c| c.rule_choices(rules).unwrap_or_default());
+    let [old, new] = [old, new].map(|c| c.known_choices(rules).0);
     let options = rules.options.iter().filter_map(|option| {
         let [was, now] = [&old, &new]
             .map(|c| chosen_name(rules, &option.id, c.get(&option.id).map(String::as_str)));
