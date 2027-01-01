@@ -10,7 +10,7 @@ use persona_sr5_core::character::{
 };
 use persona_sr5_core::described::{quality_label, quality_texts};
 use persona_sr5_core::edit::{attribute_range, attribute_start, losses, new_character};
-use persona_sr5_core::files::replace_file;
+use persona_sr5_core::files::{KnownFile, replace_file};
 use persona_sr5_core::names::{
     base_text, bonus_condition, bonus_source, by_name, display_name, feature_names, focus_text,
     form_label, fund_text, gear_detail, gear_label, habit_name, initiative_text, item_label,
@@ -45,7 +45,7 @@ struct Opened {
     character: Character,
     /// The rules it plays by.
     played: Arc<Rules>,
-    file: Option<File>,
+    file: Option<KnownFile>,
     unsaved: bool,
     /// Why it can't be edited now.
     busy: Option<&'static str>,
@@ -60,12 +60,6 @@ pub struct Docked {
     pub unsaved: bool,
     /// What the window shows that an edit would pull the character away from under.
     pub busy: Option<&'static str>,
-}
-
-struct File {
-    path: PathBuf,
-    /// What it had when it was read or written here.
-    text: String,
 }
 
 const SPECIAL: [Attribute; 2] = [Attribute::Magic, Attribute::Resonance];
@@ -94,7 +88,7 @@ impl Desk {
                 played: desk.played_by(&docked.character)?,
                 character: docked.character,
                 // Only the app writes it.
-                file: docked.file.map(|path| File {
+                file: docked.file.map(|path| KnownFile {
                     path,
                     text: String::new(),
                 }),
@@ -169,7 +163,7 @@ impl Desk {
         &mut self,
         handle: Option<u32>,
         mut character: Character,
-        file: Option<File>,
+        file: Option<KnownFile>,
         unsaved: bool,
     ) -> Result<Value, String> {
         let played = self.played_by(&character)?;
@@ -233,7 +227,7 @@ impl Desk {
                 changes = rule_changes(&self.base, &character, &using);
             }
         }
-        let mut answer = self.put(again, character, Some(File { path, text }), unsaved)?;
+        let mut answer = self.put(again, character, Some(KnownFile { path, text }), unsaved)?;
         if !changes.is_empty() {
             answer["profile-would-change"] = json!(changes);
         }
@@ -371,7 +365,7 @@ impl Desk {
         if !overwrite && path.try_exists().map_err(failed)? {
             let known = own.filter(|f| same_file(&f.path, &path));
             let known = known.ok_or("there is a file already: set overwrite to replace it")?;
-            if std::fs::read(&path).map_err(failed)? != known.text.as_bytes() {
+            if known.changed().map_err(failed)? {
                 return Err(
                     "the file was changed since: open_character reads it again, overwrite \
                      replaces it"
@@ -382,7 +376,7 @@ impl Desk {
         let text = open.character.to_toml().map_err(|e| e.to_string())?;
         replace_file(&path, &text, false).map_err(failed)?;
         let answer = json!({ "file": path });
-        open.file = Some(File { path, text });
+        open.file = Some(KnownFile { path, text });
         open.unsaved = false;
         Ok(answer)
     }

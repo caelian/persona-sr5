@@ -120,7 +120,7 @@ fn run(call: Call, base: &Arc<Rules>, cx: &mut App) {
             Some(Docked {
                 handle: *number,
                 character: this.character.clone()?,
-                file: this.path.clone(),
+                file: this.file.as_ref().map(|f| f.path.clone()),
                 unsaved: this.unsaved(),
                 busy: this.busy_for_agents(window, cx),
             })

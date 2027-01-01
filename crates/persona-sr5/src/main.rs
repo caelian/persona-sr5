@@ -45,7 +45,7 @@ use persona_sr5_core::character::{
 };
 use persona_sr5_core::described::*;
 use persona_sr5_core::edit::*;
-use persona_sr5_core::files::replace_file;
+use persona_sr5_core::files::{KnownFile, replace_file};
 use persona_sr5_core::language::{
     Language, decimal, grouped, in_sentence, nuyen, text, translated,
 };
@@ -159,6 +159,9 @@ actions!(
     ]
 );
 
+/// What follows once a question is answered.
+type Then = fn(&mut Persona, &mut Window, &mut Context<Persona>);
+
 type SharedRules = Result<Arc<Rules>, Vec<String>>;
 
 struct Persona {
@@ -187,7 +190,7 @@ struct Persona {
     looks: Vec<Entity<InputState>>,
     /// The description and the background.
     texts: Vec<Entity<EditorState>>,
-    path: Option<PathBuf>,
+    file: Option<KnownFile>,
     /// The character as in its file, or as created.
     saved: Option<Character>,
     trail: Trail,
@@ -254,8 +257,8 @@ impl Tab {
     }
 
     /// Where a character opens: a new one, without a file yet, has nothing to sum up.
-    fn first(path: Option<&Path>) -> Self {
-        path.map_or(Tab::Creation, |_| Tab::Overview)
+    fn first(file: Option<&KnownFile>) -> Self {
+        file.map_or(Tab::Creation, |_| Tab::Overview)
     }
 }
 
@@ -301,7 +304,7 @@ impl Persona {
             portrait: None,
             looks: Vec::new(),
             texts: Vec::new(),
-            path: None,
+            file: None,
             saved: None,
             trail: Trail::default(),
             tab: Tab::first(None),
@@ -330,13 +333,66 @@ impl Persona {
     }
 
     fn save(&mut self, _: &Save, window: &mut Window, cx: &mut Context<Self>) {
-        cx.spawn_in(window, async move |this, cx| save(this, false, cx).await)
-            .detach();
+        self.start_saving(false, |_, _, _| (), window, cx);
     }
 
     fn save_as(&mut self, _: &SaveAs, window: &mut Window, cx: &mut Context<Self>) {
-        cx.spawn_in(window, async move |this, cx| save(this, true, cx).await)
-            .detach();
+        self.start_saving(true, |_, _, _| (), window, cx);
+    }
+
+    /// Writes the character to its file, asking for a path when it has none or `ask` is set, and
+    /// does `then` once it is written.
+    fn start_saving(&self, ask: bool, then: Then, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(character) = &self.character else {
+            return;
+        };
+        let number = self.number;
+        let ask = ask || self.file.is_none();
+        let suggested = match &self.file {
+            Some(file) => file.path.clone(),
+            None => file_named(&character.name, ".psr5"),
+        };
+        cx.spawn_in(window, async move |this, cx| {
+            let mut chosen = None;
+            if ask {
+                chosen = ask_path(suggested, ".psr5", cx).await;
+                if chosen.is_none() {
+                    return;
+                }
+            }
+            this.update_in(cx, |this, window, cx| {
+                // Another character may be here since the path was asked for.
+                if this.number == number {
+                    this.save_to(chosen, then, window, cx);
+                }
+            })
+            .ok();
+        })
+        .detach();
+    }
+
+    /// Without a `chosen` path to the character's own file, unless someone else changed that.
+    fn save_to(
+        &mut self,
+        chosen: Option<PathBuf>,
+        then: Then,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let path = match (chosen, &self.file) {
+            (Some(path), _) => path,
+            // What can't be read can't be told to be the same.
+            (None, Some(file)) if file.changed().unwrap_or(true) => {
+                let title = tr!("{file} was changed since", file = file_name(&file.path));
+                ask_to_replace(title, file.path.clone(), then, window, cx);
+                return;
+            }
+            (None, Some(file)) => file.path.clone(),
+            (None, None) => return,
+        };
+        if self.write(path, window, cx) {
+            then(self, window, cx);
+        }
     }
 
     fn write(&mut self, path: PathBuf, window: &mut Window, cx: &mut Context<Self>) -> bool {
@@ -346,14 +402,20 @@ impl Persona {
         let written = character
             .to_toml()
             .map_err(|e| e.to_string())
-            .and_then(|text| replace_file(&path, &text, false).map_err(|e| e.to_string()));
-        if let Err(e) = written {
-            let message = tr!("Couldn't save {file}: {e}", file = file_name(&path), e);
-            window.push_notification(Notification::error(message), cx);
-            return false;
-        }
+            .and_then(|text| match replace_file(&path, &text, false) {
+                Ok(()) => Ok(text),
+                Err(e) => Err(e.to_string()),
+            });
+        let text = match written {
+            Ok(text) => text,
+            Err(e) => {
+                let message = tr!("Couldn't save {file}: {e}", file = file_name(&path), e);
+                window.push_notification(Notification::error(message), cx);
+                return false;
+            }
+        };
         self.saved = self.character.clone();
-        self.path = Some(path);
+        self.file = Some(KnownFile { path, text });
         cx.notify();
         true
     }
@@ -402,24 +464,13 @@ impl Persona {
     }
 
     /// True when nothing is unsaved; otherwise asks and does `then` on Save or Discard.
-    fn may_leave(
-        &mut self,
-        then: fn(&mut Self, &mut Window, &mut Context<Self>),
-        window: &mut Window,
-        cx: &mut Context<Self>,
-    ) -> bool {
+    fn may_leave(&mut self, then: Then, window: &mut Window, cx: &mut Context<Self>) -> bool {
         let Some(character) = self.character.as_ref().filter(|_| self.unsaved()) else {
             return true;
         };
         let title = tr!("Save changes to {name}?", name = quoted(&character.name));
-        let save_first: MenuAction = Rc::new(move |_, window, cx| {
-            cx.spawn_in(window, async move |this, cx| {
-                if save(this.clone(), false, cx).await {
-                    this.update_in(cx, then).ok();
-                }
-            })
-            .detach();
-        });
+        let save_first: MenuAction =
+            Rc::new(move |this, window, cx| this.start_saving(false, then, window, cx));
         let discard: MenuAction = Rc::new(then);
         // The title bar stays usable under a dialog; closing again must not stack them.
         window.close_all_dialogs(cx);
@@ -498,23 +549,23 @@ impl Persona {
     }
 
     fn load(&mut self, path: PathBuf, window: &mut Window, cx: &mut Context<Self>) {
-        match read_character(&path, self.base.as_deref().ok()) {
+        match read_character(path, self.base.as_deref().ok()) {
             Err(e) => window.push_notification(Notification::error(e), cx),
-            Ok(character) => self.show(Some(path), character, window, cx),
+            Ok((file, character)) => self.show(Some(file), character, window, cx),
         }
     }
 
     /// Shows the character here, or in a new window when this one already holds one.
     fn show(
         &mut self,
-        path: Option<PathBuf>,
+        file: Option<KnownFile>,
         mut character: Character,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
         if self.character.is_some() {
-            let file = Some((path, character));
-            open_window(cx, self.base.clone(), file, Vec::new());
+            let opened = Some((file, character));
+            open_window(cx, self.base.clone(), opened, Vec::new());
             return;
         }
         if let Ok(rules) = self.base.as_ref() {
@@ -523,8 +574,8 @@ impl Persona {
         self.saved = Some(character.clone());
         self.character = Some(character);
         self.show_names(window, cx);
-        self.tab = Tab::first(path.as_deref());
-        self.path = path;
+        self.tab = Tab::first(file.as_ref());
+        self.file = file;
         self.editing_profile = None;
         self.reload_menus(cx);
         self.meet_profile(window, cx);
@@ -557,41 +608,66 @@ impl Persona {
     }
 }
 
-/// Writes the character to its file, asking for a path when it has none or `ask` is set.
-/// True when written.
-async fn save(this: WeakEntity<Persona>, ask: bool, cx: &mut AsyncWindowContext) -> bool {
-    let Ok(Some((number, path, suggested))) = this.read_with(cx, |this, _| {
-        let character = this.character.as_ref()?;
-        let suggested = match &this.path {
-            Some(path) => path.clone(),
-            None => PathBuf::from(format!("{}.psr5", character.name)),
-        };
-        Some((this.number, this.path.clone().filter(|_| !ask), suggested))
-    }) else {
-        return false;
-    };
-    let path = match path {
-        Some(path) => path,
-        None => {
-            let Some(path) = ask_path(&suggested, cx).await else {
-                return false;
-            };
-            path
-        }
-    };
-    this.update_in(cx, |this, window, cx| {
-        // Another character may be here since the path was asked for.
-        this.number == number && this.write(path, window, cx)
-    })
-    .unwrap_or(false)
+/// Asks before the character replaces what someone else wrote to its file.
+fn ask_to_replace(
+    title: String,
+    path: PathBuf,
+    then: Then,
+    window: &mut Window,
+    cx: &mut Context<Persona>,
+) {
+    let elsewhere: MenuAction =
+        Rc::new(move |this, window, cx| this.start_saving(true, then, window, cx));
+    let replace: MenuAction =
+        Rc::new(move |this, window, cx| this.save_to(Some(path.clone()), then, window, cx));
+    // Saving again must not stack them.
+    window.close_all_dialogs(cx);
+    ask(
+        title,
+        vec![
+            tr!("Another window or program has saved it. Replacing it loses those changes.").into(),
+        ],
+        vec![(tr!("Save as…"), elsewhere), (tr!("Replace file"), replace)],
+        tr!("Cancel"),
+        window,
+        cx,
+    );
 }
 
-/// Where to write a file; `None` when cancelled.
-async fn ask_path(suggested: &Path, cx: &mut AsyncWindowContext) -> Option<PathBuf> {
-    let dir = suggested.parent().unwrap_or(Path::new(""));
-    let name = suggested.file_name().map(|n| n.to_string_lossy());
-    let chosen = cx.update(|_, cx| cx.prompt_for_new_path(dir, name.as_deref()));
-    chosen.ok()?.await.ok()?.ok()?
+/// Where to write a file with this `ending`; `None` when cancelled.
+async fn ask_path(
+    mut suggested: PathBuf,
+    ending: &str,
+    cx: &mut AsyncWindowContext,
+) -> Option<PathBuf> {
+    loop {
+        let dir = suggested.parent().unwrap_or(Path::new(""));
+        let name = suggested.file_name().map(|n| n.to_string_lossy());
+        let chosen = cx.update(|_, cx| cx.prompt_for_new_path(dir, name.as_deref()));
+        let chosen = chosen.ok()?.await.ok()?.ok()??;
+        let path = with_ending(chosen.clone(), ending);
+        if path == chosen || !path.exists() {
+            return Some(path);
+        }
+        // The dialog has asked about replacing the name as typed only, so it asks again.
+        suggested = path;
+    }
+}
+
+/// The path, with the `ending` if it was left out.
+fn with_ending(path: PathBuf, ending: &str) -> PathBuf {
+    if file_name(&path).to_lowercase().ends_with(ending) {
+        return path;
+    }
+    let mut path = path.into_os_string();
+    path.push(ending);
+    path.into()
+}
+
+/// A file named after a character, without what Windows takes in no name.
+fn file_named(name: &str, ending: &str) -> PathBuf {
+    let refused = |c: char| c.is_control() || r#"<>:"/\|?*"#.contains(c);
+    format!("{}{ending}", name.replace(refused, "-")).into()
 }
 
 /// The tabs the character needs, in the order a character is made.
@@ -849,15 +925,14 @@ fn messages(title: &str, lines: &[String], color: Hsla) -> impl IntoElement {
         .children(lines.iter().map(|line| div().child(line.clone())))
 }
 
-fn read_character(path: &Path, rules: Option<&Rules>) -> Result<Character, String> {
-    let mut character = std::fs::read_to_string(path)
-        .map_err(|e| e.to_string())
-        .and_then(|text| Character::parse(&text))
-        .map_err(|e| tr!("Couldn't open {file}: {e}", file = file_name(path), e))?;
+fn read_character(path: PathBuf, rules: Option<&Rules>) -> Result<(KnownFile, Character), String> {
+    let failed = |e| tr!("Couldn't open {file}: {e}", file = file_name(&path), e);
+    let text = std::fs::read_to_string(&path).map_err(|e| failed(e.to_string()))?;
+    let mut character = Character::parse(&text).map_err(failed)?;
     if let Some(rules) = rules {
         character.update_choices(rules);
     }
-    Ok(character)
+    Ok((KnownFile { path, text }, character))
 }
 
 fn file_name(path: &Path) -> String {
@@ -869,7 +944,7 @@ fn file_name(path: &Path) -> String {
 fn open_window(
     cx: &mut App,
     rules: SharedRules,
-    file: Option<(Option<PathBuf>, Character)>,
+    file: Option<(Option<KnownFile>, Character)>,
     errors: Vec<String>,
 ) {
     let bounds = Bounds::centered(None, size(px(1280.0), px(800.0)), cx);
@@ -880,7 +955,7 @@ fn open_window(
             ..TitleBar::window_options()
         },
         |window, cx| {
-            let (path, mut character) = file.unzip();
+            let (file, mut character) = file.unzip();
             if let (Ok(rules), Some(character)) = (rules.as_ref(), &mut character) {
                 character.settle_groups(rules);
             }
@@ -913,7 +988,7 @@ fn open_window(
                     cx.notify();
                 })
                 .detach();
-                let path = path.flatten();
+                let file = file.flatten();
                 let icon = Image::from_bytes(
                     ImageFormat::Png,
                     include_bytes!("../assets/title.png").to_vec(),
@@ -921,8 +996,8 @@ fn open_window(
                 let mut this = Persona {
                     saved: character.clone(),
                     character,
-                    tab: Tab::first(path.as_deref()),
-                    path,
+                    tab: Tab::first(file.as_ref()),
+                    file,
                     ..Persona::empty(
                         number,
                         focus,
@@ -1037,9 +1112,9 @@ fn main() {
             let agents = cx.global::<Agents>().problem().cloned();
             let mut errors: Vec<_> = problem.into_iter().chain(agents).collect();
             let file = std::env::args_os().nth(1).and_then(|path| {
-                let read = read_character(Path::new(&path), rules.as_deref().ok());
-                let character = read.map_err(|e| errors.push(e)).ok()?;
-                Some((Some(path.into()), character))
+                let read = read_character(path.into(), rules.as_deref().ok());
+                let (file, character) = read.map_err(|e| errors.push(e)).ok()?;
+                Some((Some(file), character))
             });
             open_window(cx, rules, file, errors);
             cx.activate(true);
@@ -1073,6 +1148,17 @@ fn with_gear(gear: &str) -> (Rules, Character) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_file_gets_a_name_that_windows_takes() {
+        let named = |name| file_named(name, ".psr5").display().to_string();
+        assert_eq!(named("AC/DC"), "AC-DC.psr5");
+        assert_eq!(named("Zoë \"Z\" 2.0"), "Zoë -Z- 2.0.psr5");
+        let ended = |path: &str| with_ending(path.into(), ".psr5").display().to_string();
+        assert_eq!(ended("Hero"), "Hero.psr5");
+        assert_eq!(ended("Hero 2.0"), "Hero 2.0.psr5");
+        assert_eq!(ended("Hero.PSR5"), "Hero.PSR5");
+    }
 
     #[test]
     fn tabs_go_round() {

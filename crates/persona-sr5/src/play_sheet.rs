@@ -253,13 +253,13 @@ impl Persona {
             return;
         };
         let sheet = choice.language.during(|| Sheet::of(rules, character));
-        let suggested = match &self.path {
-            Some(path) => path.with_extension("pdf"),
-            None => PathBuf::from(format!("{}.pdf", character.name)),
+        let suggested = match &self.file {
+            Some(file) => file.path.with_extension("pdf"),
+            None => file_named(&character.name, ".pdf"),
         };
         self.printing = true;
         cx.spawn_in(window, async move |this, cx| {
-            if let Some(path) = ask_path(&suggested, cx).await {
+            if let Some(path) = ask_path(suggested, ".pdf", cx).await {
                 write_sheet(sheet, choice, path, cx).await;
             }
             this.update(cx, |this, _| this.printing = false).ok();
