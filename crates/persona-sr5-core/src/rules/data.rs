@@ -5,7 +5,7 @@ use std::ops::RangeInclusive;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
-use super::{Category, Effect, FireMode, Limit, Requirement, SkillSet, Weapon};
+use super::{Category, Effect, FireMode, Limit, QualityId, Requirement, SkillId, SkillSet, Weapon};
 use crate::character::{GearPick, KnowledgeKind, RuleChoices};
 use crate::tr;
 
@@ -134,7 +134,7 @@ pub struct SpiritStats {
     /// Added to Force x 2.
     pub initiative: i8,
     /// Have the Force as their rating.
-    pub skills: Vec<String>,
+    pub skills: Vec<SkillId>,
     pub powers: Vec<String>,
     /// Of these it has one for every 3 points of Force.
     pub optional: Vec<String>,
@@ -270,7 +270,7 @@ pub struct Tradition {
     /// Qualities its followers may pick for no Karma once they meet the
     /// requirements (VK p.60); negative ones give none.
     #[serde(default, rename = "free-qualities")]
-    pub free_qualities: Vec<String>,
+    pub free_qualities: Vec<QualityId>,
     /// One mastery quality of up to this Karma is free.
     #[serde(rename = "free-mastery")]
     pub free_mastery: Option<u16>,
@@ -555,7 +555,7 @@ pub struct SkillGroup {
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Skill {
-    pub id: String,
+    pub id: SkillId,
     pub category: SkillCategory,
     pub attribute: Attribute,
     pub limit: SkillLimit,
@@ -609,7 +609,7 @@ pub enum Repeatable {
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Quality {
-    pub id: String,
+    pub id: QualityId,
     pub kind: QualityKind,
     /// Absent, like `ratings` and `karma_parts`, for qualities that can only be granted.
     pub karma: Option<u16>,
@@ -756,7 +756,7 @@ pub enum ChoiceCount {
     PerLevel,
     /// One for so many full ranks in the skill.
     PerRanks {
-        skill: String,
+        skill: SkillId,
         ranks: NonZeroU8,
     },
 }
@@ -814,7 +814,7 @@ pub struct MatrixAction {
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct ResonanceTest {
-    pub skill: String,
+    pub skill: SkillId,
     /// Absent where it is the Level of the complex form or sprite.
     pub limit: Option<Limit>,
 }
@@ -1090,9 +1090,9 @@ pub enum CardFact {
     /// The character's rules allow the book.
     Book(String),
     /// Has the skill with a rating, or from a skillsoft.
-    Trained(String),
+    Trained(SkillId),
     /// Has a weapon of the skill that no vehicle carries.
-    Wields(String),
+    Wields(SkillId),
     /// Has a weapon with the mode that no vehicle carries.
     Fires(FireMode),
     /// On a vehicle or drone.
@@ -1179,7 +1179,7 @@ pub struct Sprite {
     /// Added to Level x 2.
     pub initiative: u8,
     /// Have the Level as their rating.
-    pub skills: Vec<String>,
+    pub skills: Vec<SkillId>,
     pub powers: Vec<String>,
 }
 
@@ -1187,7 +1187,7 @@ pub struct Sprite {
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct SpriteTest {
-    pub skill: String,
+    pub skill: SkillId,
     pub limit: MatrixAttribute,
 }
 
@@ -1433,7 +1433,7 @@ pub struct AdeptPower {
     #[serde(default)]
     pub skills: Vec<SkillSet>,
     #[serde(default)]
-    pub except: Vec<String>,
+    pub except: Vec<SkillId>,
     /// An `element` choice names toxic elements only (SG p.176).
     #[serde(default)]
     pub toxic_elements: bool,
@@ -1502,7 +1502,7 @@ pub enum PowerChoice {
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct MatrixTest {
-    pub skill: String,
+    pub skill: SkillId,
     pub attribute: Attribute,
     pub limit: MatrixAttribute,
 }

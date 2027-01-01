@@ -10,23 +10,23 @@ impl Character {
         // The quality, the sense of the adept power, and the gear.
         let (quality, sense, gear): (_, _, &[&str]) = match aid {
             Aid::LowLight => (
-                "quality/low-light-vision",
+                Some(QualityId::new("quality/low-light-vision")),
                 "low-light-vision",
                 &["vision/low-light", "cyber/low-light-vision"],
             ),
             Aid::Thermographic => (
-                "quality/thermographic-vision",
+                Some(QualityId::new("quality/thermographic-vision")),
                 "thermographic-vision",
                 &["vision/thermographic", "cyber/thermographic-vision"],
             ),
             Aid::FlareCompensation => (
-                "",
+                None,
                 "flare-compensation",
                 &["vision/flare-compensation", "cyber/flare-compensation"],
             ),
-            Aid::Ultrasound => ("", "", &["sensor/ultrasound", "cyber/ultrasound-sensor"]),
+            Aid::Ultrasound => (None, "", &["sensor/ultrasound", "cyber/ultrasound-sensor"]),
             Aid::Magnification => (
-                "",
+                None,
                 "vision-magnification",
                 &["vision/magnification", "cyber/vision-magnification"],
             ),
@@ -35,7 +35,7 @@ impl Character {
         let mut powers = self.active_powers(rules).into_iter();
         let own = self.gear.iter();
         let own = own.filter(|p| !p.stowed && p.vehicle(rules).is_none());
-        self.quality_ids(rules).contains(quality)
+        quality.is_some_and(|q| self.quality_ids(rules).contains(&q))
             || powers.any(|p| {
                 p.pick.id == IMPROVED_SENSE && p.pick.detail == Some(Picked::listed(sense))
             })

@@ -19,7 +19,7 @@ fn power_effects() {
     let plain = Character::from_toml(BRICK).unwrap();
     assert_eq!(brick.check(&rules).texts(), Vec::<String>::new());
     let pistols = |c: &Character| {
-        c.dice_pool(&rules, "skill/pistols", None)
+        c.dice_pool(&rules, &SkillId::new("skill/pistols"), None)
             .unwrap()
             .modifier()
     };
@@ -72,14 +72,16 @@ fn power_bonuses_sum_the_powers_alone() {
         assert_eq!(found.next(), None);
         (bonus.by, bonus.kind == BonusKind::Threshold, bonus.when)
     };
+    let [perception, assensing, escaping] =
+        ["skill/perception", "skill/assensing", "skill/escape-artist"].map(SkillId::new);
     let skill = |id| BonusTo::Skill(SkillKey::Active(id, None));
     let plain = |by| (by, false, None);
     assert_eq!(find(BonusTo::Attribute(Attribute::Reaction)), plain(4));
     assert_eq!(find(BonusTo::Stat(&Stat::InitiativeDice)), plain(3));
     assert_eq!(find(BonusTo::Limit(Limit::Mental)), plain(1));
-    assert_eq!(find(skill("skill/perception")), plain(3));
-    assert_eq!(find(skill("skill/assensing")), plain(1));
-    assert_eq!(find(skill("skill/escape-artist")), (-2, true, None));
+    assert_eq!(find(skill(&perception)), plain(3));
+    assert_eq!(find(skill(&assensing)), plain(1));
+    assert_eq!(find(skill(&escaping)), (-2, true, None));
     assert_eq!(
         find(BonusTo::Situation),
         (2, false, Some("condition/resisting-subdual"))
@@ -108,7 +110,7 @@ fn power_threshold_per_level() {
         "type = \"magic-type/adept\"\npower = [{ id = \"adept-power/flexibility\", level = 2 }]";
     let brick = Character::from_toml(&magical(BRICK, magic, "magic = 6\n")).unwrap();
     let pool = brick
-        .dice_pool(&rules, "skill/escape-artist", None)
+        .dice_pool(&rules, &SkillId::new("skill/escape-artist"), None)
         .unwrap();
     assert_eq!(of(&pool, BonusKind::Threshold), [(None, -2)]);
 }
@@ -171,7 +173,7 @@ fn effects<'a>(rules: &'a mut Rules, quality: &str) -> &'a mut Vec<Effect> {
     &mut rules
         .qualities
         .iter_mut()
-        .find(|q| q.id == quality)
+        .find(|q| *q.id == *quality)
         .unwrap()
         .effects
 }
@@ -195,9 +197,9 @@ fn dice_pool_applies_effects() {
     let perception = PoolTarget::Skill(SkillRef::Id("skill/perception".into()));
     effects(&mut rules, "quality/low-light-vision").push(dice(perception, 1, None));
     let kyra = Character::from_toml(PRIORITY).unwrap();
-    let pool = |skill, detail: Option<&str>| {
+    let pool = |skill: &str, detail: Option<&str>| {
         let detail = detail.map(Picked::listed);
-        kyra.dice_pool(&rules, skill, detail.as_ref())
+        kyra.dice_pool(&rules, &skill.into(), detail.as_ref())
             .map(|p| (p.base(), p.modifier(), conditional(&p)))
     };
     let darkness = vec![("in-darkness".to_owned(), 3)];
@@ -273,7 +275,10 @@ fn quality_dice() {
         "\n[[quality]]\nid = \"quality/magic-resistance\"\nrating = 3\n",
     );
     let brick = Character::from_toml(&format!("{BRICK}{picks}")).unwrap();
-    let modifier = |skill| brick.dice_pool(&rules, skill, None).unwrap().modifier();
+    let modifier = |skill: &str| {
+        let pool = brick.dice_pool(&rules, &skill.into(), None);
+        pool.unwrap().modifier()
+    };
     assert_eq!(modifier("skill/sneaking"), 2);
     assert_eq!(modifier("skill/running"), 2);
     assert_eq!(modifier("skill/gymnastics"), 2);
@@ -391,14 +396,18 @@ fn karma_part_dice() {
         ("condition/resisting-pathogens", 1),
     ]);
     assert_eq!(situational(&both), expected);
-    let sneaking = both.dice_pool(&rules, "skill/sneaking", None).unwrap();
+    let sneaking = both
+        .dice_pool(&rules, &SkillId::new("skill/sneaking"), None)
+        .unwrap();
     assert_eq!(
         conditional(&sneaking),
         dice(&[("condition/evading-on-home-ground", 2)])
     );
 
     let known = brick("both", "you-know-a-guy");
-    let talks = known.dice_pool(&rules, "skill/negotiation", None).unwrap();
+    let talks = known
+        .dice_pool(&rules, &SkillId::new("skill/negotiation"), None)
+        .unwrap();
     let limit = talks.bonuses.iter().find(|b| b.kind == BonusKind::Limit);
     assert_eq!(
         limit.map(|b| (b.when, b.by)),
@@ -419,7 +428,9 @@ fn first_impression_and_combat_paralysis() {
         |id: &str| Character::from_toml(&format!("{BRICK}\n[[quality]]\nid = \"{id}\"\n")).unwrap();
 
     let first = brick("quality/first-impression");
-    let etiquette = first.dice_pool(&rules, "skill/etiquette", None).unwrap();
+    let etiquette = first
+        .dice_pool(&rules, &SkillId::new("skill/etiquette"), None)
+        .unwrap();
     assert_eq!(etiquette.modifier(), 0);
     assert_eq!(
         conditional(&etiquette),
@@ -585,7 +596,7 @@ fn chosen_skill_qualities() {
     let c = with(&[], &grapple);
     assert_eq!(c.check(&rules).texts(), Vec::<String>::new());
     let max = |detail: Picked| {
-        let key = SkillKey::Active("skill/exotic-ranged-weapon", Some(&detail));
+        let key = SkillKey::Active(&SkillId::new("skill/exotic-ranged-weapon"), Some(&detail));
         c.skill_max(&rules, key)
     };
     assert_eq!(max(Picked::listed("weapon/grapple-gun")), 7);
@@ -598,7 +609,9 @@ fn chosen_skill_qualities() {
         &[],
         &quality("quality/loss-of-confidence", "skill = \"skill/perception\""),
     );
-    let pool = c.dice_pool(&rules, "skill/perception", None).unwrap();
+    let pool = c
+        .dice_pool(&rules, &SkillId::new("skill/perception"), None)
+        .unwrap();
     assert_eq!(pool.modifier(), plain.modifier() - 2);
     // Its specializations don't count either, those of other skills do.
     let special = |c: &Character, skill: &str| {
@@ -606,7 +619,7 @@ fn chosen_skill_qualities() {
         for pick in &mut c.skills {
             pick.custom_specializations = vec!["Own".into()];
         }
-        let pool = c.dice_pool(&rules, skill, None).unwrap();
+        let pool = c.dice_pool(&rules, &skill.into(), None).unwrap();
         let mut scopes = pool.bonuses.iter().map(|b| b.scope);
         scopes.any(|scope| matches!(scope, Scope::Specialization { .. }))
     };
@@ -614,7 +627,7 @@ fn chosen_skill_qualities() {
     assert!(!special(&c, "skill/perception"));
     assert!(special(&c, "skill/pistols"));
     let pistols = |c: &Character| {
-        c.dice_pool(&rules, "skill/pistols", None)
+        c.dice_pool(&rules, &SkillId::new("skill/pistols"), None)
             .unwrap()
             .modifier()
     };
@@ -705,7 +718,7 @@ fn matrix_action_qualities() {
     let attribute = |a| i32::from(plain.attributes[&a]);
     let decker = brick("\n[[skill]]\nid = \"skill/electronic-warfare\"\nrating = 1\n");
     let ew = decker
-        .dice_pool(&rules, "skill/electronic-warfare", None)
+        .dice_pool(&rules, &SkillId::new("skill/electronic-warfare"), None)
         .unwrap();
     assert_eq!(
         pool(&decker, "matrix-action/control-device").0 - ew.base(),
@@ -902,7 +915,9 @@ fn powers_with_tests_of_their_own() {
         let pool = c.test_pool(&rules, Test::AttributeBoost(attribute));
         assert_eq!(pool.base(), i32::from(magic) + level);
     }
-    let running = c.dice_pool(&rules, "skill/running", None).unwrap();
+    let running = c
+        .dice_pool(&rules, &SkillId::new("skill/running"), None)
+        .unwrap();
     assert_eq!(c.test_pool(&rules, Test::WallRunning), running);
     assert_eq!(c.test_limit(&rules, Test::WallRunning), Some(magic));
     assert_eq!(c.test_limit(&rules, Test::Memory), None);
@@ -955,7 +970,9 @@ fn scorched_and_friends_from_the_home_ground() {
         let c = with(&format!(
             "id = \"quality/home-ground\"\nparts.category = \"{category}\"\ndetail = {{ custom = \"Redmond\" }}"
         ));
-        let pool = c.dice_pool(&rules, "skill/etiquette", None).unwrap();
+        let pool = c
+            .dice_pool(&rules, &SkillId::new("skill/etiquette"), None)
+            .unwrap();
         let friendly = Some("condition/dealing-with-home-ground-people");
         let mut dice = pool.bonuses.iter().filter(|b| b.when == friendly);
         dice.next().map(|b| b.by)
@@ -980,7 +997,7 @@ fn spirit_qualities() {
     let mage = |picks: &str| Character::from_toml(&format!("{magician}{skills}{picks}")).unwrap();
     let plain = mage("");
     fn against<'a>(c: &'a Character, rules: &'a Rules, skill: &str, spirit: &str) -> DicePool<'a> {
-        c.spirit_pool(rules, skill, spirit).unwrap()
+        c.spirit_pool(rules, &skill.into(), spirit).unwrap()
     }
 
     // Affinity: +1 Binding and +1 service against the type only.
@@ -1271,12 +1288,12 @@ fn tradition_effects() {
         Character::from_toml(&format!("{text}{skills}")).unwrap()
     };
     let summon = |c: &Character, t| {
-        c.spirit_pool(&rules, "skill/summoning", t)
+        c.spirit_pool(&rules, &SkillId::new("skill/summoning"), t)
             .unwrap()
             .modifier()
     };
     let spell = |c: &Character, category| {
-        c.spell_pool(&rules, "skill/spellcasting", category)
+        c.spell_pool(&rules, &SkillId::new("skill/spellcasting"), category)
             .unwrap()
             .modifier()
     };
@@ -1291,7 +1308,9 @@ fn tradition_effects() {
     );
     // Also a type outside the tradition's list.
     assert_eq!(summon(&ancestor, "spirit/guardian"), -2);
-    let summoning = ancestor.dice_pool(&rules, "skill/summoning", None).unwrap();
+    let summoning = ancestor
+        .dice_pool(&rules, &SkillId::new("skill/summoning"), None)
+        .unwrap();
     assert_eq!(summoning.modifier(), 0);
     let missionist = magician("tradition/missionist");
     assert_eq!(spell(&missionist, SpellCategory::Health), 2);
@@ -1528,7 +1547,11 @@ fn ways_bring_a_mentor() {
     let both = on_way(mystic, &way("quality/beasts-way", "mentor/bear"), bear);
     assert_eq!(both.check(&rules).texts(), Vec::<String>::new());
     let healing = |c: &Character| {
-        let pool = c.spell_pool(&rules, "skill/spellcasting", SpellCategory::Health);
+        let pool = c.spell_pool(
+            &rules,
+            &SkillId::new("skill/spellcasting"),
+            SpellCategory::Health,
+        );
         pool.map(|p| p.modifier())
     };
     let plain = on_way(mystic, "", "");
@@ -1742,7 +1765,7 @@ fn mentor_choices_and_requirements() {
     );
     assert_eq!(oak.check(&rules).texts(), Vec::<String>::new());
     let summon = |t| {
-        oak.spirit_pool(&rules, "skill/summoning", t)
+        oak.spirit_pool(&rules, &SkillId::new("skill/summoning"), t)
             .unwrap()
             .modifier()
     };
@@ -1788,7 +1811,7 @@ fn mentor_choices_and_requirements() {
     };
     let judge = |c: &Character| c.test_pool(&rules, Test::JudgeIntentions).modifier();
     assert_eq!(judge(&c), 2);
-    crate::edit::set_mentor_side(&rules, &mut c, MENTOR_SPIRIT, None);
+    crate::edit::set_mentor_side(&rules, &mut c, &MENTOR_SPIRIT, None);
     assert_eq!(judge(&c), 2);
     choose(&mut c, Some("assensing"));
     assert_eq!(judge(&c), 0);
@@ -1899,7 +1922,7 @@ fn mentor_spirits() {
         )
     };
     let spell = |c: &Character, category| {
-        c.spell_pool(&rules, "skill/spellcasting", category)
+        c.spell_pool(&rules, &SkillId::new("skill/spellcasting"), category)
             .unwrap()
             .modifier()
     };
@@ -1918,7 +1941,7 @@ fn mentor_spirits() {
     // Magician advantage on spirits of the type.
     let eagle = magician("mentor = \"mentor/eagle\"");
     let summon = |c: &Character, t| {
-        c.spirit_pool(&rules, "skill/summoning", t)
+        c.spirit_pool(&rules, &SkillId::new("skill/summoning"), t)
             .unwrap()
             .modifier()
     };
@@ -1937,7 +1960,10 @@ fn mentor_spirits() {
     assert_eq!(cat.check(&rules).texts(), Vec::<String>::new());
     let pool = |c: &Character, s| c.dice_pool(&rules, s, None).unwrap().modifier();
     assert_eq!(
-        (pool(&cat, "skill/gymnastics"), pool(&cat, "skill/sneaking")),
+        (
+            pool(&cat, &SkillId::new("skill/gymnastics")),
+            pool(&cat, &SkillId::new("skill/sneaking"))
+        ),
         (2, 0)
     );
 
@@ -2215,8 +2241,11 @@ fn tohu_wa_bohu_grants_its_qualities() {
         granted.sort();
         granted
     };
-    let hate = ("quality/witness-my-hate".to_owned(), None);
-    let driven = ("quality/driven".to_owned(), Some("destruction".to_owned()));
+    let hate = (QualityId::new("quality/witness-my-hate"), None);
+    let driven = (
+        QualityId::new("quality/driven"),
+        Some("destruction".to_owned()),
+    );
     let both = [driven, hate];
     assert_eq!(granted("magic-type/adept"), both[..1]);
     assert_eq!(granted("magic-type/magician"), both);

@@ -90,7 +90,8 @@ fn what_went_in_play_is_asked_where_it_matters() {
     let better = |_: &Rules, c: &mut Character| c.qualities = gremlins(1);
     let both = [(InPlay::Edited, 0), (InPlay::Bought, -8)];
     assert_eq!(ways(&c, false, &better), both);
-    let warrior = |r: &Rules, c: &mut Character| set_way(r, c, Some("quality/warriors-way"));
+    let warrior =
+        |r: &Rules, c: &mut Character| set_way(r, c, Some(&QualityId::new("quality/warriors-way")));
     let both = [(InPlay::Edited, -20), (InPlay::Given, 0)];
     assert_eq!(ways(&c, true, &warrior), both);
     // Nothing to ask about what creation gave.

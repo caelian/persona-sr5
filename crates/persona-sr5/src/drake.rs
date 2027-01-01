@@ -6,7 +6,7 @@ pub(super) fn dracomorphosis_chooser(
     character: &Character,
     cx: &mut Context<Persona>,
 ) -> Option<AnyElement> {
-    let set = |r: &Rules, c: &mut Character, id: &str| set_dracomorphosis(r, c, Some(id));
+    let set = |r: &Rules, c: &mut Character, id: &str| set_dracomorphosis(r, c, Some(&id.into()));
     let offers: Vec<_> = rules
         .qualities
         .iter()
@@ -57,9 +57,9 @@ fn dracomorphosis_problem(
 }
 
 fn dracomorphosis_entry<'a>(rules: &'a Rules, _: &Character, id: &str) -> Option<Entry<'a>> {
-    let quality = rules.qualities.iter().find(|q| q.id == id)?;
+    let quality = rules.qualities.iter().find(|q| *q.id == *id)?;
     let pick = QualityPick {
-        id: id.into(),
+        id: quality.id.clone(),
         ..Default::default()
     };
     let mut cost = vec![(tr!("Karma").into(), quality.karma.unwrap_or(0).to_string())];

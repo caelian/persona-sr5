@@ -39,9 +39,9 @@ fn cards_have_the_values_of_the_character() {
     );
     assert_eq!(told(&cards.how_to_roll, "attributes", "MAG"), None);
 
-    for skill in [FIRST_AID, MEDICINE] {
+    for skill in [&FIRST_AID, &MEDICINE] {
         character.skills.push(SkillPick {
-            id: skill.into(),
+            id: skill.clone(),
             rating: 5,
             ..Default::default()
         });
@@ -200,7 +200,7 @@ fn the_astral_plane_is_for_those_who_see_it() {
     assert_eq!(told(&mage, "reading-auras", "Test"), None);
 
     character.skills.push(SkillPick {
-        id: ASSENSING.into(),
+        id: ASSENSING.clone(),
         rating: 3,
         ..Default::default()
     });

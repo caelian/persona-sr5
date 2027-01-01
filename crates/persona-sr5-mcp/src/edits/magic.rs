@@ -88,7 +88,7 @@ pub fn of(c: &mut Character) -> Result<&mut Magic, String> {
         .ok_or("the character has no magic type".into())
 }
 
-fn add_free_skill(rules: &Rules, c: &mut Character, id: &str) -> Result<(), String> {
+fn add_free_skill(rules: &Rules, c: &mut Character, id: &SkillId) -> Result<(), String> {
     known(rules, Category::Skills, id)?;
     if !c.free_skill_allowed(rules, id) {
         return Err(format!("`{id}` can't be a free skill, or not one more"));
@@ -96,7 +96,7 @@ fn add_free_skill(rules: &Rules, c: &mut Character, id: &str) -> Result<(), Stri
     let choice = c.magic_option(rules).and_then(|o| o.free_skills.as_ref());
     let free = choice.map_or(0, |choice| choice.rating);
     let rating = free.max(c.skill_rating(rules, id, None));
-    edit::add_free_skill(c, id.to_owned(), rating, free);
+    edit::add_free_skill(c, id.clone(), rating, free);
     Ok(())
 }
 

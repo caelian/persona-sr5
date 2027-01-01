@@ -124,7 +124,7 @@ pub enum Advance {
         rating: u8,
     },
     Skill {
-        id: String,
+        id: SkillId,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         detail: Option<Picked>,
         rating: u8,
@@ -138,7 +138,7 @@ pub enum Advance {
         rating: u8,
     },
     Specialization {
-        skill: String,
+        skill: SkillId,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         detail: Option<Picked>,
         name: Picked,
@@ -459,9 +459,9 @@ impl Career {
 
 impl Character {
     /// What the step up to this rating of the skill costs in play.
-    pub fn rank_price(&self, rules: &Rules, id: &str, rating: u8) -> u32 {
+    pub fn rank_price(&self, rules: &Rules, id: &SkillId, rating: u8) -> u32 {
         let rate = self.skill_cost(rules, id).karma * u32::from(rules.point_buy.active_skill);
-        let skill = rules.skills.iter().find(|s| s.id == id);
+        let skill = rules.skills.iter().find(|s| s.id == *id);
         self.discounted_rank(rules, rate, rating, |set, pick| {
             skill.is_some_and(|skill| covers(set, pick, skill))
         })
@@ -480,7 +480,7 @@ impl Character {
     }
 
     /// What another specialization of the skill costs in play.
-    pub fn specialization_price(&self, rules: &Rules, id: &str) -> u32 {
+    pub fn specialization_price(&self, rules: &Rules, id: &SkillId) -> u32 {
         self.skill_cost(rules, id)
             .specializations_karma(rules, 1, 0)
     }

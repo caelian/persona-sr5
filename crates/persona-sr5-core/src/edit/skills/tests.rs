@@ -15,13 +15,20 @@ fn new_ranks_take_free_points() {
         },
     };
     let rate = |c: &mut Character, id: &str, rating| {
-        edit_skill(&rules, c, id, None, 0, |p| p.rating = rating)
+        edit_skill(&rules, c, &id.into(), None, 0, |p| p.rating = rating)
     };
     rate(&mut c, "skill/pistols", 6);
     rate(&mut c, "skill/perception", 6);
     rate(&mut c, "skill/etiquette", 5);
     let special = |p: &mut SkillPick| p.specializations = vec!["visual".into()];
-    edit_skill(&rules, &mut c, "skill/perception", None, 0, special);
+    edit_skill(
+        &rules,
+        &mut c,
+        &SkillId::new("skill/perception"),
+        None,
+        0,
+        special,
+    );
     let points = |c: &Character, i: usize| (c.skills[i].points, c.skills[i].specialization_points);
     assert_eq!([0, 1, 2].map(|i| points(&c, i)), [(6, 0), (6, 1), (5, 0)]);
     // None left.
@@ -29,13 +36,34 @@ fn new_ranks_take_free_points() {
     assert_eq!(points(&c, 2), (5, 0));
     // Unticked, it stays with Karma when another one is chosen.
     let untick = |p: &mut SkillPick| p.specialization_points = 0;
-    edit_skill(&rules, &mut c, "skill/perception", None, 0, untick);
-    edit_skill(&rules, &mut c, "skill/perception", None, 0, special);
+    edit_skill(
+        &rules,
+        &mut c,
+        &SkillId::new("skill/perception"),
+        None,
+        0,
+        untick,
+    );
+    edit_skill(
+        &rules,
+        &mut c,
+        &SkillId::new("skill/perception"),
+        None,
+        0,
+        special,
+    );
     assert_eq!(points(&c, 1), (6, 0));
 
     // A member of a rated group takes no points.
     c.skill_groups.insert("skill-group/athletics".into(), 2);
-    edit_skill(&rules, &mut c, "skill/running", None, 2, |p| p.rating = 3);
+    edit_skill(
+        &rules,
+        &mut c,
+        &SkillId::new("skill/running"),
+        None,
+        2,
+        |p| p.rating = 3,
+    );
     assert_eq!(points(&c, 3), (0, 0));
 }
 
@@ -45,10 +73,10 @@ fn point_buy_finds_the_groups_by_itself() {
     let problems = c.check(&rules);
     let group = "skill-group/athletics";
     let rate = |c: &mut Character, id: &str, rating| {
-        edit_skill(&rules, c, id, None, 0, |p| p.rating = rating)
+        edit_skill(&rules, c, &id.into(), None, 0, |p| p.rating = rating)
     };
     let rated = |c: &Character| {
-        let of = |id| c.skill_rating(&rules, id, None);
+        let of = |id| c.skill_rating(&rules, &SkillId::new(id), None);
         let picks = c.skills.iter().map(|p| p.id.clone()).collect::<Vec<_>>();
         let stored = c.skill_groups.get(group).copied().unwrap_or(0);
         let members = ["skill/gymnastics", "skill/running", "skill/swimming"].map(of);
@@ -61,7 +89,7 @@ fn point_buy_finds_the_groups_by_itself() {
     // Nothing about the group.
     assert_eq!(c.check(&rules), problems);
     rate(&mut c, "skill/running", 4);
-    let running = || vec!["skill/running".to_owned()];
+    let running = || vec![SkillId::new("skill/running")];
     let above = (3, [3, 4, 3], running(), 38);
     assert_eq!(rated(&c), above);
 

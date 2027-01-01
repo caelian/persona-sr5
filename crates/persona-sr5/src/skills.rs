@@ -302,7 +302,7 @@ pub(super) fn skill_pools<'a>(
 pub(super) fn is_trained(
     rules: &Rules,
     character: &Character,
-    id: &str,
+    id: &SkillId,
     detail: Option<&Picked>,
 ) -> bool {
     let pool = || character.dice_pool(rules, id, detail);
@@ -687,7 +687,7 @@ pub(super) fn skill_options(
     rules: &Rules,
     character: &Character,
     fits: impl Fn(&Skill) -> bool,
-) -> Vec<(String, Option<Picked>)> {
+) -> Vec<(SkillId, Option<Picked>)> {
     let mut options: Vec<_> = rules
         .skills
         .iter()

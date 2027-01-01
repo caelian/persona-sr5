@@ -96,14 +96,14 @@ pub fn mentor_kind(rules: &Rules, pick: &QualityPick) -> Option<MentorKind> {
 
 /// Replaces the Way; the old one's discounts go with it, and a Way that brings a
 /// mentor takes the place of the Mentor Spirit quality.
-pub fn set_way(rules: &Rules, c: &mut Character, id: Option<&str>) {
-    if id.is_some_and(|id| c.qualities.iter().any(|q| q.id == id)) {
+pub fn set_way(rules: &Rules, c: &mut Character, id: Option<&QualityId>) {
+    if id.is_some_and(|id| c.qualities.iter().any(|q| q.id == *id)) {
         return;
     }
     c.qualities.retain(|q| !is_way(rules, q));
     if let Some(id) = id {
         let way = QualityPick {
-            id: id.into(),
+            id: id.clone(),
             ..Default::default()
         };
         if mentor_kind(rules, &way).is_some() {
@@ -119,20 +119,20 @@ pub fn set_way(rules: &Rules, c: &mut Character, id: Option<&str>) {
 
 /// Gives the quality this mentor; without one the Mentor Spirit quality goes, a
 /// Way stays and the report asks for its mentor.
-pub fn set_mentor(rules: &Rules, c: &mut Character, quality: &str, mentor: Option<String>) {
-    let i = c.qualities.iter().position(|q| q.id == quality);
+pub fn set_mentor(rules: &Rules, c: &mut Character, quality: &QualityId, mentor: Option<String>) {
+    let i = c.qualities.iter().position(|q| q.id == *quality);
     let old = i.map(|i| &c.qualities[i]);
     if mentor.is_some() && old.is_some_and(|q| q.mentor == mentor) {
         return;
     }
     let new = QualityPick {
-        id: quality.into(),
+        id: quality.clone(),
         side: old.and_then(|q| q.side),
         mentor,
         ..Default::default()
     };
     match i {
-        Some(i) if new.mentor.is_none() && quality == MENTOR_SPIRIT => {
+        Some(i) if new.mentor.is_none() && *quality == MENTOR_SPIRIT => {
             c.qualities.remove(i);
         }
         Some(i) => c.qualities[i] = new,
@@ -143,8 +143,13 @@ pub fn set_mentor(rules: &Rules, c: &mut Character, quality: &str, mentor: Optio
 }
 
 /// A new side brings its own advantage and free powers.
-pub fn set_mentor_side(rules: &Rules, c: &mut Character, quality: &str, side: Option<MentorSide>) {
-    if let Some(q) = c.qualities.iter_mut().find(|q| q.id == quality) {
+pub fn set_mentor_side(
+    rules: &Rules,
+    c: &mut Character,
+    quality: &QualityId,
+    side: Option<MentorSide>,
+) {
+    if let Some(q) = c.qualities.iter_mut().find(|q| q.id == *quality) {
         q.side = side;
         let mut mentors = rules.mentor_spirits.iter();
         let mentor = mentors.find(|m| Some(&m.id) == q.mentor.as_ref());
@@ -260,7 +265,7 @@ pub fn leave_group(c: &mut Character, place: usize) {
 
 /// The skill's pick rises to `rating` at least; its points stay within the ranks
 /// above the free rating.
-pub fn add_free_skill(c: &mut Character, id: String, rating: u8, free: u8) {
+pub fn add_free_skill(c: &mut Character, id: SkillId, rating: u8, free: u8) {
     match c.skills.iter_mut().find(|p| p.id == id) {
         Some(p) => {
             p.rating = p.rating.max(rating);

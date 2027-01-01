@@ -343,7 +343,7 @@ fn threshold_and_glitch_effects() {
     assert!(matches!(
         &find(&rules.qualities, "quality/social-stress").effects[0],
         Effect::Glitch { pool: Some(PoolTarget::Skill(SkillRef::Id(s))), by: Amount::Flat(-1), when: None }
-            if s == "skill/leadership"
+            if **s == *"skill/leadership"
     ));
 
     let mut files = data();
@@ -399,7 +399,7 @@ fn dice_effects() {
     assert!(matches!(
         &find(&rules.qualities, "quality/x").effects[0],
         Effect::Dice { pool: Some(PoolTarget::Skill(SkillRef::Id(s))), by: Amount::Flat(2), when: Some(w) }
-            if s == "skill/sneaking" && w == "condition/in-rain"
+            if **s == *"skill/sneaking" && w == "condition/in-rain"
     ));
     assert!(matches!(
         &find(&rules.qualities, "quality/x").effects[1],

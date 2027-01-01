@@ -5,7 +5,7 @@ use super::*;
 use crate::rules::Stat;
 
 /// Its Notoriety only goes away with the quality (Core p.79, GRW p.89).
-const BAD_REP: &str = "quality/bad-rep";
+static BAD_REP: QualityId = QualityId::new("quality/bad-rep");
 
 /// The Street Cred that has to be given up to remove 1 Notoriety.
 pub const CLEARING_COST: i32 = 2;

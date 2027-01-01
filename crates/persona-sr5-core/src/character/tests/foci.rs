@@ -43,8 +43,9 @@ fn total(pool: Option<DicePool>) -> i32 {
 fn only_the_best_focus_adds_to_a_test() {
     let rules = rules();
     let casting = |c: &Character| {
-        let on = |category| total(c.spell_pool(&rules, "skill/spellcasting", category));
-        let all = total(c.dice_pool(&rules, "skill/spellcasting", None));
+        let on =
+            |category| total(c.spell_pool(&rules, &SkillId::new("skill/spellcasting"), category));
+        let all = total(c.dice_pool(&rules, &SkillId::new("skill/spellcasting"), None));
         [all, on(SpellCategory::Combat), on(SpellCategory::Health)]
     };
     let power = focus("focus/power", 1, "");
@@ -58,12 +59,17 @@ fn only_the_best_focus_adds_to_a_test() {
 
     // Beside the power focus the other one adds only the rest.
     let c = awakened("magic-type/magician", &(power + &combat(3)));
-    let pool = c.dice_pool(&rules, "skill/spellcasting", None).unwrap();
+    let pool = c
+        .dice_pool(&rules, &SkillId::new("skill/spellcasting"), None)
+        .unwrap();
     let combat = Scope::Spell(SpellCategory::Combat);
     let more: Vec<_> = pool.bonuses.iter().filter(|b| b.scope == combat).collect();
     assert_eq!((more.len(), more[0].by), (1, 2));
     // It is no magical skill, but the focus is no help with other attributes either.
-    assert_eq!(total(c.dice_pool(&rules, "skill/astral-combat", None)), 6);
+    assert_eq!(
+        total(c.dice_pool(&rules, &SkillId::new("skill/astral-combat"), None)),
+        6
+    );
 }
 
 #[test]
@@ -73,7 +79,7 @@ fn a_focus_works_only_bonded_and_switched_on() {
         let gear = format!("[[gear]]\nid = \"focus/power\"\nrating = 2\n{more}");
         let c = awakened("magic-type/magician", &gear);
         assert_eq!(c.check(&rules).texts(), Vec::<String>::new());
-        total(c.dice_pool(&rules, "skill/spellcasting", None))
+        total(c.dice_pool(&rules, &SkillId::new("skill/spellcasting"), None))
     };
     assert_eq!(casting(""), 7);
     assert_eq!(casting("bonded = true"), 9);
@@ -89,11 +95,11 @@ fn foci_are_made_for_spells_or_spirits() {
     let c = awakened("magic-type/magician", &gear);
     assert_eq!(c.check(&rules).texts(), Vec::<String>::new());
     assert_eq!(
-        total(c.spirit_pool(&rules, "skill/summoning", "spirit/fire")),
+        total(c.spirit_pool(&rules, &SkillId::new("skill/summoning"), "spirit/fire")),
         9
     );
     assert_eq!(
-        total(c.spirit_pool(&rules, "skill/summoning", "spirit/air")),
+        total(c.spirit_pool(&rules, &SkillId::new("skill/summoning"), "spirit/air")),
         7
     );
     let resisting = c.situational_dice(&rules);
@@ -153,7 +159,9 @@ fn weapon_foci_help_with_their_weapon() {
         attacks.map(|a| a.pool.unwrap().total()).collect()
     };
     assert_eq!(dice(&c), [8, 6]);
-    let astral = c.dice_pool(&rules, "skill/astral-combat", None).unwrap();
+    let astral = c
+        .dice_pool(&rules, &SkillId::new("skill/astral-combat"), None)
+        .unwrap();
     assert_eq!(
         of(&astral, BonusKind::Dice),
         [(Some("condition/with-the-weapon-focus".to_owned()), 2)]
@@ -161,7 +169,7 @@ fn weapon_foci_help_with_their_weapon() {
     c.gear[0].with[0].stowed = true;
     assert_eq!(dice(&c), [6, 6]);
     assert!(
-        c.dice_pool(&rules, "skill/astral-combat", None)
+        c.dice_pool(&rules, &SkillId::new("skill/astral-combat"), None)
             .unwrap()
             .bonuses
             .is_empty()
@@ -281,7 +289,7 @@ fn a_qi_focus_raises_the_power_up_to_its_maximum() {
     let rules = rules();
     let own = format!("[[magic.power]]\n{BLADES}1\n");
     let mut c = awakened("magic-type/adept", &own);
-    let blades = |c: &Character| total(c.dice_pool(&rules, "skill/blades", None));
+    let blades = |c: &Character| total(c.dice_pool(&rules, &SkillId::new("skill/blades"), None));
     let warnings = |c: &Character| {
         let warnings = c.creation_report(&rules).warnings.texts().into_iter();
         warnings.filter(|w| w.contains("focus/qi")).count()
@@ -325,7 +333,10 @@ fn qi_foci_are_for_adepts_who_meet_the_requirements() {
     };
     let mut c = awakened("magic-type/magician", "");
     c.gear = vec![qi(&rules, &format!("{BLADES}1"))];
-    assert_eq!(total(c.dice_pool(&rules, "skill/blades", None)), 6);
+    assert_eq!(
+        total(c.dice_pool(&rules, &SkillId::new("skill/blades"), None)),
+        6
+    );
     assert!(errors(&c)[0].ends_with("only for adepts"));
 
     let strike = "id = \"adept-power/elemental-strike\"\nelement = \"element/fire\"";
@@ -392,9 +403,9 @@ fn ways_ease_bonding_qi_foci_for_their_skills() {
 fn masteries_need_powers_that_are_no_foci() {
     let rules = rules();
     let meets = |c: &Character, id: &str| {
-        let quality = rules.qualities.iter().find(|q| q.id == id).unwrap();
+        let quality = rules.qualities.iter().find(|q| *q.id == *id).unwrap();
         let pick = QualityPick {
-            id: id.to_owned(),
+            id: id.into(),
             ..Default::default()
         };
         c.meets_quality(&rules, quality, &pick)

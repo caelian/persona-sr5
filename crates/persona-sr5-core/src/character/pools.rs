@@ -4,7 +4,7 @@ use super::initiation::{DANGER_SENSE, DIVINED_DANGER_SENSE};
 use super::*;
 use crate::rules::{Autosoft, Fires, GearChoice, Weapon};
 
-const RUNNING: &str = "skill/running";
+static RUNNING: SkillId = SkillId::new("skill/running");
 const ATTRIBUTE_BOOST: &str = "adept-power/attribute-boost";
 const WALL_RUNNING: &str = "adept-power/wall-running";
 
@@ -66,9 +66,9 @@ impl Character {
     }
 
     /// The ids of the picked and granted qualities.
-    pub fn quality_ids<'a>(&'a self, rules: &'a Rules) -> BTreeSet<&'a str> {
+    pub fn quality_ids<'a>(&'a self, rules: &'a Rules) -> BTreeSet<&'a QualityId> {
         let granted = self.granted_qualities(rules).into_iter().map(|g| g.id);
-        let picked = self.qualities.iter().map(|q| &*q.id);
+        let picked = self.qualities.iter().map(|q| &q.id);
         picked.chain(granted).collect()
     }
 
@@ -82,7 +82,7 @@ impl Character {
         rules: &'a Rules,
         mut visit: impl FnMut(&'a Effect, Source<'a>),
     ) {
-        let quality = |id: &str| rules.qualities.iter().find(|q| q.id == id);
+        let quality = |id: &QualityId| rules.qualities.iter().find(|q| q.id == *id);
         let metatype = rules.metatypes.iter().filter(|m| m.id == self.metatype);
         let mut pending: Vec<(&[Effect], Source)> = metatype
             .map(|m| {
@@ -220,10 +220,10 @@ impl Character {
     pub fn dice_pool<'a>(
         &'a self,
         rules: &'a Rules,
-        skill: &str,
+        skill: &SkillId,
         detail: Option<&Picked>,
     ) -> Option<DicePool<'a>> {
-        let s = rules.skills.iter().find(|s| s.id == skill)?;
+        let s = rules.skills.iter().find(|s| s.id == *skill)?;
         self.skill_pool(rules, s, detail, s.attribute, None)
     }
 
@@ -232,11 +232,11 @@ impl Character {
     pub(super) fn attack_pool<'a>(
         &'a self,
         rules: &'a Rules,
-        skill: &str,
+        skill: &SkillId,
         detail: Option<&Picked>,
         specializations: &[String],
     ) -> Option<DicePool<'a>> {
-        let s = rules.skills.iter().find(|s| s.id == skill)?;
+        let s = rules.skills.iter().find(|s| s.id == *skill)?;
         let attack = Against::Attack(specializations);
         self.skill_pool(rules, s, detail, s.attribute, Some(attack))
     }
@@ -246,11 +246,11 @@ impl Character {
     pub(super) fn defense_skill_pool<'a>(
         &'a self,
         rules: &'a Rules,
-        skill: &str,
+        skill: &SkillId,
         detail: Option<&Picked>,
         specializations: &[String],
     ) -> Option<DicePool<'a>> {
-        let s = rules.skills.iter().find(|s| s.id == skill)?;
+        let s = rules.skills.iter().find(|s| s.id == *skill)?;
         let against = Some(Against::Attack(specializations));
         self.skill_pool(rules, s, detail, Attribute::Reaction, against)
     }
@@ -280,10 +280,10 @@ impl Character {
     pub fn spirit_pool<'a>(
         &'a self,
         rules: &'a Rules,
-        skill: &str,
+        skill: &SkillId,
         spirit: &str,
     ) -> Option<DicePool<'a>> {
-        let s = rules.skills.iter().find(|s| s.id == skill)?;
+        let s = rules.skills.iter().find(|s| s.id == *skill)?;
         self.skill_pool(rules, s, None, s.attribute, Some(Against::Spirit(spirit)))
     }
 
@@ -292,10 +292,10 @@ impl Character {
     pub fn spell_pool<'a>(
         &'a self,
         rules: &'a Rules,
-        skill: &str,
+        skill: &SkillId,
         category: SpellCategory,
     ) -> Option<DicePool<'a>> {
-        let s = rules.skills.iter().find(|s| s.id == skill)?;
+        let s = rules.skills.iter().find(|s| s.id == *skill)?;
         self.skill_pool(rules, s, None, s.attribute, Some(Against::Spell(category)))
     }
 
@@ -591,7 +591,7 @@ impl Character {
 
     pub fn test_pool<'a>(&'a self, rules: &'a Rules, test: Test) -> DicePool<'a> {
         if test == Test::WallRunning
-            && let Some(pool) = self.dice_pool(rules, RUNNING, None)
+            && let Some(pool) = self.dice_pool(rules, &RUNNING, None)
         {
             return pool;
         }
@@ -641,7 +641,8 @@ impl Character {
     /// What Counterspelling gives to share out in Spell Defense, with what helps there (Core
     /// p.294, GRW p.292); 0 without the skill.
     pub fn spell_defense(&self, rules: &Rules) -> i32 {
-        let rating = i32::from(self.skill_rating(rules, "skill/counterspelling", None));
+        let rating =
+            i32::from(self.skill_rating(rules, &SkillId::new("skill/counterspelling"), None));
         if rating == 0 {
             return 0;
         }
@@ -677,11 +678,11 @@ impl Character {
     /// addictions depend on the habit: `addiction_pools`, `withdrawal_pools`.
     pub fn attribute_tests(&self, rules: &Rules) -> Vec<Test> {
         let ids = self.quality_ids(rules);
-        let has = |id: &str| ids.contains(id);
+        let has = |id| ids.contains(&QualityId::new(id));
         let sensitive = has("quality/sensitive-system") && self.magic_attribute(rules).is_some();
         let powers = self.active_powers(rules);
         let runs_walls = powers.iter().any(|p| p.pick.id == WALL_RUNNING)
-            && self.dice_pool(rules, RUNNING, None).is_some();
+            && self.dice_pool(rules, &RUNNING, None).is_some();
         let boosted = AttributeKind::Physical.attributes().iter();
         let boosted = boosted.filter(|a| self.boost_level(rules, **a).is_some());
         let tests = [
@@ -1118,7 +1119,7 @@ pub struct Derived {
     pub sustain_free: u8,
 }
 
-pub const GUNNERY: &str = "skill/gunnery";
+pub static GUNNERY: SkillId = SkillId::new("skill/gunnery");
 
 /// On tests the specialization covers (Core p.129, GRW p.129).
 pub const SPECIALIZATION_DICE: i32 = 2;
@@ -1317,7 +1318,7 @@ impl<'a> BonusTo<'a> {
 /// A quality that comes with something else, without its Karma.
 #[derive(Debug, PartialEq)]
 pub struct GrantedQuality<'a> {
-    pub id: &'a str,
+    pub id: &'a QualityId,
     /// The detail the grant names, one of the quality's `details`.
     pub detail: Option<&'a str>,
     /// The karma part options the grant names.
@@ -1329,7 +1330,7 @@ impl GrantedQuality<'_> {
     /// The same as a pick of the character's own.
     pub fn as_pick(&self) -> QualityPick {
         QualityPick {
-            id: self.id.into(),
+            id: self.id.clone(),
             detail: self.detail.map(|d| Picked::Listed(d.into())),
             parts: self.parts.clone(),
             ..Default::default()
@@ -1680,11 +1681,11 @@ impl<'a> Source<'a> {
         match self {
             Source::Granted { .. } => None,
             Source::Gear { pick: p, .. } => {
-                Some(SkillKey::Active(p.skill.as_deref()?, p.detail.as_ref()))
+                Some(SkillKey::Active(p.skill.as_ref()?, p.detail.as_ref()))
             }
             Source::Quality(p) | Source::Mentor(p) => p.skill_key(),
             Source::Power(ActivePower { pick: p, .. }) => {
-                Some(SkillKey::Active(p.skill.as_deref()?, p.detail.as_ref()))
+                Some(SkillKey::Active(p.skill.as_ref()?, p.detail.as_ref()))
             }
         }
     }
@@ -1756,7 +1757,7 @@ impl<'a> Source<'a> {
 }
 
 /// Whether the spirit type is `spirit`.
-fn names_spirit(r: &SkillRef, source: Source, spirit: &str) -> bool {
+fn names_spirit(r: &SkillRef<String>, source: Source, spirit: &str) -> bool {
     match r {
         SkillRef::Id(id) => id == spirit,
         SkillRef::Chosen => source.spirit() == Some(spirit),

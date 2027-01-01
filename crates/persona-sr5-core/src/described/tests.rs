@@ -192,7 +192,7 @@ fn every_quality_tells_what_it_does() {
         };
         let any = options.is_empty() && told(Default::default());
         // The mentor tells for itself.
-        let mentor = quality.id == "quality/mentor-spirit";
+        let mentor = &*quality.id == "quality/mentor-spirit";
         assert!(
             any || mentor || options.into_iter().any(told),
             "{}",
@@ -266,10 +266,10 @@ fn no_text_shows_code() {
             let qualities = rules.qualities.iter().map(|q| {
                 let mut pick = quality(&format!("id = \"{}\"", q.id));
                 pick.rating = (!q.ratings.is_empty()).then_some(1);
-                (&q.id, quality_texts(&rules, &pick))
+                (&*q.id, quality_texts(&rules, &pick))
             });
             let mentors = rules.mentor_spirits.iter();
-            let mentors = mentors.map(|m| (&m.id, mentor_overview(&rules, &m.id)));
+            let mentors = mentors.map(|m| (&*m.id, mentor_overview(&rules, &m.id)));
             for (id, texts) in qualities.chain(mentors) {
                 for text in &texts {
                     let code = ["\"", "{", "}", "Chosen", "Id(", "::", "condition/"];

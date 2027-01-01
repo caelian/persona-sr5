@@ -8,12 +8,12 @@ fn spirits_are_for_who_can_summon_them() {
     character.magic = Some(toml::from_str(kind).unwrap());
     character.attributes.insert(Attribute::Magic, 5);
     assert!(Spirits::of(&rules, &character).is_none());
-    let learned = |id: &str| SkillPick {
-        id: id.into(),
+    let learned = |id: &SkillId| SkillPick {
+        id: id.clone(),
         rating: 4,
         ..Default::default()
     };
-    character.skills.push(learned(SUMMONING));
+    character.skills.push(learned(&SUMMONING));
     let affinity = "id = \"quality/spirit-affinity\"\nspirit = \"spirit/fire\"";
     character.qualities = vec![toml::from_str(affinity).unwrap()];
     let spirits = Spirits::of(&rules, &character).unwrap();
@@ -43,7 +43,7 @@ fn spirits_are_for_who_can_summon_them() {
     let senses = "Enhanced Senses (Hearing, Low-Light Vision, Smell)";
     assert!(beasts.powers.contains(senses), "{}", beasts.powers);
 
-    character.skills.push(learned(BINDING));
+    character.skills.push(learned(&BINDING));
     let binds = Spirits::of(&rules, &character).unwrap();
     assert_eq!(binds.binding.unwrap().dice, 9);
     let fire = binds.types.iter().find(|t| t.name == "Spirits of Fire");

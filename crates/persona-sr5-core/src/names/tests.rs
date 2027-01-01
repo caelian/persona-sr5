@@ -28,7 +28,13 @@ fn listed_choices_follow_the_language() {
     let own = license(Picked::custom("Concealed carry"));
     assert_eq!(own, ["Concealed carry"; 2]);
     let whip = Picked::listed("weapon/monofilament-whip");
-    let shown = in_both(&|| skill_label(&rules, "skill/exotic-melee-weapon", Some(&whip)));
+    let shown = in_both(&|| {
+        skill_label(
+            &rules,
+            &SkillId::new("skill/exotic-melee-weapon"),
+            Some(&whip),
+        )
+    });
     assert!(shown[0].ends_with("(Monofilament whip)"), "{shown:?}");
     assert!(shown[1].ends_with("(Monofilamentpeitsche)"), "{shown:?}");
     let page = in_both(&|| {

@@ -10,7 +10,7 @@ const FREE_RECOIL: i32 = 1;
 
 const JUMPED_IN: &str = "condition/jumped-in";
 
-const UNARMED_COMBAT: &str = "skill/unarmed-combat";
+static UNARMED_COMBAT: SkillId = SkillId::new("skill/unarmed-combat");
 
 /// The condition a weapon meets or not by itself, whatever the situation.
 const NON_EXPLOSIVE: &str = "condition/throwing-non-explosives";
@@ -698,7 +698,7 @@ impl Character {
     fn attack_with<'a>(
         &'a self,
         rules: &'a Rules,
-        skill: &str,
+        skill: &SkillId,
         detail: Option<&Picked>,
         weapon: Option<&Weapon>,
         striking: Option<Striking>,
@@ -743,7 +743,7 @@ impl Character {
         rules: &'a Rules,
     ) -> impl Iterator<Item = (&'a Quality, &'a Weapon, AttackValues<'a>)> {
         let ids = self.quality_ids(rules);
-        let has = move |q: &&Quality| ids.contains(&*q.id);
+        let has = move |q: &&Quality| ids.contains(&q.id);
         rules.qualities.iter().filter(has).filter_map(|quality| {
             let weapon = quality.weapon.as_ref()?;
             let exotic = weapon.exotic_skill(rules);
@@ -767,7 +767,7 @@ impl Character {
         let either = stat(Stat::UnarmedEither) > 0;
         let kick = stat(Stat::KickDamage);
         let attack = |striking: Option<Striking>, more, physical| {
-            let with = self.attack_with(rules, UNARMED_COMBAT, None, None, striking);
+            let with = self.attack_with(rules, &UNARMED_COMBAT, None, None, striking);
             Unarmed {
                 limb: striking.map(Striking::name),
                 damage: with.strength + with.damage_bonus + more,

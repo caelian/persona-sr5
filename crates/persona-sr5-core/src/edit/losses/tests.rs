@@ -44,7 +44,7 @@ fn names_what_an_edit_drops() {
     // A new type keeps the spells, no type drops them.
     set_magic_type(&rules, &mut c, Some(ADEPT.into()));
     assert!(lost(&c, &|c| set_magic_type(&rules, c, None)).is_empty());
-    set_mentor(&rules, &mut c, MENTOR_SPIRIT, Some("mentor/shark".into()));
+    set_mentor(&rules, &mut c, &MENTOR_SPIRIT, Some("mentor/shark".into()));
     let magic = c.magic.as_mut().unwrap();
     magic.spells.push(Formula {
         id: "spell/fireball".into(),
@@ -59,17 +59,21 @@ fn names_what_an_edit_drops() {
     assert!(lost(&c, &kind).is_empty());
     let none = lost(&c, &|c| set_magic_type(&rules, c, None));
     assert_eq!(none, ["Fireball", "Killing Hands"]);
-    let mentor = |c: &mut Character| set_mentor(&rules, c, MENTOR_SPIRIT, None);
+    let mentor = |c: &mut Character| set_mentor(&rules, c, &MENTOR_SPIRIT, None);
     assert_eq!(lost(&c, &mentor), ["Killing Hands"]);
     // A Way replaces another on purpose, but not the Mentor Spirit.
-    set_way(&rules, &mut c, Some("quality/warriors-way"));
-    let way = |c: &mut Character| set_way(&rules, c, Some("quality/beasts-way"));
+    set_way(
+        &rules,
+        &mut c,
+        Some(&QualityId::new("quality/warriors-way")),
+    );
+    let way = |c: &mut Character| set_way(&rules, c, Some(&QualityId::new("quality/beasts-way")));
     assert_eq!(lost(&c, &way), ["Mentor Spirit", "Killing Hands"]);
-    set_way(&rules, &mut c, Some("quality/beasts-way"));
+    set_way(&rules, &mut c, Some(&QualityId::new("quality/beasts-way")));
     set_mentor(
         &rules,
         &mut c,
-        "quality/beasts-way",
+        &QualityId::new("quality/beasts-way"),
         Some("mentor/cat".into()),
     );
     let way = |c: &mut Character| set_way(&rules, c, None);

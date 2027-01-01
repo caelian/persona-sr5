@@ -409,7 +409,9 @@ fn homes_help_at_home_only() {
             &[],
         ),
     );
-    let pool = cramped.dice_pool(&rules, "skill/computer", None).unwrap();
+    let pool = cramped
+        .dice_pool(&rules, &SkillId::new("skill/computer"), None)
+        .unwrap();
     let limits = pool.bonuses.iter().filter(|b| b.kind == BonusKind::Limit);
     let limits: Vec<_> = limits.map(|b| (b.when, b.by)).collect();
     assert_eq!(limits, [(Some("condition/in-the-cramped-home"), -2)]);

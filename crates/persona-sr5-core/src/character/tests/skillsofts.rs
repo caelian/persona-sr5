@@ -37,7 +37,7 @@ fn wired(rules: &Rules, softs: Vec<GearPick>) -> Character {
 }
 
 fn soft_used(c: &Character, rules: &Rules, skill: &str) -> Option<i32> {
-    c.dice_pool(rules, skill, None)?.skillsoft()
+    c.dice_pool(rules, &skill.into(), None)?.skillsoft()
 }
 
 fn problems(c: &Character, rules: &Rules) -> Vec<String> {
@@ -135,7 +135,10 @@ fn activesofts_replace_skills_with_skillwires() {
     assert_eq!(of(&pool, BonusKind::Limit), [(None, 1)]);
     assert!(c.skillsoft_knowledge(&rules).is_empty());
     // It is not learned.
-    assert_eq!(c.skill_rating(&rules, "skill/pistols", None), 0);
+    assert_eq!(
+        c.skill_rating(&rules, &SkillId::new("skill/pistols"), None),
+        0
+    );
     c.switch_wifi(&rules, 1, false);
     let pool = skill_dice(&c, &rules, "skill/pistols");
     assert_eq!(of(&pool, BonusKind::Limit), []);
@@ -196,10 +199,14 @@ fn exotic_activesofts_are_listed_with_their_detail() {
     let skill = rules
         .skills
         .iter()
-        .find(|s| s.id == "skill/exotic-melee-weapon");
+        .find(|s| s.id == SkillId::new("skill/exotic-melee-weapon"));
     let details = c.skill_details(&rules, skill.unwrap());
     assert_eq!(details, [Some(detail.clone())]);
-    let pool = c.dice_pool(&rules, "skill/exotic-melee-weapon", Some(&detail));
+    let pool = c.dice_pool(
+        &rules,
+        &SkillId::new("skill/exotic-melee-weapon"),
+        Some(&detail),
+    );
     assert_eq!(pool.unwrap().skillsoft(), Some(2));
     assert_eq!(soft_used(&c, &rules, "skill/exotic-melee-weapon"), None);
 }
@@ -210,10 +217,10 @@ fn improved_ability_and_incompetent_leave_softs_alone() {
     let powers = "type = \"magic-type/adept\"\npower = [{ id = \"adept-power/improved-ability\", skill = \"skill/pistols\", level = 2 }]";
     let mut c = Character::from_toml(&magical(BRICK, powers, "magic = 6\n")).unwrap();
     c.gear = wired(&rules, vec![activesoft("skill/pistols", 3)]).gear;
-    c.skills.retain(|p| p.id != "skill/pistols");
+    c.skills.retain(|p| p.id != SkillId::new("skill/pistols"));
     c.skill_groups.clear();
     let mut learn = |rating| {
-        c.skills.retain(|p| p.id != "skill/pistols");
+        c.skills.retain(|p| p.id != SkillId::new("skill/pistols"));
         c.skills.push(SkillPick {
             id: "skill/pistols".into(),
             rating,

@@ -1,3 +1,4 @@
+use super::SkillId;
 use crate::tr;
 use serde::Deserialize;
 
@@ -6,7 +7,7 @@ use serde::Deserialize;
 #[serde(rename_all = "kebab-case", deny_unknown_fields)]
 pub struct Vehicle {
     /// What it is driven, steered or flown with.
-    pub skill: String,
+    pub skill: SkillId,
     /// Those of the skill that always cover it; empty where the books leave it open.
     #[serde(default)]
     pub specializations: Vec<String>,

@@ -207,7 +207,10 @@ fn convert_picks_magic_letter() {
     );
     assert!(c.skill_groups.is_empty());
     assert_eq!(points(&c), brick_skills);
-    assert_eq!(c.skill_rating(&rules, "skill/spellcasting", None), 4);
+    assert_eq!(
+        c.skill_rating(&rules, &SkillId::new("skill/spellcasting"), None),
+        4
+    );
     let karma = c.karma(&rules);
     assert_eq!(
         karma.attributes + karma.active_skills + karma.specializations,

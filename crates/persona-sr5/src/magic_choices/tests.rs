@@ -13,7 +13,7 @@ fn a_mentor_tells_its_advantages_for_the_magic_type() {
     let (rules, adept) = awakened(ADEPT);
     let (_, mystic) = awakened(MYSTIC_ADEPT);
     let (_, magician) = awakened("magic-type/magician");
-    let cat = |c| mentor_entry(&rules, c, MENTOR_SPIRIT, "mentor/cat").unwrap();
+    let cat = |c| mentor_entry(&rules, c, &MENTOR_SPIRIT, "mentor/cat").unwrap();
     let magical = ["Illusion spells: +2 dice"];
     let physical = ["Light Body: free, level 2"];
     for (c, sides) in [
@@ -36,10 +36,18 @@ fn a_mentor_tells_its_advantages_for_the_magic_type() {
         "Charisma + Willpower (3) test: 6 dice"
     );
     // A Way gives an adept each alternative (SG-DE p.208 errata).
-    let raven = |quality| mentor_entry(&rules, &adept, quality, "mentor/raven").unwrap();
-    let count = |quality| lines(&raven(quality), "Adept advantage").len();
-    assert_eq!([MENTOR_SPIRIT, "quality/spiritual-way"].map(count), [1, 2]);
-    let eagle = mentor_entry(&rules, &adept, MENTOR_SPIRIT, "mentor/eagle").unwrap();
+    let raven =
+        |quality: &QualityId| mentor_entry(&rules, &adept, quality, "mentor/raven").unwrap();
+    let count = |quality: QualityId| lines(&raven(&quality), "Adept advantage").len();
+    assert_eq!(
+        [
+            MENTOR_SPIRIT.clone(),
+            QualityId::new("quality/spiritual-way")
+        ]
+        .map(count),
+        [1, 2]
+    );
+    let eagle = mentor_entry(&rules, &adept, &MENTOR_SPIRIT, "mentor/eagle").unwrap();
     assert_eq!(
         lines(&eagle, "Disadvantage"),
         ["Allergy (pollutants, common, mild): granted"]
@@ -104,7 +112,7 @@ fn every_entry_is_worded() {
             Category::MentorSpirits => rules
                 .mentor_spirits
                 .iter()
-                .filter_map(|m| mentor_entry(&rules, &mystic, MENTOR_SPIRIT, &m.id))
+                .filter_map(|m| mentor_entry(&rules, &mystic, &MENTOR_SPIRIT, &m.id))
                 .collect(),
             _ => rules
                 .qualities

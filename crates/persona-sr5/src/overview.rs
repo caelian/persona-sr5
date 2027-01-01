@@ -410,7 +410,7 @@ fn lifestyle_costs(rules: &Rules, character: &Character, cx: &mut Context<Person
 
 fn quality_names(rules: &Rules, character: &Character, cx: &mut Context<Persona>) -> Option<Div> {
     let picked = character.qualities.iter();
-    let picked = picked.map(|p| (p.id.as_str(), source_label(rules, Source::Quality(p))));
+    let picked = picked.map(|p| (&p.id, source_label(rules, Source::Quality(p))));
     let granted = character.granted_qualities(rules).into_iter();
     let granted = granted.map(|g| (g.id, display_name(rules, Category::Qualities, g.id)));
     let named = by_name(picked.chain(granted), |(_, name)| name.clone());
@@ -419,7 +419,12 @@ fn quality_names(rules: &Rules, character: &Character, cx: &mut Context<Persona>
         (tr!("Negative"), QualityKind::Negative),
     ];
     let rows = kinds.into_iter().filter_map(|(label, kind)| {
-        let is_kind = |id: &str| rules.qualities.iter().any(|q| q.id == id && q.kind == kind);
+        let is_kind = |id: &QualityId| {
+            rules
+                .qualities
+                .iter()
+                .any(|q| q.id == *id && q.kind == kind)
+        };
         let names = named.iter().filter(|(id, _)| is_kind(id));
         let names: Vec<_> = names.map(|(_, name)| name.as_str()).collect();
         (!names.is_empty()).then(|| {

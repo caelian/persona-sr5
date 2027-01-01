@@ -6,13 +6,13 @@ fn drake_edits() {
     c.rules.books = vec!["book/hs".into(), "book/rf".into()];
     let magic = |c: &Character| c.attributes.get(&Attribute::Magic).copied();
     let ids = |c: &Character| -> Vec<_> { c.qualities.iter().map(|q| q.id.clone()).collect() };
-    set_dracomorphosis(&rules, &mut c, Some(LATENT_DRACOMORPHOSIS));
+    set_dracomorphosis(&rules, &mut c, Some(&LATENT_DRACOMORPHOSIS));
     assert_eq!(
         (ids(&c), magic(&c)),
         (vec!["quality/latent-dracomorphosis".into()], None)
     );
     assert_eq!(c.qualities[0].drake_type, None);
-    set_dracomorphosis(&rules, &mut c, Some("quality/drake"));
+    set_dracomorphosis(&rules, &mut c, Some(&QualityId::new("quality/drake")));
     assert_eq!(
         (ids(&c), magic(&c)),
         (vec!["quality/drake".into()], Some(1))
@@ -25,7 +25,12 @@ fn drake_edits() {
         "drake-power/venom",
     ];
     c.qualities[0].drake_powers = powers.map(|id| (id.into(), 1)).into();
-    set_drake_type(&rules, &mut c, "quality/drake", "drake-type/western");
+    set_drake_type(
+        &rules,
+        &mut c,
+        &QualityId::new("quality/drake"),
+        "drake-type/western",
+    );
     assert_eq!(
         c.qualities[0].drake_type.as_deref(),
         Some("drake-type/western")

@@ -9,7 +9,7 @@ fn picks(rules: &Rules, c: &Character, id: &str) -> Vec<QualityPick> {
     [QualityKind::Positive, QualityKind::Negative]
         .into_iter()
         .flat_map(|kind| offered(rules, c, kind))
-        .find_map(|o| (o.quality.id == id).then_some(o.picks))
+        .find_map(|o| (*o.quality.id == *id).then_some(o.picks))
         .unwrap_or_default()
 }
 
@@ -33,7 +33,7 @@ fn automatic_qualities_are_listed() {
     );
     assert!(names(&c, QualityKind::Negative).is_empty());
     c.qualities.push(QualityPick {
-        id: MENTOR_SPIRIT.into(),
+        id: MENTOR_SPIRIT.clone(),
         mentor: Some("mentor/eagle".into()),
         ..Default::default()
     });
@@ -154,7 +154,7 @@ fn offers_and_edits() {
     // Granted only, picked elsewhere, not in Core, requirement not met.
     for id in [
         "quality/reach",
-        MENTOR_SPIRIT,
+        &MENTOR_SPIRIT,
         "quality/faceless",
         "quality/astral-chameleon",
     ] {
@@ -185,7 +185,9 @@ fn offers_and_edits() {
 fn an_addiction_needs_something_and_its_kind() {
     let (rules, c) = rules_and_human();
     let mut qualities = rules.qualities.iter();
-    let quality = qualities.find(|q| q.id == "quality/addiction").unwrap();
+    let quality = qualities
+        .find(|q| q.id == QualityId::new("quality/addiction"))
+        .unwrap();
     let draft = offer(&rules, &c, &quality.id).unwrap();
     let finish = |pick: &QualityPick, text| finished(&rules, &c, quality, pick, text);
     assert_eq!(
@@ -213,7 +215,7 @@ fn a_draft_names_what_is_missing() {
     set_magic_type(&rules, &mut c, Some("magic-type/magician".into()));
     c.rules.books = vec!["book/ht".into()];
     let finish = |c: &Character, id: &str, text: &str| {
-        let quality = rules.qualities.iter().find(|q| q.id == id).unwrap();
+        let quality = rules.qualities.iter().find(|q| *q.id == *id).unwrap();
         let base = new_pick(&rules, c, quality).unwrap();
         finished(&rules, c, quality, &base, text)
     };
@@ -229,7 +231,7 @@ fn a_draft_names_what_is_missing() {
     add(&rules, &mut c, fire, Repeatable::PerDetail);
     assert_eq!(missing(finish(&c, focus, "Fire")), "Already listed");
     assert!(finish(&c, focus, "Water").is_ok());
-    let quality = rules.qualities.iter().find(|q| q.id == focus).unwrap();
+    let quality = rules.qualities.iter().find(|q| *q.id == *focus).unwrap();
     let listed = |c: &Character| -> Vec<String> {
         let options = quality_options(&rules, c, &new_pick(&rules, c, quality).unwrap());
         options.into_iter().map(|(name, _)| name).collect()
@@ -245,7 +247,7 @@ fn a_draft_names_what_is_missing() {
     // Only the protected group has a name.
     let honor = "quality/code-of-honor";
     assert_eq!(missing(finish(&c, honor, "")), "Enter the group");
-    let quality = rules.qualities.iter().find(|q| q.id == honor).unwrap();
+    let quality = rules.qualities.iter().find(|q| *q.id == *honor).unwrap();
     let mut creed = new_pick(&rules, &c, quality).unwrap();
     creed.parts = BTreeMap::from([("code".into(), "assassins-creed".into())]);
     let creed = finished(&rules, &c, quality, &creed, "").unwrap();
@@ -253,9 +255,13 @@ fn a_draft_names_what_is_missing() {
     // Not kept for a quality that names nothing.
     assert_eq!(finish(&c, "quality/catlike", "x").unwrap().detail, None);
     // Never begins with an option of a book that is not allowed.
-    let quality = rules.qualities.iter_mut().find(|q| q.id == honor).unwrap();
+    let quality = rules
+        .qualities
+        .iter_mut()
+        .find(|q| *q.id == *honor)
+        .unwrap();
     quality.karma_parts.get_mut("code").unwrap()[0].book = Some("book/rf".into());
-    let quality = rules.qualities.iter().find(|q| q.id == honor).unwrap();
+    let quality = rules.qualities.iter().find(|q| *q.id == *honor).unwrap();
     let code = |c: &Character| new_pick(&rules, c, quality).unwrap().parts["code"].clone();
     assert_ne!(code(&c), "protected-group");
     c.rules.books.push("book/rf".into());

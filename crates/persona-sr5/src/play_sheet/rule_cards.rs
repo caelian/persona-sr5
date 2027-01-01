@@ -6,14 +6,14 @@ use persona_sr5_core::rules::{CardFact, CardSection, RuleCard, SkillLimit, Weapo
 use std::collections::BTreeMap;
 use std::fmt::Display;
 
-const FIRST_AID: &str = "skill/first-aid";
-const MEDICINE: &str = "skill/medicine";
-const HARDWARE: &str = "skill/hardware";
-const NEGOTIATION: &str = "skill/negotiation";
-const LEADERSHIP: &str = "skill/leadership";
-const CON: &str = "skill/con";
-const ASSENSING: &str = "skill/assensing";
-const ASTRAL_COMBAT: &str = "skill/astral-combat";
+static FIRST_AID: SkillId = SkillId::new("skill/first-aid");
+static MEDICINE: SkillId = SkillId::new("skill/medicine");
+static HARDWARE: SkillId = SkillId::new("skill/hardware");
+static NEGOTIATION: SkillId = SkillId::new("skill/negotiation");
+static LEADERSHIP: SkillId = SkillId::new("skill/leadership");
+static CON: SkillId = SkillId::new("skill/con");
+static ASSENSING: SkillId = SkillId::new("skill/assensing");
+static ASTRAL_COMBAT: SkillId = SkillId::new("skill/astral-combat");
 /// What helps to heal, but only at times.
 const HEALING: [&str; 3] = [
     "condition/healing",
@@ -151,9 +151,9 @@ impl Card {
             pool.map_or(Vec::new(), |pool| left_out(rules, &pool.bonuses, &[]))
         };
         let own = match id {
-            "first-aid" => of_skill(FIRST_AID),
-            "reading-auras" => of_skill(ASSENSING),
-            "astral-combat" => of_skill(ASTRAL_COMBAT),
+            "first-aid" => of_skill(&FIRST_AID),
+            "reading-auras" => of_skill(&ASSENSING),
+            "astral-combat" => of_skill(&ASTRAL_COMBAT),
             "rest" => recovery(rules, character),
             _ => Vec::new(),
         };
@@ -213,7 +213,7 @@ fn values(rules: &Rules, character: &Character) -> BTreeMap<&'static str, String
     let mental = character.limit(rules, Limit::Mental).total();
     let social = character.limit(rules, Limit::Social).total();
     let astral = sheet::skill_limit(rules, character, SkillLimit::Astral);
-    let dice = |skill: &str, limit: &dyn Display| {
+    let dice = |skill: &SkillId, limit: &dyn Display| {
         let pool = character.dice_pool(rules, skill, None)?;
         let dice = pool.total();
         Some(tr!("{dice} dice [{limit}]", dice, limit))
@@ -227,13 +227,14 @@ fn values(rules: &Rules, character: &Character) -> BTreeMap<&'static str, String
         Attribute::Logic,
     ]
     .map(value);
-    let first_aid = dice(FIRST_AID, &mental);
-    let medicine = dice(MEDICINE, &mental).filter(|_| is_trained(rules, character, MEDICINE, None));
-    let rating = character.dice_pool(rules, FIRST_AID, None);
+    let first_aid = dice(&FIRST_AID, &mental);
+    let medicine =
+        dice(&MEDICINE, &mental).filter(|_| is_trained(rules, character, &MEDICINE, None));
+    let rating = character.dice_pool(rules, &FIRST_AID, None);
     let rating = rating.and_then(|pool| pool.skillsoft());
-    let rating = rating.unwrap_or_else(|| character.skill_rating(rules, FIRST_AID, None).into());
+    let rating = rating.unwrap_or_else(|| character.skill_rating(rules, &FIRST_AID, None).into());
     let yours = |dice: String| tr!(". Yours: {dice}", dice);
-    let named = [(FIRST_AID, &first_aid), (MEDICINE, &medicine)];
+    let named = [(&FIRST_AID, &first_aid), (&MEDICINE, &medicine)];
     let named = named.into_iter().filter_map(|(skill, dice)| {
         Some(format!(
             "{} {}",
@@ -283,13 +284,13 @@ fn values(rules: &Rules, character: &Character) -> BTreeMap<&'static str, String
         ("logic", logic.to_string()),
         ("intuition", intuition.to_string()),
         ("charisma", charisma.to_string()),
-        ("assensing", own(dice(ASSENSING, &astral))),
-        ("negotiation", own(dice(NEGOTIATION, &social))),
-        ("leadership", own(dice(LEADERSHIP, &social))),
-        ("con", own(dice(CON, &social))),
+        ("assensing", own(dice(&ASSENSING, &astral))),
+        ("negotiation", own(dice(&NEGOTIATION, &social))),
+        ("leadership", own(dice(&LEADERSHIP, &social))),
+        ("con", own(dice(&CON, &social))),
         ("memory", test(Test::Memory)),
-        ("hardware", own(dice(HARDWARE, &mental))),
-        ("astral-combat", own(dice(ASTRAL_COMBAT, &astral))),
+        ("hardware", own(dice(&HARDWARE, &mental))),
+        ("astral-combat", own(dice(&ASTRAL_COMBAT, &astral))),
         ("astral-defense", (intuition + logic).to_string()),
         (
             "astral-initiative",

@@ -2,8 +2,8 @@ use crate::tr;
 
 use super::{
     Addiction, Amount, Attribute, AttributeKind, AttributeRef, Autosoft, Drug, Effect, LimitRef,
-    PoolTarget, Rules, Skill, SkillCategory, SkillRef, SpellCategory, Stat, Test, Toxin, Vector,
-    Vehicle, WeaponMount, WeaponSize, chooses_skill, chooses_spirit,
+    PoolTarget, QualityId, Rules, Skill, SkillCategory, SkillId, SkillRef, SpellCategory, Stat,
+    Test, Toxin, Vector, Vehicle, WeaponMount, WeaponSize, chooses_skill, chooses_spirit,
 };
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
@@ -156,7 +156,7 @@ pub struct Gear {
     pub around: Option<PartKind>,
     /// Granted qualities lost while it is in, e.g. natural vision.
     #[serde(default)]
-    pub replaces: Vec<String>,
+    pub replaces: Vec<QualityId>,
     /// Implants that can't be in the same body.
     #[serde(default)]
     pub excludes: Vec<String>,
@@ -1331,7 +1331,7 @@ pub enum Mount {
 pub struct Weapon {
     /// What sets this way apart from the usual one: id of a gear feature.
     pub usage: Option<String>,
-    pub skill: String,
+    pub skill: SkillId,
     /// Those of the skill that always cover it, the first one the character has counts.
     #[serde(default)]
     pub specializations: Vec<String>,

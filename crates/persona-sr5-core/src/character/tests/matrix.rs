@@ -482,7 +482,7 @@ fn mind_over_machine_is_a_control_rig() {
     assert!(c.jumps_in(&rules) && c.meets_requires(&rules, Some(&rig)));
     let jumped_in = |c: &Character| {
         let pool = c
-            .dice_pool(&rules, "skill/pilot-ground-craft", None)
+            .dice_pool(&rules, &SkillId::new("skill/pilot-ground-craft"), None)
             .unwrap();
         let bonuses = pool.bonuses.iter();
         let bonuses = bonuses.filter(|b| b.when == Some("condition/jumped-in"));

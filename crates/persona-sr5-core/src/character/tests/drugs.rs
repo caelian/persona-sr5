@@ -151,7 +151,10 @@ fn all_limits_include_force_and_level() {
             .extend([(Attribute::Magic, 4), (Attribute::Resonance, 4)]);
         let pick = format!("id = \"{skill}\"\nrating = 3\n");
         c.skills = vec![toml::from_str(&pick).unwrap()];
-        of(&c.dice_pool(&rules, skill, None).unwrap(), BonusKind::Limit)
+        of(
+            &c.dice_pool(&rules, &skill.into(), None).unwrap(),
+            BonusKind::Limit,
+        )
     };
     let bliss = taken("bliss", "in-effect");
     for skill in LIMITED_BY_FORCE {

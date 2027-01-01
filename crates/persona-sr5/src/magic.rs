@@ -753,7 +753,7 @@ fn formula_lists(
 ) -> Vec<Div> {
     // Ruling (user): each list needs the skill that uses it; learned ones stay
     // listed after a type change so they can be removed.
-    let available = |skill: &str| character.skill_id_available(rules, skill);
+    let available = |skill| character.skill_id_available(rules, &SkillId::new(skill));
     let mut lists = Vec::new();
     let full = rules.point_buy.spell;
     let spells = available("skill/spellcasting");
@@ -868,7 +868,7 @@ fn mentor(rules: &Rules, character: &Character, mut form: Div, cx: &mut Context<
         .filter(|m| allowed(rules, character, Category::MentorSpirits, &m.id))
         .filter(|m| character.meets_requires(rules, m.requires.as_ref()));
     let current = pick.and_then(|p| p.mentor.as_deref());
-    let quality = pick.map_or(MENTOR_SPIRIT, |p| &p.id).to_owned();
+    let quality = pick.map_or(&MENTOR_SPIRIT, |p| &p.id).clone();
     let select_mentor = mentor_chooser(rules, &quality, mentors, current, cx);
     // In play each new one costs the same.
     let other = QualityPick {
@@ -963,7 +963,7 @@ fn mentor(rules: &Rules, character: &Character, mut form: Div, cx: &mut Context<
             cx,
             move |_, c, id| {
                 if let Some(q) = c.qualities.iter_mut().find(|q| q.id == quality) {
-                    q.skill = id;
+                    q.skill = id.map(SkillId::from);
                 }
             },
         );

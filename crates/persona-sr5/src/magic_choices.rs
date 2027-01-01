@@ -32,13 +32,13 @@ pub(super) fn tradition_chooser<'a>(
 
 pub(super) fn mentor_chooser<'a>(
     rules: &Rules,
-    quality: &str,
+    quality: &QualityId,
     mentors: impl Iterator<Item = &'a MentorSpirit>,
     current: Option<&str>,
     cx: &mut Context<Persona>,
 ) -> AnyElement {
     let offers = mentors.map(|m| {
-        let (set, shown) = (quality.to_owned(), quality.to_owned());
+        let (set, shown) = (quality.clone(), quality.clone());
         offer(
             Free::Given,
             rules,
@@ -49,7 +49,7 @@ pub(super) fn mentor_chooser<'a>(
         )
     });
     let chosen = current.map(|id| display_name(rules, Category::MentorSpirits, id));
-    let quality = quality.to_owned();
+    let quality = quality.clone();
     let clear = played_action(Free::Lost, move |r, c| set_mentor(r, c, &quality, None));
     chooser("mentor", chosen, offers.collect(), Some(clear), cx)
 }
@@ -61,7 +61,7 @@ pub(super) fn way_chooser(
     current: Option<&str>,
     cx: &mut Context<Persona>,
 ) -> AnyElement {
-    let set = |r: &Rules, c: &mut Character, id: &str| set_way(r, c, Some(id));
+    let set = |r: &Rules, c: &mut Character, id: &str| set_way(r, c, Some(&id.into()));
     let offers = ways.into_iter().map(|q| Offer {
         note: tr!("{karma} Karma", karma = way_karma(rules, character, q)),
         ..offer(
@@ -142,18 +142,18 @@ fn tradition_entry<'a>(rules: &'a Rules, character: &Character, id: &str) -> Opt
 fn mentor_entry<'a>(
     rules: &'a Rules,
     character: &Character,
-    quality: &str,
+    quality: &QualityId,
     id: &str,
 ) -> Option<Entry<'a>> {
     let mentor = rules.mentor_spirits.iter().find(|m| m.id == id)?;
     // Without the choices made for the current one.
     let pick = QualityPick {
-        id: quality.into(),
+        id: quality.clone(),
         mentor: Some(id.into()),
         ..Default::default()
     };
     let mut after = character.clone();
-    after.qualities.retain(|q| q.id != quality);
+    after.qualities.retain(|q| q.id != *quality);
     after.qualities.push(pick.clone());
     if let Some(magic) = &mut after.magic {
         // Only the mentor's powers, none taken yet.
@@ -221,7 +221,7 @@ fn way_karma(rules: &Rules, character: &Character, way: &Quality) -> u32 {
 }
 
 fn way_entry<'a>(rules: &'a Rules, character: &Character, id: &str) -> Option<Entry<'a>> {
-    let quality = rules.qualities.iter().find(|q| q.id == id)?;
+    let quality = rules.qualities.iter().find(|q| *q.id == *id)?;
     let way = quality.way.as_ref()?;
     let powers = way_powers(rules, way).into_iter();
     let mut discounts: Vec<_> = powers.map(|power| (power, String::new())).collect();
@@ -230,7 +230,7 @@ fn way_entry<'a>(rules: &'a Rules, character: &Character, id: &str) -> Option<En
         discounts.insert(0, (tr!("Most at once, one per 2 Magic").into(), max));
     }
     let pick = QualityPick {
-        id: id.into(),
+        id: quality.id.clone(),
         ..Default::default()
     };
     let mut effects = effect_lines(rules, &quality.effects, Source::Quality(&pick), &[]);

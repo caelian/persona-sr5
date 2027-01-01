@@ -163,7 +163,7 @@ fn weapon_way<'a>(
         }
         None => display_name(rules, Category::Skills, &weapon.skill),
         Some(Control::Itself) => Autosoft::Targeting.name().to_owned(),
-        Some(_) => display_name(rules, Category::Skills, GUNNERY),
+        Some(_) => display_name(rules, Category::Skills, &GUNNERY),
     };
     let mut limits = Vec::new();
     if attack.burst_accuracy > 0 {

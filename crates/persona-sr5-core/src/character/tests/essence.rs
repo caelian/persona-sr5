@@ -141,7 +141,7 @@ fn too_little_essence_burns_out_or_kills() {
     let burned = brick("magic-type/magician", 1, &format!("{rig}{RIG}{EYES}"));
     assert!(burned.burned_out(&rules));
     assert_eq!(burned.magic_attribute(&rules), None);
-    assert!(!burned.skill_id_available(&rules, "skill/spellcasting"));
+    assert!(!burned.skill_id_available(&rules, &SkillId::new("skill/spellcasting")));
     let lines = about_essence(&burned, &rules);
     assert_eq!(lines, ["Essence: burned out at 0.5, mundane for good"]);
     // Anything past 5 lost does it, in every method (ruling, user); exactly 5 doesn't.
@@ -163,7 +163,7 @@ fn too_little_essence_burns_out_or_kills() {
     let empty = brick("magic-type/magician", 1, EYES);
     assert_eq!(empty.natural(&rules, Attribute::Magic), 0);
     assert!(!empty.burned_out(&rules));
-    assert!(empty.skill_id_available(&rules, "skill/spellcasting"));
+    assert!(empty.skill_id_available(&rules, &SkillId::new("skill/spellcasting")));
     // Resonance works the same (ruling, user).
     let techno = |gear: &str| {
         let text = magical(
@@ -248,7 +248,7 @@ fn cybereyes_replace_natural_vision() {
         let granted = c.granted_qualities(&rules);
         granted
             .iter()
-            .any(|q| q.id == "quality/thermographic-vision")
+            .any(|q| &**q.id == "quality/thermographic-vision")
     };
     assert!(sees(""));
     assert!(sees("[[gear]]\nid = \"cyber/flare-compensation\"\n"));

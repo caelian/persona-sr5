@@ -60,7 +60,7 @@ fn situational_of(c: &Character, rules: &Rules) -> Vec<(String, i32)> {
 }
 
 fn skill_dice<'a>(c: &'a Character, rules: &'a Rules, skill: &str) -> DicePool<'a> {
-    c.dice_pool(rules, skill, None).unwrap()
+    c.dice_pool(rules, &skill.into(), None).unwrap()
 }
 
 const PRIORITY: &str = r#"name = "Kyra"
@@ -397,8 +397,8 @@ fn rule_choices_round_trip() {
 fn skill_rating_counts_groups() {
     let rules = rules();
     let character = Character::from_toml(PRIORITY).unwrap();
-    let rating = |id, detail: Option<&str>| {
-        character.skill_rating(&rules, id, detail.map(Picked::listed).as_ref())
+    let rating = |id: &str, detail: Option<&str>| {
+        character.skill_rating(&rules, &id.into(), detail.map(Picked::listed).as_ref())
     };
     assert_eq!(rating("skill/pistols", None), 6);
     assert_eq!(rating("skill/gymnastics", None), 2);
@@ -514,6 +514,6 @@ fn priorities(letters: [Priority; 4]) -> Priorities {
 fn points(character: &Character) -> Vec<(&str, u8, u8)> {
     let skills = character.skills.iter();
     skills
-        .map(|s| (s.id.as_str(), s.points, s.specialization_points))
+        .map(|s| (&*s.id, s.points, s.specialization_points))
         .collect()
 }

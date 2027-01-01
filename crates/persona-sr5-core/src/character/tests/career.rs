@@ -32,7 +32,7 @@ fn begin(c: &mut Character) {
 }
 
 const FIREARMS: &str = "skill-group/firearms";
-const PISTOLS: &str = "skill/pistols";
+static PISTOLS: SkillId = SkillId::new("skill/pistols");
 
 /// Makes the edit as the app and agents do, and answers with the Karma left before and after.
 fn edited(rules: &Rules, c: &mut Character, edit: impl FnOnce(&mut Character)) -> i64 {
@@ -47,9 +47,9 @@ fn edited(rules: &Rules, c: &mut Character, edit: impl FnOnce(&mut Character)) -
 }
 
 fn rate(rules: &Rules, c: &mut Character, id: &str, rating: u8) {
-    let skill = rules.skills.iter().find(|s| s.id == id).unwrap();
+    let skill = rules.skills.iter().find(|s| *s.id == *id).unwrap();
     let floor = skill_floor(rules, c, skill);
-    edit_skill(rules, c, id, None, floor, |p| p.rating = rating);
+    edit_skill(rules, c, &id.into(), None, floor, |p| p.rating = rating);
 }
 
 #[test]
@@ -84,11 +84,11 @@ fn a_group_rises_only_while_it_is_even() {
     assert_eq!(group_range(&rules, &c, FIREARMS), (3, 3..=12));
     let raise = |c: &mut Character, id: &str| {
         edited(&rules, c, |c| {
-            let rating = c.skill_rating(&rules, id, None) + 1;
+            let rating = c.skill_rating(&rules, &id.into(), None) + 1;
             rate(&rules, c, id, rating);
         })
     };
-    assert_eq!(raise(&mut c, PISTOLS), -8);
+    assert_eq!(raise(&mut c, &PISTOLS), -8);
     assert_eq!(group_range(&rules, &c, FIREARMS), (3, 3..=3));
     let others: Vec<_> = rules
         .members(FIREARMS)
@@ -105,7 +105,7 @@ fn a_group_rises_only_while_it_is_even() {
         move |c: &mut Character| rate_group(rules, c, FIREARMS, rating)
     };
     assert_eq!(edited(&rules, &mut c, group(5)), -25);
-    assert_eq!(c.skill_rating(&rules, PISTOLS, None), 5);
+    assert_eq!(c.skill_rating(&rules, &PISTOLS, None), 5);
     assert_eq!(group_range(&rules, &c, FIREARMS), (5, 4..=12));
     assert_eq!(edited(&rules, &mut c, group(4)), 25);
     assert_eq!(c.career, apart.career);
@@ -114,7 +114,7 @@ fn a_group_rises_only_while_it_is_even() {
     assert_eq!(skill_range(&rules, &c, skill, None), 3..=12);
     // A specialization breaks it up for good, at any rating.
     let special = |c: &mut Character| {
-        edit_skill(&rules, c, PISTOLS, None, 3, |p| {
+        edit_skill(&rules, c, &PISTOLS, None, 3, |p| {
             p.custom_specializations = vec!["Hold-outs".into()]
         })
     };
@@ -382,7 +382,7 @@ fn a_new_mentor_is_paid_twice() {
     let mut c = started(&rules);
     let follow = |mentor: &str| {
         let (rules, mentor) = (&rules, Some(mentor.to_owned()));
-        move |c: &mut Character| set_mentor(rules, c, MENTOR_SPIRIT, mentor)
+        move |c: &mut Character| set_mentor(rules, c, &MENTOR_SPIRIT, mentor)
     };
     assert_eq!(edited(&rules, &mut c, follow("mentor/shark")), -10);
     assert_eq!(edited(&rules, &mut c, follow("mentor/bear")), -20);
@@ -400,10 +400,11 @@ fn the_gamemaster_gives_mentors_and_ways() {
     for mentor in ["mentor/shark", "mentor/war"] {
         let mentor = Some(mentor.to_owned());
         c.change_in_play(&rules, InPlay::Given, |c| {
-            set_mentor(&rules, c, MENTOR_SPIRIT, mentor)
+            set_mentor(&rules, c, &MENTOR_SPIRIT, mentor)
         });
     }
-    let mut way = |how, id| c.change_in_play(&rules, how, |c| set_way(&rules, c, Some(id)));
+    let mut way =
+        |how, id: &str| c.change_in_play(&rules, how, |c| set_way(&rules, c, Some(&id.into())));
     way(InPlay::Given, "quality/warriors-way");
     way(InPlay::Bought, "quality/athletes-way");
     // Only the last one.
@@ -416,7 +417,7 @@ fn war_makes_combat_skills_cheaper_in_play() {
     let mut c = started(&rules);
     let war = Some("mentor/war".to_owned());
     c.change_in_play(&rules, InPlay::Given, |c| {
-        set_mentor(&rules, c, MENTOR_SPIRIT, war)
+        set_mentor(&rules, c, &MENTOR_SPIRIT, war)
     });
     for (id, to, karma) in [
         ("skill/blades", 2, 2 + 4),
@@ -446,8 +447,10 @@ fn a_burnout_keeps_the_metamagics_of_the_way_before() {
         let unmet = errors.iter().filter(|e| e.starts_with("metamagic `"));
         unmet.count()
     };
-    let way = |c: &mut Character, id| {
-        c.change_in_play(&rules, InPlay::Bought, |c| set_way(&rules, c, Some(id)));
+    let way = |c: &mut Character, id: &str| {
+        c.change_in_play(&rules, InPlay::Bought, |c| {
+            set_way(&rules, c, Some(&id.into()))
+        });
     };
     let prowess = |c: &mut Character| initiate(c, initiation("supernatural-prowess"));
     way(&mut c, "quality/athletes-way");
@@ -474,7 +477,7 @@ fn a_burnout_keeps_the_metamagics_of_the_way_before() {
     assert_eq!(unmet(&late), 1);
 }
 
-const BURNOUT: &str = "quality/burnouts-way";
+static BURNOUT: QualityId = QualityId::new("quality/burnouts-way");
 
 fn adept(rules: &Rules) -> Character {
     let mut c = started(rules);
@@ -491,27 +494,33 @@ fn skin() -> GearPick {
 /// What the report has about the Burnout's Way.
 fn about_burnout(rules: &Rules, c: &Character) -> Vec<String> {
     let texts = c.creation_report(rules).errors.texts().into_iter();
-    texts.filter(|e| e.contains(BURNOUT)).collect()
+    texts.filter(|e| e.contains(&*BURNOUT)).collect()
 }
 
 #[test]
 fn ways_cost_what_is_listed_and_the_burnouts_way_magic() {
     let (rules, _) = rules_and_human();
     let mut c = adept(&rules);
-    let way = |id| move |c: &mut Character| set_way(&rules_and_human().0, c, Some(id));
-    assert_eq!(edited(&rules, &mut c, way("quality/athletes-way")), -20);
+    let way = |id: &QualityId| {
+        let id = id.clone();
+        move |c: &mut Character| set_way(&rules_and_human().0, c, Some(&id))
+    };
+    assert_eq!(
+        edited(&rules, &mut c, way(&QualityId::new("quality/athletes-way"))),
+        -20
+    );
     edited(&rules, &mut c, |c| c.gear.push(skin()));
     // One point of Magic is not enough, and what comes later doesn't count.
     let mut early = c.clone();
     let spent = |c: &Character| c.karma_budget(&rules).0;
     let before = spent(&early);
-    early.change_in_play(&rules, InPlay::Bought, way(BURNOUT));
+    early.change_in_play(&rules, InPlay::Bought, way(&BURNOUT));
     assert_eq!(spent(&early), before);
     edited(&rules, &mut early, |c| c.gear.push(skin()));
     let missing = format!("quality `{BURNOUT}`: implants must have cost 2 Magic before, not 1");
     assert_eq!(about_burnout(&rules, &early), [missing]);
     edited(&rules, &mut c, |c| c.gear.push(skin()));
-    c.change_in_play(&rules, InPlay::Bought, way(BURNOUT));
+    c.change_in_play(&rules, InPlay::Bought, way(&BURNOUT));
     assert!(about_burnout(&rules, &c).is_empty());
 }
 
@@ -524,7 +533,7 @@ fn only_implants_from_after_burning_out_count_as_alphaware() {
     buy(&mut c);
     buy(&mut c);
     let before = c.clone();
-    edited(&rules, &mut c, |c| set_way(&rules, c, Some(BURNOUT)));
+    edited(&rules, &mut c, |c| set_way(&rules, c, Some(&BURNOUT)));
     assert_eq!(essence(&c), "4");
     assert_eq!(c.essence_cost_new(&rules, &skin()).to_string(), "0.8");
     buy(&mut c);
@@ -575,7 +584,7 @@ fn who_starts_burned_out_keeps_the_essence_of_creation() {
     set_magic_type(&rules, &mut c, Some(ADEPT.into()));
     c.set_natural(&rules, Attribute::Magic, 4);
     c.gear_karma = 50;
-    set_way(&rules, &mut c, Some(BURNOUT));
+    set_way(&rules, &mut c, Some(&BURNOUT));
     let implant = |id: &str, rating| -> GearPick {
         toml::from_str(&format!("id = '{id}'\nrating = {rating}")).unwrap()
     };
@@ -599,8 +608,9 @@ fn a_drake_pays_the_difference_and_its_debt() {
     let (rules, _) = rules_and_human();
     let mut c = started(&rules);
     c.rules.books = vec!["book/hs".into(), "book/rf".into()];
-    c.qualities.push(quality(LATENT_DRACOMORPHOSIS, None));
-    let drake = |c: &mut Character| set_dracomorphosis(&rules, c, Some("quality/drake"));
+    c.qualities.push(quality(&LATENT_DRACOMORPHOSIS, None));
+    let drake =
+        |c: &mut Character| set_dracomorphosis(&rules, c, Some(&QualityId::new("quality/drake")));
     assert_eq!(edited(&rules, &mut c, drake), -140);
     c.qualities[0].owed = 20;
     let pay = |c: &mut Character| c.qualities[0].owed = 5;
@@ -1249,7 +1259,7 @@ fn qualities_and_homes_change_the_training_from_then_on() {
     // 28 days and 30 % more.
     assert_eq!(raise(&mut c, Attribute::Strength, 4), "37 days");
     assert_eq!(raise(&mut c, Attribute::Charisma, 4), "6 weeks");
-    edited(&rules, &mut c, |c| rate(&rules, c, PISTOLS, 4));
+    edited(&rules, &mut c, |c| rate(&rules, c, &PISTOLS, 4));
     assert_eq!(trained(&c, 1), ["6 days"]);
     c.qualities = vec![quality("quality/apt-pupil", None)];
     assert_eq!(raise(&mut c, Attribute::Magic, 5), "27 days");
@@ -1273,7 +1283,7 @@ fn qualities_change_the_price_of_ranks_in_play() {
     let known = |c: &Character, pick: &KnowledgePick| {
         [1, 2, 3, 5, 6].map(|rating| c.knowledge_rank_price(&rules, pick, rating))
     };
-    let active = |c: &Character| [1, 5, 6].map(|rating| c.rank_price(&rules, PISTOLS, rating));
+    let active = |c: &Character| [1, 5, 6].map(|rating| c.rank_price(&rules, &PISTOLS, rating));
     let academic = pick(KnowledgeKind::Academic);
     c.qualities = vec![quality("quality/college-education", None)];
     assert_eq!(known(&c, &academic), [1, 2, 2, 4, 5]);
@@ -1717,7 +1727,7 @@ fn metamagics_add_the_grade() {
     ];
     assert_eq!(c.stat_value(&rules, Stat::UnarmedDamage).total(), 1);
     rate(&rules, &mut c, "skill/palming", 1);
-    let palming = c.dice_pool(&rules, "skill/palming", None);
+    let palming = c.dice_pool(&rules, &SkillId::new("skill/palming"), None);
     let palming = palming.map_or(Vec::new(), |p| p.bonuses);
     let opposed = palming.iter().find(|b| b.kind == BonusKind::Opposed);
     assert_eq!(opposed.map(|b| b.by), Some(-4));
@@ -1852,9 +1862,17 @@ fn initiates_learn_enchantments_and_enhancements() {
     });
     initiate(&mut c, initiation("masking"));
     // The Magician's Way opens only the metamagics of the others.
-    set_way(&rules, &mut c, Some("quality/magicians-way"));
+    set_way(
+        &rules,
+        &mut c,
+        Some(&QualityId::new("quality/magicians-way")),
+    );
     assert_eq!(unmet(&c), 1);
-    set_way(&rules, &mut c, Some("quality/athletes-way"));
+    set_way(
+        &rules,
+        &mut c,
+        Some(&QualityId::new("quality/athletes-way")),
+    );
     assert_eq!(unmet(&c), 0);
     let mut without = c.clone();
     without.magic.as_mut().unwrap().initiations.clear();
@@ -2394,7 +2412,7 @@ fn street_cred_raises_social_limits_where_known() {
     let (rules, _) = rules_and_human();
     let c = started(&rules);
     let limits = |skill: &str| -> Vec<_> {
-        let pool = c.dice_pool(&rules, skill, None).unwrap();
+        let pool = c.dice_pool(&rules, &skill.into(), None).unwrap();
         let limits = pool.bonuses.iter().filter(|b| b.kind == BonusKind::Limit);
         limits.map(|b| (b.when, b.by)).collect()
     };

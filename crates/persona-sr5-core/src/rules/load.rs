@@ -1097,7 +1097,7 @@ impl Rules {
             (
                 "metatypes.toml",
                 "metatype",
-                &m.id,
+                &*m.id,
                 &m.effects,
                 None,
                 0,
@@ -1108,7 +1108,7 @@ impl Rules {
             (
                 "traditions.toml",
                 "tradition",
-                &t.id,
+                &*t.id,
                 &t.effects,
                 None,
                 0,
@@ -1119,7 +1119,7 @@ impl Rules {
             (
                 "drake-powers.toml",
                 "drake power",
-                &p.id,
+                &*p.id,
                 &p.effects,
                 None,
                 0,
@@ -1135,7 +1135,7 @@ impl Rules {
             (
                 "qualities.toml",
                 "quality",
-                &q.id,
+                &*q.id,
                 &q.effects,
                 requires,
                 q.ratings.len(),
