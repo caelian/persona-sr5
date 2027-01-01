@@ -1,0 +1,30 @@
+name: Audit
+
+# Known security holes in our libraries. Weekly, as they are published without a change of ours;
+# not on every pull request, so that a new one doesn't hold up other work.
+on:
+  schedule:
+  - cron: "0 6 * * 1"
+  pull_request:
+    branches: [ "main" ]
+    paths:
+    - .github/workflows/audit.yml
+    - .cargo/audit.toml
+    - Cargo.lock
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v7
+    - uses: taiki-e/install-action@2e53f2042a857e0917426871cbe3f2a9280eba17 # v2.91.14
+      with:
+        tool: cargo-audit
+    - name: Audit
+      run: cargo audit
