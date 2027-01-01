@@ -918,7 +918,7 @@ pub fn sum_text(parts: &[(BasePart, i32)]) -> String {
             ..0 => " - ",
             _ => " + ",
         };
-        text += &base_part(*part, n.abs());
+        text += &base_part(*part, n.saturating_abs());
     }
     text
 }

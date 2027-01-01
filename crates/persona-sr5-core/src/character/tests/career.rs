@@ -2370,6 +2370,21 @@ fn reputation_is_earned_awarded_and_given_up() {
     clear_name(&rules, &mut c);
     assert_eq!(scores(&c), [47, 2, 2]);
     assert!(!c.can_clear_name(&rules));
+    // Agents and files can name any number.
+    for (n, score) in [(i32::MAX, 255), (i32::MIN, 0)] {
+        let mut c = c.clone();
+        let all = Entry {
+            street_cred: n,
+            notoriety: n,
+            public_awareness: n,
+            ..Entry::default()
+        };
+        add_reward(&mut c, all.clone());
+        add_reward(&mut c, all);
+        assert_eq!(scores(&c), [score; 3]);
+        let base = crate::names::base_text(&c.notoriety(&rules).base);
+        assert!(base.contains(" 2147483647"), "{base}");
+    }
     end_career(&mut c);
     assert_eq!(scores(&c), [0, 0, 0]);
 }
