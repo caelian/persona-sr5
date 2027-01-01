@@ -16,9 +16,8 @@ jobs:
 
     steps:
     - uses: actions/checkout@v7
-    # Rune needs Rust 1.100.
-    - name: Update Rust
-      run: rustup update stable
+    - name: Install the Rust of rust-toolchain.toml
+      run: rustup toolchain install
     - name: Check format
       run: cargo fmt --check
     - name: Build
