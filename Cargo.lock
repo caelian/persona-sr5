@@ -4569,6 +4569,8 @@ dependencies = [
  "gpui-kit-assets",
  "gpui_platform",
  "hayro",
+ "jiff 1.1.1",
+ "log",
  "lopdf",
  "persona-sr5-core",
  "persona-sr5-mcp",
