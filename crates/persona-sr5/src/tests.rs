@@ -1,6 +1,8 @@
 use super::*;
 use gpui::{KeyUpEvent, Keystroke, TestAppContext, VisualTestContext};
 
+mod files;
+
 /// The shipped rules and a point-buy human, for the tabs' tests.
 pub(crate) fn rules_and_human() -> (Rules, Character) {
     let data = concat!(env!("CARGO_MANIFEST_DIR"), "/../../data");
@@ -23,8 +25,8 @@ pub(crate) fn with_gear(gear: &str) -> (Rules, Character) {
     (rules, character)
 }
 
-/// A window of the app with this character on this tab, with the usual settings. Changing a
-/// setting in it would write the player's own file (`change_settings`).
+/// A window of the app with this character on this tab, with the usual settings. They have no
+/// file: a test that changes one sets a `SettingsFile`.
 pub(crate) fn window_with(
     rules: Rules,
     character: Character,
@@ -34,6 +36,7 @@ pub(crate) fn window_with(
     cx.update(|cx| {
         gpui_component::init(cx);
         cx.set_global(Settings::default());
+        cx.set_global(SettingsFile(None));
         apply_theme(cx);
         let rules: SharedRules = Ok(Arc::new(rules));
         cx.set_global(Agents::new(rules.clone()));
@@ -47,13 +50,21 @@ pub(crate) fn window_with(
     cx
 }
 
-/// Opens this tab.
-pub(crate) fn show(tab: Tab, cx: &mut VisualTestContext) {
+/// Reads or changes what the window shows.
+pub(crate) fn with_persona<T>(
+    cx: &mut VisualTestContext,
+    with: impl FnOnce(&mut Persona) -> T,
+) -> T {
     cx.update(|window, cx| {
         let view = Root::read(window, cx).view().clone();
         let view = view.downcast::<Persona>().unwrap();
-        view.update(cx, |this, _| this.tab = tab);
-    });
+        view.update(cx, |this, _| with(this))
+    })
+}
+
+/// Opens this tab.
+pub(crate) fn show(tab: Tab, cx: &mut VisualTestContext) {
+    with_persona(cx, |this| this.tab = tab);
 }
 
 /// Draws the window; what a screen reader would be told of it.

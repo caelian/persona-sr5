@@ -23,6 +23,11 @@ pub(super) struct Settings {
 
 impl Global for Settings {}
 
+/// Where the settings are kept; `None` when there is no folder for them.
+pub(super) struct SettingsFile(pub(super) Option<PathBuf>);
+
+impl Global for SettingsFile {}
+
 fn is_default(access: &AgentAccess) -> bool {
     *access == AgentAccess::default()
 }
@@ -123,7 +128,7 @@ pub(super) fn change_settings(
     has_character: bool,
     change: impl FnOnce(&mut Settings),
 ) -> Result<Option<String>, String> {
-    let path = settings_path();
+    let path = cx.global::<SettingsFile>().0.clone();
     let (settings, broken) = Settings::changed(path.as_deref(), cx.global(), change);
     cx.set_global(settings.clone());
     apply_language(cx);
