@@ -2492,3 +2492,18 @@ fn money_comes_in_other_currencies() {
     let no_price = json!([{ "edit": "pay-in", "entry": 0, "currency": dollars }]);
     refused(&server, no_price);
 }
+
+#[tokio::test]
+async fn a_bug_in_a_tool_is_answered_and_leaves_the_characters() {
+    let server = started();
+    let before = only(&server.desk());
+    let answer = server.at_desk(|_| panic!("a bug")).await;
+    assert_eq!(
+        answer.unwrap_err(),
+        "Persona failed at this and changed nothing"
+    );
+    let after = server
+        .at_desk(move |desk| Ok(json!(only(desk) == before)))
+        .await;
+    assert_eq!(after.unwrap(), "true");
+}
