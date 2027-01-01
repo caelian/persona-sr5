@@ -66,9 +66,7 @@ impl Persona {
         change: impl FnOnce(&mut Profile),
     ) {
         self.change_settings(window, cx, |s| {
-            if let Some(profile) = s.profiles.list.iter_mut().find(|p| p.name == name) {
-                change(profile);
-            }
+            s.profiles.edit(name, change);
         });
     }
 }
@@ -102,14 +100,7 @@ pub(super) fn profiles_page(rules: &Rules, shown: &str, cx: &mut Context<Persona
             window,
             cx,
             |this, window, cx, name| {
-                this.change_settings(window, cx, |s| {
-                    if s.profiles.get(&name).is_none() {
-                        s.profiles.list.push(Profile {
-                            name: name.clone(),
-                            ..Profile::default()
-                        });
-                    }
-                });
+                this.change_settings(window, cx, |s| s.profiles.add(&name));
                 this.editing_profile = Some(name);
             },
         );
@@ -143,10 +134,7 @@ pub(super) fn profiles_page(rules: &Rules, shown: &str, cx: &mut Context<Persona
             let name = deleted.clone();
             let title = tr!("Delete {name}?", name = quoted(&name));
             let delete: MenuAction = Rc::new(move |this, window, cx| {
-                this.change_settings(window, cx, |s| {
-                    s.profiles.list.retain(|p| p.name != name);
-                    s.profiles.new_characters.take_if(|n| *n == name);
-                })
+                this.change_settings(window, cx, |s| s.profiles.remove(&name))
             });
             ask(
                 title,

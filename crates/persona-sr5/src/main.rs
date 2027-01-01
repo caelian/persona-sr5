@@ -68,6 +68,7 @@ mod agents;
 mod attributes;
 mod breakdown;
 mod career;
+mod character_file;
 mod choices;
 mod contacts;
 mod creation;
@@ -109,6 +110,7 @@ use agents::*;
 use attributes::*;
 use breakdown::*;
 use career::*;
+use character_file::*;
 use choices::*;
 use contacts::*;
 use creation::*;
@@ -381,19 +383,17 @@ impl Persona {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        let path = match (chosen, &self.file) {
-            (Some(path), _) => path,
-            // What can't be read can't be told to be the same.
-            (None, Some(file)) if file.changed().unwrap_or(true) => {
-                let title = tr!("{file} was changed since", file = file_name(&file.path));
-                ask_to_replace(title, file.path.clone(), then, window, cx);
-                return;
+        match save_target(chosen, self.file.as_ref()) {
+            Some(SaveTarget::Write(path)) => {
+                if self.write(path, window, cx) {
+                    then(self, window, cx);
+                }
             }
-            (None, Some(file)) => file.path.clone(),
-            (None, None) => return,
-        };
-        if self.write(path, window, cx) {
-            then(self, window, cx);
+            Some(SaveTarget::Ask(path)) => {
+                let title = tr!("{file} was changed since", file = file_name(&path));
+                ask_to_replace(title, path, then, window, cx);
+            }
+            None => {}
         }
     }
 
@@ -401,23 +401,15 @@ impl Persona {
         let Some(character) = &self.character else {
             return false;
         };
-        let written = character
-            .to_toml()
-            .map_err(|e| e.to_string())
-            .and_then(|text| match replace_file(&path, &text, false) {
-                Ok(()) => Ok(text),
-                Err(e) => Err(e.to_string()),
-            });
-        let text = match written {
-            Ok(text) => text,
+        let file = match write_character(character, path) {
+            Ok(file) => file,
             Err(e) => {
-                let message = tr!("Couldn't save {file}: {e}", file = file_name(&path), e);
-                window.push_notification(Notification::error(message), cx);
+                window.push_notification(Notification::error(e), cx);
                 return false;
             }
         };
         self.saved = self.character.clone();
-        self.file = Some(KnownFile { path, text });
+        self.file = Some(file);
         cx.notify();
         true
     }
@@ -561,7 +553,7 @@ impl Persona {
     fn show(
         &mut self,
         file: Option<KnownFile>,
-        mut character: Character,
+        character: Character,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
@@ -569,9 +561,6 @@ impl Persona {
             let opened = Some((file, character));
             open_window(cx, self.base.clone(), opened, Vec::new());
             return;
-        }
-        if let Ok(rules) = self.base.as_ref() {
-            character.settle_groups(rules);
         }
         self.saved = Some(character.clone());
         self.character = Some(character);
@@ -654,22 +643,6 @@ async fn ask_path(
         // The dialog has asked about replacing the name as typed only, so it asks again.
         suggested = path;
     }
-}
-
-/// The path, with the `ending` if it was left out.
-fn with_ending(path: PathBuf, ending: &str) -> PathBuf {
-    if file_name(&path).to_lowercase().ends_with(ending) {
-        return path;
-    }
-    let mut path = path.into_os_string();
-    path.push(ending);
-    path.into()
-}
-
-/// A file named after a character, without what Windows takes in no name.
-fn file_named(name: &str, ending: &str) -> PathBuf {
-    let refused = |c: char| c.is_control() || r#"<>:"/\|?*"#.contains(c);
-    format!("{}{ending}", name.replace(refused, "-")).into()
 }
 
 /// The tabs the character needs, in the order a character is made.
@@ -927,21 +900,6 @@ fn messages(title: &str, lines: &[String], color: Hsla) -> impl IntoElement {
         .children(lines.iter().map(|line| div().child(line.clone())))
 }
 
-fn read_character(path: PathBuf, rules: Option<&Rules>) -> Result<(KnownFile, Character), String> {
-    let failed = |e| tr!("Couldn't open {file}: {e}", file = file_name(&path), e);
-    let text = std::fs::read_to_string(&path).map_err(|e| failed(e.to_string()))?;
-    let mut character = Character::parse(&text).map_err(failed)?;
-    if let Some(rules) = rules {
-        character.update_choices(rules);
-    }
-    Ok((KnownFile { path, text }, character))
-}
-
-fn file_name(path: &Path) -> String {
-    let name = path.file_name().unwrap_or(path.as_os_str());
-    name.to_string_lossy().into_owned()
-}
-
 /// `file` is shown in the window; each of `errors` becomes a notification there.
 fn open_window(
     cx: &mut App,
@@ -957,10 +915,7 @@ fn open_window(
             ..TitleBar::window_options()
         },
         |window, cx| {
-            let (file, mut character) = file.unzip();
-            if let (Ok(rules), Some(character)) = (rules.as_ref(), &mut character) {
-                character.settle_groups(rules);
-            }
+            let (file, character) = file.unzip();
             if character.is_some() {
                 set_menus(cx, true);
             }
@@ -1100,7 +1055,7 @@ fn main() {
         .run(|cx: &mut App| {
             gpui_component::init(cx);
             add_heading_font(cx);
-            let (settings, problem) = Settings::load();
+            let (settings, problem) = Settings::load(settings_path().as_deref());
             cx.set_global(settings);
             apply_language(cx);
             // Before the menus, which show them.
@@ -1151,17 +1106,6 @@ fn with_gear(gear: &str) -> (Rules, Character) {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn a_file_gets_a_name_that_windows_takes() {
-        let named = |name| file_named(name, ".psr5").display().to_string();
-        assert_eq!(named("AC/DC"), "AC-DC.psr5");
-        assert_eq!(named("Zoë \"Z\" 2.0"), "Zoë -Z- 2.0.psr5");
-        let ended = |path: &str| with_ending(path.into(), ".psr5").display().to_string();
-        assert_eq!(ended("Hero"), "Hero.psr5");
-        assert_eq!(ended("Hero 2.0"), "Hero 2.0.psr5");
-        assert_eq!(ended("Hero.PSR5"), "Hero.PSR5");
-    }
 
     #[test]
     fn tabs_go_round() {
