@@ -10,7 +10,7 @@ use persona_sr5_core::character::{
     QualityPick, SkillKey,
 };
 use persona_sr5_core::described::{quality_label, quality_texts};
-use persona_sr5_core::edit::{attribute_range, attribute_start};
+use persona_sr5_core::edit::attribute_range;
 use persona_sr5_core::names::{
     base_text, bonus_condition, bonus_source, by_name, fund_text, gear_detail, gear_label,
     initiative_text, knowledge_soft_name, lifestyle_label, limb_tests, picked_name, skill_label,
@@ -66,7 +66,7 @@ fn attributes(rules: &Rules, c: &Character) -> Vec<Value> {
         .into_iter()
         .chain(SPECIAL)
         .filter_map(|a| {
-            let range = attribute_range(rules, c, a, attribute_start(rules, c, a)?);
+            let range = attribute_range(rules, c, a, c.attribute_start(rules, a)?);
             let value = json!({
                 "attribute": a,
                 "natural": c.natural(rules, a),

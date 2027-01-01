@@ -107,7 +107,7 @@ impl GearPick {
 
 impl Gear {
     /// Whether the autosofts in it name their models.
-    pub fn names_models(&self) -> bool {
+    pub(crate) fn names_models(&self) -> bool {
         self.vehicle.is_some() || self.is_console()
     }
 

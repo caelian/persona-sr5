@@ -53,7 +53,7 @@ impl Vehicle {
     }
 
     /// How many weapon mounts fit, those it is sold with included (Core p.461, GRW p.467).
-    pub fn mounts_max(&self) -> u8 {
+    pub(crate) fn mounts_max(&self) -> u8 {
         (self.body + self.mount_body) / 3
     }
 }
@@ -75,7 +75,7 @@ impl WeaponMount {
     }
 
     /// Core p.461, GRW p.467.
-    pub fn holds(self, size: WeaponSize) -> bool {
+    pub(crate) fn holds(self, size: WeaponSize) -> bool {
         match self {
             WeaponMount::Standard => size <= WeaponSize::Rifle,
             WeaponMount::Heavy => true,
@@ -83,7 +83,7 @@ impl WeaponMount {
     }
 
     /// The item it is when bought.
-    pub fn id(self) -> &'static str {
+    pub(crate) fn id(self) -> &'static str {
         match self {
             WeaponMount::Standard => "vehicle-mod/standard-weapon-mount",
             WeaponMount::Heavy => "vehicle-mod/heavy-weapon-mount",

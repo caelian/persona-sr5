@@ -159,7 +159,7 @@ pub struct FreeChoice {
 
 impl FreeChoice {
     /// Whether `skill` passes the category and group filter of a skill choice.
-    pub fn allows(&self, skill: &Skill) -> bool {
+    pub(crate) fn allows(&self, skill: &Skill) -> bool {
         self.category.is_none_or(|k| k == skill.category)
             && (self.groups.is_empty()
                 || skill

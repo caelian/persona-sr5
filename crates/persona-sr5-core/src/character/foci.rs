@@ -9,7 +9,7 @@ const FORCE_PER_POWER_POINT: f64 = 4.0;
 
 /// The Force of a qi focus with the power, at the printed cost (ruling, user 2026-12-24);
 /// `None` for one that is unknown or has no such level.
-pub fn focus_force(rules: &Rules, pick: &PowerPick) -> Option<u8> {
+pub(crate) fn focus_force(rules: &Rules, pick: &PowerPick) -> Option<u8> {
     let power = pick.power(rules)?;
     Some((power.cost_at(pick.level)? * FORCE_PER_POWER_POINT) as u8)
 }

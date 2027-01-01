@@ -7,7 +7,7 @@ impl Character {
     /// type's Karma and the free ranks), else E; free skills are left to the user.
     /// Resources pay for nuyen bought with Karma first, the rest stays bought.
     /// On a tie the better Resources letter wins. Other methods are left alone.
-    pub fn convert_from_point_buy(&mut self, rules: &Rules, sum_to_ten: bool) {
+    pub(crate) fn convert_from_point_buy(&mut self, rules: &Rules, sum_to_ten: bool) {
         let Creation::PointBuy { level } = self.creation else {
             return;
         };

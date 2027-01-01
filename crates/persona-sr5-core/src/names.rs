@@ -334,7 +334,7 @@ pub fn contact_role(rules: &Rules, contact: &Contact) -> Option<String> {
 }
 
 /// "Old Quill (Fixer)", or the one of the two there is.
-pub fn contact_label(rules: &Rules, contact: &Contact) -> String {
+pub(crate) fn contact_label(rules: &Rules, contact: &Contact) -> String {
     match (contact.name.as_str(), contact_role(rules, contact)) {
         (name, None) => name.to_owned(),
         ("", Some(role)) => role,
@@ -344,7 +344,7 @@ pub fn contact_label(rules: &Rules, contact: &Contact) -> String {
 
 /// "Improved Ability (Pistols)", or the name alone without a choice. Book names like
 /// "Improved Ability (Skill)" name the choice, which takes its place.
-pub fn with_choice(name: String, choice: &str) -> String {
+pub(crate) fn with_choice(name: String, choice: &str) -> String {
     if choice.is_empty() {
         return name;
     }
@@ -674,13 +674,13 @@ pub fn reputation_text(entry: &Entry) -> impl Iterator<Item = String> {
 }
 
 /// "+1800 UCAS dollar"
-pub fn money_text(rules: &Rules, money: &Money) -> String {
+pub(crate) fn money_text(rules: &Rules, money: &Money) -> String {
     let currency = picked_name(rules, Category::Currencies, &money.currency);
     format!("{:+} {currency}", money.amount)
 }
 
 /// What was bought in play or came in, with its price: "Body 4 (-20 Karma)".
-pub fn entry_text(rules: &Rules, entry: &Entry) -> String {
+pub(crate) fn entry_text(rules: &Rules, entry: &Entry) -> String {
     let sums = [(entry.karma, tr!("Karma")), (entry.nuyen, "nuyen")];
     let sums = sums.into_iter().filter(|(n, _)| *n != 0);
     let sums = sums.map(|(n, of)| format!("{n:+} {of}"));

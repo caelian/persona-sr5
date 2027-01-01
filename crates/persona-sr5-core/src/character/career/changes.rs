@@ -514,7 +514,7 @@ impl Contact {
             + 2 * u32::from(self.blackmail)
     }
 
-    pub fn listed_organization<'a>(&self, rules: &'a Rules) -> Option<&'a Organization> {
+    pub(crate) fn listed_organization<'a>(&self, rules: &'a Rules) -> Option<&'a Organization> {
         rules.organization(self.organization.as_ref()?.id()?)
     }
 

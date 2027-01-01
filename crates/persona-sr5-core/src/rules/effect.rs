@@ -132,7 +132,7 @@ pub enum Trained {
 
 impl Effect {
     /// The tests it changes, where it names them.
-    pub fn pool(&self) -> Option<&PoolTarget> {
+    pub(crate) fn pool(&self) -> Option<&PoolTarget> {
         match self {
             Effect::Dice { pool, .. }
             | Effect::Glitch { pool, .. }
@@ -144,7 +144,7 @@ impl Effect {
         }
     }
 
-    pub fn skill_set(&self) -> Option<&SkillSet> {
+    pub(crate) fn skill_set(&self) -> Option<&SkillSet> {
         match self {
             Effect::Unaware(set)
             | Effect::ForbidSkills(set)
@@ -174,7 +174,7 @@ pub enum SkillSet {
 }
 
 /// What each point rolled for a trust fund is worth.
-pub const FUND_DICE_NUYEN: u32 = 100;
+pub(crate) const FUND_DICE_NUYEN: u32 = 100;
 
 /// The lifestyle a trust fund pays, and what it leaves a month.
 #[derive(Debug, Deserialize)]
@@ -206,7 +206,7 @@ impl Amount {
     /// The value at the pick's rating (an adept power's level, gear's Rating) and karma part
     /// options; a granted quality has neither and takes the first rating's value,
     /// a power without levels counts as level 1.
-    pub fn at(&self, rating: Option<u8>, parts: &BTreeMap<String, String>) -> i32 {
+    pub(crate) fn at(&self, rating: Option<u8>, parts: &BTreeMap<String, String>) -> i32 {
         match self {
             Amount::Flat(by) => *by,
             Amount::PerLevel { per_level } => per_level * i32::from(rating.unwrap_or(1)),
@@ -412,7 +412,7 @@ impl SpellAttack {
 
 impl Test {
     /// Whether it only resists something or recovers, which is no action.
-    pub fn resists(self) -> bool {
+    pub(crate) fn resists(self) -> bool {
         match self {
             Test::DamageResistance
             | Test::ToxinResistance
@@ -444,7 +444,7 @@ impl Test {
 
     /// The formula's attributes; `Character::test_pool` adds armor and what the persona has.
     /// Drain without a tradition has none, nor `Mentor` without a mentor test.
-    pub fn attributes<'a>(
+    pub(crate) fn attributes<'a>(
         self,
         tradition: Option<&'a Tradition>,
         mentor: Option<&'a MentorTest>,
@@ -676,7 +676,7 @@ pub fn chooses_skill(effects: &[Effect]) -> bool {
 }
 
 /// Whether a power pick has to name an attribute.
-pub fn chooses_attribute(effects: &[Effect]) -> bool {
+pub(crate) fn chooses_attribute(effects: &[Effect]) -> bool {
     effects.iter().any(|e| {
         matches!(
             e,

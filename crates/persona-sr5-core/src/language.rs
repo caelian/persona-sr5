@@ -27,7 +27,7 @@ impl Language {
     pub const ALL: [Language; 2] = [Self::English, Self::German];
 
     /// Its folder in `data/lang`.
-    pub fn id(self) -> &'static str {
+    pub(crate) fn id(self) -> &'static str {
         match self {
             Self::English => "en",
             Self::German => "de",

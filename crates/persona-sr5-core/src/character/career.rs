@@ -5,7 +5,6 @@ use serde::de::Error as _;
 
 use super::gear::total;
 use super::*;
-use crate::edit::attribute_start;
 use crate::names::skill_label;
 use crate::rules::StartingNuyen;
 
@@ -17,7 +16,8 @@ mod training;
 
 pub use changes::InPlay;
 pub use essence::Toll;
-pub use goods::{Trade, changed_part};
+pub use goods::Trade;
+pub(crate) use goods::changed_part;
 
 /// The time in play. The document stays the character as they are now.
 #[derive(Debug, Clone, PartialEq, Deserialize, Serialize, JsonSchema)]
@@ -547,7 +547,7 @@ impl Character {
     /// The rating stored for the attribute, before [`rating_loss`](Self::rating_loss).
     fn stored(&self, rules: &Rules, attribute: Attribute) -> u8 {
         let stored = self.attributes.get(&attribute).copied();
-        let stored = stored.or_else(|| attribute_start(rules, self, attribute));
+        let stored = stored.or_else(|| self.attribute_start(rules, attribute));
         stored.unwrap_or(0)
     }
 

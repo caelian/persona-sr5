@@ -145,7 +145,7 @@ impl Character {
     }
 
     /// The weapons with modifications; there should be one at most.
-    pub fn modified_weapons(&self) -> impl Iterator<Item = &GearPick> {
+    pub(crate) fn modified_weapons(&self) -> impl Iterator<Item = &GearPick> {
         let picks = self.gear.iter().flat_map(GearPick::all);
         picks.filter(|p| !p.modifications.is_empty())
     }
@@ -204,7 +204,7 @@ impl Character {
 impl GearPick {
     /// Whether it is the item `given` with a quality, whatever its details and the parts
     /// bought for it.
-    pub fn is_given(&self, given: &GearPick) -> bool {
+    pub(crate) fn is_given(&self, given: &GearPick) -> bool {
         fn parts(pick: &GearPick) -> Vec<(&str, Option<u8>, u8)> {
             let given = pick.with.iter().filter(|p| p.factory);
             let mut parts: Vec<_> = given.map(|p| (&*p.id, p.rating, p.quantity)).collect();

@@ -338,7 +338,7 @@ pub fn group_name(rules: &Rules, id: &str) -> String {
 }
 
 /// "Artisan or Engineering group".
-pub fn skills_text(rules: &Rules, sets: &[SkillSet]) -> String {
+pub(crate) fn skills_text(rules: &Rules, sets: &[SkillSet]) -> String {
     let names: Vec<_> = sets
         .iter()
         .map(|set| match set {

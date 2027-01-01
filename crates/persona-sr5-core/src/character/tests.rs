@@ -46,6 +46,22 @@ fn of(pool: &DicePool, kind: BonusKind) -> Vec<(Option<String>, i32)> {
     bonuses.map(|b| (b.when.map(str::to_owned), b.by)).collect()
 }
 
+/// The skill's pool with what helps or hinders against spirits of the type counted in.
+fn spirit_pool<'a>(
+    c: &'a Character,
+    rules: &'a Rules,
+    skill: &str,
+    spirit: &str,
+) -> Option<DicePool<'a>> {
+    let mut pool = c.dice_pool(rules, &skill.into(), None)?;
+    pool.bonuses
+        .retain(|b| b.scope == Scope::All || b.scope.covers_spirit(spirit));
+    for bonus in &mut pool.bonuses {
+        bonus.scope = Scope::All;
+    }
+    Some(pool)
+}
+
 /// Condition and dice of what needs one.
 fn on_condition(bonuses: &[Bonus]) -> Vec<(String, i32)> {
     let dice = bonuses.iter().filter(|b| b.kind == BonusKind::Dice);

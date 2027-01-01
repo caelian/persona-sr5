@@ -700,7 +700,7 @@ impl Character {
 
     /// Turns enough Karma into nuyen to pay for the gear, within the limit; for a
     /// character that loses its Resources.
-    pub fn pay_gear_with_karma(&mut self, rules: &Rules) {
+    pub(crate) fn pay_gear_with_karma(&mut self, rules: &Rules) {
         let needed = self
             .nuyen_spent(rules)
             .div_ceil(rules.creation.nuyen_per_karma)

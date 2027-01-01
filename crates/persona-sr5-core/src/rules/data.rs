@@ -304,11 +304,11 @@ pub struct TraditionSpirits {
 
 impl TraditionSpirits {
     /// Of all categories, as listed.
-    pub fn types(&self) -> impl Iterator<Item = &String> {
+    pub(crate) fn types(&self) -> impl Iterator<Item = &String> {
         self.by_category().into_iter().flat_map(|(_, ids)| ids)
     }
 
-    pub fn by_category(&self) -> [(SpellCategory, &[String]); 5] {
+    pub(crate) fn by_category(&self) -> [(SpellCategory, &[String]); 5] {
         [
             (SpellCategory::Combat, &self.combat),
             (SpellCategory::Detection, &self.detection),
@@ -318,14 +318,14 @@ impl TraditionSpirits {
         ]
     }
 
-    pub fn include(&self, spirit: &Spirit) -> bool {
+    pub(crate) fn include(&self, spirit: &Spirit) -> bool {
         self.types().any(|id| spirit.is_meant_by(id))
     }
 }
 
 impl Spirit {
     /// Whether an id in the list of a tradition stands for it.
-    pub fn is_meant_by(&self, id: &str) -> bool {
+    pub(crate) fn is_meant_by(&self, id: &str) -> bool {
         id == self.id || id == ANY_SPIRIT && !self.possession
     }
 }
@@ -366,7 +366,7 @@ impl Quality {
     }
 
     /// Whether `parts` names one option for each karma part.
-    pub fn parts_valid(&self, parts: &BTreeMap<String, String>) -> bool {
+    pub(crate) fn parts_valid(&self, parts: &BTreeMap<String, String>) -> bool {
         parts.len() == self.karma_parts.len()
             && parts.iter().all(|(part, chosen)| {
                 self.karma_parts
@@ -1478,7 +1478,7 @@ impl AdeptPower {
     /// What a Way's discount saves: half of one level's cost, nothing on powers of
     /// 0.25 Power Points (SG p.176). Level tables have no cost per level; the only
     /// one, Improved Reflexes, is on no Way's list.
-    pub fn way_saving(&self) -> f64 {
+    pub(crate) fn way_saving(&self) -> f64 {
         self.cost
             .or(self.per_level)
             .filter(|&cost| cost > 0.25)

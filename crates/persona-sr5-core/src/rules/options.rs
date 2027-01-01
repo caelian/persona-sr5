@@ -6,7 +6,7 @@ use toml::{Table, Value};
 use super::*;
 
 /// The choice id that stands for the rules as written.
-pub const RAW: &str = "raw";
+pub(crate) const RAW: &str = "raw";
 
 /// One disputed rule, from its own file in `options/`; choosing none keeps what the data says:
 /// the rules as written, unless there is a `default`.

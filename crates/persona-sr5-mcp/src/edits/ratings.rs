@@ -8,7 +8,8 @@ pub fn make(rules: &Rules, c: &mut Character, edit: &Edit) -> Result<(), String>
             rating,
             points,
         } => {
-            let start = edit::attribute_start(rules, c, *attribute)
+            let start = c
+                .attribute_start(rules, *attribute)
                 .ok_or_else(|| format!("the character has no {attribute:?}"))?;
             if let Some(rating) = *rating {
                 let range = edit::attribute_range(rules, c, *attribute, start);

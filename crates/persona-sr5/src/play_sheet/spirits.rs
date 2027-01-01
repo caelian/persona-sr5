@@ -163,14 +163,8 @@ fn about_type(rules: &Rules, character: &Character, spirit: &str) -> Vec<String>
     let mut all: Vec<_> = skills
         .filter_map(|skill| {
             let pool = character.dice_pool(rules, skill, None)?;
-            let own = pool.bonuses.iter().filter(|bonus| {
-                is_about_types(bonus)
-                    && match bonus.scope {
-                        Scope::Spirit(id) => id == spirit,
-                        Scope::OtherSpirits(not) => not.iter().all(|id| id != spirit),
-                        _ => false,
-                    }
-            });
+            let own = pool.bonuses.iter();
+            let own = own.filter(|b| b.when.is_none() && b.scope.covers_spirit(spirit));
             let own: Vec<_> = own.map(|bonus| by_text(bonus.kind, bonus.by)).collect();
             let name = display_name(rules, Category::Skills, skill);
             (!own.is_empty()).then(|| format!("{name}: {}", own.join(", ")))

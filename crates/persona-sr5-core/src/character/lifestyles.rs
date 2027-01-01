@@ -132,7 +132,7 @@ impl EntertainmentPick {
 
 impl LifestylePick {
     /// The options of the home and of its assets.
-    pub fn all_options(&self) -> impl Iterator<Item = &String> {
+    pub(crate) fn all_options(&self) -> impl Iterator<Item = &String> {
         let assets = self.entertainments.iter().flat_map(|e| &e.options);
         self.options.iter().chain(assets)
     }
@@ -243,7 +243,7 @@ impl LifestylePick {
     }
 
     /// The months paid for.
-    pub fn months_paid(&self) -> u8 {
+    pub(crate) fn months_paid(&self) -> u8 {
         if self.permanent {
             PERMANENT_MONTHS
         } else {

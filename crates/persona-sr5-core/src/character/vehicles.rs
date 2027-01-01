@@ -21,7 +21,7 @@ pub struct FactoryPart<'a> {
 }
 
 impl Gear {
-    pub fn factory_parts(&self) -> impl Iterator<Item = FactoryPart<'_>> {
+    pub(crate) fn factory_parts(&self) -> impl Iterator<Item = FactoryPart<'_>> {
         let mounts = self.vehicle.iter().flat_map(|v| &v.mounts);
         let mounts = mounts.map(|m| FactoryPart {
             id: m.id(),

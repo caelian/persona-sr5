@@ -997,7 +997,7 @@ fn spirit_qualities() {
     let mage = |picks: &str| Character::from_toml(&format!("{magician}{skills}{picks}")).unwrap();
     let plain = mage("");
     fn against<'a>(c: &'a Character, rules: &'a Rules, skill: &str, spirit: &str) -> DicePool<'a> {
-        c.spirit_pool(rules, &skill.into(), spirit).unwrap()
+        spirit_pool(c, rules, skill, spirit).unwrap()
     }
 
     // Affinity: +1 Binding and +1 service against the type only.
@@ -1288,7 +1288,7 @@ fn tradition_effects() {
         Character::from_toml(&format!("{text}{skills}")).unwrap()
     };
     let summon = |c: &Character, t| {
-        c.spirit_pool(&rules, &SkillId::new("skill/summoning"), t)
+        spirit_pool(c, &rules, "skill/summoning", t)
             .unwrap()
             .modifier()
     };
@@ -1765,7 +1765,7 @@ fn mentor_choices_and_requirements() {
     );
     assert_eq!(oak.check(&rules).texts(), Vec::<String>::new());
     let summon = |t| {
-        oak.spirit_pool(&rules, &SkillId::new("skill/summoning"), t)
+        spirit_pool(&oak, &rules, "skill/summoning", t)
             .unwrap()
             .modifier()
     };
@@ -1941,7 +1941,7 @@ fn mentor_spirits() {
     // Magician advantage on spirits of the type.
     let eagle = magician("mentor = \"mentor/eagle\"");
     let summon = |c: &Character, t| {
-        c.spirit_pool(&rules, &SkillId::new("skill/summoning"), t)
+        spirit_pool(c, &rules, "skill/summoning", t)
             .unwrap()
             .modifier()
     };

@@ -1,16 +1,5 @@
 use super::*;
 
-/// The rating an attribute starts from: the metatype's minimum, or the magic type's
-/// start; `None` for one the character doesn't have.
-pub fn attribute_start(rules: &Rules, c: &Character, attribute: Attribute) -> Option<u8> {
-    if matches!(attribute, Attribute::Magic | Attribute::Resonance) {
-        let (own, start) = c.magic_start(rules)?;
-        return (own == attribute).then_some(start);
-    }
-    let metatype = rules.metatype(&c.metatype)?;
-    Some(metatype.attributes.get(attribute)?.min)
-}
-
 /// The natural ratings an attribute can have, from `min`, its start, less what Essence
 /// loss and magical groups took. In play it only gives back what the career's log bought.
 pub fn attribute_range(

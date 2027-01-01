@@ -219,7 +219,7 @@ impl Gear {
         self.recoil.at(self.step(rating), rating)
     }
 
-    pub fn avail_at(&self, rating: Option<u8>) -> u32 {
+    pub(crate) fn avail_at(&self, rating: Option<u8>) -> u32 {
         self.avail.at(self.step(rating), rating)
     }
 
@@ -235,7 +235,7 @@ impl Gear {
     }
 
     /// Essence as Standard, in hundredths of a point.
-    pub fn essence_at(&self, rating: Option<u8>) -> u32 {
+    pub(crate) fn essence_at(&self, rating: Option<u8>) -> u32 {
         let essence = self.essence.as_ref();
         essence.map_or(0, |e| e.at(self.step(rating), rating))
     }
@@ -254,7 +254,7 @@ impl Gear {
             )
     }
 
-    pub fn is_bioware(&self) -> bool {
+    pub(crate) fn is_bioware(&self) -> bool {
         matches!(
             self.category,
             GearCategory::Bioware | GearCategory::CulturedBioware
@@ -313,7 +313,7 @@ impl Gear {
     /// How many programs run on it at once, autosofts too, without what those add; `None` for
     /// what runs none. With a Pilot it is half the Device Rating, rounded up (Core p.243, p.269,
     /// GRW p.241, p.267).
-    pub fn programs_max(&self) -> Option<u8> {
+    pub(crate) fn programs_max(&self) -> Option<u8> {
         let runs = self.has_pilot() || self.takes.contains(&PartKind::RiggerProgram);
         let device = self.device_rating_at(None).filter(|_| runs)?;
         Some(if self.has_pilot() {
@@ -324,7 +324,7 @@ impl Gear {
     }
 
     /// How many more programs run beside it.
-    pub fn extra_program_slots(&self) -> u32 {
+    pub(crate) fn extra_program_slots(&self) -> u32 {
         let extra = self.effects.iter().map(|e| match e {
             Effect::Modify {
                 stat: Stat::ProgramSlots,
@@ -336,7 +336,7 @@ impl Gear {
     }
 
     /// Whether a purchase names the model of vehicle or weapon it is made for.
-    pub fn names_model(&self) -> bool {
+    pub(crate) fn names_model(&self) -> bool {
         matches!(
             self.choice,
             Some(GearChoice::Vehicle | GearChoice::MountedWeapon)
@@ -404,7 +404,7 @@ impl Gear {
             && self.capacity.is_some()
     }
 
-    pub fn device_rating_at(&self, rating: Option<u8>) -> Option<u8> {
+    pub(crate) fn device_rating_at(&self, rating: Option<u8>) -> Option<u8> {
         if self.rated_device {
             rating
         } else {
@@ -424,7 +424,7 @@ impl Gear {
     }
 
     /// Whether it costs nuyen every month, like symbiotes.
-    pub fn needs_upkeep(&self) -> bool {
+    pub(crate) fn needs_upkeep(&self) -> bool {
         self.effects
             .iter()
             .any(|e| matches!(e, Effect::Modify { stat, .. } if *stat == Stat::Upkeep))
@@ -474,7 +474,7 @@ impl Gear {
     }
 
     /// The mounts of a weapon that an accessory can go on.
-    pub fn goes_on(&self) -> &[Mount] {
+    pub(crate) fn goes_on(&self) -> &[Mount] {
         match self.weapons.is_empty() {
             true => &self.mounts,
             false => &[],
@@ -804,7 +804,7 @@ impl Grade {
     pub const ALL: [Grade; 3] = [Grade::Standard, Grade::Alphaware, Grade::Used];
 
     /// Of the Essence as Standard.
-    pub fn essence_percent(self) -> u32 {
+    pub(crate) fn essence_percent(self) -> u32 {
         match self {
             Grade::Standard => 100,
             Grade::Alphaware => 80,
@@ -813,7 +813,7 @@ impl Grade {
     }
 
     /// The price at this grade.
-    pub fn price(self, standard: u32) -> u32 {
+    pub(crate) fn price(self, standard: u32) -> u32 {
         match self {
             Grade::Standard => standard,
             Grade::Alphaware => standard.saturating_add(standard / 5),
@@ -822,7 +822,7 @@ impl Grade {
     }
 
     /// The availability at this grade.
-    pub fn avail(self, standard: u32) -> u32 {
+    pub(crate) fn avail(self, standard: u32) -> u32 {
         match self {
             Grade::Standard => standard,
             Grade::Alphaware => standard + 2,
@@ -876,7 +876,7 @@ pub enum LimbExtent {
 
 impl LimbExtent {
     /// What it adds to the Physical monitor, in half boxes.
-    pub fn half_boxes(self) -> i32 {
+    pub(crate) fn half_boxes(self) -> i32 {
         match self {
             LimbExtent::Full => 2,
             LimbExtent::Partial => 1,
@@ -1056,7 +1056,7 @@ impl GearCategory {
     ];
 
     /// What the ids of its items start with: `<kind>/<name>`.
-    pub fn kind(self) -> &'static str {
+    pub(crate) fn kind(self) -> &'static str {
         match self {
             GearCategory::Blades
             | GearCategory::Clubs
@@ -1384,7 +1384,7 @@ pub struct FiringRange {
 
 impl FiringRange {
     /// In meters, with what counts as Strength.
-    pub fn at(mut self, strength: u32) -> FiringRange {
+    pub(crate) fn at(mut self, strength: u32) -> FiringRange {
         if self.times_strength {
             self.to = self.to.map(|n| n * strength);
             self.times_strength = false;
@@ -1401,7 +1401,7 @@ impl Weapon {
     }
 
     /// Whether it can be loaded with `ammo`, bought for `class`.
-    pub fn fires(&self, ammo: &Gear, class: Option<GearCategory>) -> bool {
+    pub(crate) fn fires(&self, ammo: &Gear, class: Option<GearCategory>) -> bool {
         match &self.fires {
             None => false,
             Some(Fires::Items(ids)) => ids.contains(&ammo.id),
@@ -1417,11 +1417,11 @@ impl Weapon {
     }
 
     /// Fires nothing else, and what they do is in its values already.
-    pub fn only_flechettes(&self) -> bool {
+    pub(crate) fn only_flechettes(&self) -> bool {
         self.damage.and_then(|d| d.special) == Some(SpecialDamage::Flechette)
     }
 
-    pub fn ap_at(&self, rating: Option<u8>) -> i8 {
+    pub(crate) fn ap_at(&self, rating: Option<u8>) -> i8 {
         let steps = self
             .ap_per_ratings
             .map_or(0, |n| rating.unwrap_or(0).div_ceil(n));

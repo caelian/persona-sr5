@@ -34,7 +34,7 @@ pub(super) fn attributes(rules: &Rules, character: &Character, cx: &mut Context<
     ] {
         table = table.child(heading(title, cx).text_base().pt_4().pb_1());
         for &attribute in attributes {
-            if let Some(min) = attribute_start(rules, character, attribute) {
+            if let Some(min) = character.attribute_start(rules, attribute) {
                 table = table.child(attribute_row(rules, character, attribute, min, cx));
             }
         }

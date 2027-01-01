@@ -2,7 +2,7 @@ use super::*;
 use crate::rules::{Gear, Limb, LimbExtent, LimbPlace};
 
 /// Strength and Agility of a cyberlimb as it is sold (Core p.456, GRW p.462).
-pub const LIMB_ATTRIBUTE: u8 = 3;
+pub(crate) const LIMB_ATTRIBUTE: u8 = 3;
 
 /// What a cyberlimb has values of its own for.
 pub const LIMB_ATTRIBUTES: [Attribute; 2] = [Attribute::Strength, Attribute::Agility];
@@ -115,12 +115,15 @@ pub(super) fn rounded_average(values: impl ExactSizeIterator<Item = i32>) -> i32
 
 /// Cyberlimbs, Core p.455-457, GRW p.461-463.
 impl Character {
-    pub fn limbs<'a>(&'a self, rules: &'a Rules) -> impl Iterator<Item = (&'a GearPick, Limb)> {
+    pub(crate) fn limbs<'a>(
+        &'a self,
+        rules: &'a Rules,
+    ) -> impl Iterator<Item = (&'a GearPick, Limb)> {
         self.implants(rules).filter_map(|(p, g)| Some((p, g.limb?)))
     }
 
     /// The limbs that work: none does in dracoform.
-    pub fn working_limbs<'a>(
+    pub(crate) fn working_limbs<'a>(
         &'a self,
         rules: &'a Rules,
     ) -> impl Iterator<Item = (&'a GearPick, Limb)> {
@@ -144,7 +147,7 @@ impl Character {
 
     /// The values of each cyberlimb, then of those used together where one of them is cyber
     /// (Core p.455-456, GRW p.461).
-    pub fn limb_tests<'a>(&'a self, rules: &'a Rules) -> Vec<LimbTest<'a>> {
+    pub(crate) fn limb_tests<'a>(&'a self, rules: &'a Rules) -> Vec<LimbTest<'a>> {
         let body = LIMB_ATTRIBUTES.map(|a| self.part(rules, a).1);
         let test = |limbs, careful, values: [i32; 2]| LimbTest {
             limbs,
@@ -207,7 +210,7 @@ impl Character {
     }
 
     /// The place of the limb, e.g. "second left arm", where the character has none.
-    pub fn place_missing(&self, rules: &Rules, pick: &GearPick) -> Option<String> {
+    pub(crate) fn place_missing(&self, rules: &Rules, pick: &GearPick) -> Option<String> {
         let spot = pick.spot(rules)?;
         let missing = |side| !self.sides(rules, spot.0).contains(&side);
         spot.1.is_some_and(missing).then(|| spot_name(spot))
@@ -227,7 +230,7 @@ impl Character {
 
     /// The place of the limb, e.g. "left arm", when another one is there: a hand and a lower
     /// arm are never on the same arm.
-    pub fn place_taken(&self, rules: &Rules, pick: &GearPick) -> Option<String> {
+    pub(crate) fn place_taken(&self, rules: &Rules, pick: &GearPick) -> Option<String> {
         let spot = pick.spot(rules)?;
         let taken = self.limbs(rules).any(|(p, _)| p.spot(rules) == Some(spot));
         taken.then(|| spot_name(spot))

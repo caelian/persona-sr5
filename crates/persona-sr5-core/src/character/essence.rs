@@ -29,12 +29,12 @@ impl From<Essence> for f64 {
 impl Essence {
     const POINT: i64 = 10_000;
 
-    pub const fn points(points: u8) -> Self {
+    pub(crate) const fn points(points: u8) -> Self {
         Essence(points as i64 * Self::POINT)
     }
 
     /// Whole points, a started one counted in full.
-    pub fn rounded_up(self) -> i64 {
+    pub(crate) fn rounded_up(self) -> i64 {
         self.0.div_euclid(Self::POINT) + i64::from(self.0.rem_euclid(Self::POINT) > 0)
     }
 
@@ -102,7 +102,7 @@ impl Character {
     }
 
     /// The picked quality that makes the body reject bioware.
-    pub fn rejects_bioware<'a>(&self, rules: &'a Rules) -> Option<&'a Quality> {
+    pub(crate) fn rejects_bioware<'a>(&self, rules: &'a Rules) -> Option<&'a Quality> {
         let rejects = |q: &&Quality| q.effects.iter().any(|e| matches!(e, Effect::NoBioware));
         self.picked_qualities(rules).find(rejects)
     }
@@ -188,7 +188,7 @@ impl Character {
     }
 
     /// Buys the attribute up to the natural `rating`, what was lost included.
-    pub fn set_natural(&mut self, rules: &Rules, attribute: Attribute, rating: u8) {
+    pub(crate) fn set_natural(&mut self, rules: &Rules, attribute: Attribute, rating: u8) {
         let bought = rating.saturating_add(self.rating_loss(rules, attribute));
         self.attributes.insert(attribute, bought);
     }
@@ -197,7 +197,7 @@ impl Character {
     /// mundane for good (Core p.278, GRW p.276). Resonance 0 below a higher maximum can be
     /// raised again like Magic, despite Core p.250 / GRW p.248 (ruling, user 2026-12-23; in
     /// play too, 2026-12-27).
-    pub fn burned_out(&self, rules: &Rules) -> bool {
+    pub(crate) fn burned_out(&self, rules: &Rules) -> bool {
         self.essence_loss(rules) > 0
             && self
                 .type_attribute(rules)
