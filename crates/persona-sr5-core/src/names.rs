@@ -313,11 +313,17 @@ pub fn power_label(rules: &Rules, pick: &PowerPick) -> String {
     with_choice(name("adept-powers", &pick.id), &choice.unwrap_or_default())
 }
 
+/// What they are: "Fixer", or the organization.
+pub fn contact_role(rules: &Rules, contact: &Contact) -> Option<String> {
+    let organization = contact.organization.as_ref();
+    let organization = organization.map(|o| picked_name(rules, "organizations", o));
+    let role = || Some(picked_name(rules, "contact-roles", contact.role.as_ref()?));
+    organization.or_else(role)
+}
+
 /// "Old Quill (Fixer)", or the one of the two there is.
 pub fn contact_label(rules: &Rules, contact: &Contact) -> String {
-    let role = contact.role.as_ref();
-    let role = role.map(|role| picked_name(rules, "contact-roles", role));
-    match (contact.name.as_str(), role) {
+    match (contact.name.as_str(), contact_role(rules, contact)) {
         (name, None) => name.to_owned(),
         ("", Some(role)) => role,
         (name, Some(role)) => format!("{name} ({role})"),

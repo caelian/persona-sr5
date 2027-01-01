@@ -2424,6 +2424,72 @@ fn friends_in_high_places_have_karma_of_their_own() {
 }
 
 #[test]
+fn organizations_cost_like_qualities_and_ties_cost_more() {
+    let rules = rules();
+    let bare = &PRIORITY[..PRIORITY.find("[[contact]]").unwrap_or(PRIORITY.len())];
+    let mut c: Character = toml::from_str(bare).unwrap();
+    let positive = c.karma(&rules).positive_qualities;
+    let listed = |id: &str, connection, loyalty| Contact {
+        connection,
+        loyalty,
+        organization: Some(Picked::listed(format!("organization/{id}"))),
+        ..Contact::default()
+    };
+    let errors = |c: &Character| {
+        let report = c.creation_report(&rules);
+        let all = report.errors.iter().chain(&report.warnings);
+        let all = all.map(|p| p.text.clone());
+        all.filter(|e| e.contains("contact")).collect::<Vec<_>>()
+    };
+
+    c.contacts = vec![listed("street-gang", 1, 1)];
+    let karma = c.karma(&rules);
+    assert_eq!(
+        (karma.positive_qualities, karma.contacts),
+        (positive + 5, 0)
+    );
+    assert!(errors(&c).is_empty(), "{:?}", errors(&c));
+    for on in [true, false] {
+        c.rules.allow_book("book/rf", on);
+        let problem = "organization `organization/street-gang`: not in the allowed books";
+        let report = c.check(&rules);
+        assert_eq!(report.iter().any(|e| e.text == problem), !on);
+    }
+    c.contacts = vec![listed("street-gang", 2, 1)];
+    assert!(errors(&c)[0].ends_with("Connection 2, at most 1"));
+    c.contacts = vec![listed("humanis-policlub", 1, 1)];
+    assert!(errors(&c)[0].ends_with("Connection 1, at least 2"));
+    c.qualities.clear();
+    c.contacts = vec![listed("lone-star-or-god", 3, 1)];
+    assert!(errors(&c)[0].ends_with("requirements not met"));
+
+    // The syndicate is free, its bonus open.
+    c.contacts.clear();
+    c.qualities = vec![QualityPick {
+        id: "quality/made-man".into(),
+        detail: Some(Picked::custom("Yakuza")),
+        ..toml::from_str("id = \"quality/made-man\"").unwrap()
+    }];
+    assert_eq!(errors(&c), ["free contact Crime Syndicate: 0 instead of 1"]);
+    c.contacts = vec![listed("crime-syndicate", 4, 3)];
+    assert!(errors(&c).is_empty(), "{:?}", errors(&c));
+    assert_eq!(c.karma(&rules).positive_qualities, 5);
+
+    let tied = |family, blackmail| Contact {
+        connection: 2,
+        loyalty: 3,
+        family,
+        blackmail,
+        ..Contact::default()
+    };
+    let costs = [(false, false), (true, false), (false, true), (true, true)];
+    let costs = costs.map(|(family, blackmail)| tied(family, blackmail).karma(&rules));
+    assert_eq!(costs, [5, 6, 7, 8]);
+    c.contacts.push(tied(true, true));
+    assert!(errors(&c)[0].ends_with("more than 7 Karma"));
+}
+
+#[test]
 fn some_qualities_need_a_contact() {
     let rules = rules();
     let bare = &PRIORITY[..PRIORITY.find("[[contact]]").unwrap_or(PRIORITY.len())];

@@ -223,7 +223,7 @@ fn ask_contact(limits: (u8, u8), window: &mut Window, cx: &mut Context<Persona>)
         [tr!("Pay Karma"), tr!("Met in play")],
         move |texts, _| {
             Some(read_contact(texts, limits).map(|contact| {
-                let karma = contact.karma();
+                let karma = contact.connection + contact.loyalty;
                 tr!("{karma} Karma, or none if met in play", karma)
             }))
         },
@@ -256,8 +256,7 @@ fn read_contact(
         name: name.clone(),
         connection: rating(tr!("Connection"), connection, connection_max)?,
         loyalty: rating(tr!("Loyalty"), loyalty, loyalty_max)?,
-        role: None,
-        notes: String::new(),
+        ..Contact::default()
     })
 }
 
@@ -300,7 +299,10 @@ mod tests {
         let read = |connection: &str, loyalty: &str| {
             read_contact(&["Fixer", connection, loyalty].map(str::to_owned), (12, 6))
         };
-        assert_eq!(read("12", "6").map(|c| c.karma()), Ok(18));
+        assert_eq!(
+            read("12", "6").map(|c| (c.connection, c.loyalty)),
+            Ok((12, 6))
+        );
         for (connection, loyalty) in [("0", "1"), ("13", "1"), ("1", "7"), ("", "1"), ("x", "1")] {
             assert!(read(connection, loyalty).is_err(), "{connection} {loyalty}");
         }

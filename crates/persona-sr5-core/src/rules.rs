@@ -39,6 +39,7 @@ pub struct Rules {
     pub knowledge_skills: Vec<KnowledgeSkill>,
     pub qualities: Vec<Quality>,
     pub contact_roles: Vec<ContactRole>,
+    pub organizations: Vec<Organization>,
     pub conditions: Vec<Condition>,
     pub matrix_actions: Vec<MatrixAction>,
     pub resonance_actions: Vec<ResonanceAction>,

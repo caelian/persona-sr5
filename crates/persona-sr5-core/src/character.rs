@@ -414,7 +414,10 @@ impl Character {
                 .gear
                 .iter()
                 .any(|p| p.has_illegal_implant(rules, false)),
-            Requirement::Contact(min) => self.contacts.iter().any(|c| c.connection >= *min),
+            Requirement::Contact(min) => self
+                .contacts
+                .iter()
+                .any(|c| c.organization.is_none() && c.connection >= *min),
             Requirement::Unavailable => false,
         }
     }

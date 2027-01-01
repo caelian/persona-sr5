@@ -1,7 +1,9 @@
 //! What of a career comes and goes as a whole: qualities, contacts and bonded foci.
 
 use super::*;
-use crate::names::contact_label;
+use crate::names::{contact_label, display_name};
+use crate::rules::Organization;
+use std::ops::RangeInclusive;
 
 /// How a change in play came about, where the edit alone doesn't say.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Deserialize, Serialize, JsonSchema)]
@@ -250,7 +252,14 @@ impl Character {
 
     /// Rulings (user 2026-12-27): a contact met in play costs Connection + Loyalty or nothing
     /// (RF p.177 / SL-DE p.181), what changes later costs nothing.
-    pub(super) fn log_contacts(&self, before: &Character, career: &mut Career, how: InPlay) {
+    /// Ruling (user 2027-01-01): so does an organization, for its listed Karma.
+    pub(super) fn log_contacts(
+        &self,
+        before: &Character,
+        rules: &Rules,
+        career: &mut Career,
+        how: InPlay,
+    ) {
         // Without one more or less, it is the same one under a new name or role.
         let as_many = before.contacts.len() == self.contacts.len();
         let same = |old: &Contact, new: &Contact| {
@@ -264,7 +273,7 @@ impl Character {
                 career.rename_contact(old, new);
                 continue;
             }
-            let karma = new.filter(|_| old.is_none()).map_or(0, Contact::karma);
+            let karma = new.filter(|_| old.is_none()).map_or(0, |c| c.karma(rules));
             let [before, after] = [old, new].map(|c| c.map(Contact::without_notes));
             career.change(Advance::Contact { before, after }, karma, how);
         }
@@ -380,10 +389,36 @@ impl Character {
     pub(in crate::character) fn contact_report(&self, rules: &Rules, errors: &mut Vec<Problem>) {
         let limits = &rules.creation;
         for c in &self.contacts {
-            for (what, rating, max) in [
-                (tr!("Connection"), c.connection, limits.connection_max),
-                (tr!("Loyalty"), c.loyalty, limits.loyalty_max),
+            let listed = c.listed_organization(rules);
+            let [connections, loyalties] = match c.organization {
+                Some(_) => c.organization_ranges(rules),
+                None => [1..=limits.connection_max, 1..=limits.loyalty_max],
+            };
+            if let Some(organization) = listed
+                && !self.meets_requires(rules, organization.requires.as_ref())
+            {
+                let problem = tr!(
+                    "contact `{name}`: requirements not met",
+                    name = contact_label(rules, c)
+                );
+                errors.add(Area::Contacts, problem);
+            }
+            for (what, rating, range) in [
+                (tr!("Connection"), c.connection, connections),
+                (tr!("Loyalty"), c.loyalty, loyalties),
             ] {
+                let (min, max) = range.into_inner();
+                // `check` reports a 0.
+                if (1..min).contains(&rating) {
+                    let problem = tr!(
+                        "contact `{name}`: {what} {rating}, at least {min}",
+                        name = contact_label(rules, c),
+                        what,
+                        rating,
+                        min
+                    );
+                    errors.add(Area::Contacts, problem);
+                }
                 if rating > max {
                     let problem = tr!(
                         "contact `{name}`: {what} {rating}, at most {max}",
@@ -394,6 +429,26 @@ impl Character {
                     );
                     errors.add(Area::Contacts, problem);
                 }
+            }
+        }
+    }
+
+    /// A quality that brings an organization brings one: reminds of it, or of those too many.
+    pub(in crate::character) fn free_organization_report(
+        &self,
+        rules: &Rules,
+        warnings: &mut Vec<Problem>,
+    ) {
+        let free = rules.organizations.iter().filter(|o| o.karma == 0);
+        for organization in free.filter(|o| self.meets_requires(rules, o.requires.as_ref())) {
+            let of = |c: &&Contact| {
+                c.organization.as_ref().and_then(Picked::id) == Some(&organization.id)
+            };
+            let count = self.contacts.iter().filter(of).count();
+            if count != 1 {
+                let name = display_name(rules, "organizations", &organization.id);
+                let problem = tr!("free contact {name}: {count} instead of 1", name, count);
+                warnings.add(Area::Contacts, problem);
             }
         }
     }
@@ -418,18 +473,40 @@ impl Character {
 }
 
 impl Contact {
-    /// Core p.98 / GRW p.98.
-    pub fn karma(&self) -> u32 {
-        u32::from(self.connection) + u32::from(self.loyalty)
+    /// Connection + Loyalty (Core p.98 / GRW p.98), 1 more for family and 2 for blackmail (RF
+    /// p.178 / SL-DE p.182); an organization has a price of its own.
+    pub fn karma(&self, rules: &Rules) -> u32 {
+        if self.organization.is_some() {
+            let listed = self.listed_organization(rules).map(|o| o.karma);
+            return listed.or(self.organization_karma).unwrap_or(0).into();
+        }
+        u32::from(self.connection)
+            + u32::from(self.loyalty)
+            + u32::from(self.family)
+            + 2 * u32::from(self.blackmail)
+    }
+
+    pub fn listed_organization<'a>(&self, rules: &'a Rules) -> Option<&'a Organization> {
+        rules.organization(self.organization.as_ref()?.id()?)
+    }
+
+    /// The Connection bonus and the Loyalty an organization can have: no Loyalty above 1, but
+    /// for members (RF p.148, p.176 / SL-DE p.127, p.180).
+    pub(crate) fn organization_ranges(&self, rules: &Rules) -> [RangeInclusive<u8>; 2] {
+        let listed = self.listed_organization(rules);
+        let connection = match listed {
+            Some(o) if !o.connection_open => o.connection..=o.connection,
+            _ => 1..=rules.creation.connection_max,
+        };
+        let loyalty = listed.map_or(1, |o| o.loyalty);
+        [connection, loyalty..=loyalty]
     }
 
     /// As the log has it.
     fn without_notes(&self) -> Contact {
         Contact {
             notes: String::new(),
-            role: self.role.clone(),
-            name: self.name.clone(),
-            ..*self
+            ..self.clone()
         }
     }
 }
@@ -521,12 +598,15 @@ impl Career {
         }
     }
 
-    /// Its entries, from the newest back to when it came, are about the new name and role.
+    /// Its entries, from the newest back to when it came, are about all that is new but ratings.
     fn rename_contact(&mut self, old: &Contact, new: &Contact) {
         let mut now = old.without_notes();
         let rename = |c: &mut Contact| {
-            c.name.clone_from(&new.name);
-            c.role.clone_from(&new.role);
+            *c = Contact {
+                connection: c.connection,
+                loyalty: c.loyalty,
+                ..new.without_notes()
+            };
         };
         for entry in self.log.iter_mut().rev() {
             if let Some(Advance::Contact { before, after }) = &mut entry.advance

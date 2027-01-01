@@ -425,6 +425,14 @@ impl Character {
             {
                 errors.add(Area::Contacts, tr!("contact: unknown role `{id}`", id));
             }
+            if let Some(id) = c.organization.as_ref().and_then(Picked::id)
+                && rules.organization(id).is_none()
+            {
+                errors.add(
+                    Area::Contacts,
+                    tr!("contact: unknown organization `{id}`", id),
+                );
+            }
             if c.connection == 0 || c.loyalty == 0 {
                 errors.add(
                     Area::Contacts,
@@ -767,7 +775,7 @@ impl Character {
             let given = given.filter(|i| i.category() == category);
             given.map(|i| &i.metamagic).collect()
         };
-        let picks: [(Area, &str, &str, Vec<&String>); 25] = [
+        let picks: [(Area, &str, &str, Vec<&String>); 26] = [
             (
                 Area::Creation,
                 "metatypes",
@@ -961,6 +969,18 @@ impl Character {
                     .iter()
                     .flat_map(|p| &p.entertainments)
                     .map(|e| &e.id)
+                    .collect(),
+            ),
+            (
+                Area::Contacts,
+                "organizations",
+                tr!("organization"),
+                self.contacts
+                    .iter()
+                    .filter_map(|c| match &c.organization {
+                        Some(Picked::Listed(id)) => Some(id),
+                        _ => None,
+                    })
                     .collect(),
             ),
         ];

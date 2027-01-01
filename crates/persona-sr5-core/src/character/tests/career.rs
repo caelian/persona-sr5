@@ -622,7 +622,7 @@ fn contacts_are_paid_when_new_and_free_after() {
         connection: 3,
         loyalty: 2,
         role: None,
-        notes: String::new(),
+        ..Contact::default()
     };
     let add = |name: &str| {
         let contact = contact(name);
@@ -659,6 +659,15 @@ fn contacts_are_paid_when_new_and_free_after() {
     lost.change_in_play(&rules, InPlay::Given, |c| drop(c.contacts.remove(0)));
     assert_eq!(log(&rules, &lost).last().unwrap(), "Contact Fixer lost");
     assert_eq!(lost.karma_budget(&rules), c.karma_budget(&rules));
+    let mut joined = c.clone();
+    let gang = Contact {
+        connection: 1,
+        loyalty: 1,
+        organization: Some(Picked::listed("organization/street-gang")),
+        ..Contact::default()
+    };
+    let join = |c: &mut Character| c.contacts.push(gang.clone());
+    assert_eq!(edited(&rules, &mut joined, join), -5);
     assert_eq!(edited(&rules, &mut c, |c| drop(c.contacts.remove(0))), 5);
     assert_eq!(log(&rules, &c), ["Contact Doc: Connection 3, Loyalty 2"]);
 

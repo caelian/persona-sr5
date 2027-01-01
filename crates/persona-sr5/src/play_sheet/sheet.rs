@@ -709,8 +709,7 @@ impl Sheet {
         });
         let (spent, budget) = character.karma_budget(rules);
         let contacts = character.contacts.iter().map(|contact| {
-            let role = contact.role.as_ref();
-            let role = role.map(|role| picked_name(rules, "contact-roles", role));
+            let role = contact_role(rules, contact);
             let named = !contact.name.is_empty();
             let (name, role) = if named {
                 (contact.name.clone(), role)

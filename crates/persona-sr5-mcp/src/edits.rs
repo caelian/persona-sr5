@@ -7,11 +7,11 @@ mod lifestyles;
 mod magic;
 
 use persona_sr5_core::character::{
-    Appearance, Career, Character, ComplexFormPick, Contact, Creation, CreationMethod, DrugPhase,
-    Entry, Essence, Formula, GearPick, Grip, InPlay, Income, Initiation, KnowledgeKind, Level,
-    Loaded, MENTOR_SPIRIT, MagicalGroup, MentorSide, Penalty, Picked, Portrait, PowerPick,
-    Priority, QualityPick, RitualPick, Side, SkillPick, SpritePick, Stricture, WeaponModification,
-    is_way, unknown_detail,
+    Appearance, Career, Character, ComplexFormPick, Contact, ContactService, Creation,
+    CreationMethod, DrugPhase, Entry, Essence, Formula, GearPick, Grip, InPlay, Income, Initiation,
+    KnowledgeKind, Level, Loaded, MENTOR_SPIRIT, MagicalGroup, MentorSide, Penalty, Picked,
+    Portrait, PowerPick, Priority, QualityPick, RitualPick, Side, SkillPick, SpritePick, Stricture,
+    WeaponModification, is_way, unknown_detail,
 };
 use persona_sr5_core::edit::{self, gear, qualities};
 use persona_sr5_core::names::{choice_name, listed_specialization};
@@ -437,15 +437,34 @@ pub enum Edit {
         /// + Loyalty in Karma.
         in_play: Option<InPlay>,
     },
-    /// In play free of Karma, but logged.
+    /// A whole organization as a contact. Its Karma counts as that of positive qualities.
+    AddOrganization {
+        /// An id of `organizations`, or `{ "custom": "..." }` for one that isn't listed.
+        organization: Picked,
+        /// What an organization that isn't listed costs: ask the player.
+        #[serde(default)]
+        karma: u8,
+        /// Its name, such as that of the gang; may be left out.
+        #[serde(default)]
+        name: String,
+        /// In play only. Ask the player: `given` for no Karma.
+        in_play: Option<InPlay>,
+    },
+    /// In play free of Karma, but new ratings are logged.
     SetContact {
         /// Its place in `contact`.
         contact: usize,
-        /// As for a new one; `{ "custom": "" }` for none.
+        /// As for a new one; `{ "custom": "" }` for none. Not for an organization.
         role: Option<Picked>,
         name: Option<String>,
         connection: Option<u8>,
         loyalty: Option<u8>,
+        /// What they mostly do; of an organization only `legwork` or `networking`.
+        service: Option<ContactService>,
+        /// Family: 1 Karma more at creation. Not for an organization.
+        family: Option<bool>,
+        /// Blackmailed by the character: 2 Karma more at creation. Not for an organization.
+        blackmail: Option<bool>,
         /// Replaces those there are; empty for none.
         notes: Option<String>,
     },
@@ -840,6 +859,7 @@ pub fn apply(
 fn in_play(c: &Character, edit: &Edit) -> Result<InPlay, String> {
     let (how, goods) = match edit {
         Edit::AddContact { in_play, .. }
+        | Edit::AddOrganization { in_play, .. }
         | Edit::RemoveContact { in_play, .. }
         | Edit::LeaveGroup { in_play, .. }
         | Edit::AddQuality { in_play, .. }
@@ -1302,9 +1322,34 @@ fn make(
                 connection: *connection,
                 loyalty: *loyalty,
                 notes: notes.clone(),
+                ..Contact::default()
             };
             check_contact(rules, c, &new)?;
             c.contacts.push(new);
+        }
+        Edit::AddOrganization {
+            organization,
+            karma,
+            name,
+            ..
+        } => {
+            if organization.stored().is_empty() {
+                return Err("the organization needs a name".into());
+            }
+            let most = rules.creation.positive_quality_karma_max;
+            within("karma", *karma, 0..=u8::try_from(most).unwrap_or(u8::MAX))?;
+            if organization.id().is_some() && *karma > 0 {
+                return Err("a listed organization has its own price".into());
+            }
+            let new = edit::organization_contact(rules, c, organization.clone(), *karma);
+            let new = new.ok_or_else(|| {
+                let id = organization.stored();
+                format!("`{id}` is not in organizations, or not open to the character")
+            })?;
+            c.contacts.push(Contact {
+                name: name.clone(),
+                ..new
+            });
         }
         Edit::SetContact {
             contact: place,
@@ -1312,6 +1357,9 @@ fn make(
             name,
             connection,
             loyalty,
+            service,
+            family,
+            blackmail,
             notes,
         } => {
             let old = at(&c.contacts, *place, "contact")?;
@@ -1324,6 +1372,10 @@ fn make(
                 connection: connection.unwrap_or(old.connection),
                 loyalty: loyalty.unwrap_or(old.loyalty),
                 notes: notes.as_ref().unwrap_or(&old.notes).clone(),
+                service: service.or(old.service),
+                family: family.unwrap_or(old.family),
+                blackmail: blackmail.unwrap_or(old.blackmail),
+                ..old.clone()
             };
             check_contact(rules, c, &new)?;
             c.contacts[*place] = new;
@@ -1684,6 +1736,16 @@ fn some_role(role: &Option<Picked>) -> Option<Picked> {
 fn check_contact(rules: &Rules, c: &Character, contact: &Contact) -> Result<(), String> {
     if let Some(id) = contact.role.as_ref().and_then(Picked::id) {
         known(rules, "contact-roles", id)?;
+    }
+    if contact.organization.is_some()
+        && (contact.role.is_some() || contact.family || contact.blackmail)
+    {
+        return Err("an organization has no role, and is neither family nor blackmailed".into());
+    }
+    if let Some(service) = contact.service
+        && !edit::contact_services(contact).contains(&service)
+    {
+        return Err("an organization only helps with legwork and networking".into());
     }
     let [connections, loyalties] = edit::contact_ranges(rules, c, contact);
     within("connection", contact.connection, connections)?;

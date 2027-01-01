@@ -893,8 +893,7 @@ rf("lightning-reflexes", P, "karma = 20", ("Lightning Reflexes", 148), ("Blitzre
    extra=effects(modify('"lightning-reflexes"', 1), dice(1, '{ test = "defense" }')))
 rf("linguist", P, "karma = 4", ("Linguist", 148), ("Sprachtalent", 128),
    extra=schooled("language", dice(1, '"language"'), '{ training = { of = "languages", percent = -50 } }'))
-rf("made-man", P, "karma = 5", ("Made Man", 148), ("Mafiasoldat", 127),
-   note="The syndicate as a free group contact comes with the contacts of Run Faster.")
+rf("made-man", P, "karma = 5", ("Made Man", 148), ("Mafiasoldat", 127))
 rf("night-vision", P, "karma = 2", ("Night Vision", 148), ("Nachtsicht", 127),
    extra=effects('{ grant = { quality = "quality/low-light-vision" } }'),
    requires=without(*NATURAL_EYES, *qualities("night-blindness")))

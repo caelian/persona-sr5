@@ -1,0 +1,23 @@
+["organization/street-gang"]
+name = "Straßengang"
+source = { book = "book/sl-de", page = 181 }
+
+["organization/city-government"]
+name = "Stadtverwaltung"
+source = { book = "book/sl-de", page = 181 }
+
+["organization/humanis-policlub"]
+name = "Humanis Policlub"
+source = { book = "book/sl-de", page = 181 }
+
+["organization/order-of-st-sylvester"]
+name = "Orden des Heiligen Sylvester"
+source = { book = "book/sl-de", page = 181 }
+
+["organization/lone-star-or-god"]
+name = "Lone Star oder GOD"
+source = { book = "book/sl-de", page = 181 }
+
+["organization/crime-syndicate"]
+name = "Verbrechersyndikat"
+source = { book = "book/sl-de", page = 127 }

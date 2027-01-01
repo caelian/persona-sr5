@@ -1,0 +1,40 @@
+# Organizations as contacts (Run Faster p.176-177, SL-DE p.180-181), the books' examples: any other
+# is allowed too. `connection` is their Connection bonus, `karma` counts as that of positive qualities.
+
+[[organization]]
+id = "organization/street-gang"
+connection = 1
+karma = 5
+
+[[organization]]
+id = "organization/city-government"
+connection = 1
+karma = 3
+requires = { any = [{ quality = "quality/sinner-layered" }, { quality = "quality/volks-sin" }, { quality = "quality/ex-con" }] }
+
+[[organization]]
+id = "organization/humanis-policlub"
+connection = 2
+karma = 10
+
+[[organization]]
+id = "organization/order-of-st-sylvester"
+connection = 2
+karma = 8
+requires = { any = [{ quality = "quality/sinner-layered" }, { quality = "quality/volks-sin" }, { quality = "quality/ex-con" }] }
+
+[[organization]]
+id = "organization/lone-star-or-god"
+connection = 3
+karma = 12
+requires = { any = [{ quality = "quality/sinner-layered" }, { quality = "quality/volks-sin" }, { quality = "quality/ex-con" }] }
+
+[[organization]]
+id = "organization/crime-syndicate"
+# The books give no bonus. Ruling (user 2027-01-01): it starts at 3 and can be changed.
+connection = 3
+connection-open = true
+# A member's is 3 instead of 1 (RF p.148, SL-DE p.127).
+loyalty = 3
+karma = 0
+requires = { quality = "quality/made-man" }

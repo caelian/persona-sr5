@@ -49,13 +49,14 @@ pub(super) const PRIORITY: &str = "build/priority.toml";
 /// Categories that only suggest what the player may also write freely: they cite no book.
 const SUGGESTIONS: [&str; 3] = ["addictions", "contact-roles", "knowledge-skills"];
 
-const CATEGORIES: [&str; 39] = [
+const CATEGORIES: [&str; 40] = [
     "metatypes",
     "magic-types",
     "skill-groups",
     "skills",
     "knowledge-skills",
     "contact-roles",
+    "organizations",
     "qualities",
     "conditions",
     "matrix-actions",
@@ -144,6 +145,12 @@ impl Rules {
                 &mut files,
                 "contact-roles.toml",
                 "contact-role",
+                &mut errors,
+            ),
+            organizations: list(
+                &mut files,
+                "organizations.toml",
+                "organization",
                 &mut errors,
             ),
             conditions: list(&mut files, "conditions.toml", "condition", &mut errors),
@@ -362,6 +369,10 @@ impl Rules {
         ids.find(|id| self.is_named("contact-roles", id, name))
     }
 
+    pub fn organization(&self, id: &str) -> Option<&Organization> {
+        self.organizations.iter().find(|o| o.id == id)
+    }
+
     pub fn knowledge_skill(&self, id: &str) -> Option<&KnowledgeSkill> {
         self.knowledge_skills.iter().find(|k| k.id == id)
     }
@@ -467,6 +478,8 @@ impl Rules {
         });
         let contact_roles = self.contact_roles.iter();
         let contact_roles = contact_roles.map(|r| (("contact-roles", &*r.id), none()));
+        let organizations = self.organizations.iter();
+        let organizations = organizations.map(|o| (("organizations", &*o.id), none()));
         let conditions = self
             .conditions
             .iter()
@@ -577,6 +590,7 @@ impl Rules {
             .chain(knowledge_skills)
             .chain(qualities)
             .chain(contact_roles)
+            .chain(organizations)
             .chain(conditions)
             .chain(matrix_actions)
             .chain(resonance_actions)
@@ -653,6 +667,13 @@ impl Rules {
                 requirement_problems(requires, &index, &mut problems);
             }
             report(errors, "skills.toml", &skill.id, problems);
+        }
+        for organization in &self.organizations {
+            let mut problems = Vec::new();
+            if let Some(requires) = &organization.requires {
+                requirement_problems(requires, &index, &mut problems);
+            }
+            report(errors, "organizations.toml", &organization.id, problems);
         }
         for lifestyle in &self.lifestyles {
             let mut problems = Vec::new();
@@ -1787,6 +1808,7 @@ has_id!(
     KnowledgeSkill,
     Quality,
     ContactRole,
+    Organization,
     Condition,
     MatrixAction,
     ResonanceAction,
