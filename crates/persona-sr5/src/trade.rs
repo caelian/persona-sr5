@@ -139,18 +139,17 @@ pub(super) fn ask_deal(
     let run = Rc::new(move |how: InPlay, window: &mut Window, cx: &mut App| {
         // Nothing is paid for what is lost or taken back.
         let payment = match how {
-            InPlay::Paid(_) | InPlay::Sold(_) => picker_read.read(cx).unwrap_or_default(),
-            _ => Payment::default(),
+            InPlay::Paid(_) | InPlay::Sold(_) => picker_read.read(cx),
+            _ => Ok(Payment::default()),
         };
         window.close_dialog(cx);
         let set = set.clone();
-        let action = settled_action(move |r, c| {
+        let action = try_settled_action(move |r, c| {
             let change = |c: &mut Character| {
                 c.change_in_play(r, how, |c| set(r, c));
                 Ok(())
             };
-            // Only what the dialog accepts gets here.
-            drop(payment.pay(r, c, change));
+            payment.as_ref().map_err(String::clone)?.pay(r, c, change)
         });
         entity.update(cx, |this, cx| action(this, window, cx));
     });

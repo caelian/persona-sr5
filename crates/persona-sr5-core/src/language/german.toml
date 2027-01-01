@@ -1285,6 +1285,7 @@
 "Grayscale" = "Graustufen"
 "Archetype" = "Archetyp"
 "Extra chapters" = "Zusätzliche Kapitel"
+"The change was not made: {why}" = "Die Änderung wurde nicht ausgeführt: {why}"
 "The settings were not saved: {e}" = "Die Einstellungen wurden nicht gespeichert: {e}"
 "The settings can't be read, defaults are used: {e}{kept}" = "Die Einstellungen sind nicht lesbar, es gelten die Vorgaben: {e}{kept}"
 "The settings file couldn't be read and was written anew: {e}{kept}" = "Die Einstellungsdatei war nicht lesbar und wurde neu geschrieben: {e}{kept}"

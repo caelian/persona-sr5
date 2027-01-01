@@ -340,10 +340,9 @@ pub(super) fn ask_exchange(this: &mut Persona, window: &mut Window, cx: &mut Con
         },
         window,
         cx,
-        move |this, _, cx, _, [text]| {
+        move |this, window, cx, _, [text]| {
             if let Ok(payment) = picker.read(cx) {
-                // Only what the dialog accepts gets here.
-                edit_with_rules(this, cx, |r, c| drop(make(r, c, &payment, &text)));
+                try_edit(this, window, cx, |r, c| make(r, c, &payment, &text));
             }
         },
     );
@@ -384,15 +383,13 @@ pub(super) fn ask_pay_in(
         },
         window,
         cx,
-        move |this, _, cx, _, []| {
+        move |this, window, cx, _, []| {
             let Ok(payment) = picker.read(cx) else {
                 return;
             };
-            edit_with_rules(this, cx, |r, c| {
-                // Only what the dialog accepts gets here.
-                let kept = payment.keep_rate(r, c);
-                let currency = payment.currency.as_ref();
-                drop(kept.and_then(|()| pay_in(r, c, place, currency, payment.fee)));
+            try_edit(this, window, cx, |r, c| {
+                payment.keep_rate(r, c)?;
+                pay_in(r, c, place, payment.currency.as_ref(), payment.fee)
             });
         },
     );
