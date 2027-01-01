@@ -1,9 +1,9 @@
 use super::*;
+use crate::rules::shipped_rules;
 
 #[test]
 fn details_in_old_files_are_updated() {
-    let rules = Rules::load(concat!(env!("CARGO_MANIFEST_DIR"), "/../../data").as_ref());
-    let rules = rules.unwrap();
+    let rules = shipped_rules();
     // Details in the order below, as a file has them.
     let character = |details: [&str; 14]| {
         let mut details = details.iter();

@@ -90,4 +90,7 @@ pub struct Rules {
 }
 
 #[cfg(test)]
+pub(crate) use tests::shipped_rules;
+
+#[cfg(test)]
 mod tests;

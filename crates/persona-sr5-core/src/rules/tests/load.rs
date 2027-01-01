@@ -3,7 +3,7 @@ use crate::language::Language;
 
 #[test]
 fn data_loads() {
-    let rules = Rules::load(Path::new(DATA)).unwrap_or_else(|e| panic!("{e:#?}"));
+    let rules = shipped_rules();
     assert!(rules.missing_text("de").is_empty());
 
     let elf = find(&rules.metatypes, "metatype/elf");

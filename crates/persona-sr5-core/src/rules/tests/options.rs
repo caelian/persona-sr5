@@ -47,7 +47,7 @@ fn skill_points(rules: &Rules) -> Vec<bool> {
 
 #[test]
 fn every_choice_loads() {
-    let rules = Rules::load(Path::new(DATA)).unwrap_or_else(|e| panic!("{e:#?}"));
+    let rules = shipped_rules();
     for option in &rules.options {
         for choice in &option.choices {
             let choices = choose(&option.id, &choice.id);
