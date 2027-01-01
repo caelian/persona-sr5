@@ -153,7 +153,7 @@ fn set(rules: &Rules, c: &mut Character, place: usize, edit: &Edit) -> Result<()
     };
     home(c, place)?;
     if let Some(id) = id {
-        known(rules, "lifestyles", id)?;
+        known(rules, Category::Lifestyles, id)?;
         checked(rules, c, |c| {
             edit::set_lifestyle(rules, c, place, id.clone())
         })?;

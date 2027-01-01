@@ -64,7 +64,7 @@ impl GearPick {
 
     fn update_details(&mut self, rules: &Rules) {
         let listed = self.listed_details(rules);
-        update_detail(rules, ("gear", &self.id), &listed, &mut self.detail);
+        update_detail(rules, (Category::Gear, &self.id), &listed, &mut self.detail);
         if let Some(power) = &mut self.power {
             power.update_details(rules);
         }
@@ -89,7 +89,12 @@ impl PowerPick {
 
     fn update_details(&mut self, rules: &Rules) {
         let listed = self.listed_details(rules);
-        update_detail(rules, ("adept-powers", &self.id), &listed, &mut self.detail);
+        update_detail(
+            rules,
+            (Category::AdeptPowers, &self.id),
+            &listed,
+            &mut self.detail,
+        );
     }
 }
 
@@ -127,7 +132,12 @@ impl QualityPick {
 
     pub(super) fn update_details(&mut self, rules: &Rules) {
         let listed = self.listed_details(rules);
-        update_detail(rules, ("qualities", &self.id), &listed, &mut self.detail);
+        update_detail(
+            rules,
+            (Category::Qualities, &self.id),
+            &listed,
+            &mut self.detail,
+        );
     }
 }
 
@@ -172,10 +182,20 @@ pub fn unknown_detail<'a>(listed: &[&str], detail: Option<&'a Picked>) -> Option
 }
 
 fn update_exotic(rules: &Rules, skill: &str, detail: &mut Option<Picked>) {
-    update_detail(rules, ("skills", skill), &rules.exotic_uses(skill), detail);
+    update_detail(
+        rules,
+        (Category::Skills, skill),
+        &rules.exotic_uses(skill),
+        detail,
+    );
 }
 
-fn update_detail(rules: &Rules, of: (&str, &str), listed: &[&str], detail: &mut Option<Picked>) {
+fn update_detail(
+    rules: &Rules,
+    of: (Category, &str),
+    listed: &[&str],
+    detail: &mut Option<Picked>,
+) {
     if let Some(Picked::Listed(text)) = detail {
         *detail = Some(rules.detail_meant(of, listed, text));
     }

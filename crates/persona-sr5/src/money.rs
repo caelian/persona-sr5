@@ -114,7 +114,7 @@ impl CurrencyPicker {
     pub(super) fn label(&self, cx: &App) -> String {
         match &*self.chosen.borrow() {
             Choice::Nuyen => tr!("Nuyen").into(),
-            Choice::Of(currency) => picked_name(&self.rules, "currencies", currency),
+            Choice::Of(currency) => picked_name(&self.rules, Category::Currencies, currency),
             Choice::New => match self.name.read(cx).value().trim() {
                 "" => tr!("Own currency").into(),
                 name => name.into(),
@@ -169,7 +169,7 @@ impl CurrencyPicker {
 
     /// Nuyen, one of the player's own, those the character has a rate for, and those of the books.
     fn items(&self) -> Vec<(String, MenuAction)> {
-        let name = |currency: &Picked| picked_name(&self.rules, "currencies", currency);
+        let name = |currency: &Picked| picked_name(&self.rules, Category::Currencies, currency);
         let own = self.character.currencies.iter().map(|r| &r.currency);
         let own = own.filter(|c| c.id().is_none()).cloned();
         let listed = self.rules.currencies.iter();
@@ -288,7 +288,7 @@ pub(super) fn money_change(rules: &Rules, money: &Money) -> String {
 
 fn currency_change(rules: &Rules, currency: &Picked, amount: i64) -> String {
     let sign = if amount > 0 { "+" } else { "" };
-    let currency = picked_name(rules, "currencies", currency);
+    let currency = picked_name(rules, Category::Currencies, currency);
     format!("{sign}{} {currency}", with_minus(amount, grouped))
 }
 
@@ -323,7 +323,7 @@ pub(super) fn currencies_left(
     character: &Character,
 ) -> impl Iterator<Item = (String, i64)> {
     let held = held(character).filter(|(_, left)| *left != 0);
-    held.map(|(currency, left)| (picked_name(rules, "currencies", currency), left))
+    held.map(|(currency, left)| (picked_name(rules, Category::Currencies, currency), left))
 }
 
 /// Asks what is changed into which currency, or back, and for what fee.

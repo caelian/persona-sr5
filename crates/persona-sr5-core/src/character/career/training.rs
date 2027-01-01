@@ -13,7 +13,7 @@ impl Entry {
     /// a time for submersion.
     pub fn training_text(&self) -> Option<String> {
         if let Some(Advance::Initiation { grade, initiation }) = &self.advance
-            && initiation.category() == "metamagics"
+            && initiation.category() == Category::Metamagics
         {
             return Some(tr!("Arcana + Intuition [Astral] ({grade}, 1 month)", grade));
         }

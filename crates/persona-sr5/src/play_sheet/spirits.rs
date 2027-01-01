@@ -114,14 +114,14 @@ impl Spirits {
             });
             let shared = |of: Listing| shared(rules, of);
             Some(Kind {
-                name: display_name(rules, "spirits", &spirit.id),
-                source: page_reference(rules, "spirits", &spirit.id, |book| &book.code),
+                name: display_name(rules, Category::Spirits, &spirit.id),
+                source: page_reference(rules, Category::Spirits, &spirit.id, |book| &book.code),
                 helps: helps.into_iter().map(category_title).collect(),
                 remarks: about_type(rules, character, &spirit.id),
                 skills: skill_names(rules, &stats.skills, &shared(|s| &s.skills)),
                 powers: power_names(rules, spirit, &stats.powers, &shared(|s| &s.powers)),
                 optional: power_names(rules, spirit, &stats.optional, &[]),
-                notes: notes(rules, "spirits", &spirit.id).to_vec(),
+                notes: notes(rules, Category::Spirits, &spirit.id).to_vec(),
                 forces: values.collect(),
             })
         });
@@ -145,7 +145,7 @@ fn conjuring(rules: &Rules, character: &Character, skill: &str) -> Option<Conjur
     is_trained(rules, character, skill, None).then(|| {
         let general = pool.bonuses.iter().filter(|b| !is_about_types(b)).cloned();
         Conjuring {
-            name: display_name(rules, "skills", skill),
+            name: display_name(rules, Category::Skills, skill),
             dice: pool.total(),
             remarks: left_out(rules, &general.collect::<Vec<_>>(), &[]),
         }
@@ -173,7 +173,7 @@ fn about_type(rules: &Rules, character: &Character, spirit: &str) -> Vec<String>
                     }
             });
             let own: Vec<_> = own.map(|bonus| by_text(bonus.kind, bonus.by)).collect();
-            let name = display_name(rules, "skills", skill);
+            let name = display_name(rules, Category::Skills, skill);
             (!own.is_empty()).then(|| format!("{name}: {}", own.join(", ")))
         })
         .collect();
@@ -202,7 +202,7 @@ pub(super) fn shared_skills(rules: &Rules) -> String {
 
 pub(super) fn shared_powers(rules: &Rules) -> String {
     let ids = shared(rules, |s| &s.powers).into_iter();
-    sorted(ids.map(|id| display_name(rules, "critter-powers", id)))
+    sorted(ids.map(|id| display_name(rules, Category::CritterPowers, id)))
 }
 
 fn skill_names<'a>(
@@ -211,14 +211,14 @@ fn skill_names<'a>(
     without: &[&String],
 ) -> String {
     let ids = ids.into_iter().filter(|id| !without.contains(id));
-    sorted(ids.map(|id| display_name(rules, "skills", id)))
+    sorted(ids.map(|id| display_name(rules, Category::Skills, id)))
 }
 
 /// With what they cover for this spirit: "Natural Weapon (DV Force P)".
 fn power_names(rules: &Rules, spirit: &Spirit, ids: &[String], without: &[&String]) -> String {
     let ids = ids.iter().filter(|id| !without.contains(id));
     sorted(ids.map(|id| {
-        let name = display_name(rules, "critter-powers", id);
+        let name = display_name(rules, Category::CritterPowers, id);
         match covers(rules, spirit, id) {
             Some(what) => format!("{name} ({what})"),
             None => name,
@@ -241,7 +241,7 @@ fn covers(rules: &Rules, spirit: &Spirit, power: &str) -> Option<String> {
         _ => {
             let short = power.trim_start_matches("critter-power/");
             let told = stats.details.iter().any(|detail| detail == short);
-            told.then(|| choice_name(rules, "spirits", &spirit.id, short))
+            told.then(|| choice_name(rules, Category::Spirits, &spirit.id, short))
         }
     }
 }

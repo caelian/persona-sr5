@@ -46,7 +46,7 @@ pub(super) fn knowledge(rules: &Rules, character: &Character, cx: &mut Context<P
     }
     for soft in by_name(softs, |soft| knowledge_soft_name(rules, soft)) {
         let name = knowledge_soft_name(rules, soft);
-        let gear = display_name(rules, "gear", &soft.id);
+        let gear = display_name(rules, Category::Gear, &soft.id);
         // Centered like the ratings between the buttons above.
         let rating = cell(STEPPER).flex_none().pr_1().text_center();
         let pool = character.knowledge_soft_pool(rules, soft);
@@ -284,12 +284,12 @@ fn knowledge_specialization(
 
 /// The skill's name, in the language in use if it is a listed one.
 pub(super) fn skill_name(rules: &Rules, k: &KnowledgePick) -> String {
-    picked_name(rules, "knowledge-skills", &k.name)
+    picked_name(rules, Category::KnowledgeSkills, &k.name)
 }
 
 /// The names and ids of a listed skill's specializations.
 fn specialization_names(rules: &Rules, listed: &KnowledgeSkill) -> Vec<(String, String)> {
-    let text = rules.text("knowledge-skills", &listed.id);
+    let text = rules.text(Category::KnowledgeSkills, &listed.id);
     let ids = listed.specializations.iter();
     let names = ids.filter_map(|id| Some((text?.specializations.get(id)?.clone(), id.clone())));
     names.collect()
@@ -312,7 +312,7 @@ fn offers(rules: &Rules, character: &Character) -> Vec<Offer> {
     let listed = rules.knowledge_skills.iter().filter(|k| !known(k));
     listed
         .map(|k| {
-            let name = display_name(rules, "knowledge-skills", &k.id);
+            let name = display_name(rules, Category::KnowledgeSkills, &k.id);
             let kind = knowledge_kind_name(k.kind).to_owned();
             let base = KnowledgePick {
                 name: Picked::listed(&*k.id),

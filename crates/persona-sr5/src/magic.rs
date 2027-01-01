@@ -63,7 +63,7 @@ pub(super) fn magic(
             rules,
             character,
             (labels, Character::enhancement_price(rules)),
-            ("enhancements", &rules.enhancements),
+            (Category::Enhancements, &rules.enhancements),
             |m| &mut m.enhancements,
             cx,
         ));
@@ -110,7 +110,7 @@ fn tradition(
     mut form: Div,
     cx: &mut Context<Persona>,
 ) -> Div {
-    let name = |category: &str, id: &str| display_name(rules, category, id);
+    let name = |category: Category, id: &str| display_name(rules, category, id);
     let kind = rules.magic_types.iter().find(|t| t.id == magic.kind);
     if let Some(kind) = kind.filter(|k| !k.aspects.is_empty()) {
         let aspects = kind
@@ -119,13 +119,13 @@ fn tradition(
             .map(|a| {
                 let aspect = a.clone();
                 let action = rules_action(move |r, c| set_aspect(r, c, aspect.clone()));
-                (name("skill-groups", a), action)
+                (name(Category::SkillGroups, a), action)
             })
             .collect();
         let label = magic
             .aspect
             .as_ref()
-            .map_or(tr!("None").to_string(), |a| name("skill-groups", a));
+            .map_or(tr!("None").to_string(), |a| name(Category::SkillGroups, a));
         let aspect = match character.career {
             // Chosen for good.
             Some(_) => label.into_any_element(),
@@ -140,7 +140,7 @@ fn tradition(
     let traditions = rules
         .traditions
         .iter()
-        .filter(|t| allowed(rules, character, "traditions", &t.id));
+        .filter(|t| allowed(rules, character, Category::Traditions, &t.id));
     let current = magic.tradition.as_deref();
     let select_tradition = tradition_chooser(rules, character, traditions, current, cx);
     form.child(field(tr!("Tradition"), select_tradition, cx))
@@ -151,12 +151,12 @@ fn tradition_values(rules: &Rules, character: &Character, cx: &App) -> Option<Di
     let tradition = character
         .tradition(rules)
         .filter(|_| character.follows_tradition(rules))?;
-    let name = display_name(rules, "traditions", &tradition.id);
+    let name = display_name(rules, Category::Traditions, &tradition.id);
     let title = heading(tr!("{name} tradition", name), cx).text_base();
     let lines = tradition_lines(rules, tradition).into_iter();
     let lines = lines.chain(further_spirits(rules, character));
     let lines = lines.map(|(label, value)| line(label.into(), value, false, cx));
-    let more = notes(rules, "traditions", &tradition.id);
+    let more = notes(rules, Category::Traditions, &tradition.id);
     let more = (!more.is_empty()).then(|| notes_block(tr!("Also"), more, cx).pt_2());
     Some(div().v_flex().child(title).children(lines).children(more))
 }
@@ -168,7 +168,7 @@ pub(super) fn further_spirits(
 ) -> Option<(&'static str, String)> {
     let spirits = character.further_spirits(rules).into_iter();
     let names: Vec<_> = spirits
-        .map(|id| display_name(rules, "spirits", id))
+        .map(|id| display_name(rules, Category::Spirits, id))
         .collect();
     (!names.is_empty()).then(|| (tr!("Further spirits"), names.join(", ")))
 }
@@ -183,7 +183,7 @@ pub(super) fn tradition_lines(rules: &Rules, tradition: &Tradition) -> Vec<(&'st
                 .iter()
                 .map(|id| match id == ANY_SPIRIT {
                     true => tr!("Any").into(),
-                    false => display_name(rules, "spirits", id),
+                    false => display_name(rules, Category::Spirits, id),
                 })
                 .collect();
             names.join(", ")
@@ -273,7 +273,7 @@ pub(super) fn initiation_list(
                     tr!("{percent} % less Karma for {price}", percent, price)
                 }
             };
-            let needs_group = id == "group" && i.category() == "metamagics";
+            let needs_group = id == "group" && i.category() == Category::Metamagics;
             let id = format!("initiation-{place}-{id}");
             let on = *field(&mut i.clone());
             let tick = checkbox(id.clone(), on, cx, move |_, c, on| {
@@ -298,7 +298,7 @@ pub(super) fn initiation_list(
         });
         let name = display_name(rules, i.category(), &i.metamagic);
         let name = format!("{place}: {name}");
-        let discounts = discounts(i.category() == "echoes").into_iter();
+        let discounts = discounts(i.category() == Category::Echoes).into_iter();
         ruled_row(cx)
             .gap_1p5()
             .pl_2()
@@ -327,7 +327,8 @@ pub(super) fn initiation_list(
                 )
             });
             let ritual = m.ritual.iter();
-            let ritual = ritual.map(|id| (tr!("Ritual"), display_name(rules, "rituals", id)));
+            let ritual =
+                ritual.map(|id| (tr!("Ritual"), display_name(rules, Category::Rituals, id)));
             let of = (m.category(), &*m.id);
             let next = grade.saturating_add(1);
             let copied = m.copied_effects(rules);
@@ -534,16 +535,17 @@ fn group_list(rules: &Rules, character: &Character, cx: &mut Context<Persona>) -
         ask_group(this, None, None, window, cx)
     });
     let societies = rules.magical_societies.iter();
-    let societies = societies.filter(|s| allowed(rules, character, "magical-societies", &s.id));
+    let societies =
+        societies.filter(|s| allowed(rules, character, Category::MagicalSocieties, &s.id));
     let offers = societies.filter_map(|society| {
         let group = MagicalGroup::of_society(rules, society);
         let problem = character.magical_group_problem(rules, &group.name, None);
         if problem.is_some() {
             return None;
         }
-        let notes = notes(rules, "magical-societies", &society.id).iter();
+        let notes = notes(rules, Category::MagicalSocieties, &society.id).iter();
         let notes = notes.map(|n| (tr!("Also"), n.clone()));
-        let source = source_text(rules, "magical-societies", &society.id);
+        let source = source_text(rules, Category::MagicalSocieties, &society.id);
         let (name, note) = (group.name.clone(), dues_text(rules, &group));
         let join = match check_dues(rules, character, &group) {
             Ok(()) => rules_action(move |_, c| join_group(c, group.clone())),
@@ -580,7 +582,7 @@ fn dues_text(rules: &Rules, group: &MagicalGroup) -> String {
 pub(super) fn dues_amount(rules: &Rules, group: &MagicalGroup, amount: u32) -> String {
     match &group.currency {
         Some(currency) => {
-            let currency = picked_name(rules, "currencies", currency);
+            let currency = picked_name(rules, Category::Currencies, currency);
             format!("{} {currency}", grouped(amount))
         }
         None => nuyen(amount),
@@ -669,7 +671,7 @@ fn read_dues(text: &str) -> Option<u32> {
 /// What something an initiate learns adds at the grade, and its rules that no value shows.
 fn what_it_does(
     rules: &Rules,
-    (category, id): (&'static str, &str),
+    (category, id): (Category, &str),
     effects: &[Effect],
     grade: u8,
     unmodelled: bool,
@@ -685,7 +687,7 @@ fn what_it_does(
 /// The effects, a line each.
 fn effects_told(
     rules: &Rules,
-    (category, id): (&'static str, &str),
+    (category, id): (Category, &str),
     effects: &[Effect],
     level: u8,
 ) -> impl Iterator<Item = (&'static str, String)> {
@@ -731,7 +733,7 @@ fn priority_gifts(
     if let Some(aspect) = &magic.aspect {
         let free = character.free_group_rating(rules, aspect);
         if free > 0 {
-            let group = display_name(rules, "skill-groups", aspect);
+            let group = display_name(rules, Category::SkillGroups, aspect);
             form = form.child(field(
                 tr!("Free skill group"),
                 format!("{group} {free}"),
@@ -808,7 +810,7 @@ fn formula_lists(
         rules,
         character,
         (labels, full),
-        ("enchantments", &rules.enchantments),
+        (Category::Enchantments, &rules.enchantments),
         |m| &mut m.enchantments,
         cx,
     ));
@@ -836,7 +838,7 @@ fn way(rules: &Rules, character: &Character, cx: &mut Context<Persona>) -> Optio
         .iter()
         .filter(|q| q.way.is_some())
         .filter(|q| character.meets_requires(rules, q.requires.as_ref()))
-        .filter(|q| allowed(rules, character, "qualities", &q.id))
+        .filter(|q| allowed(rules, character, Category::Qualities, &q.id))
         .collect();
     let current = character.qualities.iter().find(|q| is_way(rules, q));
     // Listed while set on another type too, so the report's error can be cleared.
@@ -863,7 +865,7 @@ fn mentor(rules: &Rules, character: &Character, mut form: Div, cx: &mut Context<
         .mentor_spirits
         .iter()
         .filter(|m| m.animal || !animals)
-        .filter(|m| allowed(rules, character, "mentor-spirits", &m.id))
+        .filter(|m| allowed(rules, character, Category::MentorSpirits, &m.id))
         .filter(|m| character.meets_requires(rules, m.requires.as_ref()));
     let current = pick.and_then(|p| p.mentor.as_deref());
     let quality = pick.map_or(MENTOR_SPIRIT, |p| &p.id).to_owned();
@@ -920,7 +922,7 @@ fn mentor(rules: &Rules, character: &Character, mut form: Div, cx: &mut Context<
     let alternatives = mentor.and_then(|m| m.alternatives(magician));
     if alternatives.is_some() || pick.advantage.is_some() {
         let mentor_id = pick.mentor.as_deref().unwrap_or_default();
-        let name = |id: &str| choice_name(rules, "mentor-spirits", mentor_id, id);
+        let name = |id: &str| choice_name(rules, Category::MentorSpirits, mentor_id, id);
         let ids = alternatives
             .iter()
             .flat_map(|choices| choices.keys())
@@ -950,12 +952,12 @@ fn mentor(rules: &Rules, character: &Character, mut form: Div, cx: &mut Context<
             .skills
             .iter()
             .filter(|s| !s.specific && mentor.is_some_and(|m| mentor_offers_skill(m, s)))
-            .filter(|s| allowed(rules, character, "skills", &s.id))
+            .filter(|s| allowed(rules, character, Category::Skills, &s.id))
             .map(|s| &*s.id);
         let current = pick.skill.as_deref();
         let skill = none_select(
             "mentor-skill",
-            |id| display_name(rules, "skills", id),
+            |id| display_name(rules, Category::Skills, id),
             offered,
             current,
             cx,
@@ -992,7 +994,7 @@ fn power_bonuses(rules: &Rules, character: &Character, cx: &App) -> Option<Div> 
     situational.sort();
     // By name; the levels a mentor or a focus gives are a pick of their own.
     let noted = picks().map(|p| {
-        let notes = notes(rules, "adept-powers", &p.id);
+        let notes = notes(rules, Category::AdeptPowers, &p.id);
         (power_label(rules, p), notes)
     });
     let mut noted: BTreeMap<_, _> = noted.collect();
@@ -1217,7 +1219,7 @@ fn power_offer(
     power: &AdeptPower,
     base: PowerPick,
 ) -> Option<Offer> {
-    if !allowed(rules, character, "adept-powers", &power.id) {
+    if !allowed(rules, character, Category::AdeptPowers, &power.id) {
         return None;
     }
     let picks: Vec<PowerPick> = power_choices(rules, character, power, &base)
@@ -1236,7 +1238,7 @@ fn power_offer(
         (Some(cost), _) => decimal(cost),
         (None, _) => String::new(),
     };
-    let mut label = display_name(rules, "adept-powers", &power.id);
+    let mut label = display_name(rules, Category::AdeptPowers, &power.id);
     if let (true, Some(level)) = (base.mentor, base.level) {
         label = format!("{label} {level}");
     }
@@ -1297,13 +1299,15 @@ pub(super) fn all_power_choices(
         Some(PowerChoice::Element) => rules
             .elements
             .iter()
-            .filter(|e| power.allows_element(e) && allowed(rules, character, "elements", &e.id))
+            .filter(|e| {
+                power.allows_element(e) && allowed(rules, character, Category::Elements, &e.id)
+            })
             .map(|e| {
                 let pick = PowerPick {
                     element: Some(e.id.clone()),
                     ..base.clone()
                 };
-                (display_name(rules, "elements", &e.id), pick)
+                (display_name(rules, Category::Elements, &e.id), pick)
             })
             .collect(),
         Some(PowerChoice::Skill) => {
@@ -1353,7 +1357,7 @@ fn power_details(
     let character = this.character.as_ref()?;
     let mut pick = this.power_draft.clone()?;
     let power = pick.power(rules)?;
-    let title = display_name(rules, "adept-powers", &power.id);
+    let title = display_name(rules, Category::AdeptPowers, &power.id);
     let mut body = div().v_flex().child(div().font_semibold().child(title));
     let mut missing = None;
     match power.choice {
@@ -1424,7 +1428,7 @@ fn power_details(
     }
     body = body.children(notes_or_flag(
         rules,
-        "adept-powers",
+        Category::AdeptPowers,
         &power.id,
         power.unmodelled,
         cx,
@@ -1447,7 +1451,7 @@ fn power_details(
             cx,
         ));
     }
-    let source = source_text(rules, "adept-powers", &power.id);
+    let source = source_text(rules, Category::AdeptPowers, &power.id);
     let body = body.children(source.map(|(label, s)| line(label.into(), s, false, cx)));
     let per_level = power.per_level.is_some();
     let add: MenuAction = Rc::new(move |this, _, cx| {
@@ -1467,7 +1471,7 @@ pub(super) fn power_options(
     pick: &PowerPick,
 ) -> Vec<(String, String)> {
     let listed = pick.listed_details(rules);
-    detail_options(rules, character, ("adept-powers", &pick.id), &listed)
+    detail_options(rules, character, (Category::AdeptPowers, &pick.id), &listed)
 }
 
 /// What the choice of a power is called.
@@ -1506,7 +1510,7 @@ pub(super) fn free_skills(
     }
     let magic = character.magic.as_ref()?;
     let choice = character.magic_option(rules)?.free_skills.as_ref()?;
-    let name = |category: &str, id: &str| display_name(rules, category, id);
+    let name = |category: Category, id: &str| display_name(rules, category, id);
     let about = tr!(
         "{chosen} of {count} at rating {rating}",
         chosen = magic.free_skills.len(),
@@ -1514,13 +1518,19 @@ pub(super) fn free_skills(
         rating = choice.rating
     );
     let chosen = magic.free_skills.iter().enumerate();
-    let rows: Vec<_> = by_name(chosen, |(_, skill)| name("skills", skill))
+    let rows: Vec<_> = by_name(chosen, |(_, skill)| name(Category::Skills, skill))
         .into_iter()
         .map(|(i, skill)| {
             let id = format!("free-skill-{i}");
-            magic_row(name("skills", skill), String::new(), id, cx, move |m| {
-                m.free_skills.remove(i);
-            })
+            magic_row(
+                name(Category::Skills, skill),
+                String::new(),
+                id,
+                cx,
+                move |m| {
+                    m.free_skills.remove(i);
+                },
+            )
         })
         .collect();
     // A free skill names one pick, so an exotic skill needs exactly one detail.
@@ -1530,12 +1540,12 @@ pub(super) fn free_skills(
         .iter()
         .filter(|s| {
             character.free_skill_allowed(rules, &s.id)
-                && allowed(rules, character, "skills", &s.id)
+                && allowed(rules, character, Category::Skills, &s.id)
                 && (!s.specific || character.skills.iter().filter(|p| p.id == s.id).count() == 1)
         })
         .map(|s| {
             let rating = free.max(character.skill_rating(rules, &s.id, None));
-            (name("skills", &s.id), (s.id.clone(), rating))
+            (name(Category::Skills, &s.id), (s.id.clone(), rating))
         })
         .collect();
     candidates.sort_by_cached_key(|(name, _)| sort_key(name));
@@ -1575,7 +1585,7 @@ fn formulae(
     (list, drain): (FormulaList, impl Fn(&Spell) -> i8),
     cx: &mut Context<Persona>,
 ) -> Div {
-    let name = |id: &str| display_name(rules, "spells", id);
+    let name = |id: &str| display_name(rules, Category::Spells, id);
     let rows: Vec<_> = by_name(learned.iter().enumerate(), |(_, f)| formula_label(rules, f))
         .into_iter()
         .map(|(i, f)| {
@@ -1590,7 +1600,7 @@ fn formulae(
     let spells = rules
         .spells
         .iter()
-        .filter(|s| available && allowed(rules, character, "spells", &s.id))
+        .filter(|s| available && allowed(rules, character, Category::Spells, &s.id))
         .filter(|s| character.meets_requires(rules, s.requires.as_ref()))
         .filter_map(|s| {
             let known = |attribute, detail: Option<&str>| {
@@ -1613,7 +1623,7 @@ fn formulae(
             });
             let category = category_title(s.category).to_owned();
             let offer = version_offer(rules, character, name(&s.id), s.version, known, add)?;
-            let source = source_text(rules, "spells", &s.id);
+            let source = source_text(rules, Category::Spells, &s.id);
             Some(Offer {
                 note: category.clone(),
                 about: [(tr!("Category"), category.clone())]
@@ -1621,7 +1631,7 @@ fn formulae(
                     .chain(spell_values(rules, s, drain(s)))
                     .chain(rule_lines(rules, |rule| rule.applies_to(s)))
                     .chain(
-                        notes(rules, "spells", &s.id)
+                        notes(rules, Category::Spells, &s.id)
                             .iter()
                             .map(|n| (tr!("Also"), n.clone())),
                     )
@@ -1694,8 +1704,8 @@ fn rule_lines(
 ) -> impl Iterator<Item = (&'static str, String)> {
     let applying = rules.spell_rules.iter().filter(move |rule| applies(rule));
     applying.map(|rule| {
-        let name = display_name(rules, "spell-rules", &rule.id);
-        let text = notes(rules, "spell-rules", &rule.id).join(" ");
+        let name = display_name(rules, Category::SpellRules, &rule.id);
+        let text = notes(rules, Category::SpellRules, &rule.id).join(" ");
         (tr!("Rule"), format!("{name}: {text}"))
     })
 }
@@ -1758,7 +1768,7 @@ pub(super) fn target_text(target: FormTarget) -> &'static str {
 
 /// Without the code in "Touch (T)".
 pub(super) fn rule_name(rules: &Rules, rule: &SpellRule) -> String {
-    let name = display_name(rules, "spell-rules", &rule.id);
+    let name = display_name(rules, Category::SpellRules, &rule.id);
     name.split(" (").next().unwrap_or(&name).to_owned()
 }
 
@@ -1809,10 +1819,10 @@ fn version_offer(
         Some(SpellVersion::Spirit) => {
             let spirits = rules.spirits.iter();
             let versions = spirits
-                .filter(|s| allowed(rules, character, "spirits", &s.id))
+                .filter(|s| allowed(rules, character, Category::Spirits, &s.id))
                 .filter(|s| !known(None, Some(&s.id)))
                 .map(|s| {
-                    let name = display_name(rules, "spirits", &s.id);
+                    let name = display_name(rules, Category::Spirits, &s.id);
                     (name, item(None, Some(s.id.clone())))
                 });
             Pick::Choose(tr!("Spirit"), versions.collect())
@@ -1842,7 +1852,7 @@ fn ritual_list(
     learned: &[RitualPick],
     cx: &mut Context<Persona>,
 ) -> Div {
-    let name = |id: &str| display_name(rules, "rituals", id);
+    let name = |id: &str| display_name(rules, Category::Rituals, id);
     let given = character.given_rituals(rules);
     // They go with their grade.
     let from_grades: Vec<_> = given
@@ -1866,7 +1876,7 @@ fn ritual_list(
     let rituals = rules
         .rituals
         .iter()
-        .filter(|r| allowed(rules, character, "rituals", &r.id))
+        .filter(|r| allowed(rules, character, Category::Rituals, &r.id))
         .filter(|r| character.may_learn_ritual(rules, r))
         .filter_map(|r| {
             let known = |_, detail: Option<&str>| {
@@ -1881,7 +1891,7 @@ fn ritual_list(
             let offer = version_offer(rules, character, name(&r.id), r.version, known, add)?;
             let keywords = keyword_text(rules, &r.keywords, |rule| rule.applies_to_ritual(r))
                 .map(|k| (tr!("Keywords"), k));
-            let source = source_text(rules, "rituals", &r.id);
+            let source = source_text(rules, Category::Rituals, &r.id);
             Some(Offer {
                 about: keywords
                     .into_iter()
@@ -1904,7 +1914,7 @@ fn technique_list(
     rules: &Rules,
     character: &Character,
     ([title, add_id, add_label], price): ([&'static str; 3], u16),
-    (category, all): (&'static str, &[Technique]),
+    (category, all): (Category, &[Technique]),
     list: fn(&mut Magic) -> &mut Vec<String>,
     cx: &mut Context<Persona>,
 ) -> Option<Div> {

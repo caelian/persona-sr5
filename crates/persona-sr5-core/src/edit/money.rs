@@ -39,7 +39,7 @@ pub fn set_rate(
         return Err(tr!("a currency needs a name").into());
     }
     if listed.is_some_and(|l| l.per_nuyen.is_some()) {
-        let currency = picked_name(rules, "currencies", &currency);
+        let currency = picked_name(rules, Category::Currencies, &currency);
         return Err(tr!("{currency}: the books have a rate", currency));
     }
     if per_nuyen.is_zero() {
@@ -66,7 +66,7 @@ pub fn known_rate(rules: &Rules, c: &Character, currency: &Picked) -> Result<Rat
         known(rules, id)?;
     }
     c.rate(rules, currency).ok_or_else(|| {
-        let currency = picked_name(rules, "currencies", currency);
+        let currency = picked_name(rules, Category::Currencies, currency);
         tr!("{currency}: needs a rate", currency)
     })
 }

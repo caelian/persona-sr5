@@ -383,17 +383,17 @@ fn attribute_value(
 /// The actions with a test: its dice and its limit.
 fn actions(rules: &Rules, character: &Character, cx: &mut Context<Persona>) -> Div {
     let mut tests: Vec<_> = rules.matrix_actions.iter().collect();
-    tests.sort_by_cached_key(|a| sort_key(&display_name(rules, "matrix-actions", &a.id)));
+    tests.sort_by_cached_key(|a| sort_key(&display_name(rules, Category::MatrixActions, &a.id)));
     let rows = tests.into_iter().filter_map(|action| {
         let test = action.test.as_ref()?;
-        let name = display_name(rules, "matrix-actions", &action.id);
+        let name = display_name(rules, Category::MatrixActions, &action.id);
         let test = format!(
             "{} + {} [{}]",
-            display_name(rules, "skills", &test.skill),
+            display_name(rules, Category::Skills, &test.skill),
             abbreviation(test.attribute),
             matrix_attribute_name(test.limit)
         );
-        let notes = notes(rules, "matrix-actions", &action.id).iter();
+        let notes = notes(rules, Category::MatrixActions, &action.id).iter();
         let about: Vec<_> = std::iter::once(test).chain(notes.cloned()).collect();
         let about = about.join(" · ");
         let pool = character.matrix_pool(rules, &action.id);

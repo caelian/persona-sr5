@@ -463,7 +463,7 @@ pub(super) fn group<T>(title: impl Into<String>, entries: Vec<T>) -> Option<Grou
 }
 
 /// "SR5 p. 283"
-fn source(rules: &Rules, category: &str, id: &str) -> Option<String> {
+fn source(rules: &Rules, category: Category, id: &str) -> Option<String> {
     page_reference(rules, category, id, |book| &book.code)
 }
 
@@ -493,7 +493,7 @@ fn told_rules(rules: &Rules, applies: impl Fn(&SpellRule) -> bool) -> Vec<String
     let applying = rules.spell_rules.iter().filter(|rule| applies(rule));
     let told = applying.map(|rule| {
         let name = rule_name(rules, rule);
-        let text = notes(rules, "spell-rules", &rule.id).join("; ");
+        let text = notes(rules, Category::SpellRules, &rule.id).join("; ");
         // One of a keyword with only some ranges, beside that of the keyword alone.
         match rule.keyword.is_some() && !rule.ranges.is_empty() {
             true => format!("{name}, {}: {text}", tr!("area")),
@@ -510,7 +510,7 @@ fn casting_terms(rules: &Rules, spells: &[&Spell]) -> Option<Listed> {
     let first = rules.spell_rules.iter().find(|rule| applies(rule))?;
     Some(Listed {
         name: tr!("Terms").into(),
-        source: source(rules, "spell-rules", &first.id),
+        source: source(rules, Category::SpellRules, &first.id),
         remarks: told_rules(rules, applies),
     })
 }
@@ -540,7 +540,7 @@ fn echo_texts(rules: &Rules, echo: &Metamagic) -> Vec<String> {
     texts
 }
 
-pub(super) fn listed(rules: &Rules, category: &str, id: &str) -> Listed {
+pub(super) fn listed(rules: &Rules, category: Category, id: &str) -> Listed {
     Listed {
         name: display_name(rules, category, id),
         source: source(rules, category, id),
@@ -592,9 +592,9 @@ impl Sheet {
                                 rule.category.is_some() && rule.applies_to(spell)
                             }),
                             dice: pool.as_ref().map(|pool| dice(rules, pool)),
-                            source: source(rules, "spells", &f.id),
+                            source: source(rules, Category::Spells, &f.id),
                         },
-                        remarks: notes(rules, "spells", &f.id).to_vec(),
+                        remarks: notes(rules, Category::Spells, &f.id).to_vec(),
                         r#type: spell_type(spell.kind),
                         range: range(spell.range),
                         damage: damage(spell),
@@ -627,10 +627,10 @@ impl Sheet {
                     told_rules(rules, |rule| rule.applies_to_ritual(r))
                 }),
                 dice: pool.as_ref().map(|pool| dice(rules, pool)),
-                source: source(rules, "rituals", &pick.id),
+                source: source(rules, Category::Rituals, &pick.id),
             }
         });
-        let techniques = |category: &str, ids: Option<&Vec<String>>| {
+        let techniques = |category: Category, ids: Option<&Vec<String>>| {
             let ids = ids.into_iter().flatten();
             by_name(ids.map(|id| listed(rules, category, id)), |one| {
                 one.name.clone()
@@ -659,7 +659,7 @@ impl Sheet {
         let forms = forms.iter().map(|(pick, form)| ComplexForm {
             listed: Listed {
                 name: form_label(rules, pick),
-                ..listed(rules, "complex-forms", &pick.id)
+                ..listed(rules, Category::ComplexForms, &pick.id)
             },
             dice: character
                 .threading_pool(rules, &pick.id)
@@ -675,8 +675,8 @@ impl Sheet {
             let sprite = pick.sprite(rules)?;
             let skills = sprite.skills.iter();
             Some(Sprite {
-                name: display_name(rules, "sprites", &pick.id),
-                source: source(rules, "sprites", &pick.id),
+                name: display_name(rules, Category::Sprites, &pick.id),
+                source: source(rules, Category::Sprites, &pick.id),
                 level,
                 tasks: pick.tasks,
                 attributes: MatrixAttribute::ALL
@@ -685,7 +685,9 @@ impl Sheet {
                 initiative: initiative_text(&sprite.initiative(level)),
                 dice: CharacterSprite::dice(level),
                 monitor: CharacterSprite::monitor(level),
-                skills: skills.map(|id| display_name(rules, "skills", id)).collect(),
+                skills: skills
+                    .map(|id| display_name(rules, Category::Skills, id))
+                    .collect(),
                 powers: sprite_power_lines(rules, sprite, Some(level)),
             })
         });
@@ -695,7 +697,7 @@ impl Sheet {
         let told = |action: &str| compiling.as_ref().is_some_and(|s| s.tells(action));
         let actions = actions.filter(|(_, id, _)| !told(id));
         let actions = actions.map(|(_, id, test)| Action {
-            listed: listed(rules, "resonance-actions", id),
+            listed: listed(rules, Category::ResonanceActions, id),
             test: resonance_test_text(rules, test),
             dice: character
                 .resonance_pool(rules, id)
@@ -708,7 +710,7 @@ impl Sheet {
             let id = &character.mentor(rules, pick)?.id;
             Some(Listed {
                 remarks: character.mentor_texts(rules, pick),
-                ..listed(rules, "mentor-spirits", id)
+                ..listed(rules, Category::MentorSpirits, id)
             })
         });
         let (spent, budget) = character.karma_budget(rules);
@@ -746,8 +748,8 @@ impl Sheet {
                 "" => tr!("Unnamed").into(),
                 name => name.into(),
             },
-            metatype: display_name(rules, "metatypes", &character.metatype),
-            kind: magic.map(|m| display_name(rules, "magic-types", &m.kind)),
+            metatype: display_name(rules, Category::Metatypes, &character.metatype),
+            kind: magic.map(|m| display_name(rules, Category::MagicTypes, &m.kind)),
             dracoform: dracoform(rules, character),
             weapons: weapons(rules, character),
             skills: skills(rules, character, true),
@@ -758,7 +760,7 @@ impl Sheet {
                 let lines = tradition_lines(rules, tradition).into_iter();
                 let lines = lines.chain(further_spirits(rules, character));
                 Tradition {
-                    listed: listed(rules, "traditions", &tradition.id),
+                    listed: listed(rules, Category::Traditions, &tradition.id),
                     lines: lines.map(|(label, value)| line(label, value)).collect(),
                 }
             }),
@@ -768,11 +770,11 @@ impl Sheet {
             preparations: formulae("skill/alchemy", magic.map(|m| &m.preparations)),
             casting_terms: casting_terms(rules, &cast),
             rituals: by_name(rituals, |ritual| ritual.name.clone()),
-            enchantments: techniques("enchantments", magic.map(|m| &m.enchantments)),
+            enchantments: techniques(Category::Enchantments, magic.map(|m| &m.enchantments)),
             initiations,
             submersions,
             powers: powers(rules, character),
-            enhancements: techniques("enhancements", magic.map(|m| &m.enhancements)),
+            enhancements: techniques(Category::Enhancements, magic.map(|m| &m.enhancements)),
             groups: groups.collect(),
             living_persona: living.as_ref().map(|persona| {
                 let values = MatrixAttribute::ALL.into_iter();
@@ -1008,7 +1010,7 @@ fn dracoform(rules: &Rules, character: &Character) -> Option<Dracoform> {
         std::iter::once(shift_text(rules, &form)).chain(drake_moves(rules, &form, &element));
     let powers = form.drake_powers(rules).into_iter();
     let powers = powers.map(|(power, times)| {
-        let name = display_name(rules, "drake-powers", &power.id);
+        let name = display_name(rules, Category::DrakePowers, &power.id);
         times_text(name, times.into())
     });
     Some(Dracoform {
@@ -1138,7 +1140,7 @@ fn parts_text(rules: &Rules, pick: &GearPick) -> Option<String> {
 fn fitted(rules: &Rules, pick: &GearPick) -> Vec<String> {
     let mut all = part_texts(rules, &pick.with);
     all.extend(pick.built_in(rules).map(|part| {
-        let name = display_name(rules, "gear", part.id);
+        let name = display_name(rules, Category::Gear, part.id);
         let rating = part.rating.map(|n| format!(" {n}")).unwrap_or_default();
         tr!("{part}, built in", part = name + &rating)
     }));
@@ -1245,7 +1247,7 @@ fn powers(rules: &Rules, character: &Character) -> Vec<Power> {
         Power {
             listed: Listed {
                 name: source_label(rules, Source::Power(*active)),
-                ..listed(rules, "adept-powers", &pick.id)
+                ..listed(rules, Category::AdeptPowers, &pick.id)
             },
             cost: match (active.focus, pick.mentor) {
                 (Some(_), _) => Some(tr!("Focus").into()),
@@ -1264,13 +1266,13 @@ fn qualities(rules: &Rules, character: &Character, kind: QualityKind) -> Vec<Qua
     let told = |pick: &QualityPick, by: Option<Source>| {
         let habit = character.addiction(rules, pick);
         let parts = pick.parts.values();
-        let parts = parts.map(|option| choice_name(rules, "qualities", &pick.id, option));
+        let parts = parts.map(|option| choice_name(rules, Category::Qualities, &pick.id, option));
         let parts = parts.collect::<Vec<_>>().join(", ");
         // The name says what an addiction is to, and which exotic skill.
         let detail = pick.detail.iter();
         let detail = detail.filter(|_| habit.is_none() && pick.skill.is_none());
         let mut remarks: Vec<_> = (!parts.is_empty()).then_some(parts).into_iter().collect();
-        remarks.extend(detail.map(|d| detail_name(rules, ("qualities", &pick.id), d)));
+        remarks.extend(detail.map(|d| detail_name(rules, (Category::Qualities, &pick.id), d)));
         remarks.extend(by.map(|by| tr!("From {source}", source = source_label(rules, by))));
         remarks.extend(habit.as_ref().and_then(habit_text));
         remarks.extend(quality_texts(rules, pick));
@@ -1278,7 +1280,7 @@ fn qualities(rules: &Rules, character: &Character, kind: QualityKind) -> Vec<Qua
         Listed {
             name: quality_label(rules, pick),
             remarks,
-            ..listed(rules, "qualities", &pick.id)
+            ..listed(rules, Category::Qualities, &pick.id)
         }
     };
     let is_kind = |id: &str| rules.qualities.iter().any(|q| q.id == id && q.kind == kind);
@@ -1292,7 +1294,7 @@ fn qualities(rules: &Rules, character: &Character, kind: QualityKind) -> Vec<Qua
         let metatype = matches!(
             g.by,
             Source::Granted {
-                category: "metatypes",
+                category: Category::Metatypes,
                 ..
             }
         );
@@ -1308,7 +1310,7 @@ fn qualities(rules: &Rules, character: &Character, kind: QualityKind) -> Vec<Qua
 pub(super) fn item(rules: &Rules, character: &Character, pick: &GearPick) -> Item {
     Item {
         name: item_name(rules, pick),
-        source: source(rules, "gear", &pick.id),
+        source: source(rules, Category::Gear, &pick.id),
         parts: parts_text(rules, pick),
         fitted: fitted(rules, pick),
         features: features(rules, pick),

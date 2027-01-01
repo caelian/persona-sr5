@@ -9,7 +9,7 @@ impl MagicalGroup {
     /// A printed society, as one joins it: under its name in the language in use.
     pub fn of_society(rules: &Rules, society: &MagicalSociety) -> Self {
         MagicalGroup {
-            name: display_name(rules, "magical-societies", &society.id),
+            name: display_name(rules, Category::MagicalSocieties, &society.id),
             dues: society.dues,
             dues_per_year: society.dues_per_year,
             currency: society.currency.clone().map(Picked::Listed),
@@ -142,7 +142,7 @@ impl Character {
             }
         }
         let mut initiations = self.initiations().iter();
-        let with_group = initiations.any(|i| i.group && i.category() == "metamagics");
+        let with_group = initiations.any(|i| i.group && i.category() == Category::Metamagics);
         if with_group && !self.had_magical_group() {
             let problem = tr!("initiation with a group: needs the bond to a magical group");
             errors.add(Area::Magic, problem.to_owned());

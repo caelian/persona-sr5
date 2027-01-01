@@ -420,7 +420,7 @@ impl Character {
     /// Knowledge skills and languages.
     fn check_knowledge(&self, rules: &Rules, errors: &mut Vec<Problem>) {
         for k in &self.knowledge {
-            let name = picked_name(rules, "knowledge-skills", &k.name);
+            let name = picked_name(rules, Category::KnowledgeSkills, &k.name);
             let name = tr!("knowledge `{name}`", name);
             let id = k.name.id();
             if id.is_some_and(|id| rules.knowledge_skill(id).is_none()) {
@@ -479,7 +479,7 @@ impl Character {
         for c in &self.contacts {
             let name = contact_label(rules, c);
             if let Some(id) = c.role.as_ref().and_then(Picked::id)
-                && rules.text("contact-roles", id).is_none()
+                && rules.text(Category::ContactRoles, id).is_none()
             {
                 errors.add(Area::Contacts, tr!("contact: unknown role `{id}`", id));
             }
@@ -812,27 +812,27 @@ impl Character {
             let items = self.gear.iter().flat_map(GearPick::all);
             own.chain(items.filter_map(|p| p.power.as_ref()))
         };
-        let grades_with = |category: &str| {
+        let grades_with = |category: Category| {
             let given = self.initiations().iter();
             let given = given.filter(|i| i.category() == category);
             given.map(|i| &i.metamagic).collect()
         };
-        let picks: [(Area, &str, &str, Vec<&String>); 26] = [
+        let picks: [(Area, Category, &str, Vec<&String>); 26] = [
             (
                 Area::Creation,
-                "metatypes",
+                Category::Metatypes,
                 tr!("metatype"),
                 vec![&self.metatype],
             ),
             (
                 Area::Creation,
-                "magic-types",
+                Category::MagicTypes,
                 tr!("magic type"),
                 magic.map(|m| &m.kind).into_iter().collect(),
             ),
             (
                 Area::Magic,
-                "traditions",
+                Category::Traditions,
                 tr!("tradition"),
                 magic
                     .and_then(|m| m.tradition.as_ref())
@@ -841,25 +841,25 @@ impl Character {
             ),
             (
                 Area::Skills,
-                "skill-groups",
+                Category::SkillGroups,
                 tr!("skill group"),
                 self.skill_groups.keys().collect(),
             ),
             (
                 Area::Skills,
-                "skills",
+                Category::Skills,
                 tr!("skill"),
                 self.skills.iter().map(|p| &p.id).collect(),
             ),
             (
                 Area::Qualities,
-                "qualities",
+                Category::Qualities,
                 tr!("quality"),
                 self.qualities.iter().map(|p| &p.id).collect(),
             ),
             (
                 Area::Magic,
-                "mentor-spirits",
+                Category::MentorSpirits,
                 tr!("mentor"),
                 self.qualities
                     .iter()
@@ -868,7 +868,7 @@ impl Character {
             ),
             (
                 Area::Magic,
-                "spirits",
+                Category::Spirits,
                 tr!("spirit type"),
                 self.qualities
                     .iter()
@@ -884,7 +884,7 @@ impl Character {
             ),
             (
                 Area::Drake,
-                "drake-types",
+                Category::DrakeTypes,
                 tr!("drake type"),
                 self.qualities
                     .iter()
@@ -893,7 +893,7 @@ impl Character {
             ),
             (
                 Area::Drake,
-                "drake-powers",
+                Category::DrakePowers,
                 tr!("drake power"),
                 self.qualities
                     .iter()
@@ -902,7 +902,7 @@ impl Character {
             ),
             (
                 Area::Qualities,
-                "matrix-actions",
+                Category::MatrixActions,
                 tr!("matrix action"),
                 self.qualities
                     .iter()
@@ -911,7 +911,7 @@ impl Character {
             ),
             (
                 Area::Magic,
-                "spells",
+                Category::Spells,
                 tr!("spell"),
                 magic.map_or(vec![], |m| {
                     m.spells
@@ -923,43 +923,43 @@ impl Character {
             ),
             (
                 Area::Magic,
-                "rituals",
+                Category::Rituals,
                 tr!("ritual"),
                 magic.map_or(vec![], |m| m.rituals.iter().map(|p| &p.id).collect()),
             ),
             (
                 Area::Magic,
-                "metamagics",
+                Category::Metamagics,
                 tr!("metamagic"),
-                grades_with("metamagics"),
+                grades_with(Category::Metamagics),
             ),
             (
                 Area::Resonance,
-                "echoes",
+                Category::Echoes,
                 tr!("echo"),
-                grades_with("echoes"),
+                grades_with(Category::Echoes),
             ),
             (
                 Area::Magic,
-                "enchantments",
+                Category::Enchantments,
                 tr!("enchantment"),
                 magic.map_or(vec![], |m| m.enchantments.iter().collect()),
             ),
             (
                 Area::Magic,
-                "enhancements",
+                Category::Enhancements,
                 tr!("enhancement"),
                 magic.map_or(vec![], |m| m.enhancements.iter().collect()),
             ),
             (
                 Area::Powers,
-                "adept-powers",
+                Category::AdeptPowers,
                 tr!("power"),
                 powers().map(|p| &p.id).collect(),
             ),
             (
                 Area::Powers,
-                "elements",
+                Category::Elements,
                 tr!("element"),
                 powers()
                     .filter_map(|p| p.element.as_ref())
@@ -968,19 +968,19 @@ impl Character {
             ),
             (
                 Area::Resonance,
-                "complex-forms",
+                Category::ComplexForms,
                 tr!("complex form"),
                 magic.map_or(vec![], |m| m.complex_forms.iter().map(|p| &p.id).collect()),
             ),
             (
                 Area::Resonance,
-                "sprites",
+                Category::Sprites,
                 tr!("sprite"),
                 magic.map_or(vec![], |m| m.sprites.iter().map(|p| &p.id).collect()),
             ),
             (
                 Area::Gear,
-                "gear",
+                Category::Gear,
                 tr!("gear"),
                 self.gear
                     .iter()
@@ -990,13 +990,13 @@ impl Character {
             ),
             (
                 Area::Lifestyle,
-                "lifestyles",
+                Category::Lifestyles,
                 tr!("lifestyle"),
                 self.lifestyles.iter().map(|p| &p.id).collect(),
             ),
             (
                 Area::Lifestyle,
-                "lifestyle-options",
+                Category::LifestyleOptions,
                 tr!("lifestyle option"),
                 self.lifestyles
                     .iter()
@@ -1005,7 +1005,7 @@ impl Character {
             ),
             (
                 Area::Lifestyle,
-                "entertainments",
+                Category::Entertainments,
                 tr!("entertainment"),
                 self.lifestyles
                     .iter()
@@ -1015,7 +1015,7 @@ impl Character {
             ),
             (
                 Area::Contacts,
-                "organizations",
+                Category::Organizations,
                 tr!("organization"),
                 self.contacts
                     .iter()
@@ -1032,7 +1032,9 @@ impl Character {
                 let known = rules.text(category, id).is_some();
                 if known && !rules.entry_allowed(category, id, |b| self.rules.allows(b)) {
                     let area = match area {
-                        Area::Qualities if category == "qualities" => Area::Quality(id.clone()),
+                        Area::Qualities if category == Category::Qualities => {
+                            Area::Quality(id.clone())
+                        }
                         Area::Gear => Area::Item(id.clone()),
                         _ => area.clone(),
                     };

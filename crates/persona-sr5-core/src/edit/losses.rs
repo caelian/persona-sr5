@@ -55,12 +55,12 @@ pub fn losses(rules: &Rules, before: &Character, after: &Character) -> Vec<Strin
 }
 
 pub(crate) fn found_losses(rules: &Rules, before: &Character, after: &Character) -> Vec<Loss> {
-    let name = |category: &str, id: &str| display_name(rules, category, id);
+    let name = |category: Category, id: &str| display_name(rules, category, id);
     let mut lost = Vec::new();
 
     let knows = |skill: &Picked| after.knowledge.iter().any(|k| k.name == *skill);
     for old in &before.qualities {
-        let quality = name("qualities", &old.id);
+        let quality = name(Category::Qualities, &old.id);
         let Some(new) = after.qualities.iter().find(|q| q.id == old.id) else {
             let displaced = old.id == MENTOR_SPIRIT
                 && after.qualities.iter().any(|q| {
@@ -73,29 +73,35 @@ pub(crate) fn found_losses(rules: &Rules, before: &Character, after: &Character)
             if is_way(rules, old) {
                 let mentors = old.mentor.iter();
                 lost.extend(
-                    mentors.map(|m| tr!("Mentor {name}", name = name("mentor-spirits", m)).into()),
+                    mentors.map(|m| {
+                        tr!("Mentor {name}", name = name(Category::MentorSpirits, m)).into()
+                    }),
                 );
             }
-            lost.extend(old.element.iter().map(|e| name("elements", e).into()));
+            lost.extend(
+                old.element
+                    .iter()
+                    .map(|e| name(Category::Elements, e).into()),
+            );
             lost.extend(
                 old.drake_powers
                     .keys()
-                    .map(|p| name("drake-powers", p).into()),
+                    .map(|p| name(Category::DrakePowers, p).into()),
             );
             continue;
         };
         let powers = old.drake_powers.keys();
         let powers = powers.filter(|p| !new.drake_powers.contains_key(*p));
-        lost.extend(powers.map(|p| Loss::field("drake-powers", p, name("drake-powers", p))));
+        lost.extend(powers.map(|p| Loss::field("drake-powers", p, name(Category::DrakePowers, p))));
         if (&old.mentor, old.side) != (&new.mentor, new.side) {
             if let Some(skill) = old.skill.as_ref().filter(|_| new.skill.is_none()) {
-                lost.push(format!("{quality}: {}", name("skills", skill)).into());
+                lost.push(format!("{quality}: {}", name(Category::Skills, skill)).into());
             }
             if old.advantage.is_some() && new.advantage.is_none() {
                 lost.push(tr!("{quality}: chosen advantage", quality).into());
             }
             if let Some(detail) = old.detail.as_ref().filter(|_| new.detail.is_none()) {
-                let detail = detail_name(rules, ("qualities", &old.id), detail);
+                let detail = detail_name(rules, (Category::Qualities, &old.id), detail);
                 lost.push(format!("{quality}: {detail}").into());
             }
         }
@@ -112,7 +118,7 @@ pub(crate) fn found_losses(rules: &Rules, before: &Character, after: &Character)
                 continue;
             }
             let options = gone(&old.options, &new.options);
-            lost.extend(options.map(|id| name("lifestyle-options", id).into()));
+            lost.extend(options.map(|id| name(Category::LifestyleOptions, id).into()));
             for pick in &old.entertainments {
                 let mut kept = new.entertainments.iter();
                 let same = kept.find(|e| e.id == pick.id && e.detail == pick.detail);
@@ -121,7 +127,7 @@ pub(crate) fn found_losses(rules: &Rules, before: &Character, after: &Character)
                 }
                 let left = same.map_or(&[][..], |e| &e.options);
                 let options = gone(&pick.options, left);
-                lost.extend(options.map(|id| name("lifestyle-options", id).into()));
+                lost.extend(options.map(|id| name(Category::LifestyleOptions, id).into()));
             }
             for (category, levels) in &old.raised {
                 let left = new.raised.get(category).copied().unwrap_or(0);
@@ -244,20 +250,21 @@ fn lost_parts<'a>(before: &'a [GearPick], after: &[GearPick]) -> Vec<&'a GearPic
 
 /// The same for the magic type's picks; without `new` all of them go.
 fn magic_losses(rules: &Rules, old: &Magic, new: Option<&Magic>) -> Vec<Loss> {
-    let name = |category: &str, id: &str| display_name(rules, category, id);
+    let name = |category: Category, id: &str| display_name(rules, category, id);
     let none = Magic::default();
     let kept = new.unwrap_or(&none);
     let mut lost = Vec::new();
     if let Some(aspect) = old.aspect.as_ref().filter(|_| kept.aspect.is_none()) {
-        let text = tr!("Aspect {name}", name = name("skill-groups", aspect));
+        let text = tr!("Aspect {name}", name = name(Category::SkillGroups, aspect));
         lost.push(Loss::field("magic", "aspect", text));
     }
     if new.is_none() {
         let traditions = old.tradition.iter();
-        let texts = traditions.map(|t| tr!("Tradition {name}", name = name("traditions", t)));
+        let texts =
+            traditions.map(|t| tr!("Tradition {name}", name = name(Category::Traditions, t)));
         lost.extend(texts.map(|text| Loss::field("magic", "tradition", text)));
     }
-    let free_skills = gone(&old.free_skills, &kept.free_skills).map(|s| name("skills", s));
+    let free_skills = gone(&old.free_skills, &kept.free_skills).map(|s| name(Category::Skills, s));
     lost.extend(free_skills.map(|skill| {
         let text = tr!("Free skill {skill}", skill);
         Loss::from(text).with(Gone::Entry("free-skills".into(), skill))
@@ -272,17 +279,25 @@ fn magic_losses(rules: &Rules, old: &Magic, new: Option<&Magic>) -> Vec<Loss> {
     let rituals = gone(&old.rituals, &kept.rituals).map(|r| ritual_label(rules, r));
     lost.extend(rituals.map(|label| Loss::entry("ritual", label)));
     for (list, old, kept) in [
-        ("enchantments", &old.enchantments, &kept.enchantments),
-        ("enhancements", &old.enhancements, &kept.enhancements),
+        (
+            Category::Enchantments,
+            &old.enchantments,
+            &kept.enchantments,
+        ),
+        (
+            Category::Enhancements,
+            &old.enhancements,
+            &kept.enhancements,
+        ),
     ] {
-        lost.extend(gone(old, kept).map(|id| Loss::entry(list, name(list, id))));
+        lost.extend(gone(old, kept).map(|id| Loss::entry(list.name(), name(list, id))));
     }
     let forms = gone(&old.complex_forms, &kept.complex_forms).map(|f| form_label(rules, f));
     lost.extend(forms.map(|label| Loss::entry("complex-form", label)));
     // One with another number of tasks is still the same.
     let sprites = |m: &Magic| m.sprites.iter().map(|s| s.id.clone()).collect::<Vec<_>>();
     let [old_sprites, kept_sprites] = [old, kept].map(sprites);
-    let sprites = gone(&old_sprites, &kept_sprites).map(|id| name("sprites", id));
+    let sprites = gone(&old_sprites, &kept_sprites).map(|id| name(Category::Sprites, id));
     lost.extend(sprites.map(|label| Loss::entry("sprite", label)));
     for pick in &old.powers {
         let mut powers = kept.powers.iter();

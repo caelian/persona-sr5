@@ -24,8 +24,8 @@ use persona_sr5_core::edit::{self, gear, qualities};
 use persona_sr5_core::names::{choice_name, listed_specialization};
 use persona_sr5_core::profiles::Profiles;
 use persona_sr5_core::rules::{
-    Attribute, CORE_BOOK, Gear, GearCategory, GearChoice, Grade, LifestyleCategory, LimbPlace,
-    MatrixAttribute, Quality, Rules, SpellCategory, Weapon,
+    Attribute, CORE_BOOK, Category, Gear, GearCategory, GearChoice, Grade, LifestyleCategory,
+    LimbPlace, MatrixAttribute, Quality, Rules, SpellCategory, Weapon,
 };
 use schemars::JsonSchema;
 use serde::Deserialize;
@@ -1047,7 +1047,7 @@ fn in_play(c: &Character, edit: &Edit) -> Result<InPlay, String> {
 
 const NOT_STARTED: &str = "the character's career has not started";
 
-fn known(rules: &Rules, category: &str, id: &str) -> Result<(), String> {
+fn known(rules: &Rules, category: Category, id: &str) -> Result<(), String> {
     let text = rules.text(category, id);
     text.map(|_| ())
         .ok_or_else(|| format!("no `{id}` in {category}"))

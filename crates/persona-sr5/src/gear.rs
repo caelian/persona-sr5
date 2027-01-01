@@ -776,7 +776,10 @@ fn row(
         let set = move |_: &Rules, c: &mut Character, detail: Picked| {
             edit_at(c, &place, |p| p.detail = Some(detail))
         };
-        let title = tr!("{item}: name", item = display_name(rules, "gear", &pick.id));
+        let title = tr!(
+            "{item}: name",
+            item = display_name(rules, Category::Gear, &pick.id)
+        );
         let items = detail_items(title, gear_details(rules, character, pick), set);
         choices = choices.child(detail_button(format!("{id}-detail"), detail, items, cx));
     }
@@ -1235,23 +1238,23 @@ fn spell_categories() -> Vec<(String, SpellCategory)> {
 fn spirit_title(rules: &Rules, pick: &GearPick) -> String {
     let spirit = pick.spirit.as_ref();
     spirit.map_or(tr!("Choose…").into(), |id| {
-        display_name(rules, "spirits", id)
+        display_name(rules, Category::Spirits, id)
     })
 }
 
 /// The types of the allowed books.
 fn spirits(rules: &Rules, character: &Character) -> Vec<(String, String)> {
     let spirits = rules.spirits.iter();
-    let spirits = spirits.filter(|s| allowed(rules, character, "spirits", &s.id));
+    let spirits = spirits.filter(|s| allowed(rules, character, Category::Spirits, &s.id));
     spirits
-        .map(|s| (display_name(rules, "spirits", &s.id), s.id.clone()))
+        .map(|s| (display_name(rules, Category::Spirits, &s.id), s.id.clone()))
         .collect()
 }
 
 fn model_title(rules: &Rules, pick: &GearPick) -> String {
     let model = pick.model.as_ref();
     model.map_or(tr!("Choose…").into(), |id| {
-        display_name(rules, "gear", id)
+        display_name(rules, Category::Gear, id)
     })
 }
 
@@ -1260,9 +1263,10 @@ fn models(rules: &Rules, character: &Character, gear: &Gear) -> Vec<(String, Str
     let owned: Vec<_> = character.gear.iter().flat_map(GearPick::all).collect();
     let owned = |id: &str| owned.iter().any(|p| p.id == id);
     let models = rules.gear.iter().filter(|g| gear.allows_model(g));
-    let models = models.filter(|g| owned(&g.id) || allowed(rules, character, "gear", &g.id));
+    let models =
+        models.filter(|g| owned(&g.id) || allowed(rules, character, Category::Gear, &g.id));
     let mut models: Vec<_> = models
-        .map(|g| (display_name(rules, "gear", &g.id), g.id.clone()))
+        .map(|g| (display_name(rules, Category::Gear, &g.id), g.id.clone()))
         .collect();
     models.sort_by_cached_key(|(name, id)| (!owned(id), sort_key(name)));
     models
@@ -1385,7 +1389,7 @@ fn wifi_text(rules: &Rules, pick: &GearPick) -> String {
     };
     let together = gear.wifi_with.iter();
     let together = together.map(|id| {
-        let other = display_name(rules, "gear", id);
+        let other = display_name(rules, Category::Gear, id);
         tr!("Works with {other}, together beyond +4", other)
     });
     let features = feature_names(rules, &gear.wifi_features);
@@ -1411,7 +1415,7 @@ pub(super) fn effects_text(rules: &Rules, pick: &GearPick) -> String {
         return String::new();
     };
     let granted = gear.effects.iter().filter_map(|e| match e {
-        Effect::Grant { quality, .. } => Some(display_name(rules, "qualities", quality)),
+        Effect::Grant { quality, .. } => Some(display_name(rules, Category::Qualities, quality)),
         _ => None,
     });
     let focus = focus_text(rules, pick);
@@ -1426,7 +1430,7 @@ pub(super) fn effects_text(rules: &Rules, pick: &GearPick) -> String {
     let alone = gear.conflicts.contains(&gear.id);
     let alone = alone.then(|| tr!("Only one works at a time").to_owned());
     let conflicts = gear.conflicts.iter().filter(|id| **id != gear.id);
-    let conflicts = conflicts.map(|id| display_name(rules, "gear", id));
+    let conflicts = conflicts.map(|id| display_name(rules, Category::Gear, id));
     let conflicts = conflicts.collect::<Vec<_>>().join(", ");
     let conflicts =
         (!conflicts.is_empty()).then(|| tr!("Doesn't work with {conflicts}", conflicts));
@@ -1455,7 +1459,7 @@ fn included_rows(rules: &Rules, pick: &GearPick, cx: &App) -> impl Iterator<Item
         let rating = part.rating.map(|n| format!(" {n}")).unwrap_or_default();
         ruled_row(cx)
             .gap_2()
-            .child(display_name(rules, "gear", part.id) + &rating)
+            .child(display_name(rules, Category::Gear, part.id) + &rating)
             .child(note(tr!("Included").into(), cx))
     });
     let features = gear.map_or(&[][..], |g| &g.features);
@@ -1546,7 +1550,7 @@ fn offers(rules: &Rules, character: &Character, area: GearArea, left: i64) -> Ve
     };
     let sold = |g: &&Gear| {
         let here = g.sold_alone() && GearArea::of(g.category) == area && !replaced(g);
-        here && allowed(rules, character, "gear", &g.id)
+        here && allowed(rules, character, Category::Gear, &g.id)
     };
     let offers = rules.gear.iter().filter(sold).map(|gear| {
         let price = lowest_price(gear, character.cost_of(rules, &new_pick(gear), None));
@@ -1595,7 +1599,7 @@ fn gear_offer(
         affordable: Some(i64::from(cost) <= left),
         avail: Some((pick.availability(rules).number, limit)),
         ..Offer::new(
-            display_name(rules, "gear", &pick.id),
+            display_name(rules, Category::Gear, &pick.id),
             Pick::Show {
                 select: Rc::new(move |this, _, _| this.gear_draft = Some(pick.clone())),
                 details: Rc::new(move |this, text, cx| draft_details(this, &place, text, cx)),
@@ -1710,7 +1714,7 @@ fn draft_details(
     let about = about(rules, shown, essence);
     let title = div()
         .font_semibold()
-        .child(display_name(rules, "gear", &gear.id));
+        .child(display_name(rules, Category::Gear, &gear.id));
     let mut body = div()
         .v_flex()
         .child(title)
@@ -1800,7 +1804,7 @@ fn draft_details(
             after < 0,
             cx,
         ));
-    let source = source_text(rules, "gear", &gear.id);
+    let source = source_text(rules, Category::Gear, &gear.id);
     body = body.children(source.map(|(label, s)| line(label.into(), s, false, cx)));
     let misfit = match host {
         Some(_) => misfit(rules, character, place, gear, pick.rating),
@@ -1934,7 +1938,7 @@ fn draft_choices(
     if gear.names_skill() {
         let skills = rules.skills.iter().filter(|s| gear.allows_skill(s));
         let skills = skills.filter(|s| {
-            allowed(rules, character, "skills", &s.id)
+            allowed(rules, character, Category::Skills, &s.id)
                 && (!gear.is_skillsoft() || character.skill_available(rules, s))
         });
         let mut skills: Vec<_> = skills
@@ -1945,13 +1949,13 @@ fn draft_choices(
                     // It was for the other skill.
                     p.detail = None;
                 });
-                (display_name(rules, "skills", &s.id), set)
+                (display_name(rules, Category::Skills, &s.id), set)
             })
             .collect();
         skills.sort_by_cached_key(|(name, _)| sort_key(name));
         let skill = pick.skill.as_ref();
         let skill = skill.map_or(tr!("Choose…").into(), |id| {
-            display_name(rules, "skills", id)
+            display_name(rules, Category::Skills, id)
         });
         let skills = menu("draft-skill", skill, skills, cx);
         lines.push(line(tr!("Skill").into(), skills, false, cx));
@@ -2005,14 +2009,19 @@ fn draft_power(
     cx: &mut Context<Persona>,
 ) -> Vec<Div> {
     let powers = rules.adept_powers.iter();
-    let powers = powers.filter(|p| allowed(rules, character, "adept-powers", &p.id));
+    let powers = powers.filter(|p| allowed(rules, character, Category::AdeptPowers, &p.id));
     let mut powers: Vec<_> = powers
-        .map(|p| (display_name(rules, "adept-powers", &p.id), lowest_power(p)))
+        .map(|p| {
+            (
+                display_name(rules, Category::AdeptPowers, &p.id),
+                lowest_power(p),
+            )
+        })
         .collect();
     powers.sort_by_cached_key(|(name, _)| sort_key(name));
     let held = pick.power.as_ref();
     let title = held.map_or(tr!("Choose…").into(), |p| {
-        display_name(rules, "adept-powers", &p.id)
+        display_name(rules, Category::AdeptPowers, &p.id)
     });
     let powers = powers.into_iter().map(draft_power_item).collect();
     let powers = menu("draft-power", title, powers, cx);
@@ -2044,7 +2053,7 @@ fn draft_power(
     }
     lines.extend(notes_or_flag(
         rules,
-        "adept-powers",
+        Category::AdeptPowers,
         &power.id,
         power.unmodelled,
         cx,
@@ -2086,7 +2095,7 @@ fn exotic_skills(rules: &Rules, character: &Character, gear: &Gear) -> Vec<(Stri
     let skill = gear.exotic_skill(rules);
     let known = skill.map_or(Vec::new(), |s| character.skill_details(rules, s));
     let known = known.into_iter().flatten();
-    let of = ("skills", skill.map_or("", |s| &s.id));
+    let of = (Category::Skills, skill.map_or("", |s| &s.id));
     known
         .map(|detail| (detail_name(rules, of, &detail), detail))
         .collect()
@@ -2096,14 +2105,14 @@ fn exotic_skills(rules: &Rules, character: &Character, gear: &Gear) -> Vec<(Stri
 fn exotic_title(rules: &Rules, character: &Character, pick: &GearPick) -> String {
     let used = character.exotic_detail(rules, pick);
     used.map_or(tr!("Untrained").into(), |detail| {
-        detail_name(rules, ("gear", &pick.id), &detail)
+        detail_name(rules, (Category::Gear, &pick.id), &detail)
     })
 }
 
 /// The listed details an item can have, by name.
 fn gear_details(rules: &Rules, character: &Character, pick: &GearPick) -> Vec<(String, String)> {
     let listed = pick.listed_details(rules);
-    detail_options(rules, character, ("gear", &pick.id), &listed)
+    detail_options(rules, character, (Category::Gear, &pick.id), &listed)
 }
 
 /// Only what names something, or has functions of its own; in a cyberlimb Capacity is the

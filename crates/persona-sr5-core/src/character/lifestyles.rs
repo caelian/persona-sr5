@@ -264,7 +264,7 @@ fn share(amount: i64, of: i64) -> i64 {
 impl Character {
     /// Whether the character's books have the option or entertainment. What isn't from Core
     /// builds on Run Faster.
-    pub fn has_home_entry(&self, rules: &Rules, category: &str, id: &str) -> bool {
+    pub fn has_home_entry(&self, rules: &Rules, category: Category, id: &str) -> bool {
         let advanced = self.rules.allows(RUN_FASTER);
         rules.entry_allowed(category, id, |book| advanced && self.rules.allows(book))
     }
@@ -446,26 +446,27 @@ impl Character {
         &self,
         rules: &'a Rules,
     ) -> Vec<(&'a [Effect], Source<'a>, usize)> {
-        let mut most: BTreeMap<(&'static str, &str), usize> = BTreeMap::new();
-        let mut places: Vec<(&'static str, Vec<&String>)> = Vec::new();
+        let mut most: BTreeMap<(Category, &str), usize> = BTreeMap::new();
+        let mut places: Vec<(Category, Vec<&String>)> = Vec::new();
         for pick in &self.lifestyles {
-            places.push(("lifestyle-options", pick.options.iter().collect()));
+            places.push((Category::LifestyleOptions, pick.options.iter().collect()));
             let assets = pick.entertainments.iter();
-            places.extend(assets.map(|e| ("lifestyle-options", e.options.iter().collect())));
+            places.extend(assets.map(|e| (Category::LifestyleOptions, e.options.iter().collect())));
             let ids = pick.entertainments.iter().map(|e| &e.id).collect();
-            places.push(("entertainments", ids));
+            places.push((Category::Entertainments, ids));
         }
         for (category, ids) in &places {
             for id in ids {
                 let times = ids.iter().filter(|other| *other == id).count();
-                let most = most.entry((category, id)).or_default();
+                let most = most.entry((*category, id)).or_default();
                 *most = times.max(*most);
             }
         }
         let options = rules.lifestyle_options.iter();
-        let options = options.map(|o| ("lifestyle-options", &*o.id, &*o.effects));
+        let options = options.map(|o| (Category::LifestyleOptions, &*o.id, &*o.effects));
         let entertainments = rules.entertainments.iter();
-        let entertainments = entertainments.map(|e| ("entertainments", &*e.id, &*e.effects));
+        let entertainments =
+            entertainments.map(|e| (Category::Entertainments, &*e.id, &*e.effects));
         let all = options.chain(entertainments);
         all.filter_map(|(category, id, effects)| {
             let times = *most.get(&(category, id))?;
@@ -528,10 +529,10 @@ impl Character {
         option_problems(rules, &pick.options, false, &mut problems);
         let options = pick
             .all_options()
-            .map(|id| ("lifestyle-options", tr!("lifestyle option"), id));
+            .map(|id| (Category::LifestyleOptions, tr!("lifestyle option"), id));
         let entertainments = pick.entertainments.iter();
         let entertainments =
-            entertainments.map(|e| ("entertainments", tr!("entertainment"), &e.id));
+            entertainments.map(|e| (Category::Entertainments, tr!("entertainment"), &e.id));
         for (category, noun, id) in options.chain(entertainments) {
             let allowed = rules.entry_allowed(category, id, |book| self.rules.allows(book));
             if allowed && !self.has_home_entry(rules, category, id) {
@@ -787,7 +788,7 @@ fn requirement(rules: &Rules, requires: &Requirement) -> String {
         Requirement::Gear(id) => format!("`{id}`"),
         Requirement::QualityOption { id, options } => {
             let options = options.iter();
-            let options = options.map(|o| choice_name(rules, "qualities", id, o));
+            let options = options.map(|o| choice_name(rules, Category::Qualities, id, o));
             let options = options.collect::<Vec<_>>().join(tr!(" or "));
             tr!("quality `{id}` ({options})", id, options)
         }

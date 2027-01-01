@@ -23,12 +23,12 @@ fn asks_for_the_change_by_name() {
     set_magic_type(&rules, &mut c, Some(ADEPT.into()));
     set_mentor(&rules, &mut c, MENTOR_SPIRIT, Some("mentor/shark".into()));
     let way = |c: &mut Character| set_way(&rules, c, Some("quality/beasts-way"));
-    let name = display_name(&rules, "qualities", "quality/beasts-way");
+    let name = display_name(&rules, Category::Qualities, "quality/beasts-way");
     assert_eq!(title(&c, &way), format!("Change the Way to {name}?"));
     let mentor = |c: &mut Character| set_mentor(&rules, c, MENTOR_SPIRIT, None);
     assert_eq!(title(&c, &mentor), "Change the mentor spirit to None?");
     let drake = |c: &mut Character| set_dracomorphosis(&rules, c, Some("quality/drake"));
-    let name = display_name(&rules, "qualities", "quality/drake");
+    let name = display_name(&rules, Category::Qualities, "quality/drake");
     assert_eq!(
         title(&c, &drake),
         format!("Change the drake quality to {name}?")

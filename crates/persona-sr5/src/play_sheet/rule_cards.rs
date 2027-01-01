@@ -84,7 +84,8 @@ impl RuleCards {
             let cards = rules.rule_cards.iter();
             let cards = cards.filter(|card| card.section == section);
             let allows = |book: &str| character.rules.allows(book);
-            let cards = cards.filter(|card| rules.entry_allowed("rule-cards", &card.id, allows));
+            let cards =
+                cards.filter(|card| rules.entry_allowed(Category::RuleCards, &card.id, allows));
             cards
                 .filter_map(|card| Card::of(rules, character, card, &values))
                 .collect()
@@ -127,7 +128,7 @@ impl Card {
         let rows = rows
             .filter(|row| row.needs.iter().all(holds) && !row.unless.as_ref().is_some_and(holds));
         let rows = rows.map(|row| {
-            let text = choice_name(rules, "rule-cards", &card.id, &row.id);
+            let text = choice_name(rules, Category::RuleCards, &card.id, &row.id);
             let named: Vec<_> = values
                 .iter()
                 .map(|(k, v)| (*k, v as &dyn Display))
@@ -156,10 +157,10 @@ impl Card {
             "rest" => recovery(rules, character),
             _ => Vec::new(),
         };
-        let mut remarks = notes(rules, "rule-cards", &card.id).to_vec();
+        let mut remarks = notes(rules, Category::RuleCards, &card.id).to_vec();
         remarks.extend(own);
         Some(Self {
-            name: display_name(rules, "rule-cards", &card.id),
+            name: display_name(rules, Category::RuleCards, &card.id),
             source: source(rules, character, &card.id),
             remarks,
             rows,
@@ -198,8 +199,8 @@ fn holds(rules: &Rules, character: &Character, fact: &CardFact) -> bool {
 
 /// "SR5 p. 180, R&G p. 119"
 fn source(rules: &Rules, character: &Character, id: &str) -> Option<String> {
-    let first = page_reference(rules, "rule-cards", id, |book| &book.code)?;
-    let further = rules.text("rule-cards", id)?.further.as_ref();
+    let first = page_reference(rules, Category::RuleCards, id, |book| &book.code)?;
+    let further = rules.text(Category::RuleCards, id)?.further.as_ref();
     let further = further.filter(|s| character.rules.allows(rules.original_book(&s.book)));
     let further = further.and_then(|s| source_reference(rules, s, |book| &book.code));
     Some(further.map_or(first.clone(), |further| format!("{first}, {further}")))
@@ -236,7 +237,7 @@ fn values(rules: &Rules, character: &Character) -> BTreeMap<&'static str, String
     let named = named.into_iter().filter_map(|(skill, dice)| {
         Some(format!(
             "{} {}",
-            display_name(rules, "skills", skill),
+            display_name(rules, Category::Skills, skill),
             dice.as_ref()?
         ))
     });

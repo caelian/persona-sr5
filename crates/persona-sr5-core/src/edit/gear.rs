@@ -309,7 +309,7 @@ pub fn misfit(
     if let Some(needs) = gear.needs.as_ref().filter(missing) {
         return Some(tr!(
             "Needs {item}",
-            item = display_name(rules, "gear", needs)
+            item = display_name(rules, Category::Gear, needs)
         ));
     }
     let taken = host.gear(rules)?.takes_rating(gear, rating);
@@ -332,7 +332,7 @@ pub fn barred(rules: &Rules, character: &Character, pick: &GearPick) -> Option<S
     }
     let bioware = pick.gear(rules).is_some_and(Gear::is_bioware);
     let quality = character.rejects_bioware(rules).filter(|_| bioware)?;
-    let quality = display_name(rules, "qualities", &quality.id);
+    let quality = display_name(rules, Category::Qualities, &quality.id);
     Some(tr!("{quality} rejects bioware", quality))
 }
 

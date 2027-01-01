@@ -355,7 +355,7 @@ fn knowledge_names_are_unique() {
     let rules = Rules::from_files(data()).unwrap();
     for (lang, texts) in &rules.texts {
         let mut seen = BTreeSet::new();
-        for text in texts["knowledge-skills"].values() {
+        for text in texts[&Category::KnowledgeSkills].values() {
             let name = text.name.to_lowercase();
             assert!(seen.insert(name), "{lang}: {}", text.name);
         }
@@ -367,7 +367,7 @@ fn knowledge_names_are_unique() {
     assert_eq!(named("Tribal Dances"), None);
     // Only there: a text of the player's own is never taken for a listed one.
     assert_eq!(
-        display_name(&rules, "knowledge-skills", "Magietheorie"),
+        display_name(&rules, Category::KnowledgeSkills, "Magietheorie"),
         "Magietheorie"
     );
 }
@@ -380,8 +380,9 @@ fn open_specializations_match() {
     let mut answered = BTreeSet::new();
     for skill in &rules.knowledge_skills {
         for id in &skill.specializations {
-            let names = ["en", "de"]
-                .map(|lang| &rules.texts[lang]["knowledge-skills"][&skill.id].specializations[id]);
+            let names = ["en", "de"].map(|lang| {
+                &rules.texts[lang][&Category::KnowledgeSkills][&skill.id].specializations[id]
+            });
             let asks = names.map(|name| asked_detail(name).is_some());
             assert_eq!(
                 asks,

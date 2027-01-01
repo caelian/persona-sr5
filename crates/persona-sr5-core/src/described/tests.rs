@@ -246,11 +246,11 @@ fn every_mentor_tells_its_disadvantage() {
     let (rules, _) = rules_and_human();
     for mentor in &rules.mentor_spirits {
         let texts = mentor_overview(&rules, &mentor.id);
-        let noted = !notes(&rules, "mentor-spirits", &mentor.id).is_empty();
+        let noted = !notes(&rules, Category::MentorSpirits, &mentor.id).is_empty();
         let told = texts.iter().any(|t| t.starts_with("Disadvantage"));
         assert!(told || noted, "{}", mentor.id);
         for id in mentor.test.iter().flat_map(|t| &t.when) {
-            let name = display_name(&rules, "conditions", id);
+            let name = display_name(&rules, Category::Conditions, id);
             // Those of the berserk and signal tests count by hits.
             let fails = ["on a failure", "per hit"];
             assert!(fails.iter().any(|f| name.contains(f)), "{id}: {name}");

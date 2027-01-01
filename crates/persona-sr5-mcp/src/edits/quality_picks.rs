@@ -63,7 +63,7 @@ pub fn make(rules: &Rules, c: &mut Character, edit: &Edit) -> Result<(), String>
         }
         Edit::SetMentor { id, .. } => {
             if let Some(id) = id {
-                known(rules, "mentor-spirits", id)?;
+                known(rules, Category::MentorSpirits, id)?;
             }
             let quality = mentor_quality(rules, c).unwrap_or(MENTOR_SPIRIT.into());
             edit::set_mentor(rules, c, &quality, id.clone());
@@ -92,7 +92,7 @@ pub fn make(rules: &Rules, c: &mut Character, edit: &Edit) -> Result<(), String>
             edit::set_dracomorphosis(rules, c, id.as_deref());
         }
         Edit::SetDrakeType { id } => {
-            known(rules, "drake-types", id)?;
+            known(rules, Category::DrakeTypes, id)?;
             let (pick, _) = c.drake(rules).ok_or("the character is no drake")?;
             let quality = pick.id.clone();
             edit::set_drake_type(rules, c, &quality, id);
@@ -133,7 +133,7 @@ fn plain_quality<'a>(
         return Err(format!("use {edit} for quality `{id}`"));
     }
     if pick.lacks_detail(quality) {
-        let what = choice_name(rules, "qualities", id, "detail");
+        let what = choice_name(rules, Category::Qualities, id, "detail");
         return Err(format!("quality `{id}` needs a `detail`: {what}"));
     }
     let mut chosen = quality.chosen_options(&pick.parts);

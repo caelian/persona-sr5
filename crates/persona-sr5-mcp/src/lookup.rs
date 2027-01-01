@@ -2,7 +2,7 @@ use persona_sr5_core::character::{Character, QualityPick};
 use persona_sr5_core::described::{mentor_overview, quality_texts};
 use persona_sr5_core::edit::allowed;
 use persona_sr5_core::names::display_name;
-use persona_sr5_core::rules::Rules;
+use persona_sr5_core::rules::{Category, Rules};
 use schemars::JsonSchema;
 use serde::Deserialize;
 use serde_json::{Map, Value, json};
@@ -42,11 +42,12 @@ fn entries(rules: &Rules, category: &str) -> Result<Vec<(String, Value)>, String
         .collect()
 }
 
-/// The entry's text in every language, by language.
-fn texts(rules: &Rules, category: &str, id: &str) -> Map<String, Value> {
+/// The entry's text in every language, by language: none in a category without names, such as
+/// `books`.
+fn texts(rules: &Rules, category: Option<Category>, id: &str) -> Map<String, Value> {
     let texts = rules.texts.iter();
     texts
-        .filter_map(|(lang, texts)| Some((lang.clone(), json!(texts.get(category)?.get(id)?))))
+        .filter_map(|(lang, texts)| Some((lang.clone(), json!(texts.get(&category?)?.get(id)?))))
         .collect()
 }
 
@@ -59,13 +60,15 @@ pub fn search(
         return Ok(json!({ "categories": rules.categories() }));
     };
     let wanted = search.text.as_deref().unwrap_or_default().to_lowercase();
+    let named = Category::named(category);
     let mut found = Vec::new();
     for (id, entry) in entries(rules, category)? {
-        let texts = texts(rules, category, &id);
+        let texts = texts(rules, named, &id);
         // Books have their name in the data.
-        let name = match entry["name"].as_str() {
-            Some(name) => name.to_owned(),
-            None => display_name(rules, category, &id),
+        let name = match (entry["name"].as_str(), named) {
+            (Some(name), _) => name.to_owned(),
+            (None, Some(category)) => display_name(rules, category, &id),
+            (None, None) => id.clone(),
         };
         let mut names = texts.values().filter_map(|t| t["name"].as_str());
         let matches = |name: &str| name.to_lowercase().contains(&wanted);
@@ -73,7 +76,7 @@ pub fn search(
             continue;
         }
         let mut row = json!({ "id": id, "name": name });
-        if let Some(text) = texts.get("en") {
+        if let (Some(text), Some(category)) = (texts.get("en"), named) {
             if let Some(source) = text.get("source") {
                 row["source"] = source.clone();
             }
@@ -93,23 +96,24 @@ pub fn search(
 }
 
 pub fn show(rules: &Rules, category: &str, ids: &[String]) -> Result<Value, String> {
+    let named = Category::named(category);
     let mut entries = entries(rules, category)?;
     let shown = ids.iter().map(|id| {
         let i = entries.iter().position(|(other, _)| other == id);
         let (id, values) = entries
             .swap_remove(i.ok_or_else(|| format!("no `{id}` in {category}, or named twice"))?);
-        let texts = texts(rules, category, &id);
+        let texts = texts(rules, named, &id);
         let mut shown = json!({ "id": id, "values": values, "texts": texts });
         // In words, as far as it says so without the choices made for it.
-        let does = match category {
-            "qualities" => quality_texts(
+        let does = match named {
+            Some(Category::Qualities) => quality_texts(
                 rules,
                 &QualityPick {
                     id: id.clone(),
                     ..Default::default()
                 },
             ),
-            "mentor-spirits" => mentor_overview(rules, &id),
+            Some(Category::MentorSpirits) => mentor_overview(rules, &id),
             _ => Vec::new(),
         };
         if !does.is_empty() {

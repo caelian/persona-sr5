@@ -19,8 +19,8 @@ use persona_sr5_core::names::{
 };
 use persona_sr5_core::profiles::Profiles;
 use persona_sr5_core::rules::{
-    Attribute, Dependency, Duration, LifestyleCategory, Limit, MatrixAttribute, RUN_FASTER, Rules,
-    Speed, Sprite, Stat, Test, Weapon,
+    Attribute, Category, Dependency, Duration, LifestyleCategory, Limit, MatrixAttribute,
+    RUN_FASTER, Rules, Speed, Sprite, Stat, Test, Weapon,
 };
 use persona_sr5_core::wording::changes_in_words;
 use serde_json::{Map, Value, json};
@@ -607,7 +607,7 @@ fn item_value(rules: &Rules, place: &[usize], pick: &GearPick) -> Value {
     let detail = gear_detail(rules, pick).filter(|_| pick.names_detail(rules));
     let built_in = pick
         .built_in(rules)
-        .map(|part| json!({ "item": display_name(rules, "gear", part.id), "rating": part.rating }));
+        .map(|part| json!({ "item": display_name(rules, Category::Gear, part.id), "rating": part.rating }));
     let parts = pick.with.iter().enumerate();
     let parts = parts.map(|(i, part)| item_value(rules, &[place, &[i]].concat(), part));
     json!({
@@ -864,7 +864,7 @@ fn values(rules: &Rules, c: &Character) -> Value {
         .into_iter()
         .map(|(p, w, attack)| itemless("power", &p.id, w, attack));
     let natural = by_name(c.natural_attacks(rules), |(q, ..)| {
-        display_name(rules, "qualities", &q.id)
+        display_name(rules, Category::Qualities, &q.id)
     });
     let natural = natural
         .into_iter()
@@ -976,11 +976,11 @@ fn values(rules: &Rules, c: &Character) -> Value {
         let total = |a| persona.attribute(rules, a).map(|value| explained(rules, &value));
         let attributes = MatrixAttribute::ALL.map(|a| (a, total(a)));
         let actions = rules.matrix_actions.iter().filter(|a| a.test.is_some());
-        let actions = by_name(actions, |a| display_name(rules, "matrix-actions", &a.id));
+        let actions = by_name(actions, |a| display_name(rules, Category::MatrixActions, &a.id));
         let actions = actions.into_iter().map(|action| {
             json!({
                 "action": action.id,
-                "notes": notes(rules, "matrix-actions", &action.id),
+                "notes": notes(rules, Category::MatrixActions, &action.id),
                 "dice": c.matrix_pool(rules, &action.id).map(|pool| pool_beside(rules, &pool, &[BonusKind::Limit])),
                 "limit": c.matrix_limit(rules, &action.id).map(|limit| explained(rules, &limit)),
             })
@@ -1018,7 +1018,7 @@ fn values(rules: &Rules, c: &Character) -> Value {
     // Without a `limit` it is the Level of the complex form or sprite.
     let resonance = c.living_persona(rules).map(|_| {
         let actions = by_name(&rules.resonance_actions, |a| {
-            display_name(rules, "resonance-actions", &a.id)
+            display_name(rules, Category::ResonanceActions, &a.id)
         });
         let actions = actions.into_iter().filter_map(|action| {
             let test = action.test.as_ref()?;
@@ -1039,7 +1039,7 @@ fn values(rules: &Rules, c: &Character) -> Value {
         });
         let level = c.sprite_level(rules);
         let sprites = c.magic.iter().flat_map(|m| &m.sprites);
-        let sprites = by_name(sprites, |pick| display_name(rules, "sprites", &pick.id));
+        let sprites = by_name(sprites, |pick| display_name(rules, Category::Sprites, &pick.id));
         let sprites = sprites.into_iter().filter_map(|pick| {
             let sprite = pick.sprite(rules)?;
             let attributes = MatrixAttribute::ALL.map(|a| (a, sprite.attribute(a, level)));
@@ -1095,7 +1095,7 @@ fn values(rules: &Rules, c: &Character) -> Value {
         })
     });
     // A native language needs no test, so it has no dice.
-    let known = |k: &&KnowledgePick| picked_name(rules, "knowledge-skills", &k.name);
+    let known = |k: &&KnowledgePick| picked_name(rules, Category::KnowledgeSkills, &k.name);
     let knowledge = KnowledgeKind::ALL.into_iter().flat_map(|kind| {
         let of_kind = c.knowledge.iter().filter(move |k| k.kind == kind);
         by_name(of_kind, known)

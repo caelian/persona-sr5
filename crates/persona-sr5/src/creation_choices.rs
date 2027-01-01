@@ -63,17 +63,24 @@ pub(super) fn metatype_chooser(
     cx: &mut Context<Persona>,
 ) -> AnyElement {
     let metatypes = rules.metatypes.iter();
-    let metatypes = metatypes.filter(|m| allowed(rules, character, "metatypes", &m.id));
+    let metatypes = metatypes.filter(|m| allowed(rules, character, Category::Metatypes, &m.id));
     let set = |r: &Rules, c: &mut Character, id: &str| set_metatype(r, c, id.into());
     let offers = metatypes.map(|m| Offer {
         note: metatype_price(rules, character, &m.id).0,
         under: m.variant_of.as_ref().map(|base| Under {
-            parent: display_name(rules, "metatypes", base),
+            parent: display_name(rules, Category::Metatypes, base),
             stage: tr!("Metavariant"),
         }),
-        ..offer(Free::Never, rules, "metatypes", &m.id, set, metatype_entry)
+        ..offer(
+            Free::Never,
+            rules,
+            Category::Metatypes,
+            &m.id,
+            set,
+            metatype_entry,
+        )
     });
-    let chosen = display_name(rules, "metatypes", &character.metatype);
+    let chosen = display_name(rules, Category::Metatypes, &character.metatype);
     chooser("metatype", Some(chosen), offers.collect(), None, cx)
 }
 
@@ -86,12 +93,12 @@ fn metatype_entry<'a>(rules: &'a Rules, character: &Character, id: &str) -> Opti
             tr!("{min} to {max}", min = range.min, max = range.max),
         ))
     });
-    let source = Source::entry("metatypes", &metatype.id);
+    let source = Source::entry(Category::Metatypes, &metatype.id);
     let mut traits = effect_lines(rules, &metatype.effects, source, &[]);
     let sprint = format!("+{} m", metatype.sprint_per_hit);
     traits.push((tr!("Sprint, per hit").into(), sprint));
     Some(Entry {
-        category: "metatypes",
+        category: Category::Metatypes,
         id: &metatype.id,
         sections: vec![
             metatype_price(rules, character, id).1,
@@ -109,21 +116,21 @@ pub(super) fn magic_type_chooser(
     cx: &mut Context<Persona>,
 ) -> AnyElement {
     let types = rules.magic_types.iter();
-    let types = types.filter(|t| allowed(rules, character, "magic-types", &t.id));
+    let types = types.filter(|t| allowed(rules, character, Category::MagicTypes, &t.id));
     let set = |r: &Rules, c: &mut Character, id: &str| set_magic_type(r, c, Some(id.into()));
     let offers = types.map(|t| Offer {
         note: magic_type_price(rules, character, t).0,
         ..offer(
             Free::Never,
             rules,
-            "magic-types",
+            Category::MagicTypes,
             &t.id,
             set,
             magic_type_entry,
         )
     });
     let current = character.magic.as_ref();
-    let chosen = current.map(|m| display_name(rules, "magic-types", &m.kind));
+    let chosen = current.map(|m| display_name(rules, Category::MagicTypes, &m.kind));
     let clear = rules_action(|r, c| set_magic_type(r, c, None));
     chooser("magic-type", chosen, offers.collect(), Some(clear), cx)
 }
@@ -146,7 +153,7 @@ fn magic_type_entry<'a>(rules: &'a Rules, character: &Character, id: &str) -> Op
         if after.skill_available(rules, skill) && !mundane.skill_available(rules, skill) {
             let name = match &skill.group {
                 Some(id) => group_name(rules, id),
-                None => display_name(rules, "skills", &skill.id),
+                None => display_name(rules, Category::Skills, &skill.id),
             };
             skills.push((name, String::new()));
         }
@@ -179,7 +186,7 @@ fn magic_type_entry<'a>(rules: &'a Rules, character: &Character, id: &str) -> Op
     };
     uses.extend(points.map(|points| (tr!("Adept powers").into(), points)));
     Some(Entry {
-        category: "magic-types",
+        category: Category::MagicTypes,
         id: &kind.id,
         sections: vec![
             magic_type_price(rules, character, kind).1,

@@ -332,7 +332,7 @@ impl Character {
         let CreationReport { errors, warnings } = report;
         let creating = self.career.is_none();
         for pick in &self.knowledge {
-            let name = picked_name(rules, "knowledge-skills", &pick.name);
+            let name = picked_name(rules, Category::KnowledgeSkills, &pick.name);
             let max = self.skill_max(rules, SkillKey::Knowledge(&pick.name));
             if pick.rating.is_some_and(|r| r > max) {
                 errors.add(
@@ -378,7 +378,7 @@ impl Character {
             };
             if pick.lacks_detail(quality) {
                 let id = &pick.id;
-                let what = choice_name(rules, "qualities", id, "detail");
+                let what = choice_name(rules, Category::Qualities, id, "detail");
                 errors.add(
                     Area::Quality(id.clone()),
                     tr!("quality `{id}`: {what} missing", id, what),
@@ -419,7 +419,8 @@ impl Character {
             let quality = rules.qualities.iter().find(|q| q.id == granted.id);
             let requires = quality.and_then(|q| q.requires.as_ref());
             // Other sources give them whatever the character is.
-            let trait_of_metatype = granted.by == Source::entry("metatypes", &self.metatype);
+            let trait_of_metatype =
+                granted.by == Source::entry(Category::Metatypes, &self.metatype);
             if trait_of_metatype && !self.meets_requires(rules, requires) {
                 errors.add(
                     Area::Quality(granted.id.to_owned()),

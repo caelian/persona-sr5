@@ -14,7 +14,7 @@ pub(super) fn section(title: &'static str, lines: Vec<(String, String)>) -> Sect
 
 /// What a details pane shows about an entry.
 pub(super) struct Entry<'a> {
-    pub(super) category: &'static str,
+    pub(super) category: Category,
     pub(super) id: &'a str,
     pub(super) sections: Vec<Section>,
     pub(super) unmodelled: bool,
@@ -24,7 +24,7 @@ pub(super) struct Entry<'a> {
 pub(super) fn offer(
     free: Free,
     rules: &Rules,
-    category: &'static str,
+    category: Category,
     id: &str,
     set: impl Fn(&Rules, &mut Character, &str) + 'static,
     entry: impl for<'a> Fn(&'a Rules, &Character, &str) -> Option<Entry<'a>> + 'static,
@@ -72,7 +72,7 @@ fn entry_body(rules: &Rules, entry: Entry, cx: &App) -> Div {
 /// The rules no value shows, or where nobody wrote them down yet, that there are some.
 pub(super) fn notes_or_flag(
     rules: &Rules,
-    category: &str,
+    category: Category,
     id: &str,
     unmodelled: bool,
     cx: &App,

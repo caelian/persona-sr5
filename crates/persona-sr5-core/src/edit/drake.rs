@@ -20,7 +20,7 @@ pub fn set_dracomorphosis(rules: &Rules, c: &mut Character, id: Option<&str>) {
         let first = rules
             .drake_types
             .iter()
-            .find(|d| allowed(rules, c, "drake-types", &d.id));
+            .find(|d| allowed(rules, c, Category::DrakeTypes, &d.id));
         let drake_type = first
             .filter(|_| id != LATENT_DRACOMORPHOSIS)
             .map(|d| d.id.clone());

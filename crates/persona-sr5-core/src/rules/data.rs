@@ -5,7 +5,7 @@ use std::ops::RangeInclusive;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
-use super::{Effect, FireMode, Limit, Requirement, SkillSet, Weapon};
+use super::{Category, Effect, FireMode, Limit, Requirement, SkillSet, Weapon};
 use crate::character::{GearPick, KnowledgeKind, RuleChoices};
 use crate::tr;
 
@@ -1562,10 +1562,15 @@ pub struct Text {
 
 impl Text {
     /// The named parts of an entry in `category` and what they're called.
-    pub(super) fn parts(&self, category: &str) -> (&BTreeMap<String, String>, &'static str) {
+    pub(super) fn parts(&self, category: Category) -> (&BTreeMap<String, String>, &'static str) {
         match category {
-            "options" | "mentor-spirits" | "gear" | "qualities" | "adept-powers" | "rule-cards"
-            | "spirits" => (&self.choices, "choice"),
+            Category::Options
+            | Category::MentorSpirits
+            | Category::Gear
+            | Category::Qualities
+            | Category::AdeptPowers
+            | Category::RuleCards
+            | Category::Spirits => (&self.choices, "choice"),
             _ => (&self.specializations, "specialization"),
         }
     }

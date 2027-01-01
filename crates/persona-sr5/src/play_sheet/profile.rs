@@ -79,7 +79,7 @@ pub(super) fn identities(rules: &Rules, character: &Character) -> Vec<Identity> 
     let granted = granted.filter(|g| g.id == sinner);
     let granted = granted.map(|g| (g.parts.get("sin"), g.detail.map(Picked::listed)));
     let real = picked.chain(granted).map(|(sin, detail)| {
-        let named = |choice: &str| choice_name(rules, "qualities", sinner, choice);
+        let named = |choice: &str| choice_name(rules, Category::Qualities, sinner, choice);
         let of = sin.map(|kind| named(kind));
         Identity {
             kind: [Some(named("sin")), of]
@@ -88,7 +88,7 @@ pub(super) fn identities(rules: &Rules, character: &Character) -> Vec<Identity> 
                 .collect::<Vec<_>>()
                 .join(": "),
             name: detail.as_ref().map_or(String::new(), |d| {
-                detail_name(rules, ("qualities", sinner), d)
+                detail_name(rules, (Category::Qualities, sinner), d)
             }),
             rating: None,
             burned: false,
@@ -101,7 +101,7 @@ pub(super) fn identities(rules: &Rules, character: &Character) -> Vec<Identity> 
     };
     let fakes = known_gear(rules, character).filter(|(pick, _)| pick.is_fake_sin());
     let fakes = fakes.map(|(pick, _)| Identity {
-        kind: display_name(rules, "gear", &pick.id),
+        kind: display_name(rules, Category::Gear, &pick.id),
         name: name(pick),
         rating: Some(pick.rating.unwrap_or(1)),
         burned: pick.burned,
@@ -137,7 +137,7 @@ pub(super) fn homes(rules: &Rules, character: &Character) -> Vec<Home> {
             }
         });
         Home {
-            lifestyle: display_name(rules, "lifestyles", &pick.id),
+            lifestyle: display_name(rules, Category::Lifestyles, &pick.id),
             name: Some(pick.name.clone()).filter(|name| !name.is_empty()),
             costs: match pick.permanent {
                 true => vec![tr!("permanent").into()],
@@ -160,7 +160,7 @@ pub(super) fn homes(rules: &Rules, character: &Character) -> Vec<Home> {
 /// The options and entertainments of a home.
 fn home_options(rules: &Rules, pick: &LifestylePick) -> Vec<String> {
     let options = pick.options.iter();
-    let options = options.map(|id| display_name(rules, "lifestyle-options", id));
+    let options = options.map(|id| display_name(rules, Category::LifestyleOptions, id));
     let fun = pick.entertainments.iter();
     options
         .chain(fun.map(|e| entertainment_label(rules, e)))

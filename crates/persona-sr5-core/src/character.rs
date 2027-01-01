@@ -10,13 +10,13 @@ use serde::{Deserialize, Serialize};
 use crate::language::{in_sentence, text};
 use crate::names::attribute_name;
 use crate::rules::{
-    ANY_SPIRIT, AdeptPower, Amount, Attribute, AttributeKind, AttributeRef, Dependency, Drake,
-    DrakeAttack, DrakePower, DrakeType, Effect, Grade, HARD_TARGETS, LevelRules, Limit, LimitRef,
-    MagicOption, MatrixAttribute, MentorKind, MentorPower, MentorSpirit, MentorTest, PartOption,
-    PoolTarget, PowerChoice, Quality, QualityKind, RUN_FASTER, Repeatable, Requirement, Rules,
-    Skill, SkillCategory, SkillRef, SkillSet, Spell, SpellCategory, SpellVersion, Sprite, Stat,
-    Test, Tradition, Way, chooses_dependency, chooses_group, chooses_limit, chooses_matrix_action,
-    chooses_skill, chooses_spirit,
+    ANY_SPIRIT, AdeptPower, Amount, Attribute, AttributeKind, AttributeRef, Category, Dependency,
+    Drake, DrakeAttack, DrakePower, DrakeType, Effect, Grade, HARD_TARGETS, LevelRules, Limit,
+    LimitRef, MagicOption, MatrixAttribute, MentorKind, MentorPower, MentorSpirit, MentorTest,
+    PartOption, PoolTarget, PowerChoice, Quality, QualityKind, RUN_FASTER, Repeatable, Requirement,
+    Rules, Skill, SkillCategory, SkillRef, SkillSet, Spell, SpellCategory, SpellVersion, Sprite,
+    Stat, Test, Tradition, Way, chooses_dependency, chooses_group, chooses_limit,
+    chooses_matrix_action, chooses_skill, chooses_spirit,
 };
 use crate::tr;
 

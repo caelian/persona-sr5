@@ -16,8 +16,8 @@ pub(super) fn overview(rules: &Rules, character: &Character, cx: &mut Context<Pe
         name => name,
     };
     let magic = character.magic.iter();
-    let magic = magic.map(|m| display_name(rules, "magic-types", &m.kind));
-    let metatype = display_name(rules, "metatypes", &character.metatype);
+    let magic = magic.map(|m| display_name(rules, Category::MagicTypes, &m.kind));
+    let metatype = display_name(rules, Category::Metatypes, &character.metatype);
     let about: Vec<_> = std::iter::once(metatype).chain(magic).collect();
     let title = div()
         .h_flex()
@@ -267,7 +267,7 @@ fn trained_pools<'a>(rules: &'a Rules, character: &'a Character) -> Vec<(String,
 /// The tradition and the dice against Drain or Fading.
 fn magic_values(rules: &Rules, character: &Character, cx: &mut Context<Persona>) -> Option<Div> {
     let tradition = character.tradition(rules);
-    let tradition = tradition.map(|t| display_name(rules, "traditions", &t.id));
+    let tradition = tradition.map(|t| display_name(rules, Category::Traditions, &t.id));
     let tradition = tradition.map(|name| line(tr!("Tradition").into(), name, false, cx));
     let drain = test_pools(rules, character, character.drain_tests(rules));
     let drain = drain.map(|(label, pool)| {
@@ -412,7 +412,7 @@ fn quality_names(rules: &Rules, character: &Character, cx: &mut Context<Persona>
     let picked = character.qualities.iter();
     let picked = picked.map(|p| (p.id.as_str(), source_label(rules, Source::Quality(p))));
     let granted = character.granted_qualities(rules).into_iter();
-    let granted = granted.map(|g| (g.id, display_name(rules, "qualities", g.id)));
+    let granted = granted.map(|g| (g.id, display_name(rules, Category::Qualities, g.id)));
     let named = by_name(picked.chain(granted), |(_, name)| name.clone());
     let kinds = [
         (tr!("Positive"), QualityKind::Positive),

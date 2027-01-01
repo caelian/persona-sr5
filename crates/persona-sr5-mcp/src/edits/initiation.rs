@@ -89,7 +89,7 @@ fn initiate(rules: &Rules, c: &mut Character, initiation: Initiation) -> Result<
     if let Some(problem) = c.initiation_problem(rules) {
         return Err(problem.into());
     }
-    let is_echo = initiation.category() == "echoes";
+    let is_echo = initiation.category() == Category::Echoes;
     check_discount(c, initiation.group && !is_echo)?;
     let id = &initiation.metamagic;
     let metamagic = initiation.metamagic(rules);
@@ -120,7 +120,7 @@ fn join_group(rules: &Rules, c: &mut Character, group: &MagicalGroup) -> Result<
 fn join_society(rules: &Rules, c: &mut Character, id: &str) -> Result<(), String> {
     let society = rules.magical_societies.iter().find(|s| s.id == id);
     let society = society.ok_or_else(|| format!("no `{id}` in magical-societies"))?;
-    if !edit::allowed(rules, c, "magical-societies", id) {
+    if !edit::allowed(rules, c, Category::MagicalSocieties, id) {
         return Err(format!("the character's books don't allow `{id}`"));
     }
     join_group(rules, c, &MagicalGroup::of_society(rules, society))

@@ -8,12 +8,12 @@ use super::*;
 pub(super) fn detail_options(
     rules: &Rules,
     character: &Character,
-    of: (&str, &str),
+    of: (Category, &str),
     listed: &[&str],
 ) -> Vec<(String, String)> {
     // The knowledge skills are suggestions, whatever book they are in.
     let open = |id: &str| match detail_list(rules, id) {
-        None | Some("knowledge-skills") => true,
+        None | Some(Category::KnowledgeSkills) => true,
         Some(list) => allowed(rules, character, list, id),
     };
     let listed = listed.iter().filter(|id| open(id));

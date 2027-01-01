@@ -32,7 +32,10 @@ fn listed_choices_follow_the_language() {
     assert!(shown[0].ends_with("(Monofilament whip)"), "{shown:?}");
     assert!(shown[1].ends_with("(Monofilamentpeitsche)"), "{shown:?}");
     let page = in_both(&|| {
-        page_reference(&rules, "gear", "weapon/monofilament-whip", |b| &b.code).unwrap()
+        page_reference(&rules, Category::Gear, "weapon/monofilament-whip", |b| {
+            &b.code
+        })
+        .unwrap()
     });
     assert_eq!(page, ["SR5 p. 423", "SR5 S. 425"]);
 }

@@ -13,7 +13,7 @@ pub fn make(rules: &Rules, c: &mut Character, edit: &Edit) -> Result<(), String>
             if !gear.is_some_and(holds_power) {
                 return Err("the item holds no power".into());
             }
-            known(rules, "adept-powers", &power.id)?;
+            known(rules, Category::AdeptPowers, &power.id)?;
             is_listed(power.unknown_detail(rules))?;
             gear::edit_at(c, place, |p| gear::set_power(rules, p, power.clone()));
         }
@@ -154,7 +154,7 @@ fn buy_gear(
         }
     }
     if let Some(power) = pick.power.clone().filter(|_| holds_power(gear)) {
-        known(rules, "adept-powers", &power.id)?;
+        known(rules, Category::AdeptPowers, &power.id)?;
         gear::set_power(rules, &mut pick, power);
     }
     let misfit = if into.is_empty() {

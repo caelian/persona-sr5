@@ -175,7 +175,7 @@ impl Character {
                 scope: Scope::All,
                 when: None,
                 by: 2,
-                source: Source::entry("magic-types", kind),
+                source: Source::entry(Category::MagicTypes, kind),
             });
         }
         bonuses

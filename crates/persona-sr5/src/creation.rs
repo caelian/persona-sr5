@@ -27,10 +27,10 @@ pub(super) fn creation(
         }),
     };
     let magic = character.magic.as_ref();
-    let magic = magic.map(|m| display_name(rules, "magic-types", &m.kind));
+    let magic = magic.map(|m| display_name(rules, Category::MagicTypes, &m.kind));
     let [metatype, magic] = if playing {
         [
-            display_name(rules, "metatypes", &character.metatype),
+            display_name(rules, Category::Metatypes, &character.metatype),
             magic.unwrap_or(tr!("None").into()),
         ]
         .map(fixed)
@@ -224,7 +224,7 @@ fn one_of(names: &[String]) -> String {
 
 fn metatype_gives(rules: &Rules, character: &Character, row: &PriorityRow) -> Gives {
     let id = &character.metatype;
-    let metatype = display_name(rules, "metatypes", id);
+    let metatype = display_name(rules, Category::Metatypes, id);
     match metatype_points(rules, row, id) {
         Some(points) => Ok(format!("{metatype}, {points}")),
         None => Err(tr!("Not available for {name}", name = metatype)),
@@ -237,7 +237,7 @@ fn magic_gives(rules: &Rules, character: &Character, row: &PriorityRow) -> Gives
     };
     let kind = rules.magic_types.iter().find(|t| t.id == magic.kind);
     let (Some(kind), Some(option)) = (kind, row.magic.get(&magic.kind)) else {
-        let name = display_name(rules, "magic-types", &magic.kind);
+        let name = display_name(rules, Category::MagicTypes, &magic.kind);
         return Err(tr!("Not available for {name}", name));
     };
     Ok(magic_option_text(kind, option))

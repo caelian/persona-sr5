@@ -22,7 +22,7 @@ pub fn make(rules: &Rules, c: &mut Character, edit: &Edit) -> Result<(), String>
             }
         }
         Edit::SetSkillGroup { id, rating } => {
-            known(rules, "skill-groups", id)?;
+            known(rules, Category::SkillGroups, id)?;
             within("the rating", *rating, edit::group_range(rules, c, id).1)?;
             edit::rate_group(rules, c, id, *rating);
         }
@@ -114,7 +114,7 @@ fn set_knowledge(rules: &Rules, c: &mut Character, edit: &Edit) -> Result<(), St
     };
     for id in [Some(name), new_name.as_ref()].into_iter().flatten() {
         id.id()
-            .map_or(Ok(()), |id| known(rules, "knowledge-skills", id))?;
+            .map_or(Ok(()), |id| known(rules, Category::KnowledgeSkills, id))?;
     }
     let i = match c.knowledge.iter().position(|k| k.name == *name) {
         Some(i) => i,

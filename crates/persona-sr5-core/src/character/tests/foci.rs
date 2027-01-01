@@ -443,7 +443,7 @@ fn more_active_force_than_magic_can_become_an_addiction() {
 #[test]
 fn every_focus_says_what_it_does() {
     let rules = rules();
-    let does = |lang: &str, id: &str| rules.texts[lang]["gear"][id].does.as_deref();
+    let does = |lang: &str, id: &str| rules.texts[lang][&Category::Gear][id].does.as_deref();
     for gear in &rules.gear {
         for lang in ["en", "de"] {
             let does = does(lang, &gear.id);

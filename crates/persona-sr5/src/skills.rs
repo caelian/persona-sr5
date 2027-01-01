@@ -93,7 +93,12 @@ fn group_list(
     let mut groups: Vec<(String, &str)> = rules
         .skill_groups
         .iter()
-        .map(|g| (display_name(rules, "skill-groups", &g.id), g.id.as_str()))
+        .map(|g| {
+            (
+                display_name(rules, Category::SkillGroups, &g.id),
+                g.id.as_str(),
+            )
+        })
         .collect();
     groups.sort_by_cached_key(|(name, _)| sort_key(name));
     let mut list = div().h_flex().flex_wrap().gap_x_1p5();
@@ -150,9 +155,10 @@ fn group_stepper(
     // A rated group stays visible so it can be lowered; creation_report flags it.
     if rating == 0
         && !(character.group_available(rules, id)
-            && allowed(rules, character, "skill-groups", id)
+            && allowed(rules, character, Category::SkillGroups, id)
             && rules.members(id).all(|m| {
-                character.skill_available(rules, m) && allowed(rules, character, "skills", &m.id)
+                character.skill_available(rules, m)
+                    && allowed(rules, character, Category::Skills, &m.id)
             }))
     {
         return None;
@@ -199,7 +205,7 @@ fn skill_list(
             .skills
             .iter()
             .filter(|s| s.category == category)
-            .map(|s| (display_name(rules, "skills", &s.id), s))
+            .map(|s| (display_name(rules, Category::Skills, &s.id), s))
             .collect();
         shown.sort_by_cached_key(|(name, _)| sort_key(name));
         let title = rows.len();
@@ -207,8 +213,8 @@ fn skill_list(
             let id = &skill.id;
             let picked = view.group.is_some() && skill.group == view.group;
             let picks = || character.skills.iter().filter(|p| &p.id == id);
-            let available =
-                character.skill_available(rules, skill) && allowed(rules, character, "skills", id);
+            let available = character.skill_available(rules, skill)
+                && allowed(rules, character, Category::Skills, id);
             let details = character.skill_details(rules, skill);
             let trained = || {
                 picks().next().is_some()
@@ -367,10 +373,10 @@ fn add_specific_row(
     view: &SkillsView,
     cx: &mut Context<Persona>,
 ) -> AnyElement {
-    let name = display_name(rules, "skills", &skill.id);
+    let name = display_name(rules, Category::Skills, &skill.id);
     let id = skill.id.clone();
     let uses = rules.exotic_uses(&id);
-    let mut options = detail_options(rules, character, ("skills", &id), &uses);
+    let mut options = detail_options(rules, character, (Category::Skills, &id), &uses);
     let had = character.skills.iter().filter(|p| p.id == id);
     options.retain(|(_, of)| !had.clone().any(|p| p.detail == Some(Picked::listed(&**of))));
     let set = {
@@ -500,7 +506,7 @@ fn skill_row(
             listed: skill.specializations.iter().map(named).collect(),
             price: career.map(|_| character.specialization_price(rules, id)),
         };
-        let of = display_name(rules, "skills", &skill.id);
+        let of = display_name(rules, Category::Skills, &skill.id);
         spec = spec.child(specialization_menu(
             &key,
             &of,
@@ -685,7 +691,7 @@ pub(super) fn skill_options(
     let mut options: Vec<_> = rules
         .skills
         .iter()
-        .filter(|s| fits(s) && allowed(rules, character, "skills", &s.id))
+        .filter(|s| fits(s) && allowed(rules, character, Category::Skills, &s.id))
         .flat_map(|s| {
             let details: Vec<_> = if s.specific {
                 character

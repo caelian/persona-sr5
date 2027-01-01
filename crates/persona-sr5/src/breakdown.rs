@@ -62,10 +62,10 @@ impl Breakdown {
     pub(super) fn lifestyle(rules: &Rules, title: String, cost: &LifestyleCost) -> Self {
         let line = |(part, by): &(CostPart, i64)| {
             let label = match part {
-                CostPart::Lifestyle(id) => display_name(rules, "lifestyles", id),
+                CostPart::Lifestyle(id) => display_name(rules, Category::Lifestyles, id),
                 CostPart::Level(category) => tr!("{name} raised", name = category.name()),
                 CostPart::Entertainment(pick) => entertainment_label(rules, pick),
-                CostPart::Option(id) => display_name(rules, "lifestyle-options", id),
+                CostPart::Option(id) => display_name(rules, Category::LifestyleOptions, id),
                 CostPart::People => tr!("More people").into(),
                 CostPart::Others => tr!("Paid by the others").into(),
                 CostPart::Own(source) | CostPart::TrustFund(source) => source_label(rules, *source),
