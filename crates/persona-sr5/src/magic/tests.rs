@@ -1,4 +1,6 @@
 use super::*;
+use crate::tests::{drawn_labels, focus_on, press, window_with};
+use gpui::TestAppContext;
 
 #[test]
 fn power_bonuses_are_named() {
@@ -124,4 +126,24 @@ fn the_power_points_say_what_strictures_took() {
     c.change_in_play(&rules, InPlay::Bought, join);
     let both = "1 lost for good, 1 until atoned for";
     assert_eq!(power_point_losses(&c), both);
+}
+
+#[gpui::test]
+fn a_mystic_adept_switches_between_spells_and_powers(cx: &mut TestAppContext) {
+    let (rules, mut c) = rules_and_human();
+    c.magic = Some(Magic {
+        kind: MYSTIC_ADEPT.into(),
+        ..Default::default()
+    });
+    let mut cx = window_with(rules, c, Tab::Magic, cx);
+    let spells_and_powers = |cx: &mut _| {
+        let labels = drawn_labels(cx);
+        ["Add spell", "Add power"].map(|label| labels.iter().any(|l| l == label))
+    };
+    assert_eq!(spells_and_powers(&mut cx), [true, false]);
+
+    focus_on("Spells and tradition", &mut cx);
+    cx.simulate_keystrokes("right");
+    press(&mut cx);
+    assert_eq!(spells_and_powers(&mut cx), [false, true]);
 }
