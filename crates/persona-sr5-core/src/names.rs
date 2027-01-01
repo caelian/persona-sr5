@@ -12,7 +12,7 @@ use crate::character::{
 use crate::language::{filled, nuyen};
 use crate::rules::{
     Attribute, Book, Category, FUND_DICE_NUYEN, Fund, Limit, MatrixAttribute, QualityKind, RAW,
-    Rules, Sense, SkillCategory, SpellAttack, SpellCategory, Test,
+    Rules, Sense, SkillCategory, SkillId, SpellAttack, SpellCategory, Test,
 };
 use crate::tr;
 
@@ -113,7 +113,7 @@ pub fn counted(count: u16, one: &str, many: &str) -> String {
 }
 
 /// A skill's name, with the exotic skill's detail.
-pub fn skill_label(rules: &Rules, id: &str, detail: Option<&Picked>) -> String {
+pub fn skill_label(rules: &Rules, id: &SkillId, detail: Option<&Picked>) -> String {
     let name = display_name(rules, Category::Skills, id);
     match detail {
         Some(d) => format!("{name} ({})", detail_name(rules, (Category::Skills, id), d)),
@@ -305,7 +305,7 @@ pub fn power_label(rules: &Rules, pick: &PowerPick) -> String {
         .map(|a| attribute_name(a).to_owned())
         .or(pick
             .skill
-            .as_deref()
+            .as_ref()
             .map(|s| skill_label(rules, s, pick.detail.as_ref())))
         .or(pick.limit.map(|l| limit_name(l).to_owned()))
         .or(pick.element.as_deref().map(|e| name(Category::Elements, e)))

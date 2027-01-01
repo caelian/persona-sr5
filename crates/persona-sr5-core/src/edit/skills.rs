@@ -114,7 +114,7 @@ pub fn skill_range(
 pub fn edit_skill(
     rules: &Rules,
     c: &mut Character,
-    id: &str,
+    id: &SkillId,
     detail: Option<&Picked>,
     floor: u8,
     change: impl FnOnce(&mut SkillPick),
@@ -133,7 +133,7 @@ pub fn edit_skill(
 fn edit_listed(
     rules: &Rules,
     character: &mut Character,
-    id: &str,
+    id: &SkillId,
     detail: Option<&Picked>,
     floor: u8,
     change: impl FnOnce(&mut SkillPick),
@@ -141,12 +141,12 @@ fn edit_listed(
     let skills = &mut character.skills;
     let i = match skills
         .iter()
-        .position(|p| p.id == id && p.detail.as_ref() == detail)
+        .position(|p| p.id == *id && p.detail.as_ref() == detail)
     {
         Some(i) => i,
         None => {
             skills.push(SkillPick {
-                id: id.to_string(),
+                id: id.clone(),
                 detail: detail.cloned(),
                 rating: floor,
                 ..SkillPick::default()
@@ -171,7 +171,7 @@ fn edit_listed(
         return;
     }
     // Core p.88: a member of a rated group takes no points.
-    let skill = rules.skills.iter().find(|s| s.id == id);
+    let skill = rules.skills.iter().find(|s| s.id == *id);
     let group = skill.and_then(|s| s.group.as_ref());
     if group.is_some_and(|g| character.group_rating(rules, g) > 0) {
         return;

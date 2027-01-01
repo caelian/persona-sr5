@@ -169,7 +169,7 @@ fn cats_eyes_give_low_light_vision() {
     let granted = c.granted_qualities(&rules);
     let vision = granted
         .iter()
-        .find(|q| q.id == "quality/low-light-vision")
+        .find(|q| &**q.id == "quality/low-light-vision")
         .unwrap();
     assert!(matches!(vision.by, Source::Gear { .. }));
 }

@@ -88,7 +88,7 @@ impl Character {
     pub(super) fn activesoft(
         &self,
         rules: &Rules,
-        skill: &str,
+        skill: &SkillId,
         detail: Option<&Picked>,
     ) -> Option<(&GearPick, &GearPick)> {
         let softs = self.activesofts(rules).into_iter();

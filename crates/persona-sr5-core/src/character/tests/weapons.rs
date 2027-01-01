@@ -191,7 +191,7 @@ fn recoil_goes_by_the_arms_and_what_is_deployed() {
 fn a_specialization_counts_with_what_it_covers() {
     let specialized = |skill: &str, name: &str, custom: bool, weapon: &str| {
         let mut c = with(&held(weapon, ""));
-        let pick = c.skills.iter_mut().find(|s| s.id == skill).unwrap();
+        let pick = c.skills.iter_mut().find(|s| *s.id == *skill).unwrap();
         let names = match custom {
             true => &mut pick.custom_specializations,
             false => &mut pick.specializations,
@@ -477,8 +477,8 @@ fn what_is_fired_or_thrown_has_ranges() {
     let rules = rules();
     let gear = rules.gear.iter();
     for (id, weapon) in gear.flat_map(|g| g.weapons.iter().map(move |w| (&g.id, w))) {
-        let thrown = weapon.skill == "skill/throwing-weapons";
-        let fired = !weapon.modes.is_empty() || weapon.skill == "skill/archery";
+        let thrown = weapon.skill == SkillId::new("skill/throwing-weapons");
+        let fired = !weapon.modes.is_empty() || weapon.skill == SkillId::new("skill/archery");
         // The books print none for the flare launcher.
         let ranged = thrown || fired && id != "weapon/micro-flare-launcher";
         assert_eq!(weapon.range.is_some(), ranged, "{id}");

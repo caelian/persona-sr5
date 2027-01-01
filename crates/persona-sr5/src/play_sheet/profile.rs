@@ -72,8 +72,8 @@ pub(super) fn paragraphs(text: &str) -> Vec<String> {
 }
 
 pub(super) fn identities(rules: &Rules, character: &Character) -> Vec<Identity> {
-    let sinner = "quality/sinner-layered";
-    let picked = character.qualities.iter().filter(|q| q.id == sinner);
+    let sinner = &QualityId::new("quality/sinner-layered");
+    let picked = character.qualities.iter().filter(|q| q.id == *sinner);
     let picked = picked.map(|q| (q.parts.get("sin"), q.detail.clone()));
     let granted = character.granted_qualities(rules).into_iter();
     let granted = granted.filter(|g| g.id == sinner);

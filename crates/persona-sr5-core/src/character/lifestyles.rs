@@ -480,10 +480,11 @@ impl Character {
         let comforts = pick.level_now(rules, LifestyleCategory::Comforts);
         let mut allergies = Vec::new();
         if comforts <= ALLERGIES_UP_TO {
-            let picked = self.qualities.iter().filter(|q| q.id == "quality/allergy");
+            let allergy = QualityId::new("quality/allergy");
+            let picked = self.qualities.iter().filter(|q| q.id == allergy);
             let picked = picked.map(|q| (Source::Quality(q), &q.parts));
             let granted = self.granted_qualities(rules).into_iter();
-            let granted = granted.filter(|g| g.id == "quality/allergy");
+            let granted = granted.filter(|g| *g.id == allergy);
             let granted = granted.map(|g| (g.by, g.parts));
             for (source, parts) in picked.chain(granted) {
                 let part = |id: &str| parts.get(id).map(String::as_str);

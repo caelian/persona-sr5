@@ -595,9 +595,9 @@ impl Career {
     }
 
     /// Where the log has the quality come last; `None` when creation gave it.
-    pub(in crate::character) fn gained_at(&self, quality: &str) -> Option<usize> {
+    pub(in crate::character) fn gained_at(&self, quality: &QualityId) -> Option<usize> {
         self.log.iter().rposition(|e| {
-            matches!(&e.advance, Some(Advance::Quality { after: Some(q), .. }) if q.id == quality)
+            matches!(&e.advance, Some(Advance::Quality { after: Some(q), .. }) if q.id == *quality)
         })
     }
 

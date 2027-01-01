@@ -101,7 +101,7 @@ fn list_members(rules: &Rules, characters: &mut [Character; 2]) {
         let of_group = characters
             .each_ref()
             .map(|c| c.group_rating(rules, &group.id));
-        let rated = |id: &str| {
+        let rated = |id| {
             characters
                 .each_ref()
                 .map(|c| c.skill_rating(rules, id, None))

@@ -10,7 +10,7 @@ fn numbers_are_explained() {
     c.attributes = NATURAL.map(|a| (a, 3)).into();
     assert_eq!(c.check(&rules), Vec::new());
     let text = |skill: &str| {
-        let pool = c.dice_pool(&rules, skill, None).unwrap();
+        let pool = c.dice_pool(&rules, &skill.into(), None).unwrap();
         (sum_text(&pool.base), groups(&rules, &pool.bonuses))
     };
     let group = |condition: Option<&str>, source: &str, by: &str| BonusGroup {
@@ -25,7 +25,7 @@ fn numbers_are_explained() {
         )
     );
     let marked = |skill: &str| {
-        let pool = c.dice_pool(&rules, skill, None).unwrap();
+        let pool = c.dice_pool(&rules, &skill.into(), None).unwrap();
         Breakdown::pool(&rules, skill.into(), &pool).marked
     };
     assert_eq!(
@@ -58,7 +58,9 @@ fn bonuses_for_some_tests_are_named() {
         [[skill]]\nid = \"skill/cybercombat\"\nrating = 1\n";
     let mut c = Character::from_toml(&(human.to_toml().unwrap() + picks)).unwrap();
     c.attributes = NATURAL.map(|a| (a, 3)).into();
-    let pool = c.dice_pool(&rules, "skill/cybercombat", None).unwrap();
+    let pool = c
+        .dice_pool(&rules, &SkillId::new("skill/cybercombat"), None)
+        .unwrap();
     let of = Breakdown::pool(&rules, "Cybercombat".into(), &pool);
     assert_eq!((&*of.total, of.marked), ("4", true));
     let action = BonusGroup {
@@ -100,7 +102,9 @@ fn bonuses_for_some_tests_are_named() {
     let mut chipped = Character::from_toml(&(human.to_toml().unwrap() + picks)).unwrap();
     chipped.attributes = NATURAL.map(|a| (a, 3)).into();
     let specialized = |c: &Character| {
-        let pool = c.dice_pool(&rules, "skill/pistols", None).unwrap();
+        let pool = c
+            .dice_pool(&rules, &SkillId::new("skill/pistols"), None)
+            .unwrap();
         let group = groups(&rules, &pool.bonuses).remove(0);
         (pool.total(), group.condition.unwrap(), group.bonuses)
     };

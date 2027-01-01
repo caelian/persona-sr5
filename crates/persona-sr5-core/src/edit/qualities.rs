@@ -47,7 +47,7 @@ pub fn remove(rules: &Rules, c: &mut Character, i: usize) {
     if is_way(rules, pick) {
         set_way(rules, c, None);
     } else if pick.id == MENTOR_SPIRIT {
-        set_mentor(rules, c, MENTOR_SPIRIT, None);
+        set_mentor(rules, c, &MENTOR_SPIRIT, None);
     } else if is_dracomorphosis(rules, &pick.id) {
         set_dracomorphosis(rules, c, None);
     } else {

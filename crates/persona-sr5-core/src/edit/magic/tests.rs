@@ -21,34 +21,38 @@ fn way_and_mentor_edits() {
         ..Default::default()
     });
     // Without a mentor of its own a Way leaves the Mentor Spirit quality alone.
-    set_mentor(&rules, &mut c, MENTOR_SPIRIT, Some("mentor/shark".into()));
-    set_way(&rules, &mut c, Some("quality/warriors-way"));
+    set_mentor(&rules, &mut c, &MENTOR_SPIRIT, Some("mentor/shark".into()));
+    set_way(
+        &rules,
+        &mut c,
+        Some(&QualityId::new("quality/warriors-way")),
+    );
     let kept = (
-        pick(MENTOR_SPIRIT, Some("mentor/shark")),
+        pick(&MENTOR_SPIRIT, Some("mentor/shark")),
         pick("quality/warriors-way", None),
     );
     assert_eq!(mentor(&c), kept);
     assert_eq!(powers(&c), [power(false, false), power(false, true)]);
     // One with a mentor replaces it, and the free powers go.
-    set_way(&rules, &mut c, Some("quality/beasts-way"));
+    set_way(&rules, &mut c, Some(&QualityId::new("quality/beasts-way")));
     assert_eq!(mentor(&c), (pick("quality/beasts-way", None), None));
     assert_eq!(powers(&c), [power(false, false)]);
     // Only the Mentor Spirit quality goes with its mentor.
     set_mentor(
         &rules,
         &mut c,
-        "quality/beasts-way",
+        &QualityId::new("quality/beasts-way"),
         Some("mentor/cat".into()),
     );
     assert_eq!(
         mentor(&c),
         (pick("quality/beasts-way", Some("mentor/cat")), None)
     );
-    set_mentor(&rules, &mut c, "quality/beasts-way", None);
+    set_mentor(&rules, &mut c, &QualityId::new("quality/beasts-way"), None);
     assert_eq!(mentor(&c), (pick("quality/beasts-way", None), None));
     set_way(&rules, &mut c, None);
-    set_mentor(&rules, &mut c, MENTOR_SPIRIT, Some("mentor/cat".into()));
-    set_mentor(&rules, &mut c, MENTOR_SPIRIT, None);
+    set_mentor(&rules, &mut c, &MENTOR_SPIRIT, Some("mentor/cat".into()));
+    set_mentor(&rules, &mut c, &MENTOR_SPIRIT, None);
     assert_eq!(mentor(&c), (None, None));
 }
 
@@ -65,7 +69,7 @@ fn tradition_edits() {
         ..Default::default()
     });
     // Shark grants Killing Hands, the tradition Berserk.
-    set_mentor(&rules, &mut c, MENTOR_SPIRIT, Some("mentor/shark".into()));
+    set_mentor(&rules, &mut c, &MENTOR_SPIRIT, Some("mentor/shark".into()));
     c.magic.as_mut().unwrap().powers = vec![
         free("adept-power/killing-hands"),
         free("adept-power/berserk"),
@@ -80,9 +84,9 @@ fn tradition_edits() {
         ]
     );
     // A new mentor drops only its predecessor's.
-    set_mentor(&rules, &mut c, MENTOR_SPIRIT, Some("mentor/cat".into()));
+    set_mentor(&rules, &mut c, &MENTOR_SPIRIT, Some("mentor/cat".into()));
     assert_eq!(powers(&c), [free("adept-power/berserk")]);
-    set_mentor(&rules, &mut c, MENTOR_SPIRIT, Some("mentor/shark".into()));
+    set_mentor(&rules, &mut c, &MENTOR_SPIRIT, Some("mentor/shark".into()));
     c.magic.as_mut().unwrap().powers = vec![
         free("adept-power/killing-hands"),
         free("adept-power/berserk"),
@@ -98,7 +102,11 @@ fn a_power_takes_the_discount_it_needs() {
         kind: ADEPT.into(),
         ..Default::default()
     });
-    set_way(&rules, &mut c, Some("quality/warriors-way"));
+    set_way(
+        &rules,
+        &mut c,
+        Some(&QualityId::new("quality/warriors-way")),
+    );
     c.attributes.insert(Attribute::Magic, 2);
     let pick = |id: &str, level| PowerPick {
         id: id.into(),

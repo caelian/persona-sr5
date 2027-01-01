@@ -522,11 +522,11 @@ impl Character {
         sums.sum()
     }
 
-    pub(super) fn skill_cost(&self, rules: &Rules, id: &str) -> CostFactors {
+    pub(super) fn skill_cost(&self, rules: &Rules, id: &SkillId) -> CostFactors {
         rules
             .skills
             .iter()
-            .find(|s| s.id == id)
+            .find(|s| s.id == *id)
             .map_or(CostFactors::ONE, |skill| {
                 self.cost(rules, |set, pick| covers(set, pick, skill))
             })

@@ -56,7 +56,7 @@ impl Character {
     /// Whether the character can perform it: adepts do theirs with other skills (SG-DE p.142).
     pub fn can_perform(&self, rules: &Rules, ritual: &Ritual) -> bool {
         let own = ritual.keywords.iter().any(|k| k == "adept") && self.is_adept();
-        own || self.skill_id_available(rules, "skill/ritual-spellcasting")
+        own || self.skill_id_available(rules, &SkillId::new("skill/ritual-spellcasting"))
     }
 
     /// Whether the character may learn it, in one version or another.
@@ -607,9 +607,9 @@ pub struct Attack<'a> {
     pub reach: u8,
 }
 
-pub const MENTOR_SPIRIT: &str = "quality/mentor-spirit";
+pub static MENTOR_SPIRIT: QualityId = QualityId::new("quality/mentor-spirit");
 
-pub const LATENT_DRACOMORPHOSIS: &str = "quality/latent-dracomorphosis";
+pub static LATENT_DRACOMORPHOSIS: QualityId = QualityId::new("quality/latent-dracomorphosis");
 
 /// The spirit type a ritual pick names, for rituals learned per spirit type.
 pub fn ritual_spirit<'a>(rules: &Rules, pick: &'a RitualPick) -> Option<&'a String> {
@@ -731,10 +731,10 @@ pub fn mentor_offers_skill(mentor: &MentorSpirit, skill: &Skill) -> bool {
 pub(super) fn power_skill_problem(
     rules: &Rules,
     power: &AdeptPower,
-    id: &str,
+    id: &SkillId,
     detail: Option<&Picked>,
 ) -> Option<String> {
-    let Some(skill) = rules.skills.iter().find(|s| s.id == id) else {
+    let Some(skill) = rules.skills.iter().find(|s| s.id == *id) else {
         return Some(tr!("unknown skill `{id}`", id));
     };
     if skill.specific != detail.is_some() {

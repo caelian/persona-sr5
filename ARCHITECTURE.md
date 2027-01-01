@@ -31,7 +31,7 @@ Two functions judge a character. An edit only keeps its own value in range:
 
 `Rules::load` reads all of `data/` and checks it: an unknown id, a missing English text or an option that changes nothing is reported at the start, instead of giving wrong dice later.
 
-- **Entries** have readable ids, `<kind>/<name>`, such as `quality/lucky` or `weapon/ares-predator-v`. Files store ids, never names.
+- **Entries** have readable ids, `<kind>/<name>`, such as `quality/lucky` or `weapon/ares-predator-v`. Files store ids, never names. In code those of skills and qualities are types of their own, `SkillId` and `QualityId`, so that neither is taken for the other; the rest are text.
 - **Texts** are apart from the rules, in `data/lang/<language>/<category>.toml`: name and book page by id. English is complete, other languages fall back to it. In code a category is the enum `rules::Category`, whose names are those files.
 - **Effects** are typed (`rules/effect.rs`): a quality that adds dice says to which test, by how much and under which condition. Code that asks for the id of an entry is for what no effect can say. An entry whose effect can't be expressed yet has `unmodelled = true`.
 - **Tests** with a fixed formula are the enum `rules::Test`, the only place their formula is in.

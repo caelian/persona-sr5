@@ -184,7 +184,7 @@ fn powers_change_the_attacks_with_their_skill() {
     adept.attributes.insert(Attribute::Magic, 6);
     let power = |id: &str, skill: Option<&str>, level| PowerPick {
         id: id.into(),
-        skill: skill.map(str::to_owned),
+        skill: skill.map(SkillId::from),
         level,
         ..Default::default()
     };

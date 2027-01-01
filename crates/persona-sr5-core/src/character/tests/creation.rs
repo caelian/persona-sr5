@@ -314,15 +314,21 @@ fn incompetent_skill_group() {
     assert_eq!(errors(&c), Vec::<String>::new());
     assert!(
         incompetent("", "")
-            .dice_pool(&rules, "skill/computer", None)
+            .dice_pool(&rules, &SkillId::new("skill/computer"), None)
             .is_some()
     );
-    assert!(c.dice_pool(&rules, "skill/computer", None).is_none());
-    assert!(c.dice_pool(&rules, "skill/pistols", None).is_some());
+    assert!(
+        c.dice_pool(&rules, &SkillId::new("skill/computer"), None)
+            .is_none()
+    );
+    assert!(
+        c.dice_pool(&rules, &SkillId::new("skill/pistols"), None)
+            .is_some()
+    );
     let computer = rules
         .skills
         .iter()
-        .find(|s| s.id == "skill/computer")
+        .find(|s| s.id == SkillId::new("skill/computer"))
         .unwrap();
     assert!(!c.skill_available(&rules, computer));
 
@@ -432,10 +438,13 @@ fn uncouth_and_uneducated() {
     let uncouth = with(PRIORITY, "", "quality/uncouth");
     assert_eq!(skill_points(&kyra), 36);
     assert_eq!(skill_points(&uncouth), 48);
-    assert!(kyra.dice_pool(&rules, "skill/intimidation", None).is_some());
+    assert!(
+        kyra.dice_pool(&rules, &SkillId::new("skill/intimidation"), None)
+            .is_some()
+    );
     assert!(
         uncouth
-            .dice_pool(&rules, "skill/intimidation", None)
+            .dice_pool(&rules, &SkillId::new("skill/intimidation"), None)
             .is_none()
     );
     assert!(
@@ -535,7 +544,7 @@ fn uncouth_and_uneducated() {
     assert_eq!(uneducated(outdoors).active_skills - brick, 8);
     assert!(
         with(BRICK, "", "quality/uneducated")
-            .dice_pool(&rules, "skill/computer", None)
+            .dice_pool(&rules, &SkillId::new("skill/computer"), None)
             .is_none()
     );
 
@@ -558,7 +567,11 @@ fn uncouth_and_uneducated() {
     let pools = c.pools(&rules);
     let pool = pools.iter().find(|p| p.name == "skill points").unwrap();
     assert!(pool.used <= pool.available, "{pool:?}");
-    assert!(c.skills.iter().any(|p| p.id == "skill/con" && p.points > 0));
+    assert!(
+        c.skills
+            .iter()
+            .any(|p| p.id == SkillId::new("skill/con") && p.points > 0)
+    );
 }
 
 #[test]
@@ -1306,7 +1319,10 @@ fn creation_free_skills() {
     // Aspected at B: the aspect group at 4; group points count above it.
     let aspected = "type = \"magic-type/aspected-magician\"\naspect = \"skill-group/sorcery\"";
     let c = character(aspected, "magic = 5\n", &[]);
-    assert_eq!(c.skill_rating(&rules, "skill/spellcasting", None), 4);
+    assert_eq!(
+        c.skill_rating(&rules, &SkillId::new("skill/spellcasting"), None),
+        4
+    );
     let group_points = |c: Character| {
         let pools = c.pools(&rules);
         pools
@@ -1356,7 +1372,7 @@ fn free_skill_allowed_filters() {
                 + extra;
         let c = Character::from_toml(&text).unwrap();
         ids.iter()
-            .map(|id| c.free_skill_allowed(&rules, id))
+            .map(|&id| c.free_skill_allowed(&rules, &id.into()))
             .collect::<Vec<_>>()
     };
     let ids = [
@@ -1843,7 +1859,7 @@ fn mastery_qualities() {
         "magic = {{ type = \"magic-type/magician\" }}\n{breaker}"
     ));
     assert_eq!(magician.karma(&rules).positive_qualities, 10);
-    assert!(!magician.skill_id_available(&rules, "skill/binding"));
+    assert!(!magician.skill_id_available(&rules, &SkillId::new("skill/binding")));
     let aspected =
         "magic = { type = \"magic-type/aspected-magician\", aspect = \"skill-group/conjuring\" }\n";
     let aspected = character(&format!("{aspected}{breaker}"));
@@ -2161,7 +2177,7 @@ fn dracoform_values() {
             attack("drake-power/horns", str + 2, -1)
         ]
     );
-    assert!(human.skill_id_available(&rules, "skill/flight"));
+    assert!(human.skill_id_available(&rules, &SkillId::new("skill/flight")));
     assert_eq!(form.shift_turns(&rules), Some(4));
     let master = powers.replace("drake-power/flight", "drake-power/dracoform-mastery");
     let master = drake("", "magic = 2\n", &format!("{WESTERN}{master}"));
@@ -2249,7 +2265,7 @@ fn drake_element_and_powers() {
         lucky.check(&rules).texts(),
         ["quality `quality/lucky`: takes no element or drake powers"]
     );
-    assert!(!with("").skill_id_available(&rules, "skill/flight"));
+    assert!(!with("").skill_id_available(&rules, &SkillId::new("skill/flight")));
 }
 
 #[test]

@@ -144,7 +144,7 @@ fn automatic(
             rules
                 .qualities
                 .iter()
-                .any(|q| q.id == g.id && q.kind == kind)
+                .any(|q| q.id == *g.id && q.kind == kind)
         })
         .map(|g| {
             let mut origin = tr!("From {source}", source = source_label(rules, g.by));

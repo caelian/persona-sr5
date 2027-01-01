@@ -25,7 +25,7 @@ use persona_sr5_core::names::{choice_name, listed_specialization};
 use persona_sr5_core::profiles::Profiles;
 use persona_sr5_core::rules::{
     Attribute, CORE_BOOK, Category, Gear, GearCategory, GearChoice, Grade, LifestyleCategory,
-    LimbPlace, MatrixAttribute, Quality, Rules, SpellCategory, Weapon,
+    LimbPlace, MatrixAttribute, Quality, QualityId, Rules, SkillId, SpellCategory, Weapon,
 };
 use schemars::JsonSchema;
 use serde::Deserialize;
@@ -227,11 +227,11 @@ pub enum Edit {
     },
     /// A skill the magic priority gives at its rating.
     AddFreeSkill {
-        id: String,
+        id: SkillId,
     },
     /// The skill keeps its rating.
     RemoveFreeSkill {
-        id: String,
+        id: SkillId,
     },
     /// The spell's `version` says whether it needs an `attribute` or a `detail`. Free ones come
     /// first, more cost Karma.
@@ -386,7 +386,7 @@ pub enum Edit {
     },
     /// Rating 0 without a specialization removes the skill.
     SetSkill {
-        id: String,
+        id: SkillId,
         /// What a "(specific)" skill is for, e.g. the id of the exotic weapon, or of the quality
         /// that is a natural one.
         detail: Option<Picked>,
@@ -516,7 +516,7 @@ pub enum Edit {
     },
     /// In play a negative one costs twice its Karma to be rid of.
     RemoveQuality {
-        id: String,
+        id: QualityId,
         /// Its place in `quality`, for one that is there more than once.
         quality: Option<usize>,
         /// In play only: `given` when it was lost or the gamemaster took it, `bought` to buy off
@@ -525,7 +525,7 @@ pub enum Edit {
     },
     /// An adept's Way (a quality); absent for none.
     SetWay {
-        id: Option<String>,
+        id: Option<QualityId>,
         /// In play only: `given` when the gamemaster gave it or it was lost, else a new one costs
         /// its listed Karma, the Burnout's Way none. `bought` pays for it and keeps the log of
         /// one that was gained in play.
@@ -550,11 +550,11 @@ pub enum Edit {
     /// The skill the mentor's advantage is for, from its `skill-choice`; absent to clear one it
     /// doesn't offer.
     SetMentorSkill {
-        skill: Option<String>,
+        skill: Option<SkillId>,
     },
     /// `quality/drake` or the latent drake quality; absent for none.
     SetDrake {
-        id: Option<String>,
+        id: Option<QualityId>,
     },
     SetDrakeType {
         id: String,

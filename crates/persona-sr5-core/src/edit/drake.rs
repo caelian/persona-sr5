@@ -1,17 +1,17 @@
 use super::*;
 
 /// The Drake quality or the latent one: a character has one of them at most.
-pub fn is_dracomorphosis(rules: &Rules, id: &str) -> bool {
-    id == LATENT_DRACOMORPHOSIS
+pub fn is_dracomorphosis(rules: &Rules, id: &QualityId) -> bool {
+    *id == LATENT_DRACOMORPHOSIS
         || rules
             .qualities
             .iter()
-            .any(|q| q.id == id && q.drake.is_some())
+            .any(|q| q.id == *id && q.drake.is_some())
 }
 
 /// Replaces the drake quality; a new drake takes the first type on offer.
-pub fn set_dracomorphosis(rules: &Rules, c: &mut Character, id: Option<&str>) {
-    if id.is_some_and(|id| c.qualities.iter().any(|q| q.id == id)) {
+pub fn set_dracomorphosis(rules: &Rules, c: &mut Character, id: Option<&QualityId>) {
+    if id.is_some_and(|id| c.qualities.iter().any(|q| q.id == *id)) {
         return;
     }
     refit(rules, c, |c| {
@@ -22,10 +22,10 @@ pub fn set_dracomorphosis(rules: &Rules, c: &mut Character, id: Option<&str>) {
             .iter()
             .find(|d| allowed(rules, c, Category::DrakeTypes, &d.id));
         let drake_type = first
-            .filter(|_| id != LATENT_DRACOMORPHOSIS)
+            .filter(|_| *id != LATENT_DRACOMORPHOSIS)
             .map(|d| d.id.clone());
         c.qualities.push(QualityPick {
-            id: id.into(),
+            id: id.clone(),
             drake_type,
             ..Default::default()
         });
@@ -33,14 +33,14 @@ pub fn set_dracomorphosis(rules: &Rules, c: &mut Character, id: Option<&str>) {
 }
 
 /// Changes the pick of the quality `id`.
-pub fn edit_pick(c: &mut Character, id: &str, change: impl FnOnce(&mut QualityPick)) {
-    if let Some(pick) = c.qualities.iter_mut().find(|q| q.id == id) {
+pub fn edit_pick(c: &mut Character, id: &QualityId, change: impl FnOnce(&mut QualityPick)) {
+    if let Some(pick) = c.qualities.iter_mut().find(|q| q.id == *id) {
         change(pick);
     }
 }
 
 /// A new type drops the bought powers it can't buy.
-pub fn set_drake_type(rules: &Rules, c: &mut Character, quality: &str, kind: &str) {
+pub fn set_drake_type(rules: &Rules, c: &mut Character, quality: &QualityId, kind: &str) {
     let Some(kind) = rules.drake_types.iter().find(|d| d.id == kind) else {
         return;
     };

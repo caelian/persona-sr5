@@ -216,7 +216,7 @@ pub struct Magic {
     /// Skill ids the Priority option gives at its rating; each needs one
     /// `[[skill]]` entry, whose rating may go higher.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub free_skills: Vec<String>,
+    pub free_skills: Vec<SkillId>,
     /// Power Points a mystic adept buys with Karma.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub power_points: Option<u8>,
@@ -427,7 +427,7 @@ pub struct PowerPick {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub attribute: Option<Attribute>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub skill: Option<String>,
+    pub skill: Option<SkillId>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub limit: Option<Limit>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -519,7 +519,7 @@ pub enum Priority {
 #[derive(Debug, Clone, Default, PartialEq, Deserialize, Serialize, JsonSchema)]
 #[serde(rename_all = "kebab-case", deny_unknown_fields)]
 pub struct SkillPick {
-    pub id: String,
+    pub id: SkillId,
     /// What a "(specific)" skill applies to, e.g. the exotic weapon.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub detail: Option<Picked>,
@@ -824,7 +824,7 @@ pub struct GearPick {
     pub quantity: u8,
     /// The skill a tool kit or a reflex recorder is for.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub skill: Option<String>,
+    pub skill: Option<SkillId>,
     /// The class of weapon that ammunition is for.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub class: Option<GearCategory>,
@@ -1119,7 +1119,7 @@ fn is_one(n: &u8) -> bool {
 #[derive(Debug, Clone, Default, PartialEq, Deserialize, Serialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct QualityPick {
-    pub id: String,
+    pub id: QualityId,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub rating: Option<u8>,
     /// Karma part name -> the chosen option id.
@@ -1134,7 +1134,7 @@ pub struct QualityPick {
     /// The active skill a quality's `chosen` skill effects apply to; `detail` names
     /// the specific skill for exotic ones.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub skill: Option<String>,
+    pub skill: Option<SkillId>,
     /// The `name` of the knowledge or language skill, instead of `skill`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub knowledge: Option<Picked>,
@@ -1218,7 +1218,7 @@ pub enum MentorSide {
 /// An active skill with its exotic detail, or a knowledge or language skill by name.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum SkillKey<'a> {
-    Active(&'a str, Option<&'a Picked>),
+    Active(&'a SkillId, Option<&'a Picked>),
     Knowledge(&'a Picked),
 }
 

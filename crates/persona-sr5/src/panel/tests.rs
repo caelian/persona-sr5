@@ -76,7 +76,7 @@ fn problems_open_the_tab_they_are_on() {
     let mentor = |c: &mut Character| {
         type_of(c, "magic-type/magician");
         c.qualities.push(QualityPick {
-            id: MENTOR_SPIRIT.into(),
+            id: MENTOR_SPIRIT.clone(),
             ..Default::default()
         });
     };
@@ -157,7 +157,7 @@ fn problems_open_the_tab_they_are_on() {
 fn hidden_tabs_leave_problems_to_others() {
     let (rules, _) = rules_and_human();
     let quality = |id: &str| Area::Quality(id.into());
-    let mentor = quality(MENTOR_SPIRIT);
+    let mentor = quality(&MENTOR_SPIRIT);
     for (area, shown, tab) in [
         (Area::Drake, &[Tab::Creation][..], Tab::Creation),
         (Area::Drake, &[Tab::Qualities], Tab::Qualities),

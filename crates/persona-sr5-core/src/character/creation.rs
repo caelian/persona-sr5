@@ -416,7 +416,7 @@ impl Character {
             }
         }
         for granted in self.granted_qualities(rules) {
-            let quality = rules.qualities.iter().find(|q| q.id == granted.id);
+            let quality = rules.qualities.iter().find(|q| q.id == *granted.id);
             let requires = quality.and_then(|q| q.requires.as_ref());
             // Other sources give them whatever the character is.
             let trait_of_metatype =
@@ -646,12 +646,12 @@ impl Character {
             }
         }
         // Ruling (user, Q5): Spirit Affinity and Spirit Bane only on different types.
-        let spirit = |id: &str| {
+        let spirit = |id: QualityId| {
             let pick = self.qualities.iter().find(|p| p.id == id);
             pick.and_then(|p| p.spirit.as_deref())
         };
-        if let Some(id) =
-            spirit("quality/spirit-affinity").filter(|&s| spirit("quality/spirit-bane") == Some(s))
+        if let Some(id) = spirit(QualityId::new("quality/spirit-affinity"))
+            .filter(|&s| spirit(QualityId::new("quality/spirit-bane")) == Some(s))
         {
             errors.add(
                 Area::Qualities,
@@ -692,16 +692,24 @@ impl Character {
             ritual.is_some_and(|r| !self.can_perform(rules, r))
         });
         let lists = [
-            (tr!("spells"), magic.spells.len(), "skill/spellcasting"),
+            (
+                tr!("spells"),
+                magic.spells.len(),
+                SkillId::new("skill/spellcasting"),
+            ),
             (
                 tr!("preparations"),
                 magic.preparations.len(),
-                "skill/alchemy",
+                SkillId::new("skill/alchemy"),
             ),
-            (tr!("rituals"), rituals.count(), "skill/ritual-spellcasting"),
+            (
+                tr!("rituals"),
+                rituals.count(),
+                SkillId::new("skill/ritual-spellcasting"),
+            ),
         ];
         for (list, count, skill) in lists {
-            if count > 0 && !self.skill_id_available(rules, skill) {
+            if count > 0 && !self.skill_id_available(rules, &skill) {
                 errors.add(
                     Area::Magic,
                     tr!(
@@ -1322,21 +1330,23 @@ pub struct Pool {
 
 /// The skills whose tests a mentor's magician advantage changes.
 // shortcut: reads `dice` and `spirit-services`, all that mentor advantages use; widen if one adds another.
-fn magician_skills<'a>(effects: impl Iterator<Item = &'a Effect>) -> impl Iterator<Item = &'a str> {
+fn magician_skills<'a>(effects: impl Iterator<Item = &'a Effect>) -> impl Iterator<Item = SkillId> {
     effects.flat_map(|effect| {
-        let ids: Vec<&str> = match effect {
+        let ids: Vec<SkillId> = match effect {
             Effect::Dice {
                 pool: Some(PoolTarget::SpellCategory(_)),
                 ..
-            } => vec!["skill/spellcasting", "skill/ritual-spellcasting", "skill/alchemy"],
+            } => ["skill/spellcasting", "skill/ritual-spellcasting", "skill/alchemy"]
+                .map(SkillId::new)
+                .into(),
             Effect::Dice {
                 pool: Some(PoolTarget::Skill(SkillRef::Id(id)) | PoolTarget::Spirit { skill: id, .. }),
                 ..
-            } => vec![id],
+            } => vec![id.clone()],
             Effect::Modify {
                 stat: Stat::SpiritServices(_),
                 ..
-            } => vec!["skill/summoning"],
+            } => vec![SkillId::new("skill/summoning")],
             _ => vec![],
         };
         ids

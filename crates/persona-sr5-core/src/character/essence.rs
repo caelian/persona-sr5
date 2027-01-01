@@ -208,7 +208,7 @@ impl Character {
     pub(super) fn replaced_qualities<'a>(
         &self,
         rules: &'a Rules,
-    ) -> impl Iterator<Item = &'a String> {
+    ) -> impl Iterator<Item = &'a QualityId> {
         // Implants are inert in dracoform (HS p.164).
         let picks = self.gear.iter().filter(|_| !self.shifted);
         let gear = picks.filter_map(|p| p.gear(rules));

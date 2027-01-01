@@ -50,7 +50,7 @@ pub fn make(rules: &Rules, c: &mut Character, edit: &Edit) -> Result<(), String>
             }
         }
         Edit::SetWay { id, .. } => {
-            let way = |id: &String| {
+            let way = |id: &QualityId| {
                 rules
                     .qualities
                     .iter()
@@ -59,13 +59,13 @@ pub fn make(rules: &Rules, c: &mut Character, edit: &Edit) -> Result<(), String>
             if let Some(id) = id.as_ref().filter(|id| !way(id)) {
                 return Err(format!("quality `{id}` is no Way"));
             }
-            edit::set_way(rules, c, id.as_deref());
+            edit::set_way(rules, c, id.as_ref());
         }
         Edit::SetMentor { id, .. } => {
             if let Some(id) = id {
                 known(rules, Category::MentorSpirits, id)?;
             }
-            let quality = mentor_quality(rules, c).unwrap_or(MENTOR_SPIRIT.into());
+            let quality = mentor_quality(rules, c).unwrap_or(MENTOR_SPIRIT.clone());
             edit::set_mentor(rules, c, &quality, id.clone());
         }
         Edit::SetMentorSide { side } => {
@@ -89,7 +89,7 @@ pub fn make(rules: &Rules, c: &mut Character, edit: &Edit) -> Result<(), String>
             if let Some(id) = id.as_ref().filter(|id| !edit::is_dracomorphosis(rules, id)) {
                 return Err(format!("quality `{id}` makes no drake"));
             }
-            edit::set_dracomorphosis(rules, c, id.as_deref());
+            edit::set_dracomorphosis(rules, c, id.as_ref());
         }
         Edit::SetDrakeType { id } => {
             known(rules, Category::DrakeTypes, id)?;
@@ -103,7 +103,7 @@ pub fn make(rules: &Rules, c: &mut Character, edit: &Edit) -> Result<(), String>
 }
 
 /// The quality that has the mentor.
-fn mentor_quality(rules: &Rules, c: &Character) -> Option<String> {
+fn mentor_quality(rules: &Rules, c: &Character) -> Option<QualityId> {
     let mut picks = c.qualities.iter();
     let pick = picks.find(|q| edit::mentor_kind(rules, q).is_some());
     pick.map(|q| q.id.clone())

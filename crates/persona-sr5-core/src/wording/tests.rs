@@ -167,7 +167,7 @@ fn a_skill_that_joins_its_group_is_not_removed() {
     };
     let skill = |id: &'static str, rating| {
         let rules = &rules;
-        move |c: &mut Character| edit_skill(rules, c, id, None, 0, |p| p.rating = rating)
+        move |c: &mut Character| edit_skill(rules, c, &id.into(), None, 0, |p| p.rating = rating)
     };
     let raise = |rating| {
         let rules = &rules;

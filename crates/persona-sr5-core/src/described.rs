@@ -316,7 +316,11 @@ fn skill_name(rules: &Rules, key: &SkillKey) -> String {
 }
 
 /// The type of spirit meant; `None` for every one and while it is not chosen.
-fn chosen_spirit(rules: &Rules, spirit: &SkillRef, source: Option<Source>) -> Option<String> {
+fn chosen_spirit(
+    rules: &Rules,
+    spirit: &SkillRef<String>,
+    source: Option<Source>,
+) -> Option<String> {
     let id = match spirit {
         SkillRef::Id(id) if id == ANY_SPIRIT => None,
         SkillRef::Id(id) => Some(id.as_str()),

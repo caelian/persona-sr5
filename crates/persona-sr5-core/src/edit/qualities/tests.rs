@@ -17,7 +17,7 @@ fn a_lost_level_loses_its_choice() {
 fn remove_cleans_up() {
     let (rules, mut c) = rules_and_human();
     set_magic_type(&rules, &mut c, Some(ADEPT.into()));
-    set_mentor(&rules, &mut c, MENTOR_SPIRIT, Some("mentor/shark".into()));
+    set_mentor(&rules, &mut c, &MENTOR_SPIRIT, Some("mentor/shark".into()));
     c.magic.as_mut().unwrap().powers = vec![PowerPick {
         id: "adept-power/killing-hands".into(),
         mentor: true,

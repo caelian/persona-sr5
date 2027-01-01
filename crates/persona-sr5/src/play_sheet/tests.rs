@@ -252,7 +252,7 @@ fn the_first_page_suits_each_trade_and_goes_on_for_many_tests() {
     let mut crowded = character.clone();
     let skills = ["gymnastics", "unarmed-combat", "blades", "clubs"];
     crowded.skills.extend(skills.map(|skill| SkillPick {
-        id: format!("skill/{skill}"),
+        id: format!("skill/{skill}").into(),
         rating: 3,
         ..Default::default()
     }));
@@ -295,7 +295,7 @@ fn skills_show_their_limit() {
     let [physical, mental, social] = [Limit::Physical, Limit::Mental, Limit::Social].map(limit);
     assert!(social > mental);
     let shown = |id: &str| {
-        let skill = rules.skills.iter().find(|s| s.id == id).unwrap();
+        let skill = rules.skills.iter().find(|s| *s.id == *id).unwrap();
         sheet::skill_limit(&rules, &character, skill.limit)
     };
     assert_eq!(shown("skill/sneaking"), physical.to_string());

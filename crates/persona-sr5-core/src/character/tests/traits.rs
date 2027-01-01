@@ -38,7 +38,7 @@ fn natural_weapons_attack() {
     assert_eq!(attacks(&born("ork", "")), []);
     let fangs = |dice| {
         (
-            "quality/fangs".to_owned(),
+            QualityId::new("quality/fangs"),
             Some(dice),
             "5P".to_owned(),
             0,
@@ -48,7 +48,7 @@ fn natural_weapons_attack() {
     assert_eq!(attacks(&born("hobgoblin", "")), [fangs(3)]);
     let horns = |dice| {
         (
-            "quality/goring-horns".to_owned(),
+            QualityId::new("quality/goring-horns"),
             dice,
             "6P".to_owned(),
             -1,
@@ -181,7 +181,7 @@ fn glamour_charms_but_does_not_scare() {
     let social = social.filter(|s| s.category == SkillCategory::Social);
     for skill in social {
         let dice = |c| skill_dice(c, &rules, &skill.id).total();
-        let more = i32::from(skill.id != "skill/intimidation");
+        let more = i32::from(skill.id != SkillId::new("skill/intimidation"));
         assert_eq!(dice(&dryad), dice(&elf) + more, "{}", skill.id);
     }
     let limit = |c: &Character| c.limit(&rules, Limit::Social).total();
@@ -189,11 +189,11 @@ fn glamour_charms_but_does_not_scare() {
     assert!(
         dryad
             .quality_ids(&rules)
-            .contains("quality/distinctive-style")
+            .contains(&QualityId::new("quality/distinctive-style"))
     );
     assert!(
         !elf.quality_ids(&rules)
-            .contains("quality/distinctive-style")
+            .contains(&QualityId::new("quality/distinctive-style"))
     );
 }
 
@@ -457,7 +457,9 @@ fn eyes_and_astral_sight_decide_the_karma() {
         assert_eq!(unmet(&rules, &c, "blind"), !fits, "{sight}");
     }
     let c = born("human", &blind("mundane"));
-    let pistols = c.dice_pool(&rules, "skill/pistols", None).unwrap();
+    let pistols = c
+        .dice_pool(&rules, &SkillId::new("skill/pistols"), None)
+        .unwrap();
     assert_eq!(pistols.bonuses.iter().map(|b| b.by).sum::<i32>(), -6);
 
     let albino = |eyes: &str| quality("albinism", &format!("parts.eyes = \"{eyes}\""));

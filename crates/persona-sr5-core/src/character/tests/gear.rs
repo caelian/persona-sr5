@@ -259,7 +259,9 @@ fn enhancements_worn_help_perception() {
     let bonuses = |gear: &str| {
         let c = kyra(gear);
         assert_eq!(c.check(&rules).texts(), Vec::<String>::new());
-        let pool = c.dice_pool(&rules, "skill/perception", None).unwrap();
+        let pool = c
+            .dice_pool(&rules, &SkillId::new("skill/perception"), None)
+            .unwrap();
         let given = |kind| -> Vec<_> {
             // Her specialization has no condition.
             let bonuses = of(&pool, kind).into_iter();
@@ -372,7 +374,9 @@ fn worn_armor_and_what_it_protects_from() {
         2,
         &protected("armor/armor-jacket", "armor/thermal-damping", 3),
     );
-    let sneaking = damped.dice_pool(&rules, "skill/sneaking", None).unwrap();
+    let sneaking = damped
+        .dice_pool(&rules, &SkillId::new("skill/sneaking"), None)
+        .unwrap();
     for kind in [BonusKind::Limit, BonusKind::Dice] {
         let hot = (Some("condition/sneaking-past-heat-detection".to_owned()), 3);
         assert!(of(&sneaking, kind).contains(&hot));
@@ -401,7 +405,7 @@ fn tools_help_in_their_situations() {
     let gear = |id: &str, more: &str| format!("[[gear]]\nid = \"{id}\"\n{more}\n");
     let bonuses = |gear: &str, skill: &str, kind: BonusKind, when: &str| {
         let c = kyra(gear);
-        let pool = c.dice_pool(&rules, skill, None).unwrap();
+        let pool = c.dice_pool(&rules, &skill.into(), None).unwrap();
         let of = pool.bonuses.iter().filter(|b| b.kind == kind);
         of.filter(|b| b.when == Some(when))
             .map(|b| b.by)

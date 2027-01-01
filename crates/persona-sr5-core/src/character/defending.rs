@@ -1,8 +1,8 @@
 use super::*;
 use crate::rules::{Accuracy, Weapon};
 
-const DODGING: &str = "skill/gymnastics";
-const BLOCKING: &str = "skill/unarmed-combat";
+static DODGING: SkillId = SkillId::new("skill/gymnastics");
+static BLOCKING: SkillId = SkillId::new("skill/unarmed-combat");
 const PARRYING: [&str; 3] = ["skill/blades", "skill/clubs", "skill/exotic-melee-weapon"];
 
 /// A way to defend for a price in Initiative (Core p.168, p.191-192, GRW p.170-171).
@@ -22,7 +22,7 @@ pub enum DefenseWay<'a> {
     /// With the weapon in hand, by its skill and, for an exotic one, the detail of that.
     Parry {
         weapon: &'a GearPick,
-        skill: &'a str,
+        skill: &'a SkillId,
         detail: Option<Picked>,
     },
     Full,
@@ -38,10 +38,10 @@ impl DefenseWay<'_> {
     }
 
     /// The skill that is added, with its detail.
-    pub fn skill(&self) -> Option<(&str, Option<&Picked>)> {
+    pub fn skill(&self) -> Option<(&SkillId, Option<&Picked>)> {
         match self {
-            DefenseWay::Dodge => Some((DODGING, None)),
-            DefenseWay::Block => Some((BLOCKING, None)),
+            DefenseWay::Dodge => Some((&DODGING, None)),
+            DefenseWay::Block => Some((&BLOCKING, None)),
             DefenseWay::Parry { skill, detail, .. } => Some((skill, detail.as_ref())),
             DefenseWay::Full => None,
         }

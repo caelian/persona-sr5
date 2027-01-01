@@ -13,10 +13,10 @@ use crate::rules::{
     ANY_SPIRIT, AdeptPower, Amount, Attribute, AttributeKind, AttributeRef, Category, Dependency,
     Drake, DrakeAttack, DrakePower, DrakeType, Effect, Grade, HARD_TARGETS, LevelRules, Limit,
     LimitRef, MagicOption, MatrixAttribute, MentorKind, MentorPower, MentorSpirit, MentorTest,
-    PartOption, PoolTarget, PowerChoice, Quality, QualityKind, RUN_FASTER, Repeatable, Requirement,
-    Rules, Skill, SkillCategory, SkillRef, SkillSet, Spell, SpellCategory, SpellVersion, Sprite,
-    Stat, Test, Tradition, Way, chooses_dependency, chooses_group, chooses_limit,
-    chooses_matrix_action, chooses_skill, chooses_spirit,
+    PartOption, PoolTarget, PowerChoice, Quality, QualityId, QualityKind, RUN_FASTER, Repeatable,
+    Requirement, Rules, Skill, SkillCategory, SkillId, SkillRef, SkillSet, Spell, SpellCategory,
+    SpellVersion, Sprite, Stat, Test, Tradition, Way, chooses_dependency, chooses_group,
+    chooses_limit, chooses_matrix_action, chooses_skill, chooses_spirit,
 };
 use crate::tr;
 
@@ -312,7 +312,7 @@ impl Character {
                 let tradition = self.tradition(rules).map(|t| &t.effects);
                 let mut own = metatype.into_iter().chain(tradition);
                 self.qualities.iter().any(|q| q.id == *id)
-                    || terms.ways.contains(&&**id)
+                    || terms.ways.contains(&id)
                     || own.any(|effects| grants(rules, effects, id))
             }
             Requirement::QualityOption { id, options } => {
@@ -476,7 +476,7 @@ struct Terms<'a> {
     /// The grades of initiation that count; absent = all.
     initiations: Option<&'a [Initiation]>,
     /// Ways that count though the character has left them.
-    ways: &'a [&'a str],
+    ways: &'a [&'a QualityId],
 }
 
 impl Default for Terms<'_> {
@@ -501,7 +501,7 @@ impl Terms<'_> {
 }
 
 /// Whether the effects bring the quality, by themselves or by one they grant.
-fn grants(rules: &Rules, effects: &[Effect], id: &str) -> bool {
+fn grants(rules: &Rules, effects: &[Effect], id: &QualityId) -> bool {
     effects.iter().any(|e| {
         let Effect::Grant { quality, .. } = e else {
             return false;

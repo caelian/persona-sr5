@@ -109,7 +109,7 @@ pub fn show(rules: &Rules, category: &str, ids: &[String]) -> Result<Value, Stri
             Some(Category::Qualities) => quality_texts(
                 rules,
                 &QualityPick {
-                    id: id.clone(),
+                    id: id.clone().into(),
                     ..Default::default()
                 },
             ),

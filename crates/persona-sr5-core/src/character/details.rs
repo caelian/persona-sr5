@@ -6,23 +6,23 @@ use crate::rules::{Gear, GearChoice, Quality, Weapon};
 impl Rules {
     /// What the exotic skill can be for: the weapons used with it, also natural ones, which
     /// go by their quality. Empty for any other skill.
-    pub fn exotic_uses(&self, skill: &str) -> Vec<&str> {
-        if !self.skills.iter().any(|s| s.id == skill && s.specific) {
+    pub fn exotic_uses(&self, skill: &SkillId) -> Vec<&str> {
+        if !self.skills.iter().any(|s| s.id == *skill && s.specific) {
             return Vec::new();
         }
-        let with_it = |w: &Weapon| w.skill == skill;
+        let with_it = |w: &Weapon| w.skill == *skill;
         let weapons = self.gear.iter();
         let weapons = weapons.filter(|g| g.weapons.iter().any(with_it));
         let natural = self.qualities.iter();
         let natural = natural.filter(|q| q.weapon.as_ref().is_some_and(with_it));
         let weapons = weapons.map(|g| g.id.as_str());
-        weapons.chain(natural.map(|q| q.id.as_str())).collect()
+        weapons.chain(natural.map(|q| &*q.id)).collect()
     }
 }
 
 impl Gear {
     /// What an item is for or called, as far as that is listed; `skill` is the one it names.
-    pub fn listed_details<'a>(&'a self, rules: &'a Rules, skill: Option<&str>) -> Vec<&'a str> {
+    pub fn listed_details<'a>(&'a self, rules: &'a Rules, skill: Option<&SkillId>) -> Vec<&'a str> {
         let knowledge = |languages: bool| {
             let listed = rules.knowledge_skills.iter();
             let listed = listed.filter(|k| (k.kind == KnowledgeKind::Language) == languages);
@@ -37,7 +37,7 @@ impl Gear {
                 spells.map(|s| s.id.as_str()).collect()
             }
             _ => {
-                let exotic = self.exotic_skill(rules).map(|s| s.id.as_str());
+                let exotic = self.exotic_skill(rules).map(|s| &s.id);
                 exotic
                     .or(skill)
                     .map_or(Vec::new(), |id| rules.exotic_uses(id))
@@ -49,9 +49,7 @@ impl Gear {
 impl GearPick {
     pub fn listed_details<'a>(&self, rules: &'a Rules) -> Vec<&'a str> {
         let gear = self.gear(rules);
-        gear.map_or(Vec::new(), |g| {
-            g.listed_details(rules, self.skill.as_deref())
-        })
+        gear.map_or(Vec::new(), |g| g.listed_details(rules, self.skill.as_ref()))
     }
 
     /// The first detail of the item or a part that is given as listed, but isn't.
@@ -181,7 +179,7 @@ pub fn unknown_detail<'a>(listed: &[&str], detail: Option<&'a Picked>) -> Option
     (!listed.contains(&id)).then_some(id)
 }
 
-fn update_exotic(rules: &Rules, skill: &str, detail: &mut Option<Picked>) {
+fn update_exotic(rules: &Rules, skill: &SkillId, detail: &mut Option<Picked>) {
     update_detail(
         rules,
         (Category::Skills, skill),

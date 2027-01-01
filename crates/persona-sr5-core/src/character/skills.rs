@@ -2,7 +2,7 @@ use super::*;
 
 impl Character {
     /// The free rating if `id` is one of the Priority option's free skills, else 0.
-    pub fn free_skill_rating(&self, rules: &Rules, id: &str) -> u8 {
+    pub fn free_skill_rating(&self, rules: &Rules, id: &SkillId) -> u8 {
         let free = self
             .magic
             .as_ref()
@@ -15,12 +15,12 @@ impl Character {
 
     /// Whether `id` can join the free skills: the option has room left, and the
     /// skill passes its filter, is available to the magic type and not chosen yet.
-    pub fn free_skill_allowed(&self, rules: &Rules, id: &str) -> bool {
+    pub fn free_skill_allowed(&self, rules: &Rules, id: &SkillId) -> bool {
         let (Some(magic), Some(choice), Some(skill)) = (
             &self.magic,
             self.magic_option(rules)
                 .and_then(|o| o.free_skills.as_ref()),
-            rules.skills.iter().find(|s| s.id == id),
+            rules.skills.iter().find(|s| s.id == *id),
         ) else {
             return false;
         };
@@ -38,8 +38,8 @@ impl Character {
     }
 
     /// `skill_available` by id; false for an unknown id.
-    pub fn skill_id_available(&self, rules: &Rules, id: &str) -> bool {
-        let skill = rules.skills.iter().find(|s| s.id == id);
+    pub fn skill_id_available(&self, rules: &Rules, id: &SkillId) -> bool {
+        let skill = rules.skills.iter().find(|s| s.id == *id);
         skill.is_some_and(|s| self.skill_available(rules, s))
     }
 
@@ -157,7 +157,7 @@ impl Character {
                 continue;
             }
             self.skill_groups.insert(group.id.clone(), rating);
-            let member = |id: &str| rules.members(&group.id).any(|s| s.id == id);
+            let member = |id: &SkillId| rules.members(&group.id).any(|s| s.id == *id);
             self.skills.retain(|p| {
                 p.rating != rating
                     || p.detail.is_some()
@@ -168,18 +168,18 @@ impl Character {
     }
 
     /// Group ratings count for members that are not listed.
-    pub fn skill_rating(&self, rules: &Rules, id: &str, detail: Option<&Picked>) -> u8 {
+    pub fn skill_rating(&self, rules: &Rules, id: &SkillId, detail: Option<&Picked>) -> u8 {
         if let Some(pick) = self
             .skills
             .iter()
-            .find(|p| p.id == id && p.detail.as_ref() == detail)
+            .find(|p| p.id == *id && p.detail.as_ref() == detail)
         {
             return pick.rating;
         }
         rules
             .skills
             .iter()
-            .find(|s| s.id == id)
+            .find(|s| s.id == *id)
             .and_then(|s| s.group.as_ref())
             .map_or(0, |g| self.group_rating(rules, g))
     }

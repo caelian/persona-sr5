@@ -21,11 +21,15 @@ fn only_technomancers_cannot_be_drakes() {
     let (rules, mut c) = rules_and_human();
     let blocked = |c: &Character| {
         ["quality/drake", "quality/latent-dracomorphosis"].map(|id| {
-            let quality = rules.qualities.iter().find(|q| q.id == id).unwrap();
+            let quality = rules.qualities.iter().find(|q| *q.id == *id).unwrap();
             dracomorphosis_problem(&rules, c, quality).is_some()
         })
     };
-    set_dracomorphosis(&rules, &mut c, Some("quality/latent-dracomorphosis"));
+    set_dracomorphosis(
+        &rules,
+        &mut c,
+        Some(&QualityId::new("quality/latent-dracomorphosis")),
+    );
     for kind in std::iter::once(None).chain(rules.magic_types.iter().map(|t| Some(&t.id))) {
         set_magic_type(&rules, &mut c, kind.cloned());
         let technomancer = kind.is_some_and(|k| k == "magic-type/technomancer");

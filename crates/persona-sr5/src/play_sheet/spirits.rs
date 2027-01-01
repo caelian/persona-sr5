@@ -5,8 +5,8 @@ use persona_sr5_core::character::Scope;
 use persona_sr5_core::names::{sense_name, skills_name};
 use persona_sr5_core::rules::{ENHANCED_SENSES, SKILL_POWER, Sense, Senses, Spirit, SpiritStats};
 
-pub(super) const SUMMONING: &str = "skill/summoning";
-pub(super) const BINDING: &str = "skill/binding";
+pub(super) static SUMMONING: SkillId = SkillId::new("skill/summoning");
+pub(super) static BINDING: SkillId = SkillId::new("skill/binding");
 /// How far the Forces of the tables are from the Magic.
 const AROUND: u8 = 2;
 /// In the order of the columns.
@@ -89,7 +89,7 @@ impl Spirits {
     /// `None` for who can't summon.
     pub(super) fn of(rules: &Rules, character: &Character) -> Option<Self> {
         let magic = character.attribute(rules, Attribute::Magic);
-        let summoning = conjuring(rules, character, SUMMONING).filter(|_| magic > 0)?;
+        let summoning = conjuring(rules, character, &SUMMONING).filter(|_| magic > 0)?;
         let highest = character.highest_force(rules);
         let forces = magic.saturating_sub(AROUND).max(1)..=(magic + AROUND).min(highest);
         let top = *forces.end();
@@ -112,14 +112,13 @@ impl Spirits {
                 physical: stats.physical_monitor(force),
                 unarmed: stats.unarmed(force),
             });
-            let shared = |of: Listing| shared(rules, of);
             Some(Kind {
                 name: display_name(rules, Category::Spirits, &spirit.id),
                 source: page_reference(rules, Category::Spirits, &spirit.id, |book| &book.code),
                 helps: helps.into_iter().map(category_title).collect(),
                 remarks: about_type(rules, character, &spirit.id),
-                skills: skill_names(rules, &stats.skills, &shared(|s| &s.skills)),
-                powers: power_names(rules, spirit, &stats.powers, &shared(|s| &s.powers)),
+                skills: skill_names(rules, &stats.skills, &shared(rules, |s| &s.skills)),
+                powers: power_names(rules, spirit, &stats.powers, &shared(rules, |s| &s.powers)),
                 optional: power_names(rules, spirit, &stats.optional, &[]),
                 notes: notes(rules, Category::Spirits, &spirit.id).to_vec(),
                 forces: values.collect(),
@@ -130,7 +129,7 @@ impl Spirits {
             magic,
             highest,
             summoning,
-            binding: conjuring(rules, character, BINDING),
+            binding: conjuring(rules, character, &BINDING),
             forces: alike.collect(),
             types: types.collect(),
             physical_boxes: all.map(|s| s.physical_monitor(top)).max().unwrap_or(0),
@@ -140,7 +139,7 @@ impl Spirits {
 }
 
 /// `None` for who has not learned it.
-fn conjuring(rules: &Rules, character: &Character, skill: &str) -> Option<Conjuring> {
+fn conjuring(rules: &Rules, character: &Character, skill: &SkillId) -> Option<Conjuring> {
     let pool = character.dice_pool(rules, skill, None)?;
     is_trained(rules, character, skill, None).then(|| {
         let general = pool.bonuses.iter().filter(|b| !is_about_types(b)).cloned();
@@ -159,7 +158,7 @@ fn is_about_types(bonus: &Bonus) -> bool {
 
 /// "Summoning: +2 dice"
 fn about_type(rules: &Rules, character: &Character, spirit: &str) -> Vec<String> {
-    let skills = [SUMMONING, BINDING].into_iter();
+    let skills = [&SUMMONING, &BINDING].into_iter();
     let skills = skills.filter(|skill| is_trained(rules, character, skill, None));
     let mut all: Vec<_> = skills
         .filter_map(|skill| {
@@ -185,10 +184,10 @@ fn about_type(rules: &Rules, character: &Character, spirit: &str) -> Vec<String>
     all
 }
 
-type Listing = fn(&SpiritStats) -> &Vec<String>;
+type Listing<T> = fn(&SpiritStats) -> &Vec<T>;
 
 /// The skills or powers that all types have.
-fn shared(rules: &Rules, of: Listing) -> Vec<&String> {
+fn shared<T: PartialEq>(rules: &Rules, of: Listing<T>) -> Vec<&T> {
     let mut all = rules.spirits.iter().filter_map(|s| s.stats.as_ref());
     let first = all.next().into_iter().flat_map(of);
     first
@@ -207,8 +206,8 @@ pub(super) fn shared_powers(rules: &Rules) -> String {
 
 fn skill_names<'a>(
     rules: &Rules,
-    ids: impl IntoIterator<Item = &'a String>,
-    without: &[&String],
+    ids: impl IntoIterator<Item = &'a SkillId>,
+    without: &[&SkillId],
 ) -> String {
     let ids = ids.into_iter().filter(|id| !without.contains(id));
     sorted(ids.map(|id| display_name(rules, Category::Skills, id)))

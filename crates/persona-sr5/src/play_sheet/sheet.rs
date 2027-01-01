@@ -571,14 +571,14 @@ impl Sheet {
     pub(super) fn of(rules: &Rules, character: &Character) -> Sheet {
         let form = Form::of(rules, character);
         let magic = character.magic.as_ref();
-        let formulae = |skill: &str, picks: Option<&Vec<CharacterFormula>>| {
+        let formulae = |skill: &SkillId, picks: Option<&Vec<CharacterFormula>>| {
             let picks = picks.map_or(&[][..], Vec::as_slice);
             let groups = SpellCategory::ALL.into_iter().filter_map(|category| {
                 let pool = character.spell_pool(rules, skill, category);
                 let entries = picks.iter().filter_map(|f| {
                     let mut spells = rules.spells.iter();
                     let spell = spells.find(|s| s.id == f.id && s.category == category)?;
-                    let drain = match skill {
+                    let drain = match &**skill {
                         "skill/spellcasting" => character.spellcasting_drain(rules, spell),
                         _ => character.preparation_drain(spell),
                     };
@@ -616,7 +616,7 @@ impl Sheet {
         let cast: Vec<_> = cast.collect();
         let known = character.rituals(rules);
         let rituals = known.iter().map(|pick| {
-            let pool = character.dice_pool(rules, "skill/ritual-spellcasting", None);
+            let pool = character.dice_pool(rules, &SkillId::new("skill/ritual-spellcasting"), None);
             let ritual = rules.rituals.iter().find(|r| r.id == pick.id);
             Formula {
                 name: ritual_label(rules, pick),
@@ -766,8 +766,14 @@ impl Sheet {
             }),
             spirits: Spirits::of(rules, character),
             mentors: by_name(mentors, |one| one.name.clone()),
-            spells: formulae("skill/spellcasting", magic.map(|m| &m.spells)),
-            preparations: formulae("skill/alchemy", magic.map(|m| &m.preparations)),
+            spells: formulae(
+                &SkillId::new("skill/spellcasting"),
+                magic.map(|m| &m.spells),
+            ),
+            preparations: formulae(
+                &SkillId::new("skill/alchemy"),
+                magic.map(|m| &m.preparations),
+            ),
             casting_terms: casting_terms(rules, &cast),
             rituals: by_name(rituals, |ritual| ritual.name.clone()),
             enchantments: techniques(Category::Enchantments, magic.map(|m| &m.enchantments)),
@@ -1283,7 +1289,12 @@ fn qualities(rules: &Rules, character: &Character, kind: QualityKind) -> Vec<Qua
             ..listed(rules, Category::Qualities, &pick.id)
         }
     };
-    let is_kind = |id: &str| rules.qualities.iter().any(|q| q.id == id && q.kind == kind);
+    let is_kind = |id: &QualityId| {
+        rules
+            .qualities
+            .iter()
+            .any(|q| q.id == *id && q.kind == kind)
+    };
     let picked = character.qualities.iter().filter(|pick| is_kind(&pick.id));
     let picked = picked.map(|pick| Quality {
         listed: told(pick, None),

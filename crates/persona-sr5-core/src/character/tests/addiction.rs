@@ -6,7 +6,8 @@ fn addict(severity: &str, to: &str, more: &str) -> Character {
         "\n[[quality]]\nid = \"quality/addiction\"\nparts = {{ severity = \"{severity}\" }}\n{to}\n"
     );
     let mut c = Character::from_toml(&format!("{BRICK}{pick}{more}")).unwrap();
-    c.qualities.retain(|q| q.id == "quality/addiction");
+    c.qualities
+        .retain(|q| q.id == QualityId::new("quality/addiction"));
     c
 }
 

@@ -69,10 +69,10 @@ impl Career {
 
     /// The Ways each grade may still go by though the character has left them: those it was taken
     /// on, once a Way came that keeps their metamagics.
-    pub(crate) fn kept_ways(&self, rules: &Rules) -> Vec<Vec<&str>> {
+    pub(crate) fn kept_ways(&self, rules: &Rules) -> Vec<Vec<&QualityId>> {
         let created = self.created.qualities.iter();
-        let ways = created.filter(|q| is_way(rules, q)).map(|q| &*q.id);
-        let mut on: Vec<&str> = ways.collect();
+        let ways = created.filter(|q| is_way(rules, q)).map(|q| &q.id);
+        let mut on: Vec<&QualityId> = ways.collect();
         // With whether they are kept.
         let mut grades = vec![(on.clone(), false); self.created.initiations().len()];
         for (entry, lost) in self.log.iter().zip(self.grades_lost(rules)) {
@@ -81,7 +81,7 @@ impl Career {
                 Some(Advance::Initiation { .. }) => grades.push((on.clone(), false)),
                 Some(Advance::Quality { before, after }) => {
                     if let Some(old) = before {
-                        on.retain(|id| *id != old.id);
+                        on.retain(|id| **id != old.id);
                     }
                     let new = after.as_deref();
                     if let Some((new, way)) = new.and_then(|q| Some((q, way_of(rules, q)?))) {

@@ -12,7 +12,7 @@ fn data_loads() {
         (3, 8)
     );
     assert!(
-        matches!(&elf.effects[0], Effect::Grant { quality, .. } if quality == "quality/low-light-vision")
+        matches!(&elf.effects[0], Effect::Grant { quality, .. } if **quality == *"quality/low-light-vision")
     );
     assert!(!elf.unmodelled);
     let troll = find(&rules.metatypes, "metatype/troll");

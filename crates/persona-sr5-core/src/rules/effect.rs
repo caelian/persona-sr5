@@ -4,7 +4,8 @@ use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
 use super::{
-    Attribute, GearCategory, MatrixAttribute, MentorTest, SkillCategory, SpellCategory, Tradition,
+    Attribute, GearCategory, MatrixAttribute, MentorTest, QualityId, SkillCategory, SkillId,
+    SpellCategory, Tradition,
 };
 use crate::character::KnowledgeKind;
 
@@ -14,7 +15,7 @@ pub enum Effect {
     /// The quality without its Karma; `parts` picks its karma part options and `detail`
     /// one of its `details`.
     Grant {
-        quality: String,
+        quality: QualityId,
         detail: Option<String>,
         #[serde(default)]
         parts: BTreeMap<String, String>,
@@ -160,7 +161,7 @@ impl Effect {
 #[serde(rename_all = "kebab-case")]
 pub enum SkillSet {
     /// The members of a skill group: an id, or the pick's `group`.
-    Group(SkillRef),
+    Group(SkillRef<String>),
     /// The active skills of a category.
     Category(SkillCategory),
     /// Knowledge skills of these kinds.
@@ -169,7 +170,7 @@ pub enum SkillSet {
     Reading,
     /// Active, knowledge and language skills.
     All,
-    Skill(String),
+    Skill(SkillId),
 }
 
 /// What each point rolled for a trust fund is worth.
@@ -245,21 +246,21 @@ pub enum PoolTarget {
     /// Every pool of a language.
     Language,
     Test(Test),
-    MatrixAction(SkillRef),
+    MatrixAction(SkillRef<String>),
     /// The skill's tests against one spirit type, or with `except` against
     /// every type but those, also types a metamagic adds (FA p.74 Ancestor
     /// Shamans). The loader requires exactly one of the two.
     Spirit {
-        skill: String,
+        skill: SkillId,
         #[serde(rename = "type")]
-        spirit: Option<SkillRef>,
+        spirit: Option<SkillRef<String>>,
         #[serde(default)]
         except: Vec<String>,
     },
     /// Tests casting a spell, preparation or ritual of the category.
     SpellCategory(SpellCategory),
     /// The skill's tests with or against spells of the category a focus is made for.
-    ChosenSpells(String),
+    ChosenSpells(SkillId),
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
@@ -561,7 +562,7 @@ pub enum Stat {
     /// The highest rating at creation.
     SkillMax(SkillRef),
     /// Extra services from each spirit of the type, or of every type (`ANY_SPIRIT`).
-    SpiritServices(SkillRef),
+    SpiritServices(SkillRef<String>),
     /// Highest Force or level of the one spell or complex form sustained without
     /// the sustaining penalty.
     SustainFree,
@@ -612,10 +613,10 @@ pub enum Stat {
 /// pick's `spirit`.
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "kebab-case")]
-pub enum SkillRef {
+pub enum SkillRef<I = SkillId> {
     Chosen,
     #[serde(untagged)]
-    Id(String),
+    Id(I),
 }
 
 /// Whether a quality pick has to name a skill group.
@@ -733,10 +734,10 @@ pub enum Requirement {
     All(Vec<Requirement>),
     Any(Vec<Requirement>),
     Not(Box<Requirement>),
-    Quality(String),
+    Quality(QualityId),
     /// The quality with one of these karma part options.
     QualityOption {
-        id: String,
+        id: QualityId,
         options: Vec<String>,
     },
     Metatype(String),
@@ -768,12 +769,12 @@ pub enum Requirement {
     /// A bought power of the dracoform.
     DrakePower(String),
     /// The skill is available to the character.
-    Skill(String),
+    Skill(SkillId),
     /// The skill at `min`, listed per level of the quality, the last for any
     /// further level; with one of `specializations`, or `min` + 2 without
     /// (FA p.31 / VK p.33).
     SkillRating {
-        id: String,
+        id: SkillId,
         min: Vec<u8>,
         #[serde(default)]
         specializations: Vec<String>,

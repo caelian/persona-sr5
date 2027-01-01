@@ -1,6 +1,10 @@
 use super::*;
 use crate::rules::{Autosoft, Gear};
 
+static PERCEPTION: SkillId = SkillId::new("skill/perception");
+static SNEAKING: SkillId = SkillId::new("skill/sneaking");
+static ELECTRONIC_WARFARE: SkillId = SkillId::new("skill/electronic-warfare");
+
 /// The Initiative Dice of a drone (Core p.270, GRW p.268).
 const DRONE_DICE: u8 = 4;
 
@@ -188,14 +192,11 @@ impl Character {
         let device = pilot(rules, pick).filter(|_| gear.has_pilot())?;
         let vehicle = gear.vehicle.as_ref();
         let kinds = [
-            Some((Autosoft::Clearsight, Some("skill/perception"))),
-            vehicle.map(|v| (Autosoft::Maneuvering, Some(&*v.skill))),
+            Some((Autosoft::Clearsight, Some(&PERCEPTION))),
+            vehicle.map(|v| (Autosoft::Maneuvering, Some(&v.skill))),
             vehicle.map(|_| (Autosoft::Evasion, None)),
-            vehicle.map(|_| (Autosoft::Stealth, Some("skill/sneaking"))),
-            Some((
-                Autosoft::ElectronicWarfare,
-                Some("skill/electronic-warfare"),
-            )),
+            vehicle.map(|_| (Autosoft::Stealth, Some(&SNEAKING))),
+            Some((Autosoft::ElectronicWarfare, Some(&ELECTRONIC_WARFARE))),
         ];
         let tests = kinds.into_iter().flatten().map(|(kind, skill)| {
             let rating = self.autosoft(rules, pick, kind, &pick.id);
@@ -261,10 +262,10 @@ fn pilot(rules: &Rules, pick: &GearPick) -> Option<u8> {
 /// can't try.
 /// It defaults like a character, and a defence is no skill (provisional ruling, user 2026-12-25:
 /// the books only say that it can't attack).
-fn without_autosoft(rules: &Rules, skill: Option<&str>) -> Option<i32> {
+fn without_autosoft(rules: &Rules, skill: Option<&SkillId>) -> Option<i32> {
     let Some(id) = skill else {
         return Some(0);
     };
-    let skill = rules.skills.iter().find(|s| s.id == id)?;
+    let skill = rules.skills.iter().find(|s| s.id == *id)?;
     skill.defaultable.then_some(-1)
 }

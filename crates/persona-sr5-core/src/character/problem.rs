@@ -5,6 +5,7 @@ use std::ops::Deref;
 
 use serde::{Serialize, Serializer};
 
+use crate::rules::QualityId;
 use crate::tr;
 
 /// The part of a character that a problem is about.
@@ -20,7 +21,7 @@ pub enum Area {
     /// Qualities as a whole.
     Qualities,
     /// The quality with this id, wherever it is chosen.
-    Quality(String),
+    Quality(QualityId),
     /// What a drake quality leaves to choose.
     Drake,
     Contacts,
