@@ -1391,7 +1391,7 @@ pub struct Value<'a> {
 
 impl Value<'_> {
     pub fn total(&self) -> u8 {
-        clamped(self.base.value() + self.bonus())
+        clamped(self.base.value().saturating_add(self.bonus()))
     }
 
     fn bonus(&self) -> i32 {
@@ -1417,7 +1417,7 @@ pub enum Base {
 impl Base {
     pub fn value(&self) -> i32 {
         match self {
-            Base::Sum(parts) => parts.iter().map(|(_, n)| n).sum(),
+            Base::Sum(parts) => parts.iter().fold(0, |sum, (_, n)| sum.saturating_add(*n)),
             Base::Limit([(_, twice), (_, b), (_, c)]) => (2 * twice + b + c + 2) / 3,
             Base::Monitor((_, n), limbs) => 8 + (n + 1) / 2 + limbs,
         }
