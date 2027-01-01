@@ -7,6 +7,14 @@ use persona_sr5_core::edit::gear::*;
 use persona_sr5_core::names::counted as count_of;
 use persona_sr5_core::rules::Mount;
 
+/// What the Gear tab shows; not saved with the character.
+#[derive(Default)]
+pub(super) struct GearView {
+    pub(super) area: GearArea,
+    /// What is selected in the picker, as it would be added.
+    draft: Option<GearPick>,
+}
+
 /// A view of the Gear tab with a list and an Add button of its own.
 #[derive(Debug, Clone, Copy, Default, PartialEq)]
 pub(super) enum GearArea {
@@ -200,7 +208,7 @@ pub(super) fn gear(
     let areas = GearArea::ALL.map(|area| TabItem::new().label(area.name()));
     let current = GearArea::ALL.iter().position(|a| *a == area).unwrap_or(0);
     let switch = view_switch("gear-area", areas, current, cx, |this, i| {
-        this.gear_area = GearArea::ALL[i]
+        this.gear.area = GearArea::ALL[i]
     });
     // The usual size is too wide for the narrowest window.
     let switch = switch.small();
@@ -1529,7 +1537,7 @@ fn gear_offer(
         ..Offer::new(
             display_name(rules, Category::Gear, &pick.id),
             Pick::Show {
-                select: Rc::new(move |this, _, _| this.gear_draft = Some(pick.clone())),
+                select: Rc::new(move |this, _, _| this.gear.draft = Some(pick.clone())),
                 details: Rc::new(move |this, text, cx| draft_details(this, &place, text, cx)),
             },
         )
@@ -1619,7 +1627,7 @@ fn draft_details(
 ) -> Option<Details> {
     let rules = this.rules.as_ref().ok()?;
     let character = this.character.as_ref()?;
-    let pick = this.gear_draft.as_ref()?;
+    let pick = this.gear.draft.as_ref()?;
     let gear = pick.gear(rules)?;
     let host = pick_at(&character.gear, place);
     let finished = finished(rules, gear, host, pick, &text.read(cx).value());
@@ -1895,7 +1903,7 @@ fn draft_choices(
         let options = power_options(rules, character, power);
         let chosen = power.detail.as_ref();
         let detail = draft_detail(tr!("Name").into(), chosen, options, text, cx, |this, d| {
-            let draft = this.gear_draft.as_mut();
+            let draft = this.gear.draft.as_mut();
             if let Some(power) = draft.and_then(|p| p.power.as_mut()) {
                 power.detail = d;
             }
@@ -1905,7 +1913,7 @@ fn draft_choices(
         let options = gear_details(rules, character, pick);
         let chosen = pick.detail.as_ref();
         let detail = draft_detail(tr!("Name").into(), chosen, options, text, cx, |this, d| {
-            if let Some(draft) = &mut this.gear_draft {
+            if let Some(draft) = &mut this.gear.draft {
                 draft.detail = d;
             }
         });
@@ -2001,7 +2009,7 @@ fn edit_draft_power(
     cx: &mut Context<Persona>,
     change: impl FnOnce(&Rules, &mut GearPick),
 ) {
-    if let (Ok(rules), Some(pick)) = (&this.rules, &mut this.gear_draft) {
+    if let (Ok(rules), Some(pick)) = (&this.rules, &mut this.gear.draft) {
         change(rules, pick);
         cx.notify();
     }
@@ -2012,7 +2020,7 @@ fn draft_action(change: impl Fn(&mut GearPick) + 'static) -> MenuAction {
 }
 
 fn edit_draft(this: &mut Persona, cx: &mut Context<Persona>, change: impl FnOnce(&mut GearPick)) {
-    if let Some(pick) = &mut this.gear_draft {
+    if let Some(pick) = &mut this.gear.draft {
         change(pick);
         cx.notify();
     }

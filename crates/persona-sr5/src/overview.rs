@@ -317,7 +317,7 @@ fn weapons(rules: &Rules, character: &Character, cx: &mut Context<Persona>) -> D
     let rows: Vec<_> = rows.chain(itemless).chain([unarmed]).collect();
     let section = section(tr!("Weapons"), shown_of(picks.len()), cx, |this| {
         this.tab = Tab::Gear;
-        this.gear_area = GearArea::Weapons;
+        this.gear.area = GearArea::Weapons;
     });
     section.child(div().v_flex().children(rows))
 }
@@ -356,7 +356,7 @@ fn vehicles(rules: &Rules, character: &Character, cx: &mut Context<Persona>) -> 
         cx,
         |this| {
             this.tab = Tab::Gear;
-            this.gear_area = GearArea::Vehicles;
+            this.gear.area = GearArea::Vehicles;
         },
     );
     Some(section.child(div().v_flex().children(rows)))

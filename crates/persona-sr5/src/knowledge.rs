@@ -322,7 +322,7 @@ fn offers(rules: &Rules, character: &Character) -> Vec<Offer> {
                     name,
                     Pick::Show {
                         select: Rc::new(move |this, _, _| {
-                            this.knowledge_draft = Some(base.clone())
+                            this.skills.knowledge_draft = Some(base.clone())
                         }),
                         details: Rc::new(knowledge_details),
                     },
@@ -361,7 +361,7 @@ fn finished_knowledge(draft: &KnowledgePick, text: &str) -> Result<KnowledgePick
 }
 
 fn set_draft(this: &mut Persona, cx: &mut Context<Persona>, set: impl FnOnce(&mut KnowledgePick)) {
-    if let Some(draft) = &mut this.knowledge_draft {
+    if let Some(draft) = &mut this.skills.knowledge_draft {
         set(draft);
     }
     cx.notify();
@@ -375,7 +375,7 @@ fn knowledge_details(
 ) -> Option<Details> {
     let rules = this.rules.as_ref().ok()?;
     let character = this.character.as_ref()?;
-    let draft = this.knowledge_draft.as_ref()?;
+    let draft = this.skills.knowledge_draft.as_ref()?;
     let listed = rules.knowledge_skill(draft.name.id()?)?;
     let finished = finished_knowledge(draft, &text.read(cx).value());
     let mut after = character.clone();

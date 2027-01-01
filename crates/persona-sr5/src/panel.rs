@@ -300,12 +300,12 @@ fn to_fix(rules: &Rules, problems: Vec<Problem>, cx: &mut Context<Persona>) -> D
                     this.skills.knowledge = knowledge;
                 }
                 if tab == Tab::Magic {
-                    this.show_powers = powers;
+                    this.magic.powers = powers;
                 }
                 if tab == Tab::Gear
                     && let Some(area) = area
                 {
-                    this.gear_area = area;
+                    this.gear.area = area;
                 }
                 cx.notify();
             }))

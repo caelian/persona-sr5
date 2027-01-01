@@ -9,6 +9,15 @@ pub(super) const LIMITS: [Limit; 3] = [Limit::Physical, Limit::Mental, Limit::So
 const CHOICES: f32 = 470.0;
 const KARMA: f32 = 60.0;
 
+/// What is selected in a picker of the Qualities tab; not saved with the character.
+#[derive(Default)]
+pub(super) struct QualitiesView {
+    /// As it would be added.
+    draft: Option<QualityPick>,
+    /// The draft comes from the gamemaster, without Karma.
+    given: bool,
+}
+
 /// Karma against the creation maximums, and the positive and negative qualities.
 pub(super) fn qualities(
     rules: &Rules,
@@ -269,7 +278,7 @@ fn put_action(i: Option<usize>, repeatable: Repeatable, pick: QualityPick) -> Me
     match i {
         Some(i) => rules_action(move |_, c| edit_at(c, i, repeatable, |p| *p = pick.clone())),
         None => Rc::new(move |this, _, cx| {
-            this.quality_draft = Some(pick.clone());
+            this.qualities.draft = Some(pick.clone());
             cx.notify();
         }),
     }
@@ -849,8 +858,8 @@ fn offers(rules: &Rules, character: &Character, kind: QualityKind) -> Vec<Offer>
                 name,
                 Pick::Show {
                     select: Rc::new(move |this, _, _| {
-                        this.quality_draft = Some(base.clone());
-                        this.quality_given = false;
+                        this.qualities.draft = Some(base.clone());
+                        this.qualities.given = false;
                     }),
                     details: Rc::new(quality_details),
                 },
@@ -903,7 +912,7 @@ fn quality_details(
 ) -> Option<Details> {
     let rules = this.rules.as_ref().ok()?;
     let character = this.character.as_ref()?;
-    let draft = this.quality_draft.as_ref()?;
+    let draft = this.qualities.draft.as_ref()?;
     let quality = rules.qualities.iter().find(|q| q.id == draft.id)?;
     let finished = finished(rules, character, quality, draft, &text.read(cx).value());
     let title = display_name(rules, Category::Qualities, &quality.id);
@@ -919,7 +928,7 @@ fn quality_details(
         let options = quality_options(rules, character, draft);
         let chosen = draft.detail.as_ref();
         let lines = draft_detail(title, chosen, options, text, cx, |this, d| {
-            if let Some(draft) = &mut this.quality_draft {
+            if let Some(draft) = &mut this.qualities.draft {
                 draft.detail = d;
             }
         });
@@ -948,7 +957,7 @@ fn quality_details(
     let added = after.qualities.last()?;
     let playing = character.career.is_some();
     let positive = quality.kind == QualityKind::Positive;
-    let given = playing && positive && this.quality_given;
+    let given = playing && positive && this.qualities.given;
     let left_after = if playing {
         let price = match positive {
             true if given => 0,
@@ -958,7 +967,7 @@ fn quality_details(
         if positive {
             let id = "quality-given".to_string();
             let by = toggle(id, given, cx, |this, _, cx, on| {
-                this.quality_given = on;
+                this.qualities.given = on;
                 cx.notify();
             });
             body = body.child(div().py_1().child(by.label(tr!("Given by the gamemaster"))));

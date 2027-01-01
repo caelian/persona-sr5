@@ -6,6 +6,15 @@ use persona_sr5_core::rules::Technique;
 /// The left column's width on the Magic tab.
 pub(super) const FORM: f32 = 390.0;
 
+/// What the Magic tab shows; not saved with the character.
+#[derive(Default)]
+pub(super) struct MagicView {
+    /// A mystic adept's powers instead of the spells.
+    pub(super) powers: bool,
+    /// The power selected in the picker, as it would be added.
+    draft: Option<PowerPick>,
+}
+
 /// The tradition, mentor and formulae, and the adept powers; `show_powers` picks one of
 /// the two for a character with both.
 pub(super) fn magic(
@@ -93,7 +102,7 @@ pub(super) fn magic(
         [tr!("Spells and tradition"), tr!("Adept powers")].map(|l| TabItem::new().label(l)),
         usize::from(show_powers),
         cx,
-        |this, i| this.show_powers = i == 1,
+        |this, i| this.magic.powers = i == 1,
     );
     div()
         .v_flex()
@@ -1135,7 +1144,7 @@ fn power_offer(
         ..Offer::new(
             label,
             Pick::Show {
-                select: Rc::new(move |this, _, _| this.power_draft = Some(base.clone())),
+                select: Rc::new(move |this, _, _| this.magic.draft = Some(base.clone())),
                 details: Rc::new(power_details),
             },
         )
@@ -1235,7 +1244,7 @@ fn power_details(
 ) -> Option<Details> {
     let rules = this.rules.as_ref().ok()?;
     let character = this.character.as_ref()?;
-    let mut pick = this.power_draft.clone()?;
+    let mut pick = this.magic.draft.clone()?;
     let power = pick.power(rules)?;
     let title = display_name(rules, Category::AdeptPowers, &power.id);
     let mut body = div().v_flex().child(div().font_semibold().child(title));
@@ -1246,7 +1255,7 @@ fn power_details(
             let options = power_options(rules, character, &pick);
             let chosen = pick.detail.as_ref();
             let lines = draft_detail(tr!("Name").into(), chosen, options, text, cx, |this, d| {
-                if let Some(draft) = &mut this.power_draft {
+                if let Some(draft) = &mut this.magic.draft {
                     draft.detail = d;
                 }
             });
@@ -1268,7 +1277,7 @@ fn power_details(
             let label = chosen.map_or(tr!("Choose…").into(), |(label, _)| label.clone());
             let items = choices.into_iter().map(|(label, pick)| {
                 let set: MenuAction = Rc::new(move |this, _, cx| {
-                    this.power_draft = Some(pick.clone());
+                    this.magic.draft = Some(pick.clone());
                     cx.notify();
                 });
                 (label, set)
@@ -1286,7 +1295,7 @@ fn power_details(
             1..=max,
             cx,
             |this, _, cx, n| {
-                if let Some(draft) = &mut this.power_draft {
+                if let Some(draft) = &mut this.magic.draft {
                     draft.level = Some(n);
                     cx.notify();
                 }
