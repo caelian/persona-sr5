@@ -440,6 +440,10 @@ struct Contact {
     name: String,
     /// What they are, unless that is the name.
     role: Option<String>,
+    /// What they mostly do, and what ties them to the character.
+    ties: Vec<&'static str>,
+    /// Its Connection is a dice bonus.
+    organization: bool,
     connection: u8,
     loyalty: u8,
     notes: Vec<String>,
@@ -716,9 +720,14 @@ impl Sheet {
             } else {
                 (role.unwrap_or_default(), None)
             };
+            let service = contact.service.map(ContactService::name);
+            let family = contact.family.then(|| tr!("Family"));
+            let blackmail = contact.blackmail.then(|| tr!("Blackmail"));
             Contact {
                 name,
                 role,
+                ties: [service, family, blackmail].into_iter().flatten().collect(),
+                organization: contact.organization.is_some(),
                 connection: contact.connection,
                 loyalty: contact.loyalty,
                 notes: profile::paragraphs(&contact.notes),

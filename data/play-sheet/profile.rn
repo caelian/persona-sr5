@@ -129,8 +129,11 @@ fn contacts(c, sheet) {
     let all = words::list(own, "contacts").iter().flat_map(|value| {
         let e = words::entry(value.name);
         e.role = words::shown(value, "role").unwrap_or("");
-        e.scores = [(c.tr("Conn"), `${value.connection}`), (c.tr("Loy"), `${value.loyalty}`)];
-        let told = [meaning(own, "connection", value.connection), meaning(own, "loyalty", value.loyalty)];
+        let connection = if value.organization { `+${value.connection}` } else { `${value.connection}` };
+        e.scores = [(c.tr("Conn"), connection), (c.tr("Loy"), `${value.loyalty}`)];
+        let told = value.ties.iter().collect::<Vec>();
+        told.push(if value.organization { c.tr("Bonus dice on legwork and networking") } else { meaning(own, "connection", value.connection) });
+        told.push(meaning(own, "loyalty", value.loyalty));
         e.about = words::joined(told.iter().filter(|text| text != "").collect::<Vec>(), "  ·  ");
         let lines = noted(c, value.notes, letters("regular", 7.8, 0), room);
         e.lines = lines.iter().take(NOTED).collect::<Vec>();

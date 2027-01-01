@@ -1,6 +1,7 @@
 use super::details::with_custom;
 use super::*;
 use std::cell::RefCell;
+use std::ops::RangeInclusive;
 
 /// Menu of the listed roles, whatever book they are in, with one for own text.
 fn role_menu(
@@ -34,6 +35,164 @@ fn role_menu(
     }
     let label = role.map(|role| picked_name(rules, "contact-roles", role));
     menu(id, label.unwrap_or_else(|| tr!("None").into()), items, cx)
+}
+
+/// Button that adds an organization open to the character, or one of the player's own.
+fn organization_menu(
+    rules: &Rules,
+    character: &Character,
+    cx: &mut Context<Persona>,
+) -> AnyElement {
+    let listed = rules.organizations.iter().filter_map(|o| {
+        let contact = organization_contact(rules, character, Picked::listed(&*o.id), 0)?;
+        let name = display_name(rules, "organizations", &o.id);
+        let karma = tr!("{karma} Karma", karma = contact.karma(rules));
+        Some((format!("{name} ({karma})"), o.id.clone()))
+    });
+    let mut options: Vec<_> = listed.collect();
+    options.sort_by_cached_key(|(name, _)| sort_key(name));
+    let add = |id: String| {
+        played_action(Free::Given, move |r, c| {
+            let new = organization_contact(r, c, Picked::listed(&*id), 0);
+            c.contacts.extend(new);
+        })
+    };
+    let playing = character.career.is_some();
+    let custom: MenuAction = Rc::new(move |_, window, cx| {
+        if playing {
+            let ways = [
+                (tr!("Pay Karma"), InPlay::Bought),
+                (tr!("Given by the gamemaster"), InPlay::Given),
+            ];
+            ask_organization(ways, window, cx)
+        } else {
+            ask_organization([(tr!("Add"), InPlay::Edited)], window, cx)
+        }
+    });
+    let items = with_custom(options, add, custom);
+    menu(
+        "organization-add",
+        tr!("Add organization").into(),
+        items,
+        cx,
+    )
+}
+
+/// Asks for an organization that isn't listed and its price; a button for each of the `ways` to
+/// come by it.
+fn ask_organization<const N: usize>(
+    ways: [(&'static str, InPlay); N],
+    window: &mut Window,
+    cx: &mut Context<Persona>,
+) {
+    let read = |[name, karma]: &[String; 2], _: &App| {
+        if name.is_empty() && karma.is_empty() {
+            return None;
+        }
+        Some(read_organization(name, karma).map(|_| String::new()))
+    };
+    ask_fields(
+        tr!("Add organization"),
+        (|_, _| None, [(tr!("Name"), ""), (tr!("Karma"), "")]),
+        ways.map(|(label, _)| label),
+        read,
+        window,
+        cx,
+        move |this, window, cx, button, [name, karma]| {
+            let Ok(karma) = read_organization(&name, &karma) else {
+                return;
+            };
+            edit_with_rules(this, cx, |r, c| {
+                let new = organization_contact(r, c, Picked::custom(name.clone()), karma);
+                c.change_in_play(r, ways[button].1, |c| c.contacts.extend(new.clone()))
+            });
+            this.show_names(window, cx);
+        },
+    );
+}
+
+/// The Karma typed for an organization, or what is wrong with it or the name.
+fn read_organization(name: &str, karma: &str) -> Result<u8, String> {
+    if name.is_empty() {
+        return Err(tr!("It needs a name").into());
+    }
+    read_rating(tr!("Karma"), karma, &(0..=u8::MAX))
+}
+
+/// What ties a contact to the character: an id, the name, and where it is kept.
+type Tie = (&'static str, &'static str, fn(&mut Contact) -> &mut bool);
+
+fn tie_kinds() -> [Tie; 2] {
+    [
+        ("family", tr!("Family"), |c| &mut c.family),
+        ("blackmail", tr!("Blackmail"), |c| &mut c.blackmail),
+    ]
+}
+
+/// What the contact mostly does for the character, and what ties them to each other.
+fn ties(
+    i: usize,
+    rules: &Rules,
+    character: &Character,
+    contact: &Contact,
+    cx: &mut Context<Persona>,
+) -> Div {
+    let services = contact_services(contact).iter().map(|&s| (s.name(), s));
+    let options = std::iter::once((tr!("None").to_owned(), None))
+        .chain(services.map(|(name, s)| (name.to_owned(), Some(s))))
+        .collect();
+    let label = contact.service.map_or(tr!("None"), ContactService::name);
+    let id = format!("contact-{i}-service");
+    let service = select(id, label.into(), options, cx, move |_, c, service| {
+        if let Some(contact) = c.contacts.get_mut(i) {
+            contact.service = service
+        }
+    });
+    let row = div()
+        .h_flex()
+        .gap_2p5()
+        .pb_1()
+        .child(
+            cell(ROLE)
+                .flex_none()
+                .child(note(tr!("Service").into(), cx).text_right()),
+        )
+        .child(service);
+    if contact.organization.is_some() {
+        // In play it may have come for free.
+        let price = character.career.is_none().then(|| contact.karma(rules));
+        return row.children(price.map(|karma| note(tr!("{karma} Karma", karma), cx)));
+    }
+    row.children(tie_kinds().map(|(id, name, tie)| {
+        let id = format!("contact-{i}-{id}");
+        let mut tied = contact.clone();
+        let on = *tie(&mut tied);
+        *tie(&mut tied) = true;
+        let karma = tied.karma(rules);
+        let [connections, loyalties] = contact_ranges(rules, character, &tied);
+        let fits = connections.contains(&tied.connection) && loyalties.contains(&tied.loyalty);
+        *tie(&mut tied) = false;
+        let more = karma - tied.karma(rules);
+        let check = checkbox(id.clone(), on, cx, move |_, c, on| {
+            if let Some(contact) = c.contacts.get_mut(i) {
+                *tie(contact) = on
+            }
+        });
+        let check = check.label(name).disabled(!on && !fits);
+        if character.career.is_some() {
+            return check.into_any_element();
+        }
+        let price = if on || fits {
+            tr!("{karma} Karma more", karma = more)
+        } else {
+            tr!(
+                "{karma} Karma more, but a contact costs at most {max}",
+                karma = more,
+                max = rules.creation.contact_karma_max
+            )
+        };
+        with_tooltip(format!("{id}-price"), price, check).into_any_element()
+    }))
 }
 
 /// The places of the contacts by name, those still without one first.
@@ -82,8 +241,29 @@ pub(super) fn contacts(
                 }
             })
         };
-        let role = contact.role.as_ref();
-        let role = role_menu(format!("contact-{i}-role"), rules, role, cx, set_role);
+        let role = match &contact.organization {
+            Some(organization) => div()
+                .child(picked_name(rules, "organizations", organization))
+                .into_any_element(),
+            None => {
+                let id = format!("contact-{i}-role");
+                role_menu(id, rules, contact.role.as_ref(), cx, set_role)
+            }
+        };
+        let connection = stepper(
+            format!("contact-{i}-connection"),
+            contact.connection,
+            connections,
+            cx,
+            edit(|c, v| c.connection = v),
+        );
+        let connection = match contact.organization {
+            Some(_) => {
+                let bonus = tr!("Bonus dice on legwork and networking");
+                with_tooltip(format!("contact-{i}-bonus"), bonus, connection).into_any_element()
+            }
+            None => connection.into_any_element(),
+        };
         // Below the name.
         let notes = div()
             .h_flex()
@@ -104,14 +284,9 @@ pub(super) fn contacts(
                         .border_b_0()
                         .gap_2p5()
                         .child(cell(ROLE).flex_none().child(role))
-                        .child(name_input_cell(name))
-                        .child(cell(STEPPER).flex_none().child(stepper(
-                            format!("contact-{i}-connection"),
-                            contact.connection,
-                            connections,
-                            cx,
-                            edit(|c, v| c.connection = v),
-                        )))
+                        // Narrower than elsewhere, or the row is too wide for the smallest window.
+                        .child(name_input_cell(name).min_w(px(100.0)))
+                        .child(cell(STEPPER).flex_none().child(connection))
                         .child(cell(STEPPER).flex_none().child(stepper(
                             format!("contact-{i}-loyalty"),
                             contact.loyalty,
@@ -129,6 +304,7 @@ pub(super) fn contacts(
                             },
                         ))),
                 )
+                .child(ties(i, rules, character, contact, cx))
                 .child(notes)
                 .border_b_1()
                 .border_color(cx.theme().border),
@@ -172,7 +348,11 @@ pub(super) fn contacts(
             max = limits.contact_karma_max
         )
     };
-    let head = list_head(tr!("Contacts"), about, vec![add.into_any_element()], cx);
+    let add = vec![
+        add.into_any_element(),
+        organization_menu(rules, character, cx),
+    ];
+    let head = list_head(tr!("Contacts"), about, add, cx);
     magic_list(head, rows, tr!("No contacts added"), cx)
         .w_full()
         .max_w(px(PAGE))
@@ -181,9 +361,25 @@ pub(super) fn contacts(
 
 /// Asks for someone new in play, and whether Karma pays for them.
 fn ask_contact(limits: (u8, u8), window: &mut Window, cx: &mut Context<Persona>) {
-    let role = Rc::new(RefCell::new(None));
-    let (chosen, entity) = (role.clone(), cx.entity());
-    let role_field = move |place, cx: &mut App| {
+    // Its role and ties; the rest is typed.
+    let picked = Rc::new(RefCell::new(Contact::default()));
+    let (chosen, entity) = (picked.clone(), cx.entity());
+    let choices = move |place, cx: &mut App| {
+        if place == TYPED {
+            let checks = entity.update(cx, |_, cx| {
+                tie_kinds().map(|(id, name, tie)| {
+                    let on = *tie(&mut chosen.borrow_mut());
+                    let chosen = chosen.clone();
+                    let set =
+                        move |_: &mut Persona, window: &mut Window, _: &mut Context<_>, on| {
+                            *tie(&mut chosen.borrow_mut()) = on;
+                            window.refresh();
+                        };
+                    toggle(format!("contact-{id}"), on, cx, set).label(name)
+                })
+            });
+            return Some(div().h_flex().gap_4().children(checks).into_any_element());
+        }
         if place > 0 {
             return None;
         }
@@ -192,14 +388,14 @@ fn ask_contact(limits: (u8, u8), window: &mut Window, cx: &mut Context<Persona>)
             move |role: Option<Picked>| -> MenuAction {
                 let chosen = chosen.clone();
                 Rc::new(move |_, window, _| {
-                    chosen.borrow_mut().clone_from(&role);
+                    chosen.borrow_mut().role.clone_from(&role);
                     window.refresh();
                 })
             }
         };
         let menu = entity.update(cx, |this, cx| {
             let rules = this.rules.clone().ok()?;
-            let role = chosen.borrow().clone();
+            let role = chosen.borrow().role.clone();
             Some(role_menu(
                 "contact-role".into(),
                 &rules,
@@ -210,10 +406,11 @@ fn ask_contact(limits: (u8, u8), window: &mut Window, cx: &mut Context<Persona>)
         })?;
         Some(field(tr!("Role"), menu, cx).into_any_element())
     };
+    let (ties, entity) = (picked.clone(), cx.entity());
     ask_fields(
         tr!("Add contact"),
         (
-            role_field,
+            choices,
             [
                 (tr!("Name"), ""),
                 (tr!("Connection"), "1"),
@@ -221,19 +418,19 @@ fn ask_contact(limits: (u8, u8), window: &mut Window, cx: &mut Context<Persona>)
             ],
         ),
         [tr!("Pay Karma"), tr!("Met in play")],
-        move |texts, _| {
-            Some(read_contact(texts, limits).map(|contact| {
-                let karma = contact.connection + contact.loyalty;
+        move |texts, cx| {
+            let rules = entity.read(cx).rules.as_ref().ok()?;
+            Some(read_contact(texts, limits, &ties.borrow()).map(|contact| {
+                let karma = contact.karma(rules);
                 tr!("{karma} Karma, or none if met in play", karma)
             }))
         },
         window,
         cx,
         move |this, window, cx, button, texts| {
-            let Ok(mut contact) = read_contact(&texts, limits) else {
+            let Ok(contact) = read_contact(&texts, limits, &picked.borrow()) else {
                 return;
             };
-            contact.role.clone_from(&role.borrow());
             let how = [InPlay::Bought, InPlay::Given][button];
             edit_with_rules(this, cx, |r, c| {
                 c.change_in_play(r, how, |c| c.contacts.push(contact.clone()))
@@ -243,20 +440,27 @@ fn ask_contact(limits: (u8, u8), window: &mut Window, cx: &mut Context<Persona>)
     );
 }
 
-/// The contact typed, or what is wrong with it.
+/// How many texts are typed for a new contact.
+const TYPED: usize = 3;
+
+/// The whole number typed, or the range it isn't in.
+fn read_rating(what: &str, text: &str, range: &RangeInclusive<u8>) -> Result<u8, String> {
+    let rating = text.parse().ok().filter(|n| range.contains(n));
+    let (min, max) = (range.start(), range.end());
+    rating.ok_or_else(|| tr!("{what}: from {min} to {max}", what, min, max))
+}
+
+/// The contact typed, with what is `picked` besides, or what is wrong with it.
 fn read_contact(
-    [name, connection, loyalty]: &[String; 3],
+    [name, connection, loyalty]: &[String; TYPED],
     (connection_max, loyalty_max): (u8, u8),
+    picked: &Contact,
 ) -> Result<Contact, String> {
-    let rating = |what: &'static str, text: &str, max: u8| {
-        let rating = text.parse().ok().filter(|n| (1..=max).contains(n));
-        rating.ok_or_else(|| tr!("{what}: from 1 to {max}", what, max))
-    };
     Ok(Contact {
         name: name.clone(),
-        connection: rating(tr!("Connection"), connection, connection_max)?,
-        loyalty: rating(tr!("Loyalty"), loyalty, loyalty_max)?,
-        ..Contact::default()
+        connection: read_rating(tr!("Connection"), connection, &(1..=connection_max))?,
+        loyalty: read_rating(tr!("Loyalty"), loyalty, &(1..=loyalty_max))?,
+        ..picked.clone()
     })
 }
 
@@ -297,14 +501,33 @@ mod tests {
     #[test]
     fn a_contact_is_read_within_the_scale() {
         let read = |connection: &str, loyalty: &str| {
-            read_contact(&["Fixer", connection, loyalty].map(str::to_owned), (12, 6))
+            let picked = Contact {
+                family: true,
+                ..Contact::default()
+            };
+            let texts = ["Fixer", connection, loyalty].map(str::to_owned);
+            read_contact(&texts, (12, 6), &picked)
         };
         assert_eq!(
-            read("12", "6").map(|c| (c.connection, c.loyalty)),
-            Ok((12, 6))
+            read("12", "6").map(|c| (c.connection, c.loyalty, c.family)),
+            Ok((12, 6, true))
         );
         for (connection, loyalty) in [("0", "1"), ("13", "1"), ("1", "7"), ("", "1"), ("x", "1")] {
             assert!(read(connection, loyalty).is_err(), "{connection} {loyalty}");
+        }
+    }
+
+    #[test]
+    fn an_organization_needs_a_name_and_a_price() {
+        let read = |name: &str, karma: &str| read_organization(name, karma).ok();
+        assert_eq!(read("Draco Foundation", "0"), Some(0));
+        assert_eq!(read("Draco Foundation", "25"), Some(25));
+        for (name, karma) in [
+            ("", "5"),
+            ("Draco Foundation", ""),
+            ("Draco Foundation", "-1"),
+        ] {
+            assert_eq!(read(name, karma), None, "{name} {karma}");
         }
     }
 }

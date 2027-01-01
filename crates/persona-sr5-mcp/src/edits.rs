@@ -1336,8 +1336,6 @@ fn make(
             if organization.stored().is_empty() {
                 return Err("the organization needs a name".into());
             }
-            let most = rules.creation.positive_quality_karma_max;
-            within("karma", *karma, 0..=u8::try_from(most).unwrap_or(u8::MAX))?;
             if organization.id().is_some() && *karma > 0 {
                 return Err("a listed organization has its own price".into());
             }
