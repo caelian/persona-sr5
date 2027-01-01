@@ -355,6 +355,17 @@ fn ties(
     below_name(tr!("Service"), row, cx)
 }
 
+/// The rows of the Contacts tab.
+#[derive(Default)]
+pub(super) struct ContactsView {
+    /// The places of the contacts as listed. It stays while one is renamed on the tab, so
+    /// that no row moves away from under the pointer.
+    pub(super) order: Vec<usize>,
+    /// One name input per contact, in the character's order.
+    pub(super) names: Vec<Entity<InputState>>,
+    pub(super) notes: Vec<Entity<TextareaState>>,
+}
+
 /// The places of the contacts by name, those still without one first.
 pub(super) fn contact_order(character: &Character) -> Vec<usize> {
     let contacts = character.contacts.iter().enumerate();
@@ -365,7 +376,7 @@ pub(super) fn contact_order(character: &Character) -> Vec<usize> {
 pub(super) fn contacts(
     rules: &Rules,
     character: &Character,
-    (order, names, notes): (&[usize], &[Entity<InputState>], &[Entity<TextareaState>]),
+    view: &ContactsView,
     cx: &mut Context<Persona>,
 ) -> impl IntoElement {
     let limits = &rules.creation;
@@ -381,8 +392,12 @@ pub(super) fn contacts(
             .child(cell(REMOVE));
         rows.push(head);
     }
-    for &i in order {
-        let row = (character.contacts.get(i), names.get(i), notes.get(i));
+    for &i in &view.order {
+        let row = (
+            character.contacts.get(i),
+            view.names.get(i),
+            view.notes.get(i),
+        );
         let (Some(contact), Some(name), Some(notes)) = row else {
             continue;
         };
@@ -470,7 +485,8 @@ pub(super) fn contacts(
         if playing {
             return ask_contact(most, window, cx);
         }
-        this.contact_names
+        this.contacts
+            .names
             .push(new_row_input(CONTACT_NAME, window, cx));
         this.edit(cx, |c| {
             c.contacts.push(Contact {
@@ -615,7 +631,7 @@ fn read_contact(
 }
 
 pub(super) const CONTACT_NAME: RowList = (
-    |p| &p.contact_names,
+    |p| &p.contacts.names,
     |c, i, value| {
         if let Some(k) = c.contacts.get_mut(i) {
             k.name = value
@@ -624,7 +640,7 @@ pub(super) const CONTACT_NAME: RowList = (
 );
 
 pub(super) const CONTACT_NOTES: RowList<TextareaState> = (
-    |p| &p.contact_notes,
+    |p| &p.contacts.notes,
     |c, i, value| {
         if let Some(k) = c.contacts.get_mut(i) {
             k.notes = value

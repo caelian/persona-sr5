@@ -177,12 +177,6 @@ struct Persona {
     played: BTreeMap<String, String>,
     character: Option<Character>,
     name: Entity<InputState>,
-    /// One name input per contact, in list order.
-    contact_names: Vec<Entity<InputState>>,
-    contact_notes: Vec<Entity<TextareaState>>,
-    /// The places of the contacts as listed. It stays while one is renamed on the tab, so
-    /// that no row moves away from under the pointer.
-    contact_order: Vec<usize>,
     /// The character's, for the screen.
     portrait: Option<Arc<Image>>,
     /// In the order of `Appearance::ALL`.
@@ -194,19 +188,11 @@ struct Persona {
     saved: Option<Character>,
     trail: Trail,
     tab: Tab,
+    magic: MagicView,
+    qualities: QualitiesView,
     skills: SkillsView,
-    /// The Magic tab shows a mystic adept's powers instead of the spells; not saved.
-    show_powers: bool,
-    /// The area shown on the Gear tab; not saved.
-    gear_area: GearArea,
-    /// What is selected in a picker, as it would be added; not saved.
-    gear_draft: Option<GearPick>,
-    power_draft: Option<PowerPick>,
-    quality_draft: Option<QualityPick>,
-    /// The draft comes from the gamemaster, without Karma.
-    quality_given: bool,
-    /// The same for the knowledge picker; an open specialization is still in brackets.
-    knowledge_draft: Option<KnowledgePick>,
+    gear: GearView,
+    contacts: ContactsView,
     /// The profile on the page of rule profiles while that is open; empty = the first.
     editing_profile: Option<String>,
     /// A play sheet is being asked for or made; one at a time.
@@ -297,9 +283,6 @@ impl Persona {
             played: BTreeMap::new(),
             character: None,
             name,
-            contact_names: Vec::new(),
-            contact_notes: Vec::new(),
-            contact_order: Vec::new(),
             portrait: None,
             looks: Vec::new(),
             texts: Vec::new(),
@@ -307,14 +290,11 @@ impl Persona {
             saved: None,
             trail: Trail::default(),
             tab: Tab::first(None),
+            magic: MagicView::default(),
+            qualities: QualitiesView::default(),
             skills: SkillsView::default(),
-            show_powers: false,
-            gear_area: GearArea::default(),
-            gear_draft: None,
-            power_draft: None,
-            quality_draft: None,
-            quality_given: false,
-            knowledge_draft: None,
+            gear: GearView::default(),
+            contacts: ContactsView::default(),
             editing_profile: None,
             printing: false,
         }
@@ -767,7 +747,7 @@ impl Render for Persona {
                 tabs = Some(tab_bar(shown, self.tab, &problems, cx));
                 side = Some(panel(rules, character, problems, cx));
                 if self.tab != Tab::Contacts {
-                    self.contact_order = contact_order(character);
+                    self.contacts.order = contact_order(character);
                 }
                 match self.tab {
                     Tab::Overview => overview(rules, character, cx).into_any_element(),
@@ -785,19 +765,14 @@ impl Render for Persona {
                     }
                     Tab::Qualities => qualities(rules, character, cx).into_any_element(),
                     Tab::Contacts => {
-                        let rows = (
-                            &self.contact_order[..],
-                            &self.contact_names[..],
-                            &self.contact_notes[..],
-                        );
-                        contacts(rules, character, rows, cx).into_any_element()
+                        contacts(rules, character, &self.contacts, cx).into_any_element()
                     }
                     Tab::Profile => profile(&self.portrait, &self.looks, &self.texts, window, cx)
                         .into_any_element(),
-                    Tab::Gear => gear(rules, character, self.gear_area, cx).into_any_element(),
+                    Tab::Gear => gear(rules, character, self.gear.area, cx).into_any_element(),
                     Tab::Matrix => matrix(rules, character, cx).into_any_element(),
                     Tab::Lifestyle => lifestyles(rules, character, cx).into_any_element(),
-                    Tab::Magic => magic(rules, character, self.show_powers, cx).into_any_element(),
+                    Tab::Magic => magic(rules, character, self.magic.powers, cx).into_any_element(),
                     Tab::Resonance => resonance(rules, character, cx).into_any_element(),
                     Tab::Drake => drake(rules, character, cx).into_any_element(),
                     Tab::Rules => rules_tab(rules, character, cx).into_any_element(),

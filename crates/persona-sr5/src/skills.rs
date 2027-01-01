@@ -26,6 +26,9 @@ const SIDE_BY_SIDE: f32 = 1180.0;
 pub(super) struct SkillsView {
     /// Knowledge and languages instead of the active skills.
     pub(super) knowledge: bool,
+    /// The knowledge selected in the picker, as it would be added; an open specialization is
+    /// still in brackets.
+    pub(super) knowledge_draft: Option<KnowledgePick>,
     trained_only: bool,
     /// The skill group picked in the list, its skills highlighted.
     group: Option<String>,

@@ -171,10 +171,11 @@ impl Persona {
     }
 
     fn typing_name(&self, window: &Window, cx: &App) -> bool {
-        let lines = [&self.contact_names, &self.looks].into_iter().flatten();
+        let lines = [&self.contacts.names, &self.looks].into_iter().flatten();
         let lines = std::iter::once(&self.name).chain(lines);
         let notes = self
-            .contact_notes
+            .contacts
+            .notes
             .iter()
             .map(|input| input.focus_handle(cx));
         let texts = self.texts.iter().map(|input| input.focus_handle(cx));
@@ -192,11 +193,11 @@ impl Persona {
         };
         show_text(&self.name, &c.name, window, cx);
         self.portrait = c.portrait.as_ref().map(screen_image);
-        self.contact_order = contact_order(c);
+        self.contacts.order = contact_order(c);
         let names = c.contacts.iter().map(|k| k.name.as_str());
-        self.contact_names = row_inputs(&self.contact_names, names, CONTACT_NAME, window, cx);
+        self.contacts.names = row_inputs(&self.contacts.names, names, CONTACT_NAME, window, cx);
         let notes = c.contacts.iter().map(|k| k.notes.as_str());
-        self.contact_notes = row_inputs(&self.contact_notes, notes, CONTACT_NOTES, window, cx);
+        self.contacts.notes = row_inputs(&self.contacts.notes, notes, CONTACT_NOTES, window, cx);
         let looks = Appearance::ALL.map(|look| c.looks.get(&look).map_or("", String::as_str));
         self.looks = row_inputs(&self.looks, looks.into_iter(), LOOKS, window, cx);
         let texts = [&*c.description, &*c.background];
