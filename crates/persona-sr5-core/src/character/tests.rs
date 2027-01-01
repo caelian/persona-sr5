@@ -348,6 +348,18 @@ fn a_character_extends_and_overrides_its_profile() {
     let same = profile(&["book/rf", "book/sg"], Some("a"));
     c.keep_rules_under(&rules, same.clone());
     assert_eq!(c.rules, followed(same));
+
+    // A choice that is gone from the rules takes none of the others with it.
+    let mut stale = profile(&[], Some("a"));
+    stale.choices.insert("gone".into(), "a".into());
+    let mut kept = Character::from_toml(PRIORITY).unwrap();
+    kept.rules.profile = Some(stale);
+    let mut own = kept.clone();
+    kept.keep_rules_under(&rules, profile(&[], None));
+    assert_eq!(played(&kept), "a");
+    own.rules.choices.insert("o".into(), "b".into());
+    own.keep_rules_under(&rules, profile(&[], None));
+    assert_eq!(played(&own), "b");
 }
 
 #[test]

@@ -147,6 +147,16 @@ impl Character {
     /// Option id -> choice id to play by: the character's own choices, then its
     /// rulesets', then its profile's; options in none are played as usual.
     pub fn rule_choices(&self, rules: &Rules) -> Result<BTreeMap<String, String>, Vec<String>> {
+        let (choices, errors) = self.known_choices(rules);
+        if errors.is_empty() {
+            Ok(choices)
+        } else {
+            Err(errors)
+        }
+    }
+
+    /// The [`rule_choices`](Self::rule_choices) that resolve, and what is wrong with the others.
+    fn known_choices(&self, rules: &Rules) -> (BTreeMap<String, String>, Vec<String>) {
         let mut errors = Vec::new();
         // Option id -> (choice id, ruleset id).
         let mut picked: BTreeMap<&str, (&str, &str)> = BTreeMap::new();
@@ -192,17 +202,14 @@ impl Character {
                 Err(e) => errors.push(e),
             }
         }
-        if errors.is_empty() {
-            Ok(choices)
-        } else {
-            Err(errors)
-        }
+        (choices, errors)
     }
 
     /// Follows `profile` without a change to the rules played by: what differs becomes
     /// the character's own.
     pub fn keep_rules_under(&mut self, rules: &Rules, profile: Profile) {
-        let choices = |c: &Self| c.rule_choices(rules).unwrap_or_default();
+        // One that is gone from the rules must not take the others with it.
+        let choices = |c: &Self| c.known_choices(rules).0;
         let (old, old_choices) = (self.rules.clone(), choices(self));
         let new_books = profile.books.clone();
         self.rules.profile = Some(profile);
