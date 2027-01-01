@@ -5,6 +5,8 @@ members = ["crates/*"]
 [workspace.package]
 version = "0.1.0"
 edition = "2024"
+# Rune needs it.
+rust-version = "1.100"
 license = "BSD-3-Clause"
 
 [workspace.dependencies]

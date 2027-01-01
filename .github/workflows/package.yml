@@ -9,6 +9,7 @@ on:
     paths:
     - .github/workflows/package.yml
     - Cargo.lock
+    - rust-toolchain.toml
     - tools/about.*
     - tools/package.py
   workflow_dispatch:
@@ -33,9 +34,8 @@ jobs:
       run: |
         $version = [regex]::Match((Get-Content Cargo.toml -Raw), '(?m)^version = "(.+?)"').Groups[1].Value
         if ($env:GITHUB_REF_NAME -ne "v$version") { throw "Tag $env:GITHUB_REF_NAME, but version $version" }
-    # Rune needs Rust 1.100.
-    - name: Update Rust
-      run: rustup update stable
+    - name: Install the Rust of rust-toolchain.toml
+      run: rustup toolchain install
     - uses: actions/setup-dotnet@v6
       with:
         dotnet-version: 10.0.x

@@ -1,0 +1,4 @@
+# Pinned, as a new Rust brings new lints, and lints are errors here. Update it by hand.
+[toolchain]
+channel = "1.100.1"
+components = ["clippy", "rustfmt"]
