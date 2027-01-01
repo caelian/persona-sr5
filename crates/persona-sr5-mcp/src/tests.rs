@@ -13,6 +13,8 @@ use serde_json::json;
 
 use super::*;
 
+mod random_edits;
+
 impl Server {
     fn desk(&self) -> MutexGuard<'_, Desk> {
         match &self.place {
