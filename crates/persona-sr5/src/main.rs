@@ -1025,8 +1025,10 @@ fn main() {
         .run(|cx: &mut App| {
             gpui_component::init(cx);
             add_heading_font(cx);
-            let (settings, problem) = Settings::load(settings_path().as_deref());
+            let path = settings_path();
+            let (settings, problem) = Settings::load(path.as_deref());
             cx.set_global(settings);
+            cx.set_global(SettingsFile(path));
             apply_language(cx);
             // Before the menus, which show them.
             bind_shortcuts(cx);

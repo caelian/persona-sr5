@@ -107,7 +107,8 @@ fn changed_elsewhere(
 /// Runs an agent's call on the characters in the windows.
 fn run(call: Call, base: &Arc<Rules>, cx: &mut App) {
     let used = &cx.global::<Settings>().agents;
-    if let Some(access) = changed_elsewhere(read_settings(settings_path().as_deref()), used) {
+    let saved = read_settings(cx.global::<SettingsFile>().0.as_deref());
+    if let Some(access) = changed_elsewhere(saved, used) {
         cx.global_mut::<Settings>().agents = access;
         // Takes the caller's connection with it: whoever is still let in has to call again.
         apply_agents(cx);

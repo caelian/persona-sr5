@@ -214,3 +214,6 @@ pub(super) fn profiles_page(rules: &Rules, shown: &str, cx: &mut Context<Persona
     ))
     .child(columns(480.0, books, options))
 }
+
+#[cfg(test)]
+mod tests;
