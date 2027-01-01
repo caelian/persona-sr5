@@ -828,6 +828,7 @@ impl Character {
                 });
             }
         }
+        self.free_organization_report(rules, &mut warnings);
         let mut report = CreationReport { errors, warnings };
         if creating {
             self.budget_report(rules, &mut report);
@@ -848,8 +849,8 @@ impl Character {
         let limits = &rules.creation;
         self.contact_report(rules, errors);
         for c in &self.contacts {
-            let limited = !self.is_high_contact(rules, c);
-            if limited && c.karma() > limits.contact_karma_max.into() {
+            let limited = c.organization.is_none() && !self.is_high_contact(rules, c);
+            if limited && c.karma(rules) > limits.contact_karma_max.into() {
                 errors.add(
                     Area::Contacts,
                     tr!(
@@ -1107,7 +1108,7 @@ impl Character {
             pools.push(Pool {
                 name: "influential contact points",
                 area: Area::Contacts,
-                used: high.map(Contact::karma).sum(),
+                used: high.map(|c| c.karma(rules)).sum(),
                 available,
                 exact: false,
             });

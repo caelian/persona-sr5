@@ -1,0 +1,23 @@
+["organization/street-gang"]
+name = "Street Gang"
+source = { book = "book/rf", page = 177 }
+
+["organization/city-government"]
+name = "City Government"
+source = { book = "book/rf", page = 177 }
+
+["organization/humanis-policlub"]
+name = "Humanis Policlub"
+source = { book = "book/rf", page = 177 }
+
+["organization/order-of-st-sylvester"]
+name = "Order of St. Sylvester"
+source = { book = "book/rf", page = 177 }
+
+["organization/lone-star-or-god"]
+name = "Lone Star or GOD"
+source = { book = "book/rf", page = 177 }
+
+["organization/crime-syndicate"]
+name = "Crime Syndicate"
+source = { book = "book/rf", page = 148 }

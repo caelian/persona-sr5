@@ -774,6 +774,23 @@ pub struct ContactRole {
     pub id: String,
 }
 
+/// A whole organization as a contact (RF p.176-177 / SL-DE p.180-181).
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields, rename_all = "kebab-case")]
+pub struct Organization {
+    pub id: String,
+    /// The bonus dice it gives on legwork and networking.
+    pub connection: u8,
+    /// The books leave the bonus open: `connection` is only where it starts.
+    #[serde(default)]
+    pub connection_open: bool,
+    #[serde(default = "one")]
+    pub loyalty: u8,
+    /// Counts as spent on positive qualities; 0 for one that comes with a quality.
+    pub karma: u8,
+    pub requires: Option<Requirement>,
+}
+
 /// A situation a conditional dice bonus applies in; its wording is in the texts.
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]

@@ -240,7 +240,7 @@ mod tests {
                 connection: 1,
                 loyalty: 1,
                 role: None,
-                notes: String::new(),
+                ..Contact::default()
             };
             c.contacts
                 .splice(0..2, [contact("Y"), contact("V"), contact("W")]);

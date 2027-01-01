@@ -318,7 +318,7 @@ mod tests {
             connection: 3,
             loyalty: 2,
             role: None,
-            notes: String::new(),
+            ..Contact::default()
         }
     }
 

@@ -514,7 +514,7 @@ impl Character {
         self.log_knowledge(before, rules, &mut career);
         self.log_magic(before, rules, &mut career);
         self.log_qualities(before, rules, &mut career, how);
-        self.log_contacts(before, &mut career, how);
+        self.log_contacts(before, rules, &mut career, how);
         self.log_groups(before, rules, &mut career, how);
         self.log_foci(before, rules, &mut career, how);
         self.log_goods(before, rules, &mut career, how);

@@ -413,6 +413,7 @@ impl Wording<'_> {
             }
             ("knowledge", "name", _) | (_, "knowledge", _) => "knowledge-skills",
             ("contact", "role", _) => "contact-roles",
+            ("contact", "organization", _) => "organizations",
             (_, "name" | "detail" | "custom-specializations", _) => {
                 return format!("\"{text}\"");
             }
@@ -773,7 +774,7 @@ mod tests {
             connection: 1,
             loyalty: 2,
             role: None,
-            notes: String::new(),
+            ..Contact::default()
         };
         assert_eq!(
             told(&mut c, &|c| c.contacts = vec![contact("Bo"), contact("Al")]),
@@ -934,7 +935,7 @@ mod tests {
                 connection: 1,
                 loyalty: 2,
                 role: None,
-                notes: String::new(),
+                ..Contact::default()
             })
         };
         assert_eq!(

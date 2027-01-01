@@ -91,7 +91,9 @@ impl Character {
 
     /// Whether the free Karma for contacts of a high Connection pays for this one, and it alone.
     pub(crate) fn is_high_contact(&self, rules: &Rules, contact: &Contact) -> bool {
-        contact.connection >= HIGH_CONNECTION && self.high_contact_karma(rules) > 0
+        contact.organization.is_none()
+            && contact.connection >= HIGH_CONNECTION
+            && self.high_contact_karma(rules) > 0
     }
 
     /// Knapsack items for attribute points: option `p` puts `p` points on the
@@ -314,9 +316,15 @@ impl Character {
                 k.specialization_points,
             );
         }
-        let contacts = self.contacts.iter();
-        let contacts = contacts.filter(|c| !self.is_high_contact(rules, c));
-        karma.contacts = contacts.map(Contact::karma).sum();
+        for contact in &self.contacts {
+            let cost = contact.karma(rules);
+            if contact.organization.is_some() {
+                // RF p.177 / SL-DE p.181.
+                karma.positive_qualities += cost;
+            } else if !self.is_high_contact(rules, contact) {
+                karma.contacts += cost;
+            }
+        }
 
         let mut mastery = 0;
         for pick in &self.qualities {

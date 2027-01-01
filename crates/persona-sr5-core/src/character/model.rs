@@ -600,11 +600,57 @@ pub struct Contact {
     /// What they are called.
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub name: String,
+    /// Of an organization its Connection bonus.
     pub connection: u8,
     pub loyalty: u8,
+    /// What they mostly do for the character.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub service: Option<ContactService>,
+    /// One of the character's family.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub family: bool,
+    /// The character has something on them: Loyalty is the leverage.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub blackmail: bool,
+    /// A whole organization instead of a person, an id of `organizations`; it has no role.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub organization: Option<Picked>,
+    /// What an organization that isn't listed costs.
+    #[serde(
+        default,
+        rename = "organization-karma",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub organization_karma: Option<u8>,
     /// The player's own; the career log goes without them.
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub notes: String,
+}
+
+/// What a contact can do for the character (RF p.173 / SL-DE p.177).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Serialize, JsonSchema)]
+#[serde(rename_all = "kebab-case")]
+pub enum ContactService {
+    Legwork,
+    Networking,
+    Swag,
+    ShadowService,
+    PersonalFavor,
+    Support,
+}
+
+impl ContactService {
+    pub const ALL: [Self; 6] = [
+        Self::Legwork,
+        Self::Networking,
+        Self::Swag,
+        Self::ShadowService,
+        Self::PersonalFavor,
+        Self::Support,
+    ];
+
+    /// The only ones an organization has to offer (RF p.177 / SL-DE p.181).
+    pub const OF_ORGANIZATIONS: [Self; 2] = [Self::Legwork, Self::Networking];
 }
 
 /// A lifestyle, paid for in advance.

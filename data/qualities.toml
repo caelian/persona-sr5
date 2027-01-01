@@ -2012,8 +2012,6 @@ id = "quality/made-man"
 kind = "positive"
 karma = 5
 detail = true
-# The syndicate as a free group contact comes with the contacts of Run Faster.
-unmodelled = true
 
 [[quality]]
 id = "quality/night-vision"

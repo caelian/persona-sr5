@@ -1194,6 +1194,45 @@ fn edits_of_the_basics() {
 }
 
 #[test]
+fn organizations_and_ties_of_contacts() {
+    let server = started();
+    let edits = json!([
+        { "edit": "allow-book", "id": "book/rf", "on": true },
+        { "edit": "add-contact", "name": "Mum", "connection": 2, "loyalty": 4 },
+        { "edit": "set-contact", "contact": 0, "family": true, "service": "support" },
+        { "edit": "add-organization", "organization": "organization/street-gang", "name": "Halloweeners" },
+        { "edit": "set-contact", "contact": 1, "service": "legwork" },
+        { "edit": "add-organization", "organization": { "custom": "Draco Foundation" }, "karma": 9 },
+        { "edit": "set-contact", "contact": 2, "connection": 2 },
+    ]);
+    edit(&server, edits, false).unwrap();
+    let contacts = json!([
+        { "name": "Mum", "connection": 2, "loyalty": 4, "service": "support", "family": true },
+        { "name": "Halloweeners", "connection": 1, "loyalty": 1, "service": "legwork",
+          "organization": "organization/street-gang" },
+        { "connection": 2, "loyalty": 1, "organization": { "custom": "Draco Foundation" },
+          "organization-karma": 9 },
+    ]);
+    assert_eq!(json!(only(&server.desk()).contacts), contacts);
+    refused(
+        &server,
+        json!([
+            // 2 + 4 + 1 for family is the most.
+            { "edit": "set-contact", "contact": 0, "blackmail": true },
+            { "edit": "set-contact", "contact": 1, "connection": 2 },
+            { "edit": "set-contact", "contact": 1, "loyalty": 2 },
+            { "edit": "set-contact", "contact": 1, "family": true },
+            { "edit": "set-contact", "contact": 1, "service": "swag" },
+            { "edit": "set-contact", "contact": 1, "role": "contact-role/fixer" },
+            { "edit": "add-organization", "organization": "organization/crime-syndicate" },
+            { "edit": "add-organization", "organization": "organization/nope" },
+            { "edit": "add-organization", "organization": "organization/street-gang", "karma": 2 },
+            { "edit": "add-organization", "organization": { "custom": "" }, "karma": 2 },
+        ]),
+    );
+}
+
+#[test]
 fn equal_skills_of_a_point_buy_character_are_a_group() {
     let server = started();
     let rate = |id: &str, rating| json!({ "edit": "set-skill", "id": id, "rating": rating });
