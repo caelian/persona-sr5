@@ -199,6 +199,25 @@ fn improvement(loyalty: u8, price: LoyaltyPrice) -> String {
     }
 }
 
+/// The ways to raise the Loyalty there are chips for: two with a bad reputation.
+fn ways_to_improve(
+    rules: &Rules,
+    character: &Character,
+    contact: &Contact,
+) -> Vec<(&'static str, Surcharge, LoyaltyPrice)> {
+    let price = |surcharge| loyalty_price(rules, character, contact, surcharge);
+    let Some(least) = price(Surcharge::Karma) else {
+        return Vec::new();
+    };
+    let mut ways = vec![(tr!("Improve"), Surcharge::Karma, least)];
+    if least.karma > 0 {
+        ways[0].0 = tr!("Pay Karma");
+        ways.extend(price(Surcharge::Chips).map(|p| (tr!("Pay chips"), Surcharge::Chips, p)));
+    }
+    ways.retain(|(_, _, price)| contact.chips >= price.chips);
+    ways
+}
+
 /// Asks whether to spend chips on the Loyalty of a contact, and how to pay for a bad reputation.
 fn ask_improve(this: &mut Persona, i: usize, window: &mut Window, cx: &mut Context<Persona>) {
     let (Ok(rules), Some(character)) = (&this.rules, &this.character) else {
@@ -207,22 +226,15 @@ fn ask_improve(this: &mut Persona, i: usize, window: &mut Window, cx: &mut Conte
     let Some(contact) = character.contacts.get(i) else {
         return;
     };
-    let price = |surcharge| loyalty_price(rules, character, contact, surcharge);
-    let Some(least) = price(Surcharge::Karma) else {
+    let ways = ways_to_improve(rules, character, contact);
+    if ways.is_empty() {
         return;
-    };
-    let mut ways = vec![(tr!("Improve"), Surcharge::Karma, least)];
+    }
     let mut detail = Vec::new();
-    if least.karma > 0 {
+    if ways.iter().any(|(_, _, price)| price.karma > 0) {
         detail.push(
             tr!("Your Notoriety is above your Street Cred: it costs more Karma or chips.").into(),
         );
-        ways[0].0 = tr!("Pay Karma");
-        ways.extend(price(Surcharge::Chips).map(|p| (tr!("Pay chips"), Surcharge::Chips, p)));
-    }
-    ways.retain(|(_, _, price)| contact.chips >= price.chips);
-    if ways.is_empty() {
-        return;
     }
     detail.extend(
         ways.iter()
