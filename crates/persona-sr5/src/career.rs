@@ -571,12 +571,16 @@ fn ask_start(this: &mut Persona, window: &mut Window, cx: &mut Context<Persona>)
     if !detail.is_empty() {
         detail.insert(0, tr!("Still open, and too late to change in play:").into());
     }
-    let start: MenuAction = Rc::new(|this, _, cx| {
-        edit_with_rules(this, cx, |r, c| {
-            // Without errors, or the button would be off.
-            let _ = start_career(r, c);
+    let start: MenuAction = Rc::new(|this, window, cx| {
+        let started = try_edit(this, window, cx, |r, c| {
+            start_career(r, c).map_err(|errors| {
+                let errors = errors.iter().map(|p| with_names(r, &p.text));
+                errors.collect::<Vec<_>>().join("; ")
+            })
         });
-        this.tab = Tab::Career;
+        if started {
+            this.tab = Tab::Career;
+        }
     });
     ask(
         tr!("Start the career?"),

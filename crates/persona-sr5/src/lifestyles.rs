@@ -127,11 +127,10 @@ fn ask_pay_back(
         },
         window,
         cx,
-        move |this, _, cx, _, [text]| {
+        move |this, window, cx, _, [text]| {
             if let (Some(amount), Ok(payment)) = (read(&text), picker.read(cx)) {
-                // Only what the dialog accepts gets here.
-                edit_with_rules(this, cx, |r, c| {
-                    drop(payment.pay(r, c, |c| pay_debt(c, home, amount)));
+                try_edit(this, window, cx, |r, c| {
+                    payment.pay(r, c, |c| pay_debt(c, home, amount))
                 });
             }
         },

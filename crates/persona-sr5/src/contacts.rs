@@ -229,11 +229,8 @@ fn ask_improve(this: &mut Persona, i: usize, window: &mut Window, cx: &mut Conte
             .map(|(_, _, price)| improvement(contact.loyalty, *price)),
     );
     let actions = ways.into_iter().map(|(label, surcharge, _)| {
-        let improve: MenuAction = Rc::new(move |this, _, cx| {
-            edit_with_rules(this, cx, |r, c| {
-                // What it costs was checked before it was offered.
-                let _ = improve_loyalty(r, c, i, surcharge);
-            })
+        let improve: MenuAction = Rc::new(move |this, window, cx| {
+            try_edit(this, window, cx, |r, c| improve_loyalty(r, c, i, surcharge));
         });
         (label, improve)
     });

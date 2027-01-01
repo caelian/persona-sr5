@@ -809,11 +809,27 @@ pub(super) fn rules_action(set: impl Fn(&Rules, &mut Character) + 'static) -> Me
 
 /// `rules_action` for something that is settled in play already.
 pub(super) fn settled_action(set: impl Fn(&Rules, &mut Character) + 'static) -> MenuAction {
+    try_settled_action(move |r, c| {
+        set(r, c);
+        Ok(())
+    })
+}
+
+/// `settled_action` for an edit that can fail.
+pub(super) fn try_settled_action(
+    set: impl Fn(&Rules, &mut Character) -> Result<(), String> + 'static,
+) -> MenuAction {
     let set = Rc::new(set);
     Rc::new(move |this, window, cx| {
-        let apply = set.clone();
-        confirm_losses(this, window, cx, &*set, move |this, window, cx| {
-            edit_with_rules(this, cx, &*apply);
+        let (trial, apply) = (set.clone(), set.clone());
+        // What fails loses nothing, and is told when it is applied.
+        let trial = move |r: &Rules, c: &mut Character| {
+            if let Ok(after) = edited(r, c, &*trial) {
+                *c = after;
+            }
+        };
+        confirm_losses(this, window, cx, trial, move |this, window, cx| {
+            try_edit(this, window, cx, &*apply);
             // A contact may have come or gone.
             this.show_names(window, cx);
         })
@@ -830,6 +846,42 @@ pub(super) fn edit_with_rules(
     if let Ok(rules) = &rules {
         this.edit(cx, |c| set(rules, c));
     }
+}
+
+/// `edit_with_rules` for an edit that can fail: then the character stays as it was, and the
+/// player and the log are told why. Was it made?
+pub(super) fn try_edit(
+    this: &mut Persona,
+    window: &mut Window,
+    cx: &mut Context<Persona>,
+    set: impl FnOnce(&Rules, &mut Character) -> Result<(), String>,
+) -> bool {
+    let (Ok(rules), Some(character)) = (&this.rules, &this.character) else {
+        return false;
+    };
+    match edited(rules, character, set) {
+        Ok(after) => {
+            this.edit(cx, |c| *c = after);
+            true
+        }
+        Err(why) => {
+            log::error!("an edit failed: {why}");
+            let message = tr!("The change was not made: {why}", why);
+            window.push_notification(Notification::error(message), cx);
+            false
+        }
+    }
+}
+
+/// The character after the edit; one that fails may have changed a part already.
+fn edited(
+    rules: &Rules,
+    character: &Character,
+    set: impl FnOnce(&Rules, &mut Character) -> Result<(), String>,
+) -> Result<Character, String> {
+    let mut after = character.clone();
+    set(rules, &mut after)?;
+    Ok(after)
 }
 
 /// The whole amount typed, digits only: a point or comma could be thousands or decimals.

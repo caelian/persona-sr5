@@ -554,7 +554,7 @@ fn ask_group(
         },
         window,
         cx,
-        move |this, _, cx, button, [name, dues]| {
+        move |this, window, cx, button, [name, dues]| {
             let (Some(dues), Ok(payment)) = (read_dues(&dues), picker.read(cx)) else {
                 return;
             };
@@ -565,13 +565,13 @@ fn ask_group(
                 dues_per_year: buttons[button].1,
                 ..group.clone()
             };
-            edit_with_rules(this, cx, |r, c| {
-                // Only what the dialog accepts gets here.
-                let _ = payment.keep_rate(r, c);
+            try_edit(this, window, cx, |r, c| {
+                payment.keep_rate(r, c)?;
                 match place {
-                    Some(place) => set_group(c, place, |g| *g = group.clone()),
-                    None => join_group(c, group.clone()),
+                    Some(place) => set_group(c, place, |g| *g = group),
+                    None => join_group(c, group),
                 }
+                Ok(())
             });
         },
     );

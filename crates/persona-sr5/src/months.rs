@@ -81,12 +81,12 @@ pub(super) fn ask_month(this: &mut Persona, window: &mut Window, cx: &mut Contex
         let pass = Rc::new(move |window: &mut Window, cx: &mut App| {
             window.close_dialog(cx);
             entity.update(cx, |this, cx| {
-                // Only what the dialog accepts gets here.
-                edit_with_rules(this, cx, |r, c| {
-                    if let Some(payment) = &payment {
-                        drop(payment.pay(r, c, |c| pass_month(r, c, &month)));
-                    }
-                });
+                // Without one the button is off.
+                if let Some(payment) = &payment {
+                    try_edit(this, window, cx, |r, c| {
+                        payment.pay(r, c, |c| pass_month(r, c, &month))
+                    });
+                }
             });
         });
         let enter = pass.clone();
