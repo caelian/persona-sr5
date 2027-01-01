@@ -1,4 +1,5 @@
 use super::*;
+use crate::names::rule_changes;
 use crate::rules::Amount;
 use crate::rules::RAW;
 use crate::rules::shipped_rules as rules;
@@ -356,6 +357,16 @@ fn a_character_extends_and_overrides_its_profile() {
     own.rules.choices.insert("o".into(), "b".into());
     own.keep_rules_under(&rules, profile(&[], None));
     assert_eq!(played(&own), "b");
+
+    // Nor does it hide what a changed profile would change.
+    let mut asked = Character::from_toml(PRIORITY).unwrap();
+    asked.rules.profile = Some(profile(&[], Some("a")));
+    asked.rules.choices.insert("gone".into(), "a".into());
+    let using = Character {
+        rules: asked.meet_profile(&rules, profile(&[], Some("b"))).unwrap(),
+        ..asked.clone()
+    };
+    assert_eq!(rule_changes(&rules, &asked, &using), ["o: b"]);
 }
 
 #[test]

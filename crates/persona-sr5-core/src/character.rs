@@ -156,7 +156,7 @@ impl Character {
     }
 
     /// The [`rule_choices`](Self::rule_choices) that resolve, and what is wrong with the others.
-    fn known_choices(&self, rules: &Rules) -> (BTreeMap<String, String>, Vec<String>) {
+    pub(crate) fn known_choices(&self, rules: &Rules) -> (BTreeMap<String, String>, Vec<String>) {
         let mut errors = Vec::new();
         // Option id -> (choice id, ruleset id).
         let mut picked: BTreeMap<&str, (&str, &str)> = BTreeMap::new();
