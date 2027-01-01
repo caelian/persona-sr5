@@ -39,12 +39,11 @@ pub(super) enum ThemeChoice {
 impl Settings {
     /// The saved settings, defaults when there are none, and what was wrong with them.
     /// A broken file is moved aside, so that the next save doesn't replace it.
-    pub(super) fn load() -> (Self, Option<String>) {
-        match read_settings() {
+    pub(super) fn load(path: Option<&Path>) -> (Self, Option<String>) {
+        match read_settings(path) {
             Ok(settings) => (settings.unwrap_or_default(), None),
             Err(e) => {
-                let kept = settings_path().and_then(|path| keep_aside(&path));
-                let kept = kept.unwrap_or_default();
+                let kept = path.and_then(keep_aside).unwrap_or_default();
                 let message = tr!(
                     "The settings can't be read, defaults are used: {e}{kept}",
                     e,
@@ -55,13 +54,51 @@ impl Settings {
         }
     }
 
-    fn save(&self) -> Result<(), String> {
-        let path = settings_path().ok_or(tr!("there is no folder for settings"))?;
+    /// The saved settings with the change, or `used` with it when none can be read, and what
+    /// was wrong with the file.
+    fn changed(
+        path: Option<&Path>,
+        used: &Self,
+        change: impl FnOnce(&mut Self),
+    ) -> (Self, Option<String>) {
+        // Another running copy of the app may have saved since.
+        let (saved, broken) = match read_settings(path) {
+            Ok(saved) => (saved, None),
+            Err(e) => (None, Some(e)),
+        };
+        let mut settings = saved.unwrap_or_else(|| used.clone());
+        change(&mut settings);
+        (settings, broken)
+    }
+
+    /// Writes the file, a `broken` one anew; returns what to tell about that.
+    fn save_over(
+        &self,
+        path: Option<&Path>,
+        broken: Option<String>,
+    ) -> Result<Option<String>, String> {
+        let problem = match broken {
+            None => None,
+            Some(e) => {
+                // What can't be kept isn't replaced either.
+                let kept = path.and_then(keep_aside).ok_or_else(|| e.clone())?;
+                Some(tr!(
+                    "The settings file couldn't be read and was written anew: {e}{kept}",
+                    e,
+                    kept
+                ))
+            }
+        };
+        self.save(path).map(|()| problem)
+    }
+
+    fn save(&self, path: Option<&Path>) -> Result<(), String> {
+        let path = path.ok_or(tr!("there is no folder for settings"))?;
         let text = toml::to_string(self).map_err(|e| e.to_string())?;
         path.parent()
             .map_or(Ok(()), std::fs::create_dir_all)
             // It has the agents' token.
-            .and_then(|()| replace_file(&path, &text, true))
+            .and_then(|()| replace_file(path, &text, true))
             .map_err(|e| format!("{}: {e}", path.display()))
     }
 }
@@ -81,32 +118,14 @@ pub(super) fn change_settings(
     has_character: bool,
     change: impl FnOnce(&mut Settings),
 ) -> Result<Option<String>, String> {
-    // Another running copy of the app may have saved since.
-    let (saved, broken) = match read_settings() {
-        Ok(saved) => (saved, None),
-        Err(e) => (None, Some(e)),
-    };
-    let mut settings = saved.unwrap_or_else(|| cx.global::<Settings>().clone());
-    change(&mut settings);
+    let path = settings_path();
+    let (settings, broken) = Settings::changed(path.as_deref(), cx.global(), change);
     cx.set_global(settings.clone());
     apply_language(cx);
     set_menus(cx, has_character);
     apply_theme(cx);
     apply_agents(cx);
-    let problem = match broken {
-        None => None,
-        Some(e) => {
-            // What can't be kept isn't replaced either.
-            let kept = settings_path().and_then(|path| keep_aside(&path));
-            let kept = kept.ok_or_else(|| e.clone())?;
-            Some(tr!(
-                "The settings file couldn't be read and was written anew: {e}{kept}",
-                e,
-                kept
-            ))
-        }
-    };
-    settings.save().map(|()| problem)
+    settings.save_over(path.as_deref(), broken)
 }
 
 /// Texts are looked up as they are shown, on the thread that shows the windows.
@@ -264,65 +283,4 @@ pub(super) fn set_menus(cx: &mut App, has_character: bool) {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn a_broken_file_is_kept_aside() {
-        let folder = std::env::temp_dir().join(format!("persona-aside-{}", std::process::id()));
-        std::fs::create_dir_all(&folder).unwrap();
-        let path = folder.join("settings.toml");
-        assert_eq!(keep_aside(&path), None);
-        std::fs::write(&path, "theme = ").unwrap();
-        assert!(keep_aside(&path).unwrap().contains("settings.broken.toml"));
-        assert!(!path.exists());
-        let kept = std::fs::read_to_string(folder.join("settings.broken.toml"));
-        assert_eq!(kept.unwrap(), "theme = ");
-        std::fs::remove_dir_all(&folder).unwrap();
-    }
-
-    #[test]
-    fn settings_survive_a_round_trip_and_the_theme_parses() {
-        let settings = Settings {
-            theme: ThemeChoice::System,
-            paper: Paper::Letter,
-            look: Look::Ink,
-            ..Settings::default()
-        };
-        let text = toml::to_string(&settings).unwrap();
-        assert_eq!(
-            text,
-            "theme = \"system\"\npaper = \"letter\"\nlook = \"ink\"\n"
-        );
-        assert_eq!(toml::from_str::<Settings>(&text).unwrap(), settings);
-        let settings = Settings {
-            language: Some(Language::German),
-            profiles: Profiles {
-                new_characters: Some("Table".into()),
-                list: vec![Profile {
-                    name: "Table".into(),
-                    books: vec!["book/sg".into()],
-                    method: CreationMethod::PointBuy,
-                    choices: [("option/uncouth-points".into(), "karma-only".into())].into(),
-                }],
-            },
-            agents: AgentAccess {
-                on: true,
-                token: "secret".into(),
-            },
-            ..settings
-        };
-        let text = toml::to_string(&settings).unwrap();
-        assert_eq!(toml::from_str::<Settings>(&text).unwrap(), settings);
-        // Other programs read only the profiles.
-        assert_eq!(
-            toml::from_str::<Profiles>(&text).unwrap(),
-            settings.profiles
-        );
-        assert_eq!(toml::from_str::<Settings>("").unwrap(), Settings::default());
-
-        let theme = persona_theme();
-        assert!(theme.mode.is_dark());
-        assert_eq!(theme.colors.background.as_deref(), Some("#0f151b"));
-    }
-}
+mod tests;
