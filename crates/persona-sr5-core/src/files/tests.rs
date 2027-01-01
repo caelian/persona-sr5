@@ -23,16 +23,28 @@ fn a_file_is_replaced_whole_or_stays() {
         replace_file(&path, text, false).unwrap();
         assert_eq!(std::fs::read_to_string(&path).unwrap(), text);
     }
-    // The new text has no place to go.
-    let blocked = folder.join("a.psr5.new");
-    std::fs::create_dir(&blocked).unwrap();
-    assert!(replace_file(&path, "lost", false).is_err());
-    assert_eq!(std::fs::read_to_string(&path).unwrap(), "short");
-    std::fs::remove_dir(&blocked).unwrap();
-    // Nor can a folder be replaced; nothing is left lying about.
+    // A folder can't be replaced; nothing is left lying about.
     let inner = folder.join("inner");
     std::fs::create_dir(&inner).unwrap();
     assert!(replace_file(&inner, "lost", false).is_err());
     assert_eq!(std::fs::read_dir(&folder).unwrap().count(), 2);
+    std::fs::remove_dir_all(&folder).unwrap();
+}
+
+#[test]
+fn a_save_leaves_other_files_alone() {
+    let folder = std::env::temp_dir().join(format!("persona-beside-{}", std::process::id()));
+    std::fs::create_dir_all(&folder).unwrap();
+    let path = folder.join("a.psr5");
+    let theirs = ["a.psr5.new", "a.psr5.new-2"].map(|name| folder.join(name));
+    for file in &theirs {
+        std::fs::write(file, "theirs").unwrap();
+    }
+    replace_file(&path, "mine", false).unwrap();
+    assert_eq!(std::fs::read_to_string(&path).unwrap(), "mine");
+    for file in &theirs {
+        assert_eq!(std::fs::read_to_string(file).unwrap(), "theirs");
+    }
+    assert_eq!(std::fs::read_dir(&folder).unwrap().count(), 3);
     std::fs::remove_dir_all(&folder).unwrap();
 }
