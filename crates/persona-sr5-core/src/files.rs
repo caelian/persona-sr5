@@ -1,8 +1,26 @@
 //! Writing the user's files without putting what they had at risk.
 
 use std::fs::OpenOptions;
-use std::io::{Result, Write};
-use std::path::Path;
+use std::io::{ErrorKind, Result, Write};
+use std::path::{Path, PathBuf};
+
+/// A file with what was in it when it was last read or written here.
+#[derive(Debug, Clone)]
+pub struct KnownFile {
+    pub path: PathBuf,
+    pub text: String,
+}
+
+impl KnownFile {
+    /// Whether someone else has written it since. One that is gone has nothing to lose.
+    pub fn changed(&self) -> Result<bool> {
+        match std::fs::read(&self.path) {
+            Ok(now) => Ok(now != self.text.as_bytes()),
+            Err(e) if e.kind() == ErrorKind::NotFound => Ok(false),
+            Err(e) => Err(e),
+        }
+    }
+}
 
 /// Writes the file whole or not at all: when it fails, and for whoever reads it meanwhile,
 /// it still has the old content. With `private` only its user can read it.
@@ -34,6 +52,20 @@ pub fn replace_file(path: &Path, text: impl AsRef<[u8]>, private: bool) -> Resul
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_change_by_someone_else_is_noticed() {
+        let name = format!("persona-known-{}.psr5", std::process::id());
+        let path = std::env::temp_dir().join(name);
+        let text = "mine".to_owned();
+        let known = KnownFile { path, text };
+        assert!(!known.changed().unwrap());
+        replace_file(&known.path, "mine", false).unwrap();
+        assert!(!known.changed().unwrap());
+        replace_file(&known.path, "theirs", false).unwrap();
+        assert!(known.changed().unwrap());
+        std::fs::remove_file(&known.path).unwrap();
+    }
 
     #[test]
     fn a_file_is_replaced_whole_or_stays() {
