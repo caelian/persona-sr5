@@ -40,15 +40,20 @@ pub(crate) fn window_with(
         open_window(cx, rules, Some((None, character)), Vec::new());
     });
     cx.run_until_parked();
-    let mut cx = VisualTestContext::from_window(cx.windows()[0], cx);
+    let mut cx = VisualTestContext::from_window(*cx.windows().last().unwrap(), cx);
+    show(tab, &mut cx);
+    // Without it nothing keeps the labels.
+    cx.simulate_accessibility_activation();
+    cx
+}
+
+/// Opens this tab.
+pub(crate) fn show(tab: Tab, cx: &mut VisualTestContext) {
     cx.update(|window, cx| {
         let view = Root::read(window, cx).view().clone();
         let view = view.downcast::<Persona>().unwrap();
         view.update(cx, |this, _| this.tab = tab);
     });
-    // Without it nothing keeps the labels.
-    cx.simulate_accessibility_activation();
-    cx
 }
 
 /// Draws the window; what a screen reader would be told of it.
@@ -98,4 +103,53 @@ fn tabs_go_round() {
     assert_eq!(tab_beside(&shown, Tab::Overview, 1), Tab::Creation);
     assert_eq!(tab_beside(&shown, Tab::Contacts, 1), Tab::Overview);
     assert_eq!(tab_beside(&shown, Tab::Overview, -1), Tab::Contacts);
+}
+
+#[gpui::test]
+fn every_tab_draws(cx: &mut TestAppContext) {
+    let gear = "gear = [{ id = 'device/meta-link' }, { id = 'weapon/ares-predator-v' }]";
+    let (rules, mut mage) = with_gear(gear);
+    set_magic_type(&rules, &mut mage, Some("magic-type/magician".into()));
+    set_dracomorphosis(&rules, &mut mage, Some(&QualityId::new("quality/drake")));
+    mage.career = Some(Career::new(mage.clone()));
+    let in_play = [
+        (Tab::Overview, "Condition"),
+        (Tab::Career, "Month passes…"),
+        (Tab::Rules, "Edit profiles…"),
+        (Tab::Creation, "Back to creation…"),
+        (Tab::Attributes, "+"),
+        (Tab::Magic, "Add spell"),
+        (Tab::Drake, "Fire"),
+        (Tab::Qualities, "Add positive quality"),
+        (Tab::Skills, "Only trained skills"),
+        (Tab::Gear, "Add electronics"),
+        (Tab::Matrix, "Ares Predator V"),
+        (Tab::Lifestyle, "Add lifestyle"),
+        (Tab::Contacts, "Add contact…"),
+        (Tab::Profile, "Choose picture…"),
+    ];
+    // A new tab belongs in the list.
+    assert_eq!(shown_tabs(&rules, &mage), in_play.map(|(tab, _)| tab));
+    let mut window = window_with(rules, mage, Tab::Overview, cx);
+    for (tab, control) in in_play {
+        assert_drawn(tab, control, &mut window);
+    }
+
+    let (rules, mut technomancer) = rules_and_human();
+    set_magic_type(
+        &rules,
+        &mut technomancer,
+        Some("magic-type/technomancer".into()),
+    );
+    let mut window = window_with(rules, technomancer, Tab::Overview, cx);
+    assert_drawn(Tab::Resonance, "Add complex form", &mut window);
+    assert_drawn(Tab::Creation, "Start career…", &mut window);
+}
+
+/// Opens the tab and looks for one of its controls.
+fn assert_drawn(tab: Tab, control: &str, cx: &mut VisualTestContext) {
+    show(tab, cx);
+    let labels = drawn_labels(cx);
+    let name = tab.name();
+    assert!(labels.iter().any(|l| l == control), "{name}: {labels:?}");
 }
