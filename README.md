@@ -43,6 +43,10 @@ Good to know:
 - **Several characters at once.** One session can have more than one open, each with its own rules.
 - **One program per file.** Don't edit a character in the app and through this server at the same time: neither sees the other's changes. The one that saves second warns before it replaces them.
 
+## When something goes wrong
+
+The app writes errors and crashes to `persona.log`, beside its settings: `%AppData%\Persona SR5` on Windows, `~/Library/Application Support/Persona SR5` on macOS, `~/.config/Persona SR5` on Linux. Add the file to a bug report, but read it first: it can name folders and files of yours.
+
 ## Handing it out
 
 `python -I tools/package.py` builds the app and the MCP server and packs them with [Velopack](https://velopack.io/), into `target/package`. It needs the .NET SDK, 10 or newer, and [cargo-about](https://github.com/EmbarkStudios/cargo-about) (`cargo install --locked --features cli cargo-about`); Windows only so far.

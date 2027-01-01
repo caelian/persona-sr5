@@ -80,6 +80,7 @@ mod file_association;
 mod gear;
 mod knowledge;
 mod lifestyles;
+mod log_file;
 mod losses;
 mod magic;
 mod magic_choices;
@@ -1066,18 +1067,18 @@ const HEADING_FONT: &[u8] = include_bytes!("../../../data/play-sheet/fonts/DINis
 /// Without it headings fall back to one of the system's fonts.
 fn add_heading_font(cx: &App) {
     if let Err(e) = cx.text_system().add_fonts(vec![HEADING_FONT.into()]) {
-        eprintln!("the heading font can't be loaded: {e}");
+        log::error!("the heading font can't be loaded: {e}");
     }
 }
 
-/// Has to come first: the installer runs the app for its own steps, which end here.
+/// Has to come before the app: the installer runs the app for its own steps, which end here.
 fn run_installer_steps() {
     let mut app = VelopackApp::build();
     #[cfg(windows)]
     {
         let tell = |result: windows_registry::Result<()>| {
             if let Err(e) = result {
-                eprintln!(".psr5 files can't be associated: {e}");
+                log::error!(".psr5 files can't be associated: {e}");
             }
         };
         app = app
@@ -1091,6 +1092,7 @@ fn run_installer_steps() {
 }
 
 fn main() {
+    log_file::start();
     run_installer_steps();
     gpui_platform::application()
         .with_assets(gpui_kit_assets::Assets)
