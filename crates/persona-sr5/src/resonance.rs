@@ -47,7 +47,7 @@ fn actions(rules: &Rules, character: &Character, cx: &App) -> Div {
 pub(super) fn resonance_tests(rules: &Rules) -> Vec<(String, &str, &ResonanceTest)> {
     let actions = rules.resonance_actions.iter();
     let tests = actions.filter_map(|a| {
-        let name = display_name(rules, "resonance-actions", &a.id);
+        let name = display_name(rules, Category::ResonanceActions, &a.id);
         Some((name, a.id.as_str(), a.test.as_ref()?))
     });
     let mut tests: Vec<_> = tests.collect();
@@ -58,7 +58,7 @@ pub(super) fn resonance_tests(rules: &Rules) -> Vec<(String, &str, &ResonanceTes
 /// "Software + RES [Level]"
 pub(super) fn resonance_test_text(rules: &Rules, test: &ResonanceTest) -> String {
     let limit = test.limit.map_or(tr!("Level"), limit_name);
-    let skill = display_name(rules, "skills", &test.skill);
+    let skill = display_name(rules, Category::Skills, &test.skill);
     format!("{skill} + {} [{limit}]", abbreviation(Attribute::Resonance))
 }
 
@@ -70,7 +70,7 @@ fn complex_forms(
     learned: &[ComplexFormPick],
     cx: &mut Context<Persona>,
 ) -> Div {
-    let name = |id: &str| display_name(rules, "complex-forms", id);
+    let name = |id: &str| display_name(rules, Category::ComplexForms, id);
     let rows: Vec<_> = by_name(learned.iter().enumerate(), |(_, pick)| {
         form_label(rules, pick)
     })
@@ -91,7 +91,7 @@ fn complex_forms(
     let forms = rules
         .complex_forms
         .iter()
-        .filter(|form| available && allowed(rules, character, "complex-forms", &form.id))
+        .filter(|form| available && allowed(rules, character, Category::ComplexForms, &form.id))
         .filter_map(|form| {
             let pick = |matrix_attribute| ComplexFormPick {
                 id: form.id.clone(),
@@ -110,7 +110,7 @@ fn complex_forms(
                 let p = pick(None);
                 new(&p).then(|| Pick::Add(add(p)))
             };
-            let source = source_text(rules, "complex-forms", &form.id);
+            let source = source_text(rules, Category::ComplexForms, &form.id);
             Some(Offer {
                 about: [
                     (tr!("Target"), target_text(form.target).into()),
@@ -155,7 +155,7 @@ fn sprites(
     cx: &mut Context<Persona>,
 ) -> Div {
     let level = character.sprite_level(rules);
-    let name = |id: &str| display_name(rules, "sprites", id);
+    let name = |id: &str| display_name(rules, Category::Sprites, id);
     let mut rows = Vec::new();
     if !registered.is_empty() {
         let head = head_row(cx)
@@ -212,7 +212,7 @@ fn sprites(
     let offered = rules
         .sprites
         .iter()
-        .filter(|s| available && allowed(rules, character, "sprites", &s.id));
+        .filter(|s| available && allowed(rules, character, Category::Sprites, &s.id));
     let offers = offered.map(|sprite| {
         let pick = SpritePick {
             id: sprite.id.clone(),
@@ -232,7 +232,7 @@ fn sprites(
             about: sprite_values(rules, sprite, level)
                 .into_iter()
                 .chain([powers])
-                .chain(source_text(rules, "sprites", &sprite.id))
+                .chain(source_text(rules, Category::Sprites, &sprite.id))
                 .collect(),
             ..Offer::new(name(&sprite.id), Pick::Add(add))
         }
@@ -262,7 +262,9 @@ pub(super) fn sprite_values(
         format!("{} {value}", matrix_attribute_name(a))
     });
     let skills = sprite.skills.iter();
-    let skills: Vec<_> = skills.map(|id| display_name(rules, "skills", id)).collect();
+    let skills: Vec<_> = skills
+        .map(|id| display_name(rules, Category::Skills, id))
+        .collect();
     [
         (tr!("Matrix"), attributes.join(" · ")),
         (
@@ -292,7 +294,7 @@ pub(super) fn sprite_powers<'a>(
     let powers = powers.filter_map(|id| rules.sprite_powers.iter().find(|p| p.id == *id));
     powers.map(move |power| {
         let test = power.test.as_ref().map(|test| {
-            let skill = display_name(rules, "skills", &test.skill);
+            let skill = display_name(rules, Category::Skills, &test.skill);
             let limit = matrix_attribute_name(test.limit);
             let Some(level) = level else {
                 return tr!("{skill} + Level [{limit}]", skill, limit);
@@ -307,8 +309,8 @@ pub(super) fn sprite_powers<'a>(
                 dice
             )
         });
-        let name = display_name(rules, "sprite-powers", &power.id);
-        (name, test, notes(rules, "sprite-powers", &power.id))
+        let name = display_name(rules, Category::SpritePowers, &power.id);
+        (name, test, notes(rules, Category::SpritePowers, &power.id))
     })
 }
 

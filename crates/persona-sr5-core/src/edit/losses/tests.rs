@@ -121,6 +121,6 @@ fn names_what_an_edit_drops() {
     let drake = |c: &mut Character| set_dracomorphosis(&rules, c, None);
     assert_eq!(
         lost(&c, &drake),
-        [display_name(&rules, "drake-powers", power)]
+        [display_name(&rules, Category::DrakePowers, power)]
     );
 }

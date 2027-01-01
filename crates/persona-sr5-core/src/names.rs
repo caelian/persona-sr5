@@ -11,20 +11,20 @@ use crate::character::{
 };
 use crate::language::{filled, nuyen};
 use crate::rules::{
-    Attribute, Book, FUND_DICE_NUYEN, Fund, Limit, MatrixAttribute, QualityKind, RAW, Rules, Sense,
-    SkillCategory, SpellAttack, SpellCategory, Test,
+    Attribute, Book, Category, FUND_DICE_NUYEN, Fund, Limit, MatrixAttribute, QualityKind, RAW,
+    Rules, Sense, SkillCategory, SpellAttack, SpellCategory, Test,
 };
 use crate::tr;
 
 /// The name of the entry with this id; anything else names itself.
-pub fn display_name(rules: &Rules, category: &str, id: &str) -> String {
+pub fn display_name(rules: &Rules, category: Category, id: &str) -> String {
     rules
         .text(category, id)
         .map_or(id.to_string(), |t| t.name.clone())
 }
 
 /// The name of the entry chosen, or the player's own text.
-pub fn picked_name(rules: &Rules, category: &str, picked: &Picked) -> String {
+pub fn picked_name(rules: &Rules, category: Category, picked: &Picked) -> String {
     match picked {
         Picked::Listed(id) => display_name(rules, category, id),
         Picked::Custom { custom } => custom.clone(),
@@ -67,7 +67,7 @@ pub fn by_name<T>(entries: impl IntoIterator<Item = T>, name: impl Fn(&T) -> Str
 /// "SR5 p. 283", with what `book` tells of the book.
 pub fn page_reference(
     rules: &Rules,
-    category: &str,
+    category: Category,
     id: &str,
     book: impl Fn(&Book) -> &str,
 ) -> Option<String> {
@@ -90,20 +90,20 @@ pub fn source_reference(
 }
 
 /// The name of one of an entry's choices, or its id when there is none.
-pub fn choice_name(rules: &Rules, category: &str, id: &str, choice: &str) -> String {
+pub fn choice_name(rules: &Rules, category: Category, id: &str, choice: &str) -> String {
     let name = rules.text(category, id).and_then(|t| t.choices.get(choice));
     name.map_or(choice, |n| n).to_owned()
 }
 
 /// The entry's rules that no value shows.
-pub fn notes<'a>(rules: &'a Rules, category: &str, id: &str) -> &'a [String] {
+pub fn notes<'a>(rules: &'a Rules, category: Category, id: &str) -> &'a [String] {
     rules.text(category, id).map_or(&[], |t| t.notes.as_slice())
 }
 
 /// What a habit is of: the name of the item or addiction, or the text itself.
 pub fn habit_name(rules: &Rules, of: &str) -> String {
-    let mut categories = ["gear", "addictions"].into_iter();
-    let category = categories.find(|category| rules.text(category, of).is_some());
+    let mut categories = [Category::Gear, Category::Addictions].into_iter();
+    let category = categories.find(|category| rules.text(*category, of).is_some());
     category.map_or(of.to_owned(), |category| display_name(rules, category, of))
 }
 
@@ -114,16 +114,16 @@ pub fn counted(count: u16, one: &str, many: &str) -> String {
 
 /// A skill's name, with the exotic skill's detail.
 pub fn skill_label(rules: &Rules, id: &str, detail: Option<&Picked>) -> String {
-    let name = display_name(rules, "skills", id);
+    let name = display_name(rules, Category::Skills, id);
     match detail {
-        Some(d) => format!("{name} ({})", detail_name(rules, ("skills", id), d)),
+        Some(d) => format!("{name} ({})", detail_name(rules, (Category::Skills, id), d)),
         None => name,
     }
 }
 
 /// The name of a detail of the entry `of`, by category and id: one of its own choices or an entry
 /// of another list, else the player's own text.
-pub fn detail_name(rules: &Rules, of: (&str, &str), detail: &Picked) -> String {
+pub fn detail_name(rules: &Rules, of: (Category, &str), detail: &Picked) -> String {
     let Picked::Listed(id) = detail else {
         return detail.stored().to_owned();
     };
@@ -134,32 +134,32 @@ pub fn detail_name(rules: &Rules, of: (&str, &str), detail: &Picked) -> String {
 }
 
 /// The category a listed detail is an entry of; `None` for a choice of the entry that has it.
-pub fn detail_list(rules: &Rules, id: &str) -> Option<&'static str> {
+pub fn detail_list(rules: &Rules, id: &str) -> Option<Category> {
     let mut lists = DETAIL_LISTS.into_iter();
-    lists.find(|list| rules.text(list, id).is_some())
+    lists.find(|list| rules.text(*list, id).is_some())
 }
 
 /// The categories whose entries can be a detail.
-pub(crate) const DETAIL_LISTS: [&str; 6] = [
-    "gear",
-    "qualities",
-    "knowledge-skills",
-    "spells",
-    "addictions",
-    "elements",
+pub(crate) const DETAIL_LISTS: [Category; 6] = [
+    Category::Gear,
+    Category::Qualities,
+    Category::KnowledgeSkills,
+    Category::Spells,
+    Category::Addictions,
+    Category::Elements,
 ];
 
 /// What the item is for or called, where the player says so.
 pub fn gear_detail(rules: &Rules, pick: &GearPick) -> Option<String> {
     let detail = pick.detail.as_ref()?;
-    Some(detail_name(rules, ("gear", &pick.id), detail))
+    Some(detail_name(rules, (Category::Gear, &pick.id), detail))
 }
 
 /// The name of a specialization listed for the knowledge skill: one of its own, or a usual
 /// answer to one that asks for something. `None` for anything else, also for those that ask.
 pub fn listed_specialization<'a>(rules: &'a Rules, skill: &str, id: &str) -> Option<&'a str> {
     rules.specializing(skill).find_map(|k| {
-        let text = rules.text("knowledge-skills", &k.id)?;
+        let text = rules.text(Category::KnowledgeSkills, &k.id)?;
         let name = text.specializations.get(id)?;
         asked_detail(name).is_none().then_some(name.as_str())
     })
@@ -167,7 +167,7 @@ pub fn listed_specialization<'a>(rules: &'a Rules, skill: &str, id: &str) -> Opt
 
 /// The name of one of the skill's usual specializations; any other names itself.
 pub fn specialization_name(rules: &Rules, skill: &str, specialization: &str) -> String {
-    let text = rules.text("skills", skill);
+    let text = rules.text(Category::Skills, skill);
     let name = match text {
         Some(text) => text.specializations.get(specialization).map(String::as_str),
         None => listed_specialization(rules, skill, specialization),
@@ -183,15 +183,15 @@ pub fn asked_detail(specialization: &str) -> Option<&str> {
 /// The names of these gear features.
 pub fn feature_names<'a>(rules: &'a Rules, ids: &'a [String]) -> impl Iterator<Item = String> + 'a {
     ids.iter()
-        .map(|id| display_name(rules, "gear-features", id))
+        .map(|id| display_name(rules, Category::GearFeatures, id))
 }
 
 /// The item's name with what it is for, or the side it is on.
 pub fn gear_label(rules: &Rules, pick: &GearPick) -> String {
-    let mut label = display_name(rules, "gear", &pick.id);
+    let mut label = display_name(rules, Category::Gear, &pick.id);
     if let Some(skill) = &pick.skill {
         // A specific skill's detail has its own button.
-        label += &format!(" ({})", display_name(rules, "skills", skill));
+        label += &format!(" ({})", display_name(rules, Category::Skills, skill));
     }
     if let Some(class) = pick.class {
         label += &format!(" ({})", class.title());
@@ -200,10 +200,10 @@ pub fn gear_label(rules: &Rules, pick: &GearPick) -> String {
         label += &format!(" ({})", spells_name(spells));
     }
     if let Some(spirit) = &pick.spirit {
-        label += &format!(" ({})", display_name(rules, "spirits", spirit));
+        label += &format!(" ({})", display_name(rules, Category::Spirits, spirit));
     }
     if let Some(model) = &pick.model {
-        label += &format!(" [{}]", display_name(rules, "gear", model));
+        label += &format!(" [{}]", display_name(rules, Category::Gear, model));
     }
     if let Some(power) = &pick.power {
         label += &format!(": {}", power_label(rules, power));
@@ -242,16 +242,19 @@ pub fn knowledge_soft_name(rules: &Rules, soft: &GearPick) -> String {
 /// "Gas grenade (Pepper punch)": the ammunition with the substance in it.
 pub fn ammo_label(rules: &Rules, ammo: &GearPick) -> String {
     let dose = ammo.dose(rules);
-    let dose = dose.map(|p| display_name(rules, "gear", &p.id));
+    let dose = dose.map(|p| display_name(rules, Category::Gear, &p.id));
     with_choice(
-        display_name(rules, "gear", &ammo.id),
+        display_name(rules, Category::Gear, &ammo.id),
         &dose.unwrap_or_default(),
     )
 }
 
 /// The lifestyle with the name of the home.
 pub fn lifestyle_label(rules: &Rules, pick: &LifestylePick) -> String {
-    with_choice(display_name(rules, "lifestyles", &pick.id), &pick.name)
+    with_choice(
+        display_name(rules, Category::Lifestyles, &pick.id),
+        &pick.name,
+    )
 }
 
 pub fn income_name(income: Income) -> &'static str {
@@ -277,7 +280,7 @@ pub fn fund_text(fund: &Fund) -> String {
 fn bill_label(rules: &Rules, bill: &Bill) -> String {
     match bill {
         Bill::Rent { id, name } => {
-            let home = with_choice(display_name(rules, "lifestyles", id), name);
+            let home = with_choice(display_name(rules, Category::Lifestyles, id), name);
             tr!("Rent of {home}", home)
         }
         Bill::Food => tr!("Food of symbiotes").into(),
@@ -289,14 +292,14 @@ fn bill_label(rules: &Rules, bill: &Bill) -> String {
 /// The entertainment with which one it is.
 pub fn entertainment_label(rules: &Rules, pick: &EntertainmentPick) -> String {
     with_choice(
-        display_name(rules, "entertainments", &pick.id),
+        display_name(rules, Category::Entertainments, &pick.id),
         &pick.detail,
     )
 }
 
 /// The power's name with its choice.
 pub fn power_label(rules: &Rules, pick: &PowerPick) -> String {
-    let name = |category: &str, id: &str| display_name(rules, category, id);
+    let name = |category: Category, id: &str| display_name(rules, category, id);
     let choice = pick
         .attribute
         .map(|a| attribute_name(a).to_owned())
@@ -305,19 +308,28 @@ pub fn power_label(rules: &Rules, pick: &PowerPick) -> String {
             .as_deref()
             .map(|s| skill_label(rules, s, pick.detail.as_ref())))
         .or(pick.limit.map(|l| limit_name(l).to_owned()))
-        .or(pick.element.as_deref().map(|e| name("elements", e)))
+        .or(pick.element.as_deref().map(|e| name(Category::Elements, e)))
         .or(pick
             .detail
             .as_ref()
-            .map(|d| detail_name(rules, ("adept-powers", &pick.id), d)));
-    with_choice(name("adept-powers", &pick.id), &choice.unwrap_or_default())
+            .map(|d| detail_name(rules, (Category::AdeptPowers, &pick.id), d)));
+    with_choice(
+        name(Category::AdeptPowers, &pick.id),
+        &choice.unwrap_or_default(),
+    )
 }
 
 /// What they are: "Fixer", or the organization.
 pub fn contact_role(rules: &Rules, contact: &Contact) -> Option<String> {
     let organization = contact.organization.as_ref();
-    let organization = organization.map(|o| picked_name(rules, "organizations", o));
-    let role = || Some(picked_name(rules, "contact-roles", contact.role.as_ref()?));
+    let organization = organization.map(|o| picked_name(rules, Category::Organizations, o));
+    let role = || {
+        Some(picked_name(
+            rules,
+            Category::ContactRoles,
+            contact.role.as_ref()?,
+        ))
+    };
     organization.or_else(role)
 }
 
@@ -362,19 +374,19 @@ pub fn formula_label(rules: &Rules, f: &Formula) -> String {
         .attribute
         .map(|a| attribute_name(a).to_owned())
         .or(f.detail.clone());
-    versioned(display_name(rules, "spells", &f.id), version)
+    versioned(display_name(rules, Category::Spells, &f.id), version)
 }
 
 pub fn ritual_label(rules: &Rules, pick: &RitualPick) -> String {
     let detail = match ritual_spirit(rules, pick) {
-        Some(spirit) => Some(display_name(rules, "spirits", spirit)),
+        Some(spirit) => Some(display_name(rules, Category::Spirits, spirit)),
         None => pick.detail.clone(),
     };
-    versioned(display_name(rules, "rituals", &pick.id), detail)
+    versioned(display_name(rules, Category::Rituals, &pick.id), detail)
 }
 
 pub fn form_label(rules: &Rules, pick: &ComplexFormPick) -> String {
-    let name = display_name(rules, "complex-forms", &pick.id);
+    let name = display_name(rules, Category::ComplexForms, &pick.id);
     let version = pick.matrix_attribute.map(matrix_attribute_name);
     versioned(name, version.map(str::to_owned))
 }
@@ -394,10 +406,13 @@ pub fn entry_label(rules: &Rules, entry: &Entry) -> String {
             format!("{} {rating}", skill_label(rules, id, detail.as_ref()))
         }
         Advance::SkillGroup { id, rating } => {
-            format!("{} {rating}", display_name(rules, "skill-groups", id))
+            format!(
+                "{} {rating}",
+                display_name(rules, Category::SkillGroups, id)
+            )
         }
         Advance::Knowledge { name, rating } => {
-            let name = picked_name(rules, "knowledge-skills", name);
+            let name = picked_name(rules, Category::KnowledgeSkills, name);
             format!("{name} {rating}")
         }
         Advance::Specialization {
@@ -410,7 +425,10 @@ pub fn entry_label(rules: &Rules, entry: &Entry) -> String {
         ),
         Advance::KnowledgeSpecialization { knowledge, name } => {
             let name = specialty(knowledge.stored(), name);
-            special(picked_name(rules, "knowledge-skills", knowledge), name)
+            special(
+                picked_name(rules, Category::KnowledgeSkills, knowledge),
+                name,
+            )
         }
         Advance::Spell { pick } => formula_label(rules, pick),
         Advance::Preparation { pick } => {
@@ -420,14 +438,14 @@ pub fn entry_label(rules: &Rules, entry: &Entry) -> String {
             )
         }
         Advance::Ritual { pick } => ritual_label(rules, pick),
-        Advance::Enchantment { id } => display_name(rules, "enchantments", id),
-        Advance::Enhancement { id } => display_name(rules, "enhancements", id),
+        Advance::Enchantment { id } => display_name(rules, Category::Enchantments, id),
+        Advance::Enhancement { id } => display_name(rules, Category::Enhancements, id),
         Advance::ComplexForm { pick } => form_label(rules, pick),
         Advance::PowerPoint { points } => tr!("Power Point {points}", points),
         Advance::Initiation { grade, initiation } => {
             let gift = display_name(rules, initiation.category(), &initiation.metamagic);
             match initiation.category() {
-                "echoes" => tr!("Submersion grade {grade}: {gift}", grade, gift),
+                Category::Echoes => tr!("Submersion grade {grade}: {gift}", grade, gift),
                 _ => tr!("Initiate grade {grade}: {gift}", grade, gift),
             }
         }
@@ -480,7 +498,7 @@ pub fn entry_label(rules: &Rules, entry: &Entry) -> String {
             power,
             bonded,
         } => {
-            let name = format!("{} {force}", display_name(rules, "gear", id));
+            let name = format!("{} {force}", display_name(rules, Category::Gear, id));
             let power = power.as_ref().map(|p| power_label(rules, p));
             let focus = with_choice(name, &power.unwrap_or_default());
             if *bonded {
@@ -511,10 +529,10 @@ fn quality_change(
         // Levels that are parts tell a change apart from none.
         let parts = pick.parts.values();
         let mut parts: Vec<_> = parts
-            .map(|option| choice_name(rules, "qualities", &pick.id, option))
+            .map(|option| choice_name(rules, Category::Qualities, &pick.id, option))
             .collect();
         let mentor = pick.mentor.as_ref();
-        parts.extend(mentor.map(|id| display_name(rules, "mentor-spirits", id)));
+        parts.extend(mentor.map(|id| display_name(rules, Category::MentorSpirits, id)));
         match &parts[..] {
             [] => label,
             parts => format!("{label}: {}", parts.join(", ")),
@@ -593,7 +611,7 @@ fn gear_change(
         }
     }
     if let Some(host) = host {
-        label += &format!(" ({})", display_name(rules, "gear", &host.id));
+        label += &format!(" ({})", display_name(rules, Category::Gear, &host.id));
     }
     with_end(label, less, nuyen)
 }
@@ -657,7 +675,7 @@ pub fn reputation_text(entry: &Entry) -> impl Iterator<Item = String> {
 
 /// "+1800 UCAS dollar"
 pub fn money_text(rules: &Rules, money: &Money) -> String {
-    let currency = picked_name(rules, "currencies", &money.currency);
+    let currency = picked_name(rules, Category::Currencies, &money.currency);
     format!("{:+} {currency}", money.amount)
 }
 
@@ -836,7 +854,7 @@ pub fn chosen_name(rules: &Rules, option: &str, choice: Option<&str>) -> String 
     let listed = rules.options.iter().find(|o| o.id == option);
     match choice.or(listed.map(|o| o.usual())) {
         None | Some(RAW) => tr!("As written").to_string(),
-        Some(choice) => choice_name(rules, "options", option, choice),
+        Some(choice) => choice_name(rules, Category::Options, option, choice),
     }
 }
 
@@ -856,7 +874,7 @@ pub fn rule_changes(rules: &Rules, old: &Character, new: &Character) -> Vec<Stri
         let [was, now] = [&old, &new]
             .map(|c| chosen_name(rules, &option.id, c.get(&option.id).map(String::as_str)));
         (was != now).then(|| {
-            let name = display_name(rules, "options", &option.id);
+            let name = display_name(rules, Category::Options, &option.id);
             format!("{name}: {now}")
         })
     });
@@ -865,10 +883,10 @@ pub fn rule_changes(rules: &Rules, old: &Character, new: &Character) -> Vec<Stri
 
 /// When the bonus counts; `None` = always. A condition names its tests itself.
 pub fn bonus_condition(rules: &Rules, bonus: &Bonus) -> Option<String> {
-    let spirits = |id: &str| display_name(rules, "spirits", id);
+    let spirits = |id: &str| display_name(rules, Category::Spirits, id);
     let scope = match bonus.scope {
         Scope::All => None,
-        Scope::Action(id) => Some(display_name(rules, "matrix-actions", id)),
+        Scope::Action(id) => Some(display_name(rules, Category::MatrixActions, id)),
         Scope::Spirit(id) => Some(spirits(id)),
         Scope::OtherSpirits(not) => {
             let not: Vec<_> = not.iter().map(|id| spirits(id)).collect();
@@ -891,7 +909,9 @@ pub fn bonus_condition(rules: &Rules, bonus: &Bonus) -> Option<String> {
             })
         }
     };
-    let when = bonus.when.map(|c| display_name(rules, "conditions", c));
+    let when = bonus
+        .when
+        .map(|c| display_name(rules, Category::Conditions, c));
     when.or(scope)
 }
 
@@ -1002,11 +1022,11 @@ fn base_part(part: BasePart, n: i32) -> String {
 /// "+4 dice to cast Combat spells"; `None` for what is no focus, or while it is not chosen
 /// what the focus is for.
 pub fn focus_text(rules: &Rules, pick: &GearPick) -> Option<String> {
-    let does = rules.text("gear", &pick.id)?.does.as_deref()?;
+    let does = rules.text(Category::Gear, &pick.id)?.does.as_deref()?;
     let force = pick.rating?;
     let of = match (pick.spells, &pick.spirit, &pick.power) {
         (Some(spells), ..) => spells_name(spells).to_owned(),
-        (_, Some(spirit), _) => display_name(rules, "spirits", spirit),
+        (_, Some(spirit), _) => display_name(rules, Category::Spirits, spirit),
         (.., Some(power)) => rated(power_label(rules, power), power.level),
         _ if does.contains("{of}") => return None,
         _ => String::new(),
@@ -1050,7 +1070,10 @@ pub fn source_label(rules: &Rules, source: Source) -> String {
     match source {
         Source::Granted { category, id, .. } => display_name(rules, category, id),
         Source::Quality(pick) => {
-            let label = rated(display_name(rules, "qualities", &pick.id), pick.rating);
+            let label = rated(
+                display_name(rules, Category::Qualities, &pick.id),
+                pick.rating,
+            );
             let label = with_choice(label, pick.hand.map_or("", Side::name));
             // One can have several addictions.
             match pick
@@ -1058,18 +1081,24 @@ pub fn source_label(rules: &Rules, source: Source) -> String {
                 .as_ref()
                 .filter(|_| pick.depends(rules).is_some())
             {
-                Some(of) => with_choice(label, &detail_name(rules, ("qualities", &pick.id), of)),
+                Some(of) => with_choice(
+                    label,
+                    &detail_name(rules, (Category::Qualities, &pick.id), of),
+                ),
                 None => label,
             }
         }
         Source::Mentor(pick) => {
             let mentor = pick.mentor.as_deref().unwrap_or_default();
-            display_name(rules, "mentor-spirits", mentor)
+            display_name(rules, Category::MentorSpirits, mentor)
         }
         Source::Power(power) => {
             let label = rated(power_label(rules, power.pick), power.level);
             match power.focus {
-                Some(focus) => format!("{label} ({})", display_name(rules, "gear", &focus.id)),
+                Some(focus) => format!(
+                    "{label} ({})",
+                    display_name(rules, Category::Gear, &focus.id)
+                ),
                 None => label,
             }
         }

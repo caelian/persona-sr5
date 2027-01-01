@@ -82,7 +82,7 @@ impl Character {
             scope: Scope::All,
             when: Some("condition/known-by-name"),
             by,
-            source: Source::entry("rule-cards", "rule-card/street-cred"),
+            source: Source::entry(Category::RuleCards, "rule-card/street-cred"),
         })
     }
 }

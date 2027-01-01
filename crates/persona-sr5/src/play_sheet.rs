@@ -120,7 +120,8 @@ fn pdf(sheet: &Sheet, choice: PrintChoice) -> Result<Vec<u8>, String> {
 fn has_called_shots(rules: &Rules, character: &Character) -> bool {
     let mut parts = rules.rule_cards.iter();
     parts.any(|card| {
-        card.section == CardSection::BodyParts && allowed(rules, character, "rule-cards", &card.id)
+        card.section == CardSection::BodyParts
+            && allowed(rules, character, Category::RuleCards, &card.id)
     })
 }
 

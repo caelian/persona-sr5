@@ -725,7 +725,7 @@ fn check_allowed_books() {
     }
     let cite = |rules: &mut Rules, lang: &str, book: &str| {
         let text = rules.texts.get_mut(lang).unwrap();
-        text.get_mut("skills")
+        text.get_mut(&Category::Skills)
             .unwrap()
             .get_mut("skill/pistols")
             .unwrap()

@@ -9,9 +9,9 @@ use crate::character::{
 use crate::language::{decimal, in_sentence, nuyen};
 use crate::names::*;
 use crate::rules::{
-    ANY_SPIRIT, AttributeKind, AttributeRef, DamageBase, Dependency, Effect, LimitRef, MentorKind,
-    MentorSpirit, MentorTest, PoolTarget, Quality, Rules, SkillRef, SkillSet, Stat, Trained, Way,
-    Weapon,
+    ANY_SPIRIT, AttributeKind, AttributeRef, Category, DamageBase, Dependency, Effect, LimitRef,
+    MentorKind, MentorSpirit, MentorTest, PoolTarget, Quality, Rules, SkillRef, SkillSet, Stat,
+    Trained, Way, Weapon,
 };
 use crate::tr;
 
@@ -98,7 +98,7 @@ fn told_bonus(rules: &Rules, bonus: &SourceBonus, source: Option<Source>) -> Tol
     let condition = |id: &str| {
         let condition = rules.conditions.iter().find(|c| c.id == id);
         (
-            display_name(rules, "conditions", id),
+            display_name(rules, Category::Conditions, id),
             condition.is_some_and(|c| c.tests_open),
         )
     };
@@ -203,7 +203,7 @@ fn told_bonus(rules: &Rules, bonus: &SourceBonus, source: Option<Source>) -> Tol
                 (SkillRef::Id(id), _) => {
                     tr!(
                         "Maximum of {skill}",
-                        skill = display_name(rules, "skills", id)
+                        skill = display_name(rules, Category::Skills, id)
                     )
                 }
                 (_, Some(key)) => tr!("Maximum of {skill}", skill = skill_name(rules, &key)),
@@ -233,7 +233,7 @@ fn told_bonus(rules: &Rules, bonus: &SourceBonus, source: Option<Source>) -> Tol
 
 /// The tests of a pool other than one skill's.
 fn pool_name(rules: &Rules, pool: &PoolTarget, source: Option<Source>) -> String {
-    let spirits = |id: &str| display_name(rules, "spirits", id);
+    let spirits = |id: &str| display_name(rules, Category::Spirits, id);
     match pool {
         PoolTarget::Test(test) => test_name(*test),
         PoolTarget::All => tr!("All tests").into(),
@@ -269,7 +269,7 @@ fn pool_name(rules: &Rules, pool: &PoolTarget, source: Option<Source>) -> String
         PoolTarget::ChosenSpells(skill) => {
             tr!(
                 "{skill} (chosen spells)",
-                skill = display_name(rules, "skills", skill)
+                skill = display_name(rules, Category::Skills, skill)
             )
         }
         PoolTarget::Spirit {
@@ -277,7 +277,7 @@ fn pool_name(rules: &Rules, pool: &PoolTarget, source: Option<Source>) -> String
             spirit,
             except,
         } => {
-            let skill = display_name(rules, "skills", skill);
+            let skill = display_name(rules, Category::Skills, skill);
             match spirit {
                 Some(SkillRef::Id(id)) => format!("{skill} ({})", spirits(id)),
                 Some(chosen) => match chosen_spirit(rules, chosen, source) {
@@ -294,22 +294,24 @@ fn pool_name(rules: &Rules, pool: &PoolTarget, source: Option<Source>) -> String
                 }
             }
         }
-        PoolTarget::MatrixAction(SkillRef::Id(id)) => display_name(rules, "matrix-actions", id),
+        PoolTarget::MatrixAction(SkillRef::Id(id)) => {
+            display_name(rules, Category::MatrixActions, id)
+        }
         PoolTarget::MatrixAction(SkillRef::Chosen) => {
             match source.and_then(|s| s.matrix_action()) {
-                Some(id) => display_name(rules, "matrix-actions", id),
+                Some(id) => display_name(rules, Category::MatrixActions, id),
                 None => tr!("The chosen Matrix action").into(),
             }
         }
         PoolTarget::Skill(SkillRef::Chosen) => tr!("The chosen skill").into(),
-        PoolTarget::Skill(SkillRef::Id(id)) => display_name(rules, "skills", id),
+        PoolTarget::Skill(SkillRef::Id(id)) => display_name(rules, Category::Skills, id),
     }
 }
 
 fn skill_name(rules: &Rules, key: &SkillKey) -> String {
     match key {
         SkillKey::Active(id, detail) => skill_label(rules, id, *detail),
-        SkillKey::Knowledge(name) => picked_name(rules, "knowledge-skills", name),
+        SkillKey::Knowledge(name) => picked_name(rules, Category::KnowledgeSkills, name),
     }
 }
 
@@ -320,14 +322,14 @@ fn chosen_spirit(rules: &Rules, spirit: &SkillRef, source: Option<Source>) -> Op
         SkillRef::Id(id) => Some(id.as_str()),
         SkillRef::Chosen => source.and_then(|s| s.spirit()),
     };
-    id.map(|id| display_name(rules, "spirits", id))
+    id.map(|id| display_name(rules, Category::Spirits, id))
 }
 
 /// "Engineering group".
 pub fn group_name(rules: &Rules, id: &str) -> String {
     tr!(
         "{group} group",
-        group = display_name(rules, "skill-groups", id)
+        group = display_name(rules, Category::SkillGroups, id)
     )
 }
 
@@ -336,7 +338,7 @@ pub fn skills_text(rules: &Rules, sets: &[SkillSet]) -> String {
     let names: Vec<_> = sets
         .iter()
         .map(|set| match set {
-            SkillSet::Skill(id) => display_name(rules, "skills", id),
+            SkillSet::Skill(id) => display_name(rules, Category::Skills, id),
             SkillSet::Group(SkillRef::Id(id)) => group_name(rules, id),
             SkillSet::Category(category) => skills_name(*category).to_owned(),
             SkillSet::Group(SkillRef::Chosen) => tr!("The chosen skill group").into(),
@@ -372,9 +374,9 @@ fn told_effect(rules: &Rules, effect: &Effect, source: Source, skills: &[SkillSe
         } => {
             let parts = detail.iter().chain(parts.values());
             let parts: Vec<_> = parts
-                .map(|p| in_sentence(&choice_name(rules, "qualities", quality, p)))
+                .map(|p| in_sentence(&choice_name(rules, Category::Qualities, quality, p)))
                 .collect();
-            let name = display_name(rules, "qualities", quality);
+            let name = display_name(rules, Category::Qualities, quality);
             Told::new(with_choice(name, &parts.join(", ")), tr!("granted"))
         }
         Effect::Choose { then, .. } => return told(rules, then, source, skills),
@@ -431,7 +433,7 @@ fn told_effect(rules: &Rules, effect: &Effect, source: Source, skills: &[SkillSe
             let Some(fund) = options.find_map(|option| funds.get(option)) else {
                 return Vec::new();
             };
-            let lifestyle = display_name(rules, "lifestyles", &fund.lifestyle);
+            let lifestyle = display_name(rules, Category::Lifestyles, &fund.lifestyle);
             Told::new(
                 tr!("Each month the {lifestyle} lifestyle and", lifestyle),
                 fund_text(fund),
@@ -511,7 +513,7 @@ fn effect_texts(
 /// "Mentor Spirit (Raven)", "Exceptional Attribute (Agility)": the quality with what was chosen.
 pub fn quality_label(rules: &Rules, pick: &QualityPick) -> String {
     let mentor = pick.mentor.as_ref();
-    let mentor = mentor.map(|id| display_name(rules, "mentor-spirits", id));
+    let mentor = mentor.map(|id| display_name(rules, Category::MentorSpirits, id));
     // Its advantage names the skill chosen for it.
     let choice = mentor.or_else(|| chosen(rules, pick)).unwrap_or_default();
     with_choice(source_label(rules, Source::Quality(pick)), &choice)
@@ -539,7 +541,7 @@ pub fn quality_texts(rules: &Rules, pick: &QualityPick) -> Vec<String> {
                 .filter_map(|w| natural_weapon(rules, w)),
         );
     }
-    if let Some(text) = rules.text("qualities", &pick.id) {
+    if let Some(text) = rules.text(Category::Qualities, &pick.id) {
         let detail = match &pick.detail {
             Some(Picked::Listed(id)) => Some(id),
             _ => None,
@@ -573,12 +575,15 @@ pub fn way_texts(rules: &Rules, quality: &Quality) -> Vec<String> {
     let metamagics = way
         .keeps_metamagics
         .then(|| tr!("Keeps the metamagics learned on the Way before it").to_owned());
-    let foci = way.foci.iter().map(|id| display_name(rules, "gear", id));
+    let foci = way
+        .foci
+        .iter()
+        .map(|id| display_name(rules, Category::Gear, id));
     let qi = (!way.qi_foci.is_empty()).then(|| {
-        let ability = display_name(rules, "adept-powers", IMPROVED_ABILITY);
+        let ability = display_name(rules, Category::AdeptPowers, IMPROVED_ABILITY);
         tr!(
             "{focus} with {power}",
-            focus = display_name(rules, "gear", "focus/qi"),
+            focus = display_name(rules, Category::Gear, "focus/qi"),
             power = with_choice(ability, &skills_text(rules, &way.qi_foci))
         )
     });
@@ -595,7 +600,7 @@ pub fn way_texts(rules: &Rules, quality: &Quality) -> Vec<String> {
 
 /// The powers a Way can discount.
 pub fn way_powers(rules: &Rules, way: &Way) -> Vec<String> {
-    let power = |id: &str| display_name(rules, "adept-powers", id);
+    let power = |id: &str| display_name(rules, Category::AdeptPowers, id);
     let listed = way.powers.iter().map(|p| {
         let limits = p.limits.iter();
         let limits = limits.map(|l| tr!("{limit} limit", limit = limit_name(*l)));
@@ -619,7 +624,7 @@ fn natural_weapon(rules: &Rules, weapon: &Weapon) -> Option<String> {
         _ => damage.value.to_string(),
     };
     let attack = attack_text(&value, weapon.ap.into(), weapon.reach.into());
-    let skill = display_name(rules, "skills", &weapon.skill);
+    let skill = display_name(rules, Category::Skills, &weapon.skill);
     Some(tr!("Natural weapon: {attack} ({skill})", attack, skill))
 }
 
@@ -700,12 +705,14 @@ pub fn mentor_texts(
     // The test once, then all that calls for it.
     let test = mentor.test.iter().map(|test| {
         let when = test.when.iter();
-        let when = when.map(|id| display_name(rules, "conditions", id));
+        let when = when.map(|id| display_name(rules, Category::Conditions, id));
         let when = when.collect::<Vec<_>>().join(" · ");
         let (title, what) = (tr!("Disadvantage"), mentor_test_text(test));
         format!("{title}, {what}: {when}")
     });
-    let notes = notes(rules, "mentor-spirits", &mentor.id).iter().cloned();
+    let notes = notes(rules, Category::MentorSpirits, &mentor.id)
+        .iter()
+        .cloned();
     parts.chain(test).chain(notes).collect()
 }
 
@@ -728,7 +735,7 @@ pub fn free_power(rules: &Rules, free: &FreePower) -> (String, String) {
     let attribute = entry.attribute.map(|a| attribute_name(a).to_owned());
     let choice = attribute.unwrap_or_else(|| skills_text(rules, &entry.skills));
     let names = free.powers.iter().map(|id| {
-        let name = display_name(rules, "adept-powers", id);
+        let name = display_name(rules, Category::AdeptPowers, id);
         let mut powers = rules.adept_powers.iter();
         let chooses = powers.any(|p| p.id == **id && p.choice.is_some());
         match chooses {
@@ -759,7 +766,7 @@ pub fn mentor_test_text(test: &MentorTest) -> String {
 
 /// The pick's typed choice, by name.
 pub fn chosen(rules: &Rules, pick: &QualityPick) -> Option<String> {
-    let name = |category: &str, id: &Option<String>| {
+    let name = |category: Category, id: &Option<String>| {
         let id = id.as_ref()?;
         Some(display_name(rules, category, id))
     };
@@ -774,11 +781,11 @@ pub fn chosen(rules: &Rules, pick: &QualityPick) -> Option<String> {
         .or_else(|| skill.map(|id| skill_label(rules, id, pick.detail.as_ref())))
         .or_else(|| {
             let knowledge = pick.knowledge.as_ref()?;
-            Some(picked_name(rules, "knowledge-skills", knowledge))
+            Some(picked_name(rules, Category::KnowledgeSkills, knowledge))
         })
-        .or_else(|| name("skill-groups", &pick.group))
-        .or_else(|| name("matrix-actions", &pick.matrix_action))
-        .or_else(|| name("spirits", &pick.spirit))
+        .or_else(|| name(Category::SkillGroups, &pick.group))
+        .or_else(|| name(Category::MatrixActions, &pick.matrix_action))
+        .or_else(|| name(Category::Spirits, &pick.spirit))
         .or_else(|| pick.hand.map(|hand| capitalized(hand.name())))
         .or_else(|| {
             let names = pick.choices.iter().map(|id| pick.choice_label(rules, id));

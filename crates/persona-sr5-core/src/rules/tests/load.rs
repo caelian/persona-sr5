@@ -49,7 +49,7 @@ fn data_loads() {
     ));
     assert!(matches!(&lucky.requires, Some(Requirement::Not(_))));
 
-    let aero = &rules.texts["en"]["skills"]["skill/aeronautics-mechanic"];
+    let aero = &rules.texts["en"][&Category::Skills]["skill/aeronautics-mechanic"];
     assert_eq!(aero.specializations["lta"], "LTA (blimp)");
 
     let point_buy = &rules.point_buy;
@@ -80,7 +80,7 @@ fn data_loads() {
         ]
     );
     assert_eq!(rules.creation.magic_max, 6);
-    let aspected = &rules.texts["de"]["magic-types"]["magic-type/aspected-magician"];
+    let aspected = &rules.texts["de"][&Category::MagicTypes]["magic-type/aspected-magician"];
     assert_eq!(aspected.name, "Aspektzauberer");
     assert_eq!(rules.creation.active_skill_max, 6);
     assert_eq!(
@@ -125,7 +125,7 @@ fn data_loads() {
             .test
             .is_none()
     );
-    let de = &rules.texts["de"]["matrix-actions"]["matrix-action/control-device"];
+    let de = &rules.texts["de"][&Category::MatrixActions]["matrix-action/control-device"];
     assert_eq!(de.name, "Gerät steuern");
 
     let kill = find(
@@ -159,7 +159,7 @@ fn data_loads() {
     );
     assert_eq!(fireball.keywords, ["indirect", "elemental"]);
     assert_eq!(
-        rules.texts["de"]["rituals"]["ritual/watcher"]
+        rules.texts["de"][&Category::Rituals]["ritual/watcher"]
             .source
             .as_ref()
             .and_then(|s| s.page),
@@ -178,7 +178,7 @@ fn data_loads() {
         (editor.target, editor.duration, editor.fading),
         (FormTarget::File, SpellDuration::Permanent, -1)
     );
-    let de = &rules.texts["de"]["complex-forms"]["complex-form/resonance-veil"];
+    let de = &rules.texts["de"][&Category::ComplexForms]["complex-form/resonance-veil"];
     assert_eq!(
         (&*de.name, de.source.as_ref().unwrap().page),
         ("Resonanzillusion", Some(251))
@@ -202,7 +202,7 @@ fn data_loads() {
         find(&rules.adept_powers, "adept-power/astral-perception").cost,
         Some(1.0)
     );
-    let de = &rules.texts["de"]["adept-powers"]["adept-power/improved-ability"];
+    let de = &rules.texts["de"][&Category::AdeptPowers]["adept-power/improved-ability"];
     assert_eq!(de.source.as_ref().unwrap().page, Some(311));
 
     let shamanic = find(&rules.traditions, "tradition/shamanic");
@@ -220,7 +220,7 @@ fn data_loads() {
     );
     assert!(find(&rules.spirits, "spirit/corpse").possession);
     assert_eq!(
-        rules.texts["de"]["spirits"]["spirit/water"].name,
+        rules.texts["de"][&Category::Spirits]["spirit/water"].name,
         "Wassergeist"
     );
 }
@@ -262,7 +262,7 @@ fn tradition_with_unknown_free_picks() {
 fn only_suggestions_need_no_source() {
     let mut files = data();
     let rules = Rules::from_files(files.clone()).unwrap();
-    assert!(rules.entry_allowed("knowledge-skills", "knowledge-skill/law", |_| false));
+    assert!(rules.entry_allowed(Category::KnowledgeSkills, "knowledge-skill/law", |_| false));
     let file = "lang/en/traditions.toml";
     let text = files[file].lines();
     let text: Vec<_> = text.filter(|line| !line.starts_with("source")).collect();
@@ -406,9 +406,12 @@ fn text_falls_back_to_english() {
     let rules = Rules::from_files(files).unwrap();
     let text = |category, id| Language::German.during(|| rules.text(category, id));
     let name = |category, id| text(category, id).map(|t| t.name.as_str());
-    assert_eq!(name("metatypes", "metatype/dwarf"), Some("Zwerg"));
-    assert_eq!(name("skill-groups", "skill-group/acting"), Some("Acting"));
-    assert_eq!(name("skill-groups", "no-such-group"), None);
+    assert_eq!(name(Category::Metatypes, "metatype/dwarf"), Some("Zwerg"));
+    assert_eq!(
+        name(Category::SkillGroups, "skill-group/acting"),
+        Some("Acting")
+    );
+    assert_eq!(name(Category::SkillGroups, "no-such-group"), None);
 }
 
 #[test]
@@ -732,24 +735,24 @@ fn what_magic_leaves_out_is_noted() {
     let traditions = rules
         .traditions
         .iter()
-        .map(|t| ("traditions", &t.id, t.unmodelled));
+        .map(|t| (Category::Traditions, &t.id, t.unmodelled));
     let mentors = rules.mentor_spirits.iter();
-    let mentors = mentors.map(|m| ("mentor-spirits", &m.id, m.unmodelled));
+    let mentors = mentors.map(|m| (Category::MentorSpirits, &m.id, m.unmodelled));
     let powers = rules.adept_powers.iter();
-    let powers = powers.map(|p| ("adept-powers", &p.id, p.unmodelled));
+    let powers = powers.map(|p| (Category::AdeptPowers, &p.id, p.unmodelled));
     let metamagics = rules.metamagics.iter().chain(&rules.echoes);
     let metamagics = metamagics.map(|m| (m.category(), &m.id, m.unmodelled));
     let enhancements = rules.enhancements.iter();
-    let enhancements = enhancements.map(|e| ("enhancements", &e.id, e.unmodelled));
+    let enhancements = enhancements.map(|e| (Category::Enhancements, &e.id, e.unmodelled));
     let enchantments = rules.enchantments.iter();
-    let enchantments = enchantments.map(|e| ("enchantments", &e.id, e.unmodelled));
+    let enchantments = enchantments.map(|e| (Category::Enchantments, &e.id, e.unmodelled));
     let learned = metamagics.chain(enhancements).chain(enchantments);
     for (category, id, unmodelled) in traditions.chain(mentors).chain(powers).chain(learned) {
         let noted = !crate::names::notes(&rules, category, id).is_empty();
         assert!(noted || !unmodelled, "{category} {id}");
     }
     for society in &rules.magical_societies {
-        let notes = crate::names::notes(&rules, "magical-societies", &society.id);
+        let notes = crate::names::notes(&rules, Category::MagicalSocieties, &society.id);
         // Its areas of expertise, and what is due when that is no amount in nuyen.
         let lines = if society.dues > 0 { 1 } else { 2 };
         assert_eq!(notes.len(), lines, "{}", society.id);
@@ -790,7 +793,7 @@ fn every_keyword_is_explained() {
         let used = rules.spells.iter().any(|s| rule.applies_to(s))
             || rules.rituals.iter().any(|r| rule.applies_to_ritual(r));
         assert!(used, "{}", rule.id);
-        assert!(!crate::names::notes(&rules, "spell-rules", &rule.id).is_empty());
+        assert!(!crate::names::notes(&rules, Category::SpellRules, &rule.id).is_empty());
     }
 }
 

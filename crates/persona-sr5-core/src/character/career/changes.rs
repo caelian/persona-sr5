@@ -474,7 +474,7 @@ impl Character {
             };
             let count = self.contacts.iter().filter(of).count();
             if count != 1 {
-                let name = display_name(rules, "organizations", &organization.id);
+                let name = display_name(rules, Category::Organizations, &organization.id);
                 let problem = tr!("free contact {name}: {count} instead of 1", name, count);
                 warnings.add(Area::Contacts, problem);
             }

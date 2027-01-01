@@ -152,7 +152,7 @@ impl Character {
         }
         for currency in dues.collect::<BTreeSet<_>>() {
             if self.rate(rules, currency).is_none() {
-                let currency = picked_name(rules, "currencies", currency);
+                let currency = picked_name(rules, Category::Currencies, currency);
                 errors.add(Area::Magic, tr!("{currency}: needs a rate", currency));
             }
         }
@@ -160,7 +160,7 @@ impl Character {
         for (currency, short) in left.filter(|(_, left)| *left < 0) {
             let problem = tr!(
                 "{currency}: {short} more paid than there was",
-                currency = picked_name(rules, "currencies", currency),
+                currency = picked_name(rules, Category::Currencies, currency),
                 short = -short
             );
             errors.add(Area::Gear, problem);

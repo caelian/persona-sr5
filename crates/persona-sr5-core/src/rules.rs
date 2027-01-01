@@ -7,6 +7,7 @@ use std::sync::{Arc, Mutex, Weak};
 use crate::character::Priority;
 
 mod catalogue;
+mod category;
 mod creation;
 mod currency;
 mod data;
@@ -18,6 +19,7 @@ mod toxins;
 mod vehicles;
 
 pub use catalogue::*;
+pub use category::*;
 pub use creation::*;
 pub use currency::*;
 pub use data::*;
@@ -75,8 +77,8 @@ pub struct Rules {
     pub priority: BTreeMap<Priority, PriorityRow>,
     pub options: Vec<RuleOption>,
     pub rulesets: Vec<Ruleset>,
-    /// Language -> category (file stem) -> entry id -> text.
-    pub texts: BTreeMap<String, BTreeMap<String, BTreeMap<String, Text>>>,
+    /// Language -> category -> entry id -> text.
+    pub texts: BTreeMap<String, BTreeMap<Category, BTreeMap<String, Text>>>,
     /// The data files as read, before any option applies.
     files: Arc<BTreeMap<String, String>>,
     /// The data files the options changed.

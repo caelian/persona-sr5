@@ -26,13 +26,13 @@ impl QualityPick {
 
     /// What is chosen, such as "Further spirit type".
     pub fn choice_title(&self, rules: &Rules) -> String {
-        choice_name(rules, "qualities", &self.id, TITLE)
+        choice_name(rules, Category::Qualities, &self.id, TITLE)
     }
 
     pub fn choice_label(&self, rules: &Rules, id: &str) -> String {
         match self.all_choices(rules).map(|c| &c.of) {
-            Some(ChoiceOf::Spirits) => display_name(rules, "spirits", id),
-            _ => choice_name(rules, "qualities", &self.id, id),
+            Some(ChoiceOf::Spirits) => display_name(rules, Category::Spirits, id),
+            _ => choice_name(rules, Category::Qualities, &self.id, id),
         }
     }
 }
@@ -86,8 +86,9 @@ impl Character {
                 let spirits = rules.spirits.iter().filter(|s| s.is_meant_by(ANY_SPIRIT));
                 let new = spirits.filter(|s| !own.iter().any(|id| s.is_meant_by(id)));
                 let new = new.map(|s| s.id.as_str());
-                let allows =
-                    |id: &&str| rules.entry_allowed("spirits", id, |book| self.rules.allows(book));
+                let allows = |id: &&str| {
+                    rules.entry_allowed(Category::Spirits, id, |book| self.rules.allows(book))
+                };
                 new.filter(|id| !further.contains(id))
                     .filter(allows)
                     .collect()

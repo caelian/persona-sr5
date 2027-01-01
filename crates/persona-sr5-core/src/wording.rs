@@ -12,7 +12,7 @@ use crate::character::{
 use crate::edit::{Gone, attribute_start, found_losses};
 use crate::language::{in_sentence, translated};
 use crate::names::*;
-use crate::rules::{Attribute, Rules};
+use crate::rules::{Attribute, Category, Rules};
 use crate::tr;
 
 /// One line per change from one character to the other, such as "Body 3 → 4".
@@ -248,8 +248,9 @@ impl Wording<'_> {
             }
             None => true,
         });
-        let echoes =
-            |entry: &Value| typed(entry).is_some_and(|i: Initiation| i.category() == "echoes");
+        let echoes = |entry: &Value| {
+            typed(entry).is_some_and(|i: Initiation| i.category() == Category::Echoes)
+        };
         let noun = match key {
             "initiation" if before.iter().chain(after).any(echoes) => {
                 in_sentence(tr!("Submersion"))
@@ -354,9 +355,11 @@ impl Wording<'_> {
     /// What a field is called.
     fn title(&self, at: &At, key: &str) -> String {
         match (at.table, key, at.entry) {
-            ("skill-groups", ..) => display_name(self.rules, "skill-groups", key),
-            ("drake-powers", ..) => display_name(self.rules, "drake-powers", key),
-            ("parts", _, Some((_, entry))) => choice_name(self.rules, "qualities", id(entry), key),
+            ("skill-groups", ..) => display_name(self.rules, Category::SkillGroups, key),
+            ("drake-powers", ..) => display_name(self.rules, Category::DrakePowers, key),
+            ("parts", _, Some((_, entry))) => {
+                choice_name(self.rules, Category::Qualities, id(entry), key)
+            }
             ("creation", "method", _) => tr!("Creation method").into(),
             ("creation", "level", _) => tr!("Play level").into(),
             ("magic", "type", _) => tr!("Magic or Resonance").into(),
@@ -379,7 +382,7 @@ impl Wording<'_> {
             _ if TEXTS.contains(&key) => return tr!("yes").into(),
             ("looks", ..) => return format!("\"{text}\""),
             ("parts", _, Some((_, entry))) => {
-                return choice_name(self.rules, "qualities", id(entry), text);
+                return choice_name(self.rules, Category::Qualities, id(entry), text);
             }
             (_, "choices", Some((_, entry))) => {
                 let pick: Option<QualityPick> = entry.clone().try_into().ok();
@@ -387,7 +390,12 @@ impl Wording<'_> {
             }
             (_, "advantage", Some((_, entry))) => {
                 let mentor = entry.get("mentor").and_then(Value::as_str);
-                return choice_name(self.rules, "mentor-spirits", mentor.unwrap_or(""), text);
+                return choice_name(
+                    self.rules,
+                    Category::MentorSpirits,
+                    mentor.unwrap_or(""),
+                    text,
+                );
             }
             ("knowledge", "specializations", Some((_, entry))) => {
                 let skill = entry.get("name").and_then(Value::as_str);
@@ -403,17 +411,17 @@ impl Wording<'_> {
                 Some((list @ ("gear" | "with" | "power" | "quality" | "skill"), entry)),
             ) => {
                 let category = match list {
-                    "power" => "adept-powers",
-                    "quality" => "qualities",
-                    "skill" => "skills",
-                    _ => "gear",
+                    "power" => Category::AdeptPowers,
+                    "quality" => Category::Qualities,
+                    "skill" => Category::Skills,
+                    _ => Category::Gear,
                 };
                 let detail = Picked::listed(text.as_str());
                 return detail_name(self.rules, (category, id(entry)), &detail);
             }
-            ("knowledge", "name", _) | (_, "knowledge", _) => "knowledge-skills",
-            ("contact", "role", _) => "contact-roles",
-            ("contact", "organization", _) => "organizations",
+            ("knowledge", "name", _) | (_, "knowledge", _) => Category::KnowledgeSkills,
+            ("contact", "role", _) => Category::ContactRoles,
+            ("contact", "organization", _) => Category::Organizations,
             (_, "name" | "detail" | "custom-specializations", _) => {
                 return format!("\"{text}\"");
             }
@@ -426,22 +434,22 @@ impl Wording<'_> {
                 return typed::<Side>(value).map_or(term(text), |s| s.name().into());
             }
             // It is a letter.
-            ("lifestyle" | "entertainment", "options", _) => "lifestyle-options",
+            ("lifestyle" | "entertainment", "options", _) => Category::LifestyleOptions,
             ("priorities", ..) => return text.clone(),
-            (_, "metatype", _) => "metatypes",
-            (_, "type", _) => "magic-types",
-            (_, "aspect" | "group", _) => "skill-groups",
-            (_, "tradition", _) => "traditions",
+            (_, "metatype", _) => Category::Metatypes,
+            (_, "type", _) => Category::MagicTypes,
+            (_, "aspect" | "group", _) => Category::SkillGroups,
+            (_, "tradition", _) => Category::Traditions,
             (_, "metamagic", _) => gift_category(text),
-            (_, "currency", _) => "currencies",
-            (_, "enchantments", _) => "enchantments",
-            (_, "enhancements", _) => "enhancements",
-            (_, "skill" | "free-skills", _) => "skills",
-            (_, "element", _) => "elements",
-            (_, "matrix-action", _) => "matrix-actions",
-            (_, "spirit", _) => "spirits",
-            (_, "mentor", _) => "mentor-spirits",
-            (_, "drake-type", _) => "drake-types",
+            (_, "currency", _) => Category::Currencies,
+            (_, "enchantments", _) => Category::Enchantments,
+            (_, "enhancements", _) => Category::Enhancements,
+            (_, "skill" | "free-skills", _) => Category::Skills,
+            (_, "element", _) => Category::Elements,
+            (_, "matrix-action", _) => Category::MatrixActions,
+            (_, "spirit", _) => Category::Spirits,
+            (_, "mentor", _) => Category::MentorSpirits,
+            (_, "drake-type", _) => Category::DrakeTypes,
             _ => return term(text),
         };
         display_name(self.rules, category, text)
@@ -467,8 +475,8 @@ impl Wording<'_> {
             "lifestyle" => typed(entry).map(|p| lifestyle_label(rules, &p)),
             "entertainment" => typed(entry).map(|p| entertainment_label(rules, &p)),
             "complex-form" => typed(entry).map(|p| form_label(rules, &p)),
-            "quality" => Some(display_name(rules, "qualities", id(table))),
-            "sprite" => Some(display_name(rules, "sprites", id(table))),
+            "quality" => Some(display_name(rules, Category::Qualities, id(table))),
+            "sprite" => Some(display_name(rules, Category::Sprites, id(table))),
             "initiation" => {
                 typed(entry).map(|i: Initiation| display_name(rules, i.category(), &i.metamagic))
             }

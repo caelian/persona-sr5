@@ -20,7 +20,7 @@ pub fn make(
             c.rules.allow_book(id, *on);
         }
         Edit::SetRuleOption { id, choice } => {
-            known(rules, "options", id)?;
+            known(rules, Category::Options, id)?;
             if let Some(choice) = choice {
                 rules.choice(id, choice)?;
             }
@@ -40,7 +40,7 @@ pub fn make(
             };
         }
         Edit::SetMetatype { id } => {
-            known(rules, "metatypes", id)?;
+            known(rules, Category::Metatypes, id)?;
             edit::set_metatype(rules, c, id.clone());
         }
         Edit::SetMethod { method } => edit::set_method(rules, c, *method),

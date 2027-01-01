@@ -82,7 +82,7 @@ impl Sprites {
         });
         let types = rules.sprites.iter();
         let allows = |book: &str| character.rules.allows(book);
-        let types = types.filter(|s| rules.entry_allowed("sprites", &s.id, allows));
+        let types = types.filter(|s| rules.entry_allowed(Category::Sprites, &s.id, allows));
         let types = types.map(|sprite| {
             let values = levels.clone().map(|level| Values {
                 level,
@@ -92,11 +92,13 @@ impl Sprites {
                 initiative: initiative_text(&sprite.initiative(level)),
             });
             let skills = sprite.skills.iter();
-            let skills: Vec<_> = skills.map(|id| display_name(rules, "skills", id)).collect();
+            let skills: Vec<_> = skills
+                .map(|id| display_name(rules, Category::Skills, id))
+                .collect();
             Kind {
                 id: sprite.id.trim_start_matches("sprite/").into(),
-                name: display_name(rules, "sprites", &sprite.id),
-                source: page_reference(rules, "sprites", &sprite.id, |book| &book.code),
+                name: display_name(rules, Category::Sprites, &sprite.id),
+                source: page_reference(rules, Category::Sprites, &sprite.id, |book| &book.code),
                 skills: skills.join(", "),
                 powers: sprite_power_lines(rules, sprite, None),
                 levels: values.collect(),
@@ -133,7 +135,7 @@ fn handling(rules: &Rules, character: &Character, action: &str) -> Option<Handli
     let mut actions = rules.resonance_actions.iter();
     let test = actions.find(|a| a.id == action)?.test.as_ref()?;
     is_trained(rules, character, &test.skill, None).then(|| Handling {
-        name: display_name(rules, "skills", &test.skill),
+        name: display_name(rules, Category::Skills, &test.skill),
         dice: pool.total(),
         limit: test.limit.map_or(tr!("Level").into(), |limit| {
             let value = character.limit(rules, limit).total();

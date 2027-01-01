@@ -100,7 +100,7 @@ pub(super) fn option_list(
             .collect();
         let current = choices.get(id).map_or(unset, |c| name(Some(c)));
         list = list.child(field(
-            display_name(rules, "options", id),
+            display_name(rules, Category::Options, id),
             menu(format!("option-{id}"), current, items, cx),
             cx,
         ));

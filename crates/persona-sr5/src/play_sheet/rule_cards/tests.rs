@@ -216,7 +216,7 @@ fn all_values_in_the_texts_are_known() {
     let (rules, character) = rules_and_human();
     let values = values(&rules, &character);
     for texts in rules.texts.values() {
-        for (id, text) in &texts["rule-cards"] {
+        for (id, text) in &texts[&Category::RuleCards] {
             for (row, text) in &text.choices {
                 assert!(text.contains(": "), "{id} {row}: no title");
                 for name in text.split('{').skip(1) {

@@ -412,7 +412,7 @@ fn tells_changes_in_german() {
     );
     let arm = "id = \"cyber/obvious-hand\"\nside = \"left\"\nstowed = true";
     let arm: GearPick = toml::from_str(arm).unwrap();
-    let hand = Language::German.during(|| display_name(&rules, "gear", &arm.id));
+    let hand = Language::German.during(|| display_name(&rules, Category::Gear, &arm.id));
     assert_eq!(
         told(&|c| c.gear.push(arm.clone())),
         [format!("Hinzugefügt: Ausrüstung {hand} (links) (abgelegt)")]

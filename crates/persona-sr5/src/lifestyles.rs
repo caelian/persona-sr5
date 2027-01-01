@@ -191,13 +191,13 @@ pub(super) fn starting_dice_text(start: &StartingNuyen) -> String {
 }
 
 fn lifestyle_name(rules: &Rules, id: &str) -> String {
-    display_name(rules, "lifestyles", id)
+    display_name(rules, Category::Lifestyles, id)
 }
 
 /// The lifestyles the character's books have.
 fn listed<'a>(rules: &'a Rules, character: &'a Character) -> impl Iterator<Item = &'a Lifestyle> {
     let all = rules.lifestyles.iter();
-    all.filter(|l| allowed(rules, character, "lifestyles", &l.id))
+    all.filter(|l| allowed(rules, character, Category::Lifestyles, &l.id))
 }
 
 fn offers(rules: &Rules, character: &Character) -> Vec<Offer> {
@@ -211,7 +211,7 @@ fn offers(rules: &Rules, character: &Character) -> Vec<Offer> {
         with.lifestyles.push(pick);
         let costs = with.lifestyle_costs(rules);
         let month = costs.last().map_or(0, |c| c.month);
-        let source = source_text(rules, "lifestyles", &lifestyle.id);
+        let source = source_text(rules, Category::Lifestyles, &lifestyle.id);
         Offer {
             note: nuyen(month),
             affordable: Some(i64::from(month) <= left),
@@ -230,7 +230,7 @@ fn offers(rules: &Rules, character: &Character) -> Vec<Offer> {
                     .flatten(),
             )
             .chain(rule_lines(
-                notes(rules, "lifestyles", &lifestyle.id).to_vec(),
+                notes(rules, Category::Lifestyles, &lifestyle.id).to_vec(),
             ))
             .chain(source)
             .collect(),
@@ -648,7 +648,7 @@ fn option_cost(option: &LifestyleOption) -> String {
 }
 
 /// What an entry does and says, for a details pane or a tooltip.
-fn rules_of(rules: &Rules, category: &'static str, id: &str, effects: &[Effect]) -> Vec<String> {
+fn rules_of(rules: &Rules, category: Category, id: &str, effects: &[Effect]) -> Vec<String> {
     let source = Source::entry(category, id);
     let effects = effect_lines(rules, effects, source, &[]).into_iter();
     let effects = effects.map(|(label, by)| format!("{label}: {by}"));
@@ -718,10 +718,10 @@ fn option_row(
     remove: impl Fn(&Rules, &mut Character) + 'static,
 ) -> AnyElement {
     let option = lifestyle_option(rules, id);
-    let name = display_name(rules, "lifestyle-options", id);
+    let name = display_name(rules, Category::LifestyleOptions, id);
     let given = option.map_or(String::new(), |o| points(points_text(o.points, true)));
     let about = option.map_or(Vec::new(), |o| {
-        rules_of(rules, "lifestyle-options", id, &o.effects)
+        rules_of(rules, Category::LifestyleOptions, id, &o.effects)
     });
     let cost = option.map_or(String::new(), option_cost);
     let name = name_cell(name, joined([tr!("Option").into(), given]), false, cx);
@@ -816,7 +816,8 @@ fn entertainment_row(
     });
     let offers = rules.lifestyle_options.iter().filter(|o| {
         let new = o.repeatable || !chosen.options.contains(&o.id);
-        new && o.on != OptionOn::Home && character.has_home_entry(rules, "lifestyle-options", &o.id)
+        new && o.on != OptionOn::Home
+            && character.has_home_entry(rules, Category::LifestyleOptions, &o.id)
     });
     let offers = offers.filter_map(|o| {
         let problem = character.option_problem(rules, pick, Some(chosen), o);
@@ -851,7 +852,12 @@ fn entertainment_row(
         .children(options)
         .child(cell(COST).text_right().child(cost))
         .child(remove);
-    let about = rules_of(rules, "entertainments", &chosen.id, &entertainment.effects);
+    let about = rules_of(
+        rules,
+        Category::Entertainments,
+        &chosen.id,
+        &entertainment.effects,
+    );
     explained(key, about, row)
 }
 
@@ -864,7 +870,8 @@ fn extra_offers(
 ) -> Vec<Offer> {
     let options = rules.lifestyle_options.iter().filter(|o| {
         let new = !pick.options.contains(&o.id);
-        new && o.on == OptionOn::Home && character.has_home_entry(rules, "lifestyle-options", &o.id)
+        new && o.on == OptionOn::Home
+            && character.has_home_entry(rules, Category::LifestyleOptions, &o.id)
     });
     let options = options.map(|o| {
         let problem = character.option_problem(rules, pick, None, o);
@@ -878,7 +885,7 @@ fn extra_offers(
             ..offer
         }
     });
-    let has = |e: &Entertainment| character.has_home_entry(rules, "entertainments", &e.id);
+    let has = |e: &Entertainment| character.has_home_entry(rules, Category::Entertainments, &e.id);
     let entertainments = rules.entertainments.iter().filter(|e| {
         let new = e.repeatable || pick.entertainments.iter().all(|other| other.id != e.id);
         let mut newer = rules.entertainments.iter();
@@ -896,7 +903,7 @@ fn option_offer(
     add: impl Fn(&mut Character, String) + 'static,
 ) -> Offer {
     let id = option.id.clone();
-    let name = display_name(rules, "lifestyle-options", &id);
+    let name = display_name(rules, Category::LifestyleOptions, &id);
     let cost = option_cost(option);
     let points = match advanced(character) {
         true => points_text(option.points, true),
@@ -914,11 +921,11 @@ fn option_offer(
     let about = about.chain(levels).chain(maximums);
     let about = about.chain(rule_lines(rules_of(
         rules,
-        "lifestyle-options",
+        Category::LifestyleOptions,
         &id,
         &option.effects,
     )));
-    let source = source_text(rules, "lifestyle-options", &id);
+    let source = source_text(rules, Category::LifestyleOptions, &id);
     Offer {
         note: joined([points, cost]),
         problem: problem.map(|p| capitalized(&with_names(rules, &p))),
@@ -969,7 +976,7 @@ fn entertainment_offer(
         _ if new.without_points => tr!("no points").into(),
         _ => points_text(points, false),
     };
-    let name = display_name(rules, "entertainments", &id);
+    let name = display_name(rules, Category::Entertainments, &id);
     let push = move |c: &mut Character, detail: String| {
         if let Some(pick) = c.lifestyles.get_mut(i) {
             pick.entertainments.push(EntertainmentPick {
@@ -993,11 +1000,11 @@ fn entertainment_offer(
     let about = about.into_iter().filter(|(_, value)| !value.is_empty());
     let about = about.chain(rule_lines(rules_of(
         rules,
-        "entertainments",
+        Category::Entertainments,
         &entertainment.id,
         &entertainment.effects,
     )));
-    let source = source_text(rules, "entertainments", &entertainment.id);
+    let source = source_text(rules, Category::Entertainments, &entertainment.id);
     let problem = character.entertainment_problem(rules, pick, entertainment);
     Offer {
         note: joined([spends, cost]),

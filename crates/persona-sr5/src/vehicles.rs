@@ -87,7 +87,7 @@ pub(super) fn vehicle_text<'a>(
 ) -> Option<AttackText<'a>> {
     let vehicle = pick.vehicle(rules)?;
     let sensor = pick.sensor(rules)?;
-    let title = display_name(rules, "skills", &vehicle.skill);
+    let title = display_name(rules, Category::Skills, &vehicle.skill);
     let mut rest = vec![
         tr!("Body {body}", body = vehicle.body),
         tr!("Armor {armor}", armor = vehicle.armor),

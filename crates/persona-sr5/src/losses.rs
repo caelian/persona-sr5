@@ -38,21 +38,25 @@ type Named = (&'static str, fn(&Rules, &Character) -> Option<String>);
 fn named_choices() -> [Named; 10] {
     [
         (tr!("metatype"), |r, c| {
-            Some(display_name(r, "metatypes", &c.metatype))
+            Some(display_name(r, Category::Metatypes, &c.metatype))
         }),
         (tr!("creation method"), |_, c| {
             Some(method_name(c.creation.method()).into())
         }),
         (tr!("magic type"), |r, c| {
-            Some(display_name(r, "magic-types", &c.magic.as_ref()?.kind))
+            Some(display_name(
+                r,
+                Category::MagicTypes,
+                &c.magic.as_ref()?.kind,
+            ))
         }),
         (tr!("Way"), |r, c| {
             let way = c.qualities.iter().find(|q| is_way(r, q))?;
-            Some(display_name(r, "qualities", &way.id))
+            Some(display_name(r, Category::Qualities, &way.id))
         }),
         (tr!("mentor spirit"), |r, c| {
             let mentor = c.qualities.iter().find_map(|q| q.mentor.as_ref())?;
-            Some(display_name(r, "mentor-spirits", mentor))
+            Some(display_name(r, Category::MentorSpirits, mentor))
         }),
         (tr!("mentor advantage"), |_, c| {
             let side = c.qualities.iter().find_map(|q| q.side)?;
@@ -61,19 +65,19 @@ fn named_choices() -> [Named; 10] {
         (tr!("drake quality"), |r, c| {
             let mut qualities = c.qualities.iter();
             let drake = qualities.find(|q| is_dracomorphosis(r, &q.id))?;
-            Some(display_name(r, "qualities", &drake.id))
+            Some(display_name(r, Category::Qualities, &drake.id))
         }),
         (tr!("drake type"), |r, c| {
             let kind = c.qualities.iter().find_map(|q| q.drake_type.as_ref())?;
-            Some(display_name(r, "drake-types", kind))
+            Some(display_name(r, Category::DrakeTypes, kind))
         }),
         (tr!("tradition"), |r, c| {
             let tradition = c.magic.as_ref()?.tradition.as_ref()?;
-            Some(display_name(r, "traditions", tradition))
+            Some(display_name(r, Category::Traditions, tradition))
         }),
         (tr!("aspect"), |r, c| {
             let aspect = c.magic.as_ref()?.aspect.as_ref()?;
-            Some(display_name(r, "skill-groups", aspect))
+            Some(display_name(r, Category::SkillGroups, aspect))
         }),
     ]
 }
@@ -92,7 +96,7 @@ fn change_title(rules: &Rules, before: &Character, after: &Character) -> (String
     }
     let free = |c: &Character| c.magic.clone().map_or(Vec::new(), |m| m.free_skills);
     if let Some(skill) = gone(&free(after), &free(before)).next() {
-        let skill = display_name(rules, "skills", skill);
+        let skill = display_name(rules, Category::Skills, skill);
         return (tr!("Make {skill} a free skill?", skill), tr!("Change"));
     }
     let knowledge = removed(&before.knowledge, &after.knowledge).map(|k| skill_name(rules, k));
@@ -100,7 +104,7 @@ fn change_title(rules: &Rules, before: &Character, after: &Character) -> (String
         .or_else(|| removed_gear(&before.gear, &after.gear).map(|p| gear_label(rules, p)))
         .or_else(|| {
             let quality = removed(&before.qualities, &after.qualities)?;
-            Some(display_name(rules, "qualities", &quality.id))
+            Some(display_name(rules, Category::Qualities, &quality.id))
         });
     match name {
         Some(name) => (tr!("Remove {name}?", name), tr!("Remove")),

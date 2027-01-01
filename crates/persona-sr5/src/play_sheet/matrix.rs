@@ -149,13 +149,13 @@ fn actions(rules: &Rules, character: &Character) -> Vec<Group<Action>> {
         }));
         dice.remarks.extend(always.iter().cloned());
         let action = Action {
-            listed: listed(rules, "matrix-actions", &action.id),
+            listed: listed(rules, Category::MatrixActions, &action.id),
             attribute: abbreviation(test.attribute),
             limited_by: test.limit,
             limit: limit.total(),
             dice,
         };
-        Some((display_name(rules, "skills", &test.skill), action))
+        Some((display_name(rules, Category::Skills, &test.skill), action))
     });
     let mut skills: BTreeMap<String, Vec<Action>> = BTreeMap::new();
     for (skill, action) in all {

@@ -101,7 +101,7 @@ fn some_role(role: &Option<Picked>) -> Option<Picked> {
 
 fn check_contact(rules: &Rules, c: &Character, contact: &Contact) -> Result<(), String> {
     if let Some(id) = contact.role.as_ref().and_then(Picked::id) {
-        known(rules, "contact-roles", id)?;
+        known(rules, Category::ContactRoles, id)?;
     }
     if contact.organization.is_some()
         && (contact.role.is_some() || contact.family || contact.blackmail)

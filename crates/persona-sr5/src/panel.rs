@@ -341,7 +341,7 @@ pub(super) fn with_names(rules: &Rules, message: &str) -> String {
 fn name_of<'a>(rules: &'a Rules, id: &str) -> Option<&'a String> {
     let book = rules.books.iter().find(|b| b.id == id).map(|b| &b.name);
     let mut categories = rules.texts["en"].keys();
-    book.or_else(|| categories.find_map(|category| Some(&rules.text(category, id)?.name)))
+    book.or_else(|| categories.find_map(|category| Some(&rules.text(*category, id)?.name)))
 }
 
 #[cfg(test)]

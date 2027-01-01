@@ -419,7 +419,7 @@ pub(super) fn note(text: String, cx: &App) -> Div {
 /// Where the entry is printed, as a labelled "Shadowrun, Fifth Edition p. 283".
 pub(super) fn source_text(
     rules: &Rules,
-    category: &str,
+    category: Category,
     id: &str,
 ) -> Option<(&'static str, String)> {
     let text = page_reference(rules, category, id, |book| &book.name)?;

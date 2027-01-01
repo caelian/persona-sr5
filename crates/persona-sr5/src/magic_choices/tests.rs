@@ -96,12 +96,12 @@ fn every_entry_is_worded() {
     let (rules, mystic) = awakened(MYSTIC_ADEPT);
     let entries = |category| -> Vec<Entry> {
         match category {
-            "traditions" => rules
+            Category::Traditions => rules
                 .traditions
                 .iter()
                 .filter_map(|t| tradition_entry(&rules, &mystic, &t.id))
                 .collect(),
-            "mentor-spirits" => rules
+            Category::MentorSpirits => rules
                 .mentor_spirits
                 .iter()
                 .filter_map(|m| mentor_entry(&rules, &mystic, MENTOR_SPIRIT, &m.id))
@@ -113,7 +113,11 @@ fn every_entry_is_worded() {
                 .collect(),
         }
     };
-    for category in ["traditions", "mentor-spirits", "qualities"] {
+    for category in [
+        Category::Traditions,
+        Category::MentorSpirits,
+        Category::Qualities,
+    ] {
         let entries = entries(category);
         assert!(entries.len() >= 10);
         let names = entries.iter().map(|e| display_name(&rules, category, e.id));
@@ -142,7 +146,7 @@ fn every_entry_is_worded() {
         let lines = effect_lines(
             &rules,
             std::slice::from_ref(effect),
-            Source::entry("", ""),
+            Source::entry(Category::Traditions, ""),
             &[],
         );
         assert_eq!(lines.len(), 1, "{effect:?}");

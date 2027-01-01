@@ -98,7 +98,9 @@ pub(super) fn driver_rolls(
     let mut rolls = Vec::new();
     let mut remarks = Vec::new();
     let skill = pick.vehicle(rules).map(|v| &v.skill);
-    let skill = skill.map_or(String::new(), |id| display_name(rules, "skills", id));
+    let skill = skill.map_or(String::new(), |id| {
+        display_name(rules, Category::Skills, id)
+    });
     match character.vehicle_pool(rules, pick) {
         Some(pool) => {
             let driving = dice(rules, &pool);

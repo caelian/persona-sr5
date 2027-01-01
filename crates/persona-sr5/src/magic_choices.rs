@@ -18,14 +18,14 @@ pub(super) fn tradition_chooser<'a>(
             ..offer(
                 Free::Never,
                 rules,
-                "traditions",
+                Category::Traditions,
                 &t.id,
                 set,
                 tradition_entry,
             )
         }
     });
-    let chosen = current.map(|id| display_name(rules, "traditions", id));
+    let chosen = current.map(|id| display_name(rules, Category::Traditions, id));
     let clear = rules_action(|r, c| set_tradition(r, c, None));
     chooser("tradition", chosen, offers.collect(), Some(clear), cx)
 }
@@ -42,13 +42,13 @@ pub(super) fn mentor_chooser<'a>(
         offer(
             Free::Given,
             rules,
-            "mentor-spirits",
+            Category::MentorSpirits,
             &m.id,
             move |r, c, id| set_mentor(r, c, &set, Some(id.into())),
             move |r, c, id| mentor_entry(r, c, &shown, id),
         )
     });
-    let chosen = current.map(|id| display_name(rules, "mentor-spirits", id));
+    let chosen = current.map(|id| display_name(rules, Category::MentorSpirits, id));
     let quality = quality.to_owned();
     let clear = played_action(Free::Lost, move |r, c| set_mentor(r, c, &quality, None));
     chooser("mentor", chosen, offers.collect(), Some(clear), cx)
@@ -64,9 +64,16 @@ pub(super) fn way_chooser(
     let set = |r: &Rules, c: &mut Character, id: &str| set_way(r, c, Some(id));
     let offers = ways.into_iter().map(|q| Offer {
         note: tr!("{karma} Karma", karma = way_karma(rules, character, q)),
-        ..offer(Free::Given, rules, "qualities", &q.id, set, way_entry)
+        ..offer(
+            Free::Given,
+            rules,
+            Category::Qualities,
+            &q.id,
+            set,
+            way_entry,
+        )
     });
-    let chosen = current.map(|id| display_name(rules, "qualities", id));
+    let chosen = current.map(|id| display_name(rules, Category::Qualities, id));
     let clear = played_action(Free::Lost, |r, c| set_way(r, c, None));
     chooser("way", chosen, offers.collect(), Some(clear), cx)
 }
@@ -103,19 +110,19 @@ fn tradition_entry<'a>(rules: &'a Rules, character: &Character, id: &str) -> Opt
             String::new(),
         ));
     }
-    let source = Source::entry("traditions", &tradition.id);
+    let source = Source::entry(Category::Traditions, &tradition.id);
     let mut effects = effect_lines(rules, &tradition.effects, source, &[]);
     effects.extend(free_power_lines(rules, &after));
     let mut free: Vec<_> = tradition
         .free_qualities
         .iter()
-        .map(|id| (display_name(rules, "qualities", id), String::new()))
+        .map(|id| (display_name(rules, Category::Qualities, id), String::new()))
         .collect();
     if let Some(max) = tradition.free_mastery {
         free.push((tr!("One mastery of up to {max} Karma", max), String::new()));
     }
     Some(Entry {
-        category: "traditions",
+        category: Category::Traditions,
         id: &tradition.id,
         sections: vec![
             section(
@@ -189,11 +196,12 @@ fn mentor_entry<'a>(
         let dice = after.test_pool(rules, Test::Mentor).total();
         against.push((mentor_test_text(test), tr!("{dice} dice", dice)));
         let when = test.when.iter();
-        against.extend(when.map(|id| (display_name(rules, "conditions", id), String::new())));
+        against
+            .extend(when.map(|id| (display_name(rules, Category::Conditions, id), String::new())));
     }
     sections.push(section(tr!("Disadvantage"), against));
     Some(Entry {
-        category: "mentor-spirits",
+        category: Category::MentorSpirits,
         id: &mentor.id,
         sections,
         unmodelled: mentor.unmodelled,
@@ -230,7 +238,7 @@ fn way_entry<'a>(rules: &'a Rules, character: &Character, id: &str) -> Option<En
     effects.extend(texts.map(|text| (text, String::new())));
     let karma = way_karma(rules, character, quality).to_string();
     Some(Entry {
-        category: "qualities",
+        category: Category::Qualities,
         id: &quality.id,
         sections: vec![
             section(tr!("Cost"), vec![(tr!("Karma").into(), karma)]),

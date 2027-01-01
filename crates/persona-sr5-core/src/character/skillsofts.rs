@@ -42,7 +42,7 @@ impl Character {
         }
         // Incompetent: no gear helps with such a skill (Core p.81, GRW p.92).
         let skill = soft.named_skill(rules)?;
-        let quality = display_name(rules, "qualities", self.forbidden_by(rules, skill)?);
+        let quality = display_name(rules, Category::Qualities, self.forbidden_by(rules, skill)?);
         Some(tr!("no benefit with {quality}", quality))
     }
 

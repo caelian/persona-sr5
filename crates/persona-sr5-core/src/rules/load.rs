@@ -47,53 +47,14 @@ pub(super) const CREATION: &str = "build/creation.toml";
 pub(super) const PRIORITY: &str = "build/priority.toml";
 
 /// Categories that only suggest what the player may also write freely: they cite no book.
-const SUGGESTIONS: [&str; 3] = ["addictions", "contact-roles", "knowledge-skills"];
-
-const CATEGORIES: [&str; 40] = [
-    "metatypes",
-    "magic-types",
-    "skill-groups",
-    "skills",
-    "knowledge-skills",
-    "contact-roles",
-    "organizations",
-    "qualities",
-    "conditions",
-    "matrix-actions",
-    "resonance-actions",
-    "spells",
-    "rituals",
-    "metamagics",
-    "echoes",
-    "enchantments",
-    "enhancements",
-    "magical-societies",
-    "currencies",
-    "spell-rules",
-    "rule-cards",
-    "complex-forms",
-    "sprites",
-    "sprite-powers",
-    "adept-powers",
-    "critter-powers",
-    "spirits",
-    "elements",
-    "drake-types",
-    "drake-powers",
-    "traditions",
-    "mentor-spirits",
-    "gear-features",
-    "gear",
-    "addictions",
-    "lifestyles",
-    "lifestyle-options",
-    "entertainments",
-    "options",
-    "rulesets",
+const SUGGESTIONS: [Category; 3] = [
+    Category::Addictions,
+    Category::ContactRoles,
+    Category::KnowledgeSkills,
 ];
 
 /// (category, id) -> ids of its parts (specializations, choices).
-type Index<'a> = BTreeMap<(&'a str, &'a str), Vec<&'a str>>;
+type Index<'a> = BTreeMap<(Category, &'a str), Vec<&'a str>>;
 
 impl Rules {
     pub fn metatype(&self, id: &str) -> Option<&Metatype> {
@@ -242,8 +203,8 @@ impl Rules {
             let text_file = match file.split('/').collect::<Vec<_>>()[..] {
                 ["lang", lang, name] => name
                     .strip_suffix(".toml")
-                    .filter(|c| CATEGORIES.contains(c))
-                    .map(|c| (lang, c)),
+                    .and_then(Category::named)
+                    .map(|category| (lang, category)),
                 _ => None,
             };
             let Some((lang, category)) = text_file else {
@@ -253,7 +214,7 @@ impl Rules {
             let categories = rules.texts.entry(lang.to_owned()).or_default();
             match toml::from_str(content) {
                 Ok(entries) => {
-                    categories.insert(category.to_owned(), entries);
+                    categories.insert(category, entries);
                 }
                 Err(e) => errors.push(LoadError::new(file, None, e.to_string())),
             }
@@ -272,7 +233,7 @@ impl Rules {
         let mut missing = Vec::new();
         for ((category, id), parts) in self.index() {
             let file = format!("lang/{lang}/{category}.toml");
-            match texts.and_then(|t| t.get(category)).and_then(|t| t.get(id)) {
+            match texts.and_then(|t| t.get(&category)).and_then(|t| t.get(id)) {
                 None => missing.push(LoadError::new(&file, Some(id), "missing text")),
                 Some(text) => {
                     let (names, kind) = text.parts(category);
@@ -289,24 +250,24 @@ impl Rules {
     }
 
     /// The entry's text in the language in use, else in English.
-    pub fn text(&self, category: &str, id: &str) -> Option<&Text> {
+    pub fn text(&self, category: Category, id: &str) -> Option<&Text> {
         [Language::in_use().id(), "en"]
             .into_iter()
-            .find_map(|lang| self.texts.get(lang)?.get(category)?.get(id))
+            .find_map(|lang| self.texts.get(lang)?.get(&category)?.get(id))
     }
 
     /// The category's texts in every language, those in the one in use first.
-    fn in_languages(&self, category: &str) -> impl Iterator<Item = &BTreeMap<String, Text>> {
+    fn in_languages(&self, category: Category) -> impl Iterator<Item = &BTreeMap<String, Text>> {
         let used = Language::in_use().id();
         let others = self.texts.iter().filter(move |(lang, _)| *lang != used);
         let all = self.texts.get(used).into_iter();
         let all = all.chain(others.map(|(_, texts)| texts));
-        all.filter_map(move |texts| texts.get(category))
+        all.filter_map(move |texts| texts.get(&category))
     }
 
     /// The id of the specialization or choice of the entry `of` that has this name in some
     /// language.
-    fn part_named(&self, category: &str, of: &str, name: &str) -> Option<&str> {
+    fn part_named(&self, category: Category, of: &str, name: &str) -> Option<&str> {
         let named = same_name(name);
         self.in_languages(category).find_map(|texts| {
             let mut parts = texts.get(of)?.parts(category).0.iter();
@@ -321,17 +282,17 @@ impl Rules {
     }
 
     /// Whether `name` is the entry's in any language.
-    fn is_named(&self, category: &str, id: &str, name: &str) -> bool {
+    fn is_named(&self, category: Category, id: &str, name: &str) -> bool {
         let named = same_name(name);
         self.texts
             .values()
-            .filter_map(|texts| texts.get(category)?.get(id))
+            .filter_map(|texts| texts.get(&category)?.get(id))
             .any(|text| named(&text.name))
     }
 
     /// What a file meant by the text of a detail of the entry `of`: one of the `listed` ids, by
     /// id or name in any language, or the player's own.
-    pub(crate) fn detail_meant(&self, of: (&str, &str), listed: &[&str], text: &str) -> Picked {
+    pub(crate) fn detail_meant(&self, of: (Category, &str), listed: &[&str], text: &str) -> Picked {
         let named = |id: &&&str| {
             let mut lists = DETAIL_LISTS.into_iter();
             lists.any(|list| self.is_named(list, id, text))
@@ -353,20 +314,20 @@ impl Rules {
     fn quality_name_ends_in(&self, id: &str, words: &str) -> bool {
         let words = words.trim().to_lowercase();
         let texts = self.texts.values();
-        let mut names = texts.filter_map(|texts| texts.get("qualities")?.get(id));
+        let mut names = texts.filter_map(|texts| texts.get(&Category::Qualities)?.get(id));
         !words.is_empty() && names.any(|text| text.name.to_lowercase().ends_with(&words))
     }
 
     /// The listed knowledge skill or language of that name in any language.
     pub(super) fn knowledge_named(&self, name: &str) -> Option<&KnowledgeSkill> {
         let mut listed = self.knowledge_skills.iter();
-        listed.find(|k| self.is_named("knowledge-skills", &k.id, name))
+        listed.find(|k| self.is_named(Category::KnowledgeSkills, &k.id, name))
     }
 
     /// The listed role of a contact of that name in any language.
     pub(crate) fn contact_role_named(&self, name: &str) -> Option<&str> {
         let mut ids = self.contact_roles.iter().map(|r| r.id.as_str());
-        ids.find(|id| self.is_named("contact-roles", id, name))
+        ids.find(|id| self.is_named(Category::ContactRoles, id, name))
     }
 
     pub fn organization(&self, id: &str) -> Option<&Organization> {
@@ -403,7 +364,7 @@ impl Rules {
         let listed = self.specializing(id).find_map(|k| {
             let mut ids = k.specializations.iter().map(String::as_str);
             let same = ids.find(|id| *id == text);
-            same.or_else(|| self.part_named("knowledge-skills", &k.id, text))
+            same.or_else(|| self.part_named(Category::KnowledgeSkills, &k.id, text))
         });
         match listed.filter(|special| listed_specialization(self, id, special).is_some()) {
             Some(special) => Picked::listed(special),
@@ -413,14 +374,19 @@ impl Rules {
 
     /// Whether any language's text for the entry cites no book, Core or a book `allows`
     /// accepts (asked by original id; a translation counts as its original).
-    pub fn entry_allowed(&self, category: &str, id: &str, allows: impl Fn(&str) -> bool) -> bool {
+    pub fn entry_allowed(
+        &self,
+        category: Category,
+        id: &str,
+        allows: impl Fn(&str) -> bool,
+    ) -> bool {
         let allowed = |source: &Source| {
             let book = self.original_book(&source.book);
             book == CORE_BOOK || allows(book)
         };
         self.texts
             .values()
-            .filter_map(|texts| texts.get(category)?.get(id))
+            .filter_map(|texts| texts.get(&category)?.get(id))
             .any(|text| text.source.as_ref().is_none_or(allowed))
     }
 
@@ -438,24 +404,27 @@ impl Rules {
         let metatypes = self
             .metatypes
             .iter()
-            .map(|m| (("metatypes", &*m.id), none()));
+            .map(|m| ((Category::Metatypes, &*m.id), none()));
         let magic_types = self
             .magic_types
             .iter()
-            .map(|m| (("magic-types", &*m.id), none()));
+            .map(|m| ((Category::MagicTypes, &*m.id), none()));
         let groups = self
             .skill_groups
             .iter()
-            .map(|g| (("skill-groups", &*g.id), none()));
+            .map(|g| ((Category::SkillGroups, &*g.id), none()));
         let skills = self.skills.iter().map(|s| {
             (
-                ("skills", &*s.id),
+                (Category::Skills, &*s.id),
                 s.specializations.iter().map(String::as_str).collect(),
             )
         });
         let knowledge_skills = self.knowledge_skills.iter().map(|k| {
             let specializations = k.specializations.iter().map(String::as_str);
-            (("knowledge-skills", &*k.id), specializations.collect())
+            (
+                (Category::KnowledgeSkills, &*k.id),
+                specializations.collect(),
+            )
         });
         let qualities = self.qualities.iter().map(|q| {
             let options = q.karma_parts.values().flatten().map(|o| &*o.id);
@@ -472,117 +441,138 @@ impl Rules {
                 std::iter::once("choice").chain(options)
             });
             (
-                ("qualities", &*q.id),
+                (Category::Qualities, &*q.id),
                 parts.chain(detail).chain(details).chain(choices).collect(),
             )
         });
         let contact_roles = self.contact_roles.iter();
-        let contact_roles = contact_roles.map(|r| (("contact-roles", &*r.id), none()));
+        let contact_roles = contact_roles.map(|r| ((Category::ContactRoles, &*r.id), none()));
         let organizations = self.organizations.iter();
-        let organizations = organizations.map(|o| (("organizations", &*o.id), none()));
+        let organizations = organizations.map(|o| ((Category::Organizations, &*o.id), none()));
         let conditions = self
             .conditions
             .iter()
-            .map(|c| (("conditions", &*c.id), none()));
+            .map(|c| ((Category::Conditions, &*c.id), none()));
         let matrix_actions = self
             .matrix_actions
             .iter()
-            .map(|a| (("matrix-actions", &*a.id), none()));
+            .map(|a| ((Category::MatrixActions, &*a.id), none()));
         let resonance_actions = self
             .resonance_actions
             .iter()
-            .map(|a| (("resonance-actions", &*a.id), none()));
-        let spells = self.spells.iter().map(|s| (("spells", &*s.id), none()));
-        let rituals = self.rituals.iter().map(|r| (("rituals", &*r.id), none()));
+            .map(|a| ((Category::ResonanceActions, &*a.id), none()));
+        let spells = self
+            .spells
+            .iter()
+            .map(|s| ((Category::Spells, &*s.id), none()));
+        let rituals = self
+            .rituals
+            .iter()
+            .map(|r| ((Category::Rituals, &*r.id), none()));
         let metamagics = self
             .metamagics
             .iter()
-            .map(|m| (("metamagics", &*m.id), none()));
-        let echoes = self.echoes.iter().map(|e| (("echoes", &*e.id), none()));
+            .map(|m| ((Category::Metamagics, &*m.id), none()));
+        let echoes = self
+            .echoes
+            .iter()
+            .map(|e| ((Category::Echoes, &*e.id), none()));
         let enchantments = self.enchantments.iter();
-        let enchantments = enchantments.map(|e| (("enchantments", &*e.id), none()));
+        let enchantments = enchantments.map(|e| ((Category::Enchantments, &*e.id), none()));
         let enhancements = self.enhancements.iter();
-        let enhancements = enhancements.map(|e| (("enhancements", &*e.id), none()));
+        let enhancements = enhancements.map(|e| ((Category::Enhancements, &*e.id), none()));
         let societies = self.magical_societies.iter();
-        let societies = societies.map(|s| (("magical-societies", &*s.id), none()));
+        let societies = societies.map(|s| ((Category::MagicalSocieties, &*s.id), none()));
         let currencies = self.currencies.iter();
-        let currencies = currencies.map(|c| (("currencies", &*c.id), none()));
+        let currencies = currencies.map(|c| ((Category::Currencies, &*c.id), none()));
         let spell_rules = self
             .spell_rules
             .iter()
-            .map(|r| (("spell-rules", &*r.id), none()));
+            .map(|r| ((Category::SpellRules, &*r.id), none()));
         let rule_cards = self.rule_cards.iter().map(|card| {
             let rows = card.rows.iter().map(|row| row.id.as_str()).collect();
-            (("rule-cards", &*card.id), rows)
+            ((Category::RuleCards, &*card.id), rows)
         });
         let complex_forms = self
             .complex_forms
             .iter()
-            .map(|f| (("complex-forms", &*f.id), none()));
-        let sprites = self.sprites.iter().map(|s| (("sprites", &*s.id), none()));
+            .map(|f| ((Category::ComplexForms, &*f.id), none()));
+        let sprites = self
+            .sprites
+            .iter()
+            .map(|s| ((Category::Sprites, &*s.id), none()));
         let sprite_powers = self
             .sprite_powers
             .iter()
-            .map(|p| (("sprite-powers", &*p.id), none()));
+            .map(|p| ((Category::SpritePowers, &*p.id), none()));
         let adept_powers = self.adept_powers.iter().map(|p| {
             let details = p.details.iter().map(String::as_str).collect();
-            (("adept-powers", &*p.id), details)
+            ((Category::AdeptPowers, &*p.id), details)
         });
         let critter_powers = self
             .critter_powers
             .iter()
-            .map(|p| (("critter-powers", &*p.id), none()));
+            .map(|p| ((Category::CritterPowers, &*p.id), none()));
         let spirits = self.spirits.iter().map(|s| {
             let details = s.stats.iter().flat_map(|stats| &stats.details);
-            (("spirits", &*s.id), details.map(String::as_str).collect())
+            (
+                (Category::Spirits, &*s.id),
+                details.map(String::as_str).collect(),
+            )
         });
-        let elements = self.elements.iter().map(|e| (("elements", &*e.id), none()));
+        let elements = self
+            .elements
+            .iter()
+            .map(|e| ((Category::Elements, &*e.id), none()));
         let drake_types = self
             .drake_types
             .iter()
-            .map(|d| (("drake-types", &*d.id), none()));
+            .map(|d| ((Category::DrakeTypes, &*d.id), none()));
         let drake_powers = self
             .drake_powers
             .iter()
-            .map(|p| (("drake-powers", &*p.id), none()));
+            .map(|p| ((Category::DrakePowers, &*p.id), none()));
         let traditions = self
             .traditions
             .iter()
-            .map(|t| (("traditions", &*t.id), none()));
+            .map(|t| ((Category::Traditions, &*t.id), none()));
         let mentor_spirits = self.mentor_spirits.iter().map(|m| {
             let choices = m.all_choice.keys().chain(m.magician_choice.keys());
             let choices = choices.map(String::as_str).collect();
-            (("mentor-spirits", &*m.id), choices)
+            ((Category::MentorSpirits, &*m.id), choices)
         });
         let gear_features = self
             .gear_features
             .iter()
-            .map(|f| (("gear-features", &*f.id), none()));
+            .map(|f| ((Category::GearFeatures, &*f.id), none()));
         let gear = self.gear.iter().map(|g| {
             let suggestions = g.suggestions.iter().map(String::as_str).collect();
-            (("gear", &*g.id), suggestions)
+            ((Category::Gear, &*g.id), suggestions)
         });
         let addictions = self
             .addictions
             .iter()
-            .map(|a| (("addictions", &*a.id), none()));
+            .map(|a| ((Category::Addictions, &*a.id), none()));
         let lifestyles = self
             .lifestyles
             .iter()
-            .map(|l| (("lifestyles", &*l.id), none()));
+            .map(|l| ((Category::Lifestyles, &*l.id), none()));
         let lifestyle_options = self
             .lifestyle_options
             .iter()
-            .map(|o| (("lifestyle-options", &*o.id), none()));
+            .map(|o| ((Category::LifestyleOptions, &*o.id), none()));
         let entertainments = self
             .entertainments
             .iter()
-            .map(|e| (("entertainments", &*e.id), none()));
+            .map(|e| ((Category::Entertainments, &*e.id), none()));
         let options = self.options.iter().map(|o| {
             let choices = o.ids().filter(|id| *id != RAW).collect();
-            (("options", &*o.id), choices)
+            ((Category::Options, &*o.id), choices)
         });
-        let rulesets = self.rulesets.iter().map(|r| (("rulesets", &*r.id), none()));
+        let rulesets = self
+            .rulesets
+            .iter()
+            .map(|r| ((Category::Rulesets, &*r.id), none()));
         metatypes
             .chain(magic_types)
             .chain(groups)
@@ -686,7 +676,7 @@ impl Rules {
         for skill in &self.skills {
             let mut problems = Vec::new();
             if let Some(group) = &skill.group {
-                require(index, "skill-groups", group, &mut problems);
+                require(index, Category::SkillGroups, group, &mut problems);
             }
             if let Some(requires) = &skill.requires {
                 requirement_problems(requires, index, &mut problems);
@@ -711,23 +701,23 @@ impl Rules {
         for lifestyle in &self.lifestyles {
             let mut problems = Vec::new();
             if let Some(next) = &lifestyle.next {
-                require(index, "lifestyles", next, &mut problems);
+                require(index, Category::Lifestyles, next, &mut problems);
             }
             for id in &lifestyle.included {
-                require(index, "lifestyle-options", id, &mut problems);
+                require(index, Category::LifestyleOptions, id, &mut problems);
             }
             report(errors, "lifestyles.toml", &lifestyle.id, problems);
         }
         for option in &self.lifestyle_options {
             let mut problems = Vec::new();
             for id in &option.excludes {
-                require(index, "entertainments", id, &mut problems);
+                require(index, Category::Entertainments, id, &mut problems);
             }
             for id in &option.excludes_options {
-                require(index, "lifestyle-options", id, &mut problems);
+                require(index, Category::LifestyleOptions, id, &mut problems);
             }
             if let Some(id) = &option.only {
-                require(index, "lifestyles", id, &mut problems);
+                require(index, Category::Lifestyles, id, &mut problems);
             }
             if let Some(requires) = &option.requires {
                 requirement_problems(requires, index, &mut problems);
@@ -739,10 +729,10 @@ impl Rules {
             let mut problems = Vec::new();
             let lifestyles = [&entertainment.free_from, &entertainment.needs_lifestyle];
             for id in lifestyles.into_iter().flatten() {
-                require(index, "lifestyles", id, &mut problems);
+                require(index, Category::Lifestyles, id, &mut problems);
             }
             if let Some(id) = &entertainment.replaces {
-                require(index, "entertainments", id, &mut problems);
+                require(index, Category::Entertainments, id, &mut problems);
             }
             home_effect_problems(&entertainment.effects, index, &mut problems);
             report(errors, "entertainments.toml", &entertainment.id, problems);
@@ -784,13 +774,13 @@ impl Rules {
                 requirement_problems(requires, index, &mut problems);
             }
             if let Some(ritual) = &metamagic.ritual {
-                require(index, "rituals", ritual, &mut problems);
+                require(index, Category::Rituals, ritual, &mut problems);
             }
             if let Some(spirit) = &metamagic.spirit {
-                require(index, "spirits", spirit, &mut problems);
+                require(index, Category::Spirits, spirit, &mut problems);
             }
             if let Some(gear) = &metamagic.gear {
-                require(index, "gear", gear, &mut problems);
+                require(index, Category::Gear, gear, &mut problems);
             }
             grade_effect_problems(&metamagic.effects, index, &mut problems);
             report(errors, file, &metamagic.id, problems);
@@ -825,31 +815,31 @@ impl Rules {
         for action in &self.matrix_actions {
             let mut problems = Vec::new();
             if let Some(test) = &action.test {
-                require(index, "skills", &test.skill, &mut problems);
+                require(index, Category::Skills, &test.skill, &mut problems);
             }
             report(errors, "matrix-actions.toml", &action.id, problems);
         }
         for action in &self.resonance_actions {
             let mut problems = Vec::new();
             if let Some(test) = &action.test {
-                require(index, "skills", &test.skill, &mut problems);
+                require(index, Category::Skills, &test.skill, &mut problems);
             }
             report(errors, "resonance-actions.toml", &action.id, problems);
         }
         for sprite in &self.sprites {
             let mut problems = Vec::new();
             for id in &sprite.skills {
-                require(index, "skills", id, &mut problems);
+                require(index, Category::Skills, id, &mut problems);
             }
             for id in &sprite.powers {
-                require(index, "sprite-powers", id, &mut problems);
+                require(index, Category::SpritePowers, id, &mut problems);
             }
             report(errors, "sprites.toml", &sprite.id, problems);
         }
         for power in &self.sprite_powers {
             let mut problems = Vec::new();
             if let Some(test) = &power.test {
-                require(index, "skills", &test.skill, &mut problems);
+                require(index, Category::Skills, &test.skill, &mut problems);
             }
             report(errors, "sprite-powers.toml", &power.id, problems);
         }
@@ -901,7 +891,7 @@ impl Rules {
                 skill_set_problems(Some(set), index, &mut problems);
             }
             for id in &power.except {
-                require(index, "skills", id, &mut problems);
+                require(index, Category::Skills, id, &mut problems);
             }
             if !power.details.is_empty() && power.choice != Some(PowerChoice::Detail) {
                 problems.push("`details` goes with a `detail` choice".to_owned());
@@ -939,19 +929,19 @@ impl Rules {
                 problems.push("its id needs to start with `feature/` or `wifi/`".to_owned());
             }
             if let Some(item) = same_as {
-                require(index, "gear", item, &mut problems);
+                require(index, Category::Gear, item, &mut problems);
             }
             report(errors, "gear-features.toml", id, problems);
         }
         for item in &self.gear {
             let mut problems = item.problems();
             if let Some(Fits::Item(id)) = &item.fits {
-                require(index, "gear", id, &mut problems);
+                require(index, Category::Gear, id, &mut problems);
             }
             let others = item.includes.iter().chain(&item.needs);
             let others = others.chain(&item.excludes).chain(&item.wifi_with);
             for id in others.chain(&item.conflicts) {
-                require(index, "gear", id, &mut problems);
+                require(index, Category::Gear, id, &mut problems);
             }
             for id in &item.conflicts {
                 let other = self.gear.iter().find(|g| g.id == *id);
@@ -966,7 +956,7 @@ impl Rules {
                 }
             }
             for id in &item.replaces {
-                require(index, "qualities", id, &mut problems);
+                require(index, Category::Qualities, id, &mut problems);
             }
             let ratings = item.ratings.map_or(0, |[_, top]| usize::from(top));
             let drug = item.drug.iter().flat_map(|d| [&d.effects, &d.afterwards]);
@@ -978,7 +968,7 @@ impl Rules {
             }
             if let Some(vehicle) = &item.vehicle {
                 let (skill, special) = (&vehicle.skill, &vehicle.specializations);
-                require(index, "skills", skill, &mut problems);
+                require(index, Category::Skills, skill, &mut problems);
                 specializations_exist(index, skill, special, &mut problems);
             }
             let usages = item.weapons.iter().filter_map(|w| w.usage.as_ref());
@@ -988,7 +978,7 @@ impl Rules {
                 .chain(&item.wifi_features)
                 .chain(usages)
             {
-                require(index, "gear-features", id, &mut problems);
+                require(index, Category::GearFeatures, id, &mut problems);
             }
             report(errors, "gear.toml", &item.id, problems);
         }
@@ -1000,10 +990,10 @@ impl Rules {
             let mut problems = Vec::new();
             if let Some(stats) = &spirit.stats {
                 for id in &stats.skills {
-                    require(index, "skills", id, &mut problems);
+                    require(index, Category::Skills, id, &mut problems);
                 }
                 for id in stats.powers.iter().chain(&stats.optional) {
-                    require(index, "critter-powers", id, &mut problems);
+                    require(index, Category::CritterPowers, id, &mut problems);
                 }
                 let has = |power| {
                     stats
@@ -1026,12 +1016,12 @@ impl Rules {
             if let Some(s) = &tradition.spirits {
                 for id in s.types() {
                     if id != ANY_SPIRIT {
-                        require(index, "spirits", id, &mut problems);
+                        require(index, Category::Spirits, id, &mut problems);
                     }
                 }
             }
             for id in &tradition.free_qualities {
-                require(index, "qualities", id, &mut problems);
+                require(index, Category::Qualities, id, &mut problems);
             }
             for free in &tradition.adept {
                 self.free_power_problems(free, index, &mut problems);
@@ -1077,7 +1067,7 @@ impl Rules {
                 self.free_power_problems(free, index, &mut problems);
             }
             for id in mentor.test.iter().flat_map(|t| &t.when) {
-                require(index, "conditions", id, &mut problems);
+                require(index, Category::Conditions, id, &mut problems);
             }
             report(errors, "mentor-spirits.toml", &mentor.id, problems);
         }
@@ -1088,14 +1078,14 @@ impl Rules {
         for drake in &self.drake_types {
             let mut problems = Vec::new();
             for id in &drake.powers {
-                require(index, "drake-powers", id, &mut problems);
+                require(index, Category::DrakePowers, id, &mut problems);
             }
             report(errors, "drake-types.toml", &drake.id, problems);
         }
         for power in &self.drake_powers {
             let mut problems = Vec::new();
             for id in &power.types {
-                require(index, "drake-types", id, &mut problems);
+                require(index, Category::DrakeTypes, id, &mut problems);
             }
             report(errors, "drake-powers.toml", &power.id, problems);
         }
@@ -1193,7 +1183,7 @@ impl Rules {
         for q in &self.qualities {
             let mut problems = Vec::new();
             for given in q.gear.iter().flat_map(GearPick::all) {
-                require(index, "gear", &given.id, &mut problems);
+                require(index, Category::Gear, &given.id, &mut problems);
                 if !given.factory {
                     problems.push(format!("`{}` has to be marked `factory`", given.id));
                 }
@@ -1225,7 +1215,7 @@ impl Rules {
             }
             if let Some(choices) = &q.choices {
                 if let ChoiceCount::PerRanks { skill, .. } = &choices.count {
-                    require(index, "skills", skill, &mut problems);
+                    require(index, Category::Skills, skill, &mut problems);
                 }
                 if let ChoiceOf::Options(options) = &choices.of {
                     for requires in options.iter().filter_map(|o| o.requires.as_ref()) {
@@ -1240,10 +1230,10 @@ impl Rules {
                 self.way_problems(way, index, &mut problems);
             }
             for id in q.mastery.iter().flat_map(|m| &m.traditions) {
-                require(index, "traditions", id, &mut problems);
+                require(index, Category::Traditions, id, &mut problems);
             }
             if let Some(drake) = &q.drake {
-                require(index, "elements", &drake.element, &mut problems);
+                require(index, Category::Elements, &drake.element, &mut problems);
             }
             report(errors, "qualities.toml", &q.id, problems);
         }
@@ -1253,7 +1243,7 @@ impl Rules {
     fn check_metatypes(&self, index: &Index, errors: &mut Vec<LoadError>) {
         for id in self.point_buy.metatype_karma.keys() {
             let mut problems = Vec::new();
-            require(index, "metatypes", id, &mut problems);
+            require(index, Category::Metatypes, id, &mut problems);
             report(errors, POINT_BUY, id, problems);
         }
         for m in &self.metatypes {
@@ -1285,7 +1275,7 @@ impl Rules {
     fn check_magic_types(&self, index: &Index, errors: &mut Vec<LoadError>) {
         for id in self.point_buy.magic_type_karma.keys() {
             let mut problems = Vec::new();
-            require(index, "magic-types", id, &mut problems);
+            require(index, Category::MagicTypes, id, &mut problems);
             report(errors, POINT_BUY, id, problems);
         }
         for m in &self.magic_types {
@@ -1305,7 +1295,7 @@ impl Rules {
             }
             let mut problems = Vec::new();
             for group in &m.aspects {
-                require(index, "skill-groups", group, &mut problems);
+                require(index, Category::SkillGroups, group, &mut problems);
             }
             report(errors, "magic-types.toml", &m.id, problems);
             if !self
@@ -1338,16 +1328,16 @@ impl Rules {
                     }
                     for id in row.special_attribute_points.keys() {
                         let mut problems = Vec::new();
-                        require(index, "metatypes", id, &mut problems);
+                        require(index, Category::Metatypes, id, &mut problems);
                         report(errors, PRIORITY, id, problems);
                     }
                     for (id, option) in &row.magic {
                         let mut problems = Vec::new();
-                        require(index, "magic-types", id, &mut problems);
+                        require(index, Category::MagicTypes, id, &mut problems);
                         let choices = [&option.free_skills, &option.free_skill_groups];
                         for choice in choices.into_iter().flatten() {
                             for group in &choice.groups {
-                                require(index, "skill-groups", group, &mut problems);
+                                require(index, Category::SkillGroups, group, &mut problems);
                             }
                             if choice.category.is_some() && !choice.groups.is_empty() {
                                 problems.push("sets both `category` and `groups`".to_owned());
@@ -1373,10 +1363,10 @@ impl Rules {
                 let file = format!("lang/{lang}/{category}.toml");
                 for (id, text) in entries {
                     let mut problems = Vec::new();
-                    match index.get(&(category.as_str(), id.as_str())) {
+                    match index.get(&(*category, id.as_str())) {
                         None => problems.push(format!("`{id}` not found in {category}")),
                         Some(parts) => {
-                            let (names, kind) = text.parts(category);
+                            let (names, kind) = text.parts(*category);
                             for s in names.keys().chain(text.choice_notes.keys()) {
                                 if !parts.contains(&s.as_str()) {
                                     problems.push(format!("unknown {kind} `{s}`"));
@@ -1391,7 +1381,7 @@ impl Rules {
                         }
                     }
                     let Some(source) = &text.source else {
-                        if !SUGGESTIONS.contains(&category.as_str()) {
+                        if !SUGGESTIONS.contains(category) {
                             problems.push("missing source".to_owned());
                         }
                         report(errors, &file, id, problems);
@@ -1443,7 +1433,9 @@ impl Rules {
             CardFact::Book(id) if !self.books.iter().any(|b| b.id == *id) => {
                 problems.push(format!("unknown book `{id}`"));
             }
-            CardFact::Trained(id) | CardFact::Wields(id) => require(index, "skills", id, problems),
+            CardFact::Trained(id) | CardFact::Wields(id) => {
+                require(index, Category::Skills, id, problems)
+            }
             CardFact::Requires(requirement) => requirement_problems(requirement, index, problems),
             _ => {}
         }
@@ -1454,10 +1446,10 @@ impl Rules {
             problems.push("`way` takes `powers` or `except`, not both".to_owned());
         }
         for id in &way.except {
-            require(index, "adept-powers", id, problems);
+            require(index, Category::AdeptPowers, id, problems);
         }
         for id in &way.foci {
-            require(index, "gear", id, problems);
+            require(index, Category::Gear, id, problems);
         }
         active_set_problems(&way.qi_foci, "qi-foci", index, problems);
         for listed in &way.powers {
@@ -1549,7 +1541,7 @@ impl Rules {
     }
 }
 
-fn require(index: &Index, category: &str, id: &str, problems: &mut Vec<String>) {
+fn require(index: &Index, category: Category, id: &str, problems: &mut Vec<String>) {
     if !index.contains_key(&(category, id)) {
         problems.push(format!("`{id}` not found in {category}"));
     }
@@ -1557,10 +1549,10 @@ fn require(index: &Index, category: &str, id: &str, problems: &mut Vec<String>) 
 
 /// Unknown ids in a way to attack.
 fn weapon_problems(weapon: &Weapon, index: &Index, problems: &mut Vec<String>) {
-    require(index, "skills", &weapon.skill, problems);
+    require(index, Category::Skills, &weapon.skill, problems);
     if let Some(Fires::Items(ids)) = &weapon.fires {
         for id in ids {
-            require(index, "gear", id, problems);
+            require(index, Category::Gear, id, problems);
         }
     }
     specializations_exist(index, &weapon.skill, &weapon.specializations, problems);
@@ -1568,7 +1560,7 @@ fn weapon_problems(weapon: &Weapon, index: &Index, problems: &mut Vec<String>) {
 
 /// Nothing for an unknown skill, which is a problem of its own.
 fn specializations_exist(index: &Index, skill: &str, ids: &[String], problems: &mut Vec<String>) {
-    let known = index.get(&("skills", skill));
+    let known = index.get(&(Category::Skills, skill));
     for id in ids {
         if known.is_some_and(|parts| !parts.contains(&id.as_str())) {
             problems.push(format!("skill `{skill}` has no specialization `{id}`"));
@@ -1596,7 +1588,7 @@ fn effect_problems(
     for effect in effects {
         if let Effect::TrustFund(funds) = effect {
             for (option, fund) in funds {
-                require(index, "lifestyles", &fund.lifestyle, problems);
+                require(index, Category::Lifestyles, &fund.lifestyle, problems);
                 let mut options = parts.iter().flat_map(|parts| parts.values());
                 if !options.any(|options| options.contains(&option.as_str())) {
                     problems.push(format!("no karma part has the option `{option}`"));
@@ -1639,43 +1631,45 @@ fn effect_problems(
             _ => {}
         }
         match pool {
-            Some(PoolTarget::Skill(SkillRef::Id(id))) => require(index, "skills", id, problems),
+            Some(PoolTarget::Skill(SkillRef::Id(id))) => {
+                require(index, Category::Skills, id, problems)
+            }
             Some(PoolTarget::MatrixAction(SkillRef::Id(id))) => {
-                require(index, "matrix-actions", id, problems)
+                require(index, Category::MatrixActions, id, problems)
             }
             Some(PoolTarget::Spirit {
                 skill,
                 spirit,
                 except,
             }) => {
-                require(index, "skills", skill, problems);
+                require(index, Category::Skills, skill, problems);
                 if spirit.is_some() == !except.is_empty() {
                     problems
                         .push("a spirit pool needs exactly one of `type` or `except`".to_owned());
                 }
                 if let Some(SkillRef::Id(id)) = spirit {
-                    require(index, "spirits", id, problems);
+                    require(index, Category::Spirits, id, problems);
                 }
                 for id in except {
-                    require(index, "spirits", id, problems);
+                    require(index, Category::Spirits, id, problems);
                 }
             }
-            Some(PoolTarget::ChosenSpells(id)) => require(index, "skills", id, problems),
+            Some(PoolTarget::ChosenSpells(id)) => require(index, Category::Skills, id, problems),
             _ => {}
         }
         if let Some(id) = when {
-            require(index, "conditions", id, problems);
+            require(index, Category::Conditions, id, problems);
         }
         match effect {
-            Effect::Grant { quality, .. } => require(index, "qualities", quality, problems),
+            Effect::Grant { quality, .. } => require(index, Category::Qualities, quality, problems),
             Effect::Modify {
                 stat: Stat::SkillMax(SkillRef::Id(id)),
                 ..
-            } => require(index, "skills", id, problems),
+            } => require(index, Category::Skills, id, problems),
             Effect::Modify {
                 stat: Stat::SpiritServices(SkillRef::Id(id)),
                 ..
-            } if id != ANY_SPIRIT => require(index, "spirits", id, problems),
+            } if id != ANY_SPIRIT => require(index, Category::Spirits, id, problems),
             // A power pick names its attribute itself.
             Effect::Modify {
                 stat:
@@ -1706,7 +1700,7 @@ fn effect_problems(
             Effect::Training {
                 of: Trained::Group(id),
                 ..
-            } => require(index, "skill-groups", id, problems),
+            } => require(index, Category::SkillGroups, id, problems),
             Effect::Modify { .. }
             | Effect::Dice { .. }
             | Effect::Threshold { .. }
@@ -1773,8 +1767,10 @@ fn pick_only_choice_problems(effects: &[Effect], who: &str, problems: &mut Vec<S
 
 fn skill_set_problems(set: Option<&SkillSet>, index: &Index, problems: &mut Vec<String>) {
     match set {
-        Some(SkillSet::Group(SkillRef::Id(id))) => require(index, "skill-groups", id, problems),
-        Some(SkillSet::Skill(id)) => require(index, "skills", id, problems),
+        Some(SkillSet::Group(SkillRef::Id(id))) => {
+            require(index, Category::SkillGroups, id, problems)
+        }
+        Some(SkillSet::Skill(id)) => require(index, Category::Skills, id, problems),
         _ => {}
     }
 }
@@ -1822,39 +1818,39 @@ fn requirement_problems(requirement: &Requirement, index: &Index, problems: &mut
         }
         Requirement::Not(r) => requirement_problems(r, index, problems),
         Requirement::Quality(id) | Requirement::QualityOption { id, .. } => {
-            require(index, "qualities", id, problems)
+            require(index, Category::Qualities, id, problems)
         }
-        Requirement::Metatype(id) => require(index, "metatypes", id, problems),
-        Requirement::MagicType(id) => require(index, "magic-types", id, problems),
-        Requirement::Tradition(id) => require(index, "traditions", id, problems),
-        Requirement::Aspect(id) => require(index, "skill-groups", id, problems),
-        Requirement::AdeptPower(id) => require(index, "adept-powers", id, problems),
-        Requirement::Metamagic(id) => require(index, "metamagics", id, problems),
-        Requirement::Ritual(id) => require(index, "rituals", id, problems),
-        Requirement::Spirit(id) => require(index, "spirits", id, problems),
-        Requirement::Gear(id) => require(index, "gear", id, problems),
-        Requirement::DrakePower(id) => require(index, "drake-powers", id, problems),
-        Requirement::Skill(id) => require(index, "skills", id, problems),
+        Requirement::Metatype(id) => require(index, Category::Metatypes, id, problems),
+        Requirement::MagicType(id) => require(index, Category::MagicTypes, id, problems),
+        Requirement::Tradition(id) => require(index, Category::Traditions, id, problems),
+        Requirement::Aspect(id) => require(index, Category::SkillGroups, id, problems),
+        Requirement::AdeptPower(id) => require(index, Category::AdeptPowers, id, problems),
+        Requirement::Metamagic(id) => require(index, Category::Metamagics, id, problems),
+        Requirement::Ritual(id) => require(index, Category::Rituals, id, problems),
+        Requirement::Spirit(id) => require(index, Category::Spirits, id, problems),
+        Requirement::Gear(id) => require(index, Category::Gear, id, problems),
+        Requirement::DrakePower(id) => require(index, Category::DrakePowers, id, problems),
+        Requirement::Skill(id) => require(index, Category::Skills, id, problems),
         Requirement::SkillRating {
             id,
             min,
             specializations,
         } => {
-            require(index, "skills", id, problems);
+            require(index, Category::Skills, id, problems);
             if min.is_empty() {
                 problems.push(format!("skill `{id}` needs a `min`"));
             }
             specializations_exist(index, id, specializations, problems);
         }
         Requirement::KnowledgeRating { id, min } => {
-            require(index, "knowledge-skills", id, problems);
+            require(index, Category::KnowledgeSkills, id, problems);
             if min.is_empty() {
                 problems.push(format!("knowledge skill `{id}` needs a `min`"));
             }
         }
         Requirement::SpellsAmong { ids, .. } => {
             for id in ids {
-                require(index, "spells", id, problems);
+                require(index, Category::Spells, id, problems);
             }
         }
         Requirement::Magic

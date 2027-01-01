@@ -11,7 +11,7 @@ pub(super) fn dracomorphosis_chooser(
         .qualities
         .iter()
         .filter(|q| is_dracomorphosis(rules, &q.id))
-        .filter(|q| allowed(rules, character, "qualities", &q.id))
+        .filter(|q| allowed(rules, character, Category::Qualities, &q.id))
         .map(|q| {
             let problem = dracomorphosis_problem(rules, character, q);
             let karma = tr!("{karma} Karma", karma = q.karma.unwrap_or(0));
@@ -21,7 +21,7 @@ pub(super) fn dracomorphosis_chooser(
                 ..offer(
                     Free::Never,
                     rules,
-                    "qualities",
+                    Category::Qualities,
                     &q.id,
                     set,
                     dracomorphosis_entry,
@@ -35,7 +35,7 @@ pub(super) fn dracomorphosis_chooser(
     if offers.is_empty() && current.is_none() {
         return None;
     }
-    let chosen = current.map(|q| display_name(rules, "qualities", &q.id));
+    let chosen = current.map(|q| display_name(rules, Category::Qualities, &q.id));
     let clear = rules_action(|r, c| set_dracomorphosis(r, c, None));
     Some(chooser("dracomorphosis", chosen, offers, Some(clear), cx))
 }
@@ -65,7 +65,7 @@ fn dracomorphosis_entry<'a>(rules: &'a Rules, _: &Character, id: &str) -> Option
     let mut cost = vec![(tr!("Karma").into(), quality.karma.unwrap_or(0).to_string())];
     let mut effects = effect_lines(rules, &quality.effects, Source::Quality(&pick), &[]);
     if let Some(drake) = &quality.drake {
-        let element = display_name(rules, "elements", &drake.element);
+        let element = display_name(rules, Category::Elements, &drake.element);
         cost.push((
             tr!("Another element than {element}", element),
             tr!("{karma} Karma", karma = drake.element_karma),
@@ -81,7 +81,7 @@ fn dracomorphosis_entry<'a>(rules: &'a Rules, _: &Character, id: &str) -> Option
         effects.push((tr!("Shifts into a dracoform").into(), String::new()));
     }
     Some(Entry {
-        category: "qualities",
+        category: Category::Qualities,
         id: &quality.id,
         sections: vec![section(tr!("Cost"), cost), section(tr!("Effects"), effects)],
         unmodelled: quality.unmodelled,
@@ -95,27 +95,27 @@ fn drake_type_chooser(
     cx: &mut Context<Persona>,
 ) -> AnyElement {
     let types = rules.drake_types.iter();
-    let types = types.filter(|d| allowed(rules, character, "drake-types", &d.id));
+    let types = types.filter(|d| allowed(rules, character, Category::DrakeTypes, &d.id));
     let offers = types.map(|d| {
         let quality = pick.id.clone();
         let set = move |r: &Rules, c: &mut Character, id: &str| set_drake_type(r, c, &quality, id);
         offer(
             Free::Never,
             rules,
-            "drake-types",
+            Category::DrakeTypes,
             &d.id,
             set,
             drake_type_entry,
         )
     });
     let kind = pick.drake_type.as_ref();
-    let chosen = kind.map(|id| display_name(rules, "drake-types", id));
+    let chosen = kind.map(|id| display_name(rules, Category::DrakeTypes, id));
     chooser("drake-type", chosen, offers.collect(), None, cx)
 }
 
 fn drake_type_entry<'a>(rules: &'a Rules, _: &Character, id: &str) -> Option<Entry<'a>> {
     let kind = rules.drake_types.iter().find(|d| d.id == id)?;
-    let name = |power: &DrakePower| display_name(rules, "drake-powers", &power.id);
+    let name = |power: &DrakePower| display_name(rules, Category::DrakePowers, &power.id);
     let attributes = kind.attributes.iter();
     let attributes = attributes.map(|(a, by)| (attribute_name(*a).to_owned(), format!("+{by}")));
     let powers = kind.powers.iter();
@@ -125,7 +125,7 @@ fn drake_type_entry<'a>(rules: &'a Rules, _: &Character, id: &str) -> Option<Ent
     let buys = buys.filter(|p| !p.types.is_empty() && p.purchase_problem(kind).is_none());
     let buys = buys.map(|p| (name(p), tr!("{karma} Karma", karma = p.karma.unwrap_or(0))));
     Some(Entry {
-        category: "drake-types",
+        category: Category::DrakeTypes,
         id: &kind.id,
         sections: vec![
             section(tr!("Attributes in dracoform"), attributes.collect()),
@@ -145,7 +145,7 @@ fn power_line(rules: &Rules, power: &DrakePower, name: String) -> (String, Strin
         let attack = attack_text(&tr!("STR + {damage}", damage), ap.into(), reach.into());
         return (format!("{name}: {attack}"), String::new());
     }
-    let source = Source::entry("drake-powers", &power.id);
+    let source = Source::entry(Category::DrakePowers, &power.id);
     let bonus = power
         .effects
         .iter()
@@ -186,10 +186,10 @@ pub(super) fn drake(
     let elements = rules
         .elements
         .iter()
-        .filter(|e| e.id == drake.element || allowed(rules, character, "elements", &e.id))
+        .filter(|e| e.id == drake.element || allowed(rules, character, Category::Elements, &e.id))
         .map(|e| {
             let own = e.id == drake.element;
-            let mut label = display_name(rules, "elements", &e.id);
+            let mut label = display_name(rules, Category::Elements, &e.id);
             if !own {
                 label += &tr!(" ({karma} Karma)", karma = drake.element_karma);
             }
@@ -229,7 +229,7 @@ fn power_list(
     pick: &QualityPick,
     cx: &mut Context<Persona>,
 ) -> Div {
-    let name = |id: &str| display_name(rules, "drake-powers", id);
+    let name = |id: &str| display_name(rules, Category::DrakePowers, id);
     let kind = character.drake_type(rules);
     let mut rows: Vec<_> = kind
         .into_iter()
@@ -275,7 +275,7 @@ fn power_list(
         .iter()
         .filter(|p| kind.is_some_and(|k| p.purchase_problem(k).is_none()))
         .filter(|p| !pick.drake_powers.contains_key(&p.id))
-        .filter(|p| allowed(rules, character, "drake-powers", &p.id))
+        .filter(|p| allowed(rules, character, Category::DrakePowers, &p.id))
         .map(|p| {
             let (quality, id) = (pick.id.clone(), p.id.clone());
             let add = rules_action(move |_, c| {
@@ -285,7 +285,7 @@ fn power_list(
             });
             Offer {
                 note: tr!("{karma} Karma", karma = p.karma.unwrap_or(0)),
-                about: source_text(rules, "drake-powers", &p.id)
+                about: source_text(rules, Category::DrakePowers, &p.id)
                     .into_iter()
                     .collect(),
                 ..Offer::new(name(&p.id), Pick::Add(add))
@@ -353,7 +353,7 @@ fn dracoform(rules: &Rules, character: &Character, element: &str, cx: &App) -> D
 /// The element of the dracoform's Elemental Attack.
 pub(super) fn drake_element(rules: &Rules, pick: &QualityPick, drake: &Drake) -> String {
     let element = pick.element.as_ref().unwrap_or(&drake.element);
-    display_name(rules, "elements", element)
+    display_name(rules, Category::Elements, element)
 }
 
 /// What shifting takes and how long it lasts.
@@ -368,7 +368,7 @@ pub(super) fn shift_text(rules: &Rules, form: &Character) -> (String, String) {
 
 /// The attacks and the movement of the dracoform `form`.
 pub(super) fn drake_moves(rules: &Rules, form: &Character, element: &str) -> Vec<(String, String)> {
-    let name = |id: &str| display_name(rules, "drake-powers", id);
+    let name = |id: &str| display_name(rules, Category::DrakePowers, id);
     let mut moves = Vec::new();
     for attack in form.drake_attacks(rules) {
         let power = rules.drake_powers.iter().find(|p| p.id == attack.power);

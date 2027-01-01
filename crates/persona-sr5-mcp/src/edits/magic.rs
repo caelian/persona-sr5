@@ -8,7 +8,7 @@ pub fn make(rules: &Rules, c: &mut Character, edit: &Edit) -> Result<(), String>
     match edit {
         Edit::SetMagicType { id } => {
             if let Some(id) = id {
-                known(rules, "magic-types", id)?;
+                known(rules, Category::MagicTypes, id)?;
             }
             edit::set_magic_type(rules, c, id.clone());
         }
@@ -22,7 +22,7 @@ pub fn make(rules: &Rules, c: &mut Character, edit: &Edit) -> Result<(), String>
         }
         Edit::SetTradition { id } => {
             if let Some(id) = id {
-                known(rules, "traditions", id)?;
+                known(rules, Category::Traditions, id)?;
             }
             of(c)?;
             edit::set_tradition(rules, c, id.clone());
@@ -89,7 +89,7 @@ pub fn of(c: &mut Character) -> Result<&mut Magic, String> {
 }
 
 fn add_free_skill(rules: &Rules, c: &mut Character, id: &str) -> Result<(), String> {
-    known(rules, "skills", id)?;
+    known(rules, Category::Skills, id)?;
     if !c.free_skill_allowed(rules, id) {
         return Err(format!("`{id}` can't be a free skill, or not one more"));
     }

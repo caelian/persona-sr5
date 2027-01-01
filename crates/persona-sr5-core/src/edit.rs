@@ -42,7 +42,7 @@ pub use months::*;
 pub use skills::*;
 
 /// Whether a catalogue entry comes from Core or one of the character's allowed books.
-pub fn allowed(rules: &Rules, character: &Character, category: &str, id: &str) -> bool {
+pub fn allowed(rules: &Rules, character: &Character, category: Category, id: &str) -> bool {
     rules.entry_allowed(category, id, |book| character.rules.allows(book))
 }
 

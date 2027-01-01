@@ -38,7 +38,7 @@ pub fn organization_contact(
     let (connection, loyalty, organization_karma) = match organization.id() {
         Some(id) => {
             let listed = rules.organization(id)?;
-            if !allowed(rules, c, "organizations", id)
+            if !allowed(rules, c, Category::Organizations, id)
                 || !c.meets_requires(rules, listed.requires.as_ref())
             {
                 return None;

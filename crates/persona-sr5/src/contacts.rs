@@ -13,7 +13,12 @@ fn role_menu(
 ) -> AnyElement {
     let listed = rules.contact_roles.iter();
     let mut options: Vec<_> = listed
-        .map(|r| (display_name(rules, "contact-roles", &r.id), r.id.clone()))
+        .map(|r| {
+            (
+                display_name(rules, Category::ContactRoles, &r.id),
+                r.id.clone(),
+            )
+        })
         .collect();
     options.sort_by_cached_key(|(name, _)| sort_key(name));
     let custom: MenuAction = {
@@ -33,7 +38,7 @@ fn role_menu(
     if role.is_some() {
         items.insert(0, (tr!("None").into(), set(None)));
     }
-    let label = role.map(|role| picked_name(rules, "contact-roles", role));
+    let label = role.map(|role| picked_name(rules, Category::ContactRoles, role));
     menu(id, label.unwrap_or_else(|| tr!("None").into()), items, cx)
 }
 
@@ -45,7 +50,7 @@ fn organization_menu(
 ) -> AnyElement {
     let listed = rules.organizations.iter().filter_map(|o| {
         let contact = organization_contact(rules, character, Picked::listed(&*o.id), 0)?;
-        let name = display_name(rules, "organizations", &o.id);
+        let name = display_name(rules, Category::Organizations, &o.id);
         let karma = tr!("{karma} Karma", karma = contact.karma(rules));
         Some((format!("{name} ({karma})"), o.id.clone()))
     });
@@ -408,7 +413,7 @@ pub(super) fn contacts(
         };
         let role = match &contact.organization {
             Some(organization) => div()
-                .child(picked_name(rules, "organizations", organization))
+                .child(picked_name(rules, Category::Organizations, organization))
                 .into_any_element(),
             None => {
                 let id = format!("contact-{i}-role");

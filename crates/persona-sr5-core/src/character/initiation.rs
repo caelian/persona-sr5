@@ -13,15 +13,15 @@ pub(super) const DANGER_SENSE: &str = "adept-power/danger-sense";
 pub(super) const DIVINED_DANGER_SENSE: &str = "metamagic/danger-sense";
 
 /// The language file of what a grade gives.
-pub(crate) fn gift_category(id: &str) -> &'static str {
+pub(crate) fn gift_category(id: &str) -> Category {
     match id.starts_with("echo/") {
-        true => "echoes",
-        false => "metamagics",
+        true => Category::Echoes,
+        false => Category::Metamagics,
     }
 }
 
 impl Metamagic {
-    pub fn category(&self) -> &'static str {
+    pub fn category(&self) -> Category {
         gift_category(&self.id)
     }
 
@@ -47,7 +47,7 @@ impl Metamagic {
 }
 
 impl Initiation {
-    pub fn category(&self) -> &'static str {
+    pub fn category(&self) -> Category {
         gift_category(&self.metamagic)
     }
 
@@ -55,7 +55,7 @@ impl Initiation {
     pub fn percent_off(&self, rules: &Rules) -> u32 {
         let usual = rules.creation.initiation_discount_percent;
         let discounts = match self.category() {
-            "echoes" => [
+            Category::Echoes => [
                 (self.group, usual),
                 (self.ordeal, rules.creation.submersion_task_percent),
                 (false, 0),
@@ -173,12 +173,12 @@ impl Character {
         };
         metamagics
             .chain(known(
-                "enchantments",
+                Category::Enchantments,
                 &rules.enchantments,
                 &magic.enchantments,
             ))
             .chain(known(
-                "enhancements",
+                Category::Enhancements,
                 &rules.enhancements,
                 &magic.enhancements,
             ))
@@ -289,7 +289,7 @@ impl Character {
     pub(super) fn check_initiations(&self, rules: &Rules, errors: &mut Vec<Problem>) {
         let initiations = self.initiations();
         for (i, initiation) in initiations.iter().enumerate() {
-            let echo = initiation.category() == "echoes";
+            let echo = initiation.category() == Category::Echoes;
             let (area, name) = match echo {
                 true => (Area::Resonance, tr!("echo")),
                 false => (Area::Magic, tr!("metamagic")),
@@ -359,7 +359,7 @@ impl Character {
             };
             if !fits || requires.is_some_and(|r| !self.meets(rules, r, terms)) {
                 let kind = match initiation.category() {
-                    "echoes" => tr!("echo"),
+                    Category::Echoes => tr!("echo"),
                     _ => tr!("metamagic"),
                 };
                 let id = &initiation.metamagic;

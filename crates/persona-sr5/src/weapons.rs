@@ -128,7 +128,7 @@ pub(super) fn itemless_ways<'a>(
 ) -> impl Iterator<Item = (String, WeaponWay<'a>)> {
     let natural = character.natural_attacks(rules);
     let natural = natural.map(|(quality, weapon, attack)| {
-        let name = display_name(rules, "qualities", &quality.id);
+        let name = display_name(rules, Category::Qualities, &quality.id);
         (name, weapon_way(rules, None, weapon, attack))
     });
     let powers = character.power_attacks(rules);
@@ -161,9 +161,9 @@ fn weapon_way<'a>(
             let detail = detail.unwrap_or(Picked::custom(tr!("untrained")));
             skill_label(rules, &weapon.skill, Some(&detail))
         }
-        None => display_name(rules, "skills", &weapon.skill),
+        None => display_name(rules, Category::Skills, &weapon.skill),
         Some(Control::Itself) => Autosoft::Targeting.name().to_owned(),
-        Some(_) => display_name(rules, "skills", GUNNERY),
+        Some(_) => display_name(rules, Category::Skills, GUNNERY),
     };
     let mut limits = Vec::new();
     if attack.burst_accuracy > 0 {
@@ -191,7 +191,7 @@ fn weapon_way<'a>(
     let usage = weapon.usage.as_ref();
     WeaponWay {
         skill,
-        usage: usage.map(|id| display_name(rules, "gear-features", id)),
+        usage: usage.map(|id| display_name(rules, Category::GearFeatures, id)),
         control,
         // Modifications work in the owner's hands only.
         differs: control == Some(Control::Itself)
@@ -289,7 +289,10 @@ fn toxin_text(rules: &Rules, values: &ToxinValues, named: bool) -> String {
     parts.push(speed_text(toxin.speed));
     let text = parts.join(" · ");
     match named {
-        true => format!("{}: {text}", display_name(rules, "gear", &values.gear.id)),
+        true => format!(
+            "{}: {text}",
+            display_name(rules, Category::Gear, &values.gear.id)
+        ),
         false => text,
     }
 }

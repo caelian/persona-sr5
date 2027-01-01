@@ -85,11 +85,18 @@ impl Character {
         let quality = |id: &str| rules.qualities.iter().find(|q| q.id == id);
         let metatype = rules.metatypes.iter().filter(|m| m.id == self.metatype);
         let mut pending: Vec<(&[Effect], Source)> = metatype
-            .map(|m| (m.effects.as_slice(), Source::entry("metatypes", &m.id)))
-            .chain(
-                self.tradition(rules)
-                    .map(|t| (t.effects.as_slice(), Source::entry("traditions", &t.id))),
-            )
+            .map(|m| {
+                (
+                    m.effects.as_slice(),
+                    Source::entry(Category::Metatypes, &m.id),
+                )
+            })
+            .chain(self.tradition(rules).map(|t| {
+                (
+                    t.effects.as_slice(),
+                    Source::entry(Category::Traditions, &t.id),
+                )
+            }))
             .collect();
         for pick in &self.qualities {
             if let Some(q) = quality(&pick.id) {
@@ -156,7 +163,7 @@ impl Character {
         }
         if self.shifted {
             for (power, times) in self.drake_powers(rules) {
-                let source = Source::entry("drake-powers", &power.id);
+                let source = Source::entry(Category::DrakePowers, &power.id);
                 let effects = (power.effects.as_slice(), source);
                 pending.extend(std::iter::repeat_n(effects, times.into()));
             }
@@ -171,7 +178,7 @@ impl Character {
                         if let Some(q) = quality(id).filter(|_| granted.insert(id)) {
                             visit(effect, pick);
                             let source = Source::Granted {
-                                category: "qualities",
+                                category: Category::Qualities,
                                 id,
                                 parts,
                                 level: None,
@@ -447,7 +454,7 @@ impl Character {
         let pick = picks.find(|p| p.id == s.id && p.detail.as_ref() == detail && p.rating > 0);
         let pick = pick.filter(|_| self.specializations_count(rules, key));
         let special = pick.map_or_else(Vec::new, |p| specialized(p, against));
-        let source = Source::entry("skills", &s.id);
+        let source = Source::entry(Category::Skills, &s.id);
         if let Some(pool) = &mut learned {
             let dice = special.iter();
             let dice =
@@ -517,7 +524,7 @@ impl Character {
     ) -> Option<DicePool<'a>> {
         let rating = (BasePart::Rating, pick.rating?.into());
         let mut pool = self.knowledge_dice(rules, &pick.name, pick.kind, rating);
-        let source = Source::entry("knowledge-skills", pick.name.stored());
+        let source = Source::entry(Category::KnowledgeSkills, pick.name.stored());
         let own = &pick.custom_specializations;
         let special = pick.specializations.iter().chain(own);
         let key = SkillKey::Knowledge(&pick.name);
@@ -1617,7 +1624,7 @@ pub enum Source<'a> {
     /// Not a pick: the metatype, the tradition, a drake power or a granted quality.
     Granted {
         /// The entry's language file.
-        category: &'static str,
+        category: Category,
         id: &'a str,
         /// The karma part options a grant names.
         parts: &'a BTreeMap<String, String>,
@@ -1639,9 +1646,9 @@ pub enum Source<'a> {
 
 impl<'a> Source<'a> {
     /// For a skill set that names no choice of a pick.
-    pub(super) const NONE: Source<'static> = Source::entry("", "");
+    pub(super) const NONE: Source<'static> = Source::entry(Category::Skills, "");
 
-    pub const fn entry(category: &'static str, id: &'a str) -> Self {
+    pub const fn entry(category: Category, id: &'a str) -> Self {
         Source::Granted {
             category,
             id,
@@ -1651,7 +1658,7 @@ impl<'a> Source<'a> {
     }
 
     /// Something an initiate of the grade learned.
-    pub const fn learned(category: &'static str, id: &'a str, grade: u8) -> Self {
+    pub const fn learned(category: Category, id: &'a str, grade: u8) -> Self {
         Source::Granted {
             category,
             id,
