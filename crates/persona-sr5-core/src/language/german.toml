@@ -975,7 +975,6 @@
 "Pay Karma" = "Karma zahlen"
 "Met in play" = "Im Spiel kennengelernt"
 "{karma} Karma, or none if met in play" = "{karma} Karma, oder keins, wenn im Spiel kennengelernt"
-"{what}: from 1 to {max}" = "{what}: von 1 bis {max}"
 "Connection at most {connection}, Loyalty at most {loyalty}" = "Einfluss höchstens {connection}, Loyalität höchstens {loyalty}"
 "Given by the gamemaster" = "Vom Spielleiter gegeben"
 "Given by the gamemaster: costs nothing." = "Vom Spielleiter gegeben: kostet nichts."
@@ -1501,6 +1500,12 @@
 # Contacts
 
 "Add contact" = "Connection hinzufügen"
+"Add organization" = "Organisation hinzufügen"
+"Bonus dice on legwork and networking" = "Bonuswürfel für Beinarbeit und Netzwerken"
+"{karma} Karma more" = "{karma} Karma mehr"
+"{karma} Karma more, but a contact costs at most {max}" = "{karma} Karma mehr, aber eine Connection kostet höchstens {max}"
+"It needs a name" = "Ein Name fehlt"
+"{what}: from {min} to {max}" = "{what}: von {min} bis {max}"
 "Blackmail" = "Erpressung"
 "Family" = "Familie"
 "Legwork" = "Beinarbeit"

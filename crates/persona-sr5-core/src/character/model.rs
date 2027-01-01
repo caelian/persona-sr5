@@ -651,6 +651,17 @@ impl ContactService {
 
     /// The only ones an organization has to offer (RF p.177 / SL-DE p.181).
     pub const OF_ORGANIZATIONS: [Self; 2] = [Self::Legwork, Self::Networking];
+
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::Legwork => tr!("Legwork"),
+            Self::Networking => tr!("Networking"),
+            Self::Swag => tr!("Swag"),
+            Self::ShadowService => tr!("Shadow service"),
+            Self::PersonalFavor => tr!("Personal favor"),
+            Self::Support => tr!("Support"),
+        }
+    }
 }
 
 /// A lifestyle, paid for in advance.
