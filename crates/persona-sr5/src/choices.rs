@@ -93,10 +93,8 @@ pub(super) fn notes_block(title: impl Into<SharedString>, notes: &[String], cx: 
         .children(lines)
 }
 
-/// The section's lines as "label: value".
 #[cfg(test)]
-pub(super) fn lines(entry: &Entry, title: &str) -> Vec<String> {
-    let sections = entry.sections.iter().filter(|s| s.title == title);
-    let lines = sections.flat_map(|s| &s.lines);
-    lines.map(|(label, by)| format!("{label}: {by}")).collect()
-}
+pub(super) use tests::lines;
+
+#[cfg(test)]
+mod tests;
