@@ -13,7 +13,10 @@ pub struct Essence(pub(super) i64);
 /// Points, as files have them.
 impl From<f64> for Essence {
     fn from(points: f64) -> Self {
-        Essence((points * Self::POINT as f64).round() as i64)
+        // A nonsensical number of a file still leaves room to add many of them up.
+        const MOST: i64 = Essence::points(u8::MAX).0 * 1000;
+        let exact = (points * Self::POINT as f64).round() as i64;
+        Essence(exact.clamp(-MOST, MOST))
     }
 }
 

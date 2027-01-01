@@ -811,6 +811,7 @@
 "Essence loss" = "Essenzverlust"
 "Cause" = "Ursache"
 "A number such as {example}" = "Eine Zahl wie {example}"
+"Essence lost: from 0 to {max}" = "Essenzverlust: 0 bis {max}"
 "Essence lost: more than 0, at most {left}" = "Essenzverlust: mehr als 0, höchstens {left}"
 "Clear your name" = "Ruf retten"
 "Clear your name…" = "Ruf retten…"
