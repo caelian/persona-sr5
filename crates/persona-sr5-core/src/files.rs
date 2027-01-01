@@ -1,6 +1,6 @@
 //! Writing the user's files without putting what they had at risk.
 
-use std::fs::OpenOptions;
+use std::fs::{File, OpenOptions};
 use std::io::{ErrorKind, Result, Write};
 use std::path::{Path, PathBuf};
 
@@ -27,10 +27,21 @@ impl KnownFile {
 pub fn replace_file(path: &Path, text: impl AsRef<[u8]>, private: bool) -> Result<()> {
     // A link stays one: the file it leads to is replaced.
     let path = path.canonicalize().unwrap_or_else(|_| path.to_owned());
-    let mut new = path.clone().into_os_string();
-    new.push(".new");
+    let (new, mut file) = create_beside(&path, private)?;
+    let written = file.write_all(text.as_ref()).and_then(|()| file.sync_all());
+    drop(file);
+    let replaced = written.and_then(|()| std::fs::rename(&new, &path));
+    if replaced.is_err() {
+        std::fs::remove_file(&new).ok();
+    }
+    replaced
+}
+
+/// A new file beside `path`. One that is there already may be the user's, or that of another
+/// running copy of the app.
+fn create_beside(path: &Path, private: bool) -> Result<(PathBuf, File)> {
     let mut options = OpenOptions::new();
-    options.write(true).create(true).truncate(true);
+    options.write(true).create_new(true);
     // On Windows the folder sees to it.
     #[cfg(unix)]
     if private {
@@ -38,15 +49,19 @@ pub fn replace_file(path: &Path, text: impl AsRef<[u8]>, private: bool) -> Resul
     }
     #[cfg(not(unix))]
     let _ = private;
-    let written = options.open(&new).and_then(|mut file| {
-        file.write_all(text.as_ref())?;
-        file.sync_all()
-    });
-    let replaced = written.and_then(|()| std::fs::rename(&new, &path));
-    if replaced.is_err() {
-        std::fs::remove_file(&new).ok();
+    let mut ending = String::from(".new");
+    let mut tried = 1;
+    loop {
+        let mut new = path.as_os_str().to_owned();
+        new.push(&ending);
+        match options.open(&new) {
+            Err(e) if e.kind() == ErrorKind::AlreadyExists => {
+                tried += 1;
+                ending = format!(".new-{tried}");
+            }
+            opened => return opened.map(|file| (new.into(), file)),
+        }
     }
-    replaced
 }
 
 #[cfg(test)]
