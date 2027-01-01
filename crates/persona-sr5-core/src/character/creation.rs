@@ -23,25 +23,86 @@ impl Character {
     /// The limits that always hold and, until the career starts, those of creation with its
     /// pools and budgets.
     pub fn creation_report(&self, rules: &Rules) -> CreationReport {
-        let mut errors = Vec::new();
-        let mut warnings = Vec::new();
+        let mut report = CreationReport::default();
         let creating = self.career.is_none();
-        // The burned out keep in play what they can no longer use (Core p.278 / GRW p.276).
-        let burned = !creating && self.burned_out(rules);
+        if creating {
+            self.method_report(rules, &mut report);
+        }
+        self.attribute_report(rules, &mut report);
+        self.skill_report(rules, &mut report);
+        self.knowledge_report(rules, &mut report);
+        self.quality_report(rules, &mut report);
+        self.drake_report(rules, &mut report);
+        if creating {
+            self.tradition_report(rules, &mut report);
+        }
+        self.requirement_report(rules, &mut report);
+        self.skill_access_report(rules, &mut report);
+        self.quality_clash_report(rules, &mut report);
+        if let Some(magic) = &self.magic {
+            self.formula_report(rules, magic, &mut report);
+            self.aspect_report(rules, magic, &mut report);
+            self.follower_report(rules, magic, &mut report);
+            let who = self.who();
+            self.initiation_report(rules, &who, &mut report.errors);
+            self.group_report(rules, &who, &mut report.errors);
+            self.resonance_report(rules, magic, &mut report);
+            self.power_report(rules, magic, &mut report);
+            self.power_level_report(rules, magic, &mut report);
+            self.power_point_report(rules, magic, &mut report);
+        }
+        if self.burned_in_play(rules) {
+            for problems in [&mut report.errors, &mut report.warnings] {
+                problems.retain(|p: &Problem| {
+                    !matches!(p.area, Area::Magic | Area::Powers | Area::Resonance)
+                });
+            }
+        }
+        self.free_organization_report(rules, &mut report.warnings);
+        if creating {
+            self.budget_report(rules, &mut report);
+        } else {
+            self.career_report(rules, &mut report);
+        }
+        self.gear_report(rules, &mut report);
+        self.lifestyle_report(rules, &mut report);
+        self.essence_report(rules, &mut report);
+        self.way_report(rules, &mut report);
+        report
+    }
+
+    /// The burned out keep in play what they can no longer use (Core p.278 / GRW p.276).
+    fn burned_in_play(&self, rules: &Rules) -> bool {
+        self.career.is_some() && self.burned_out(rules)
+    }
+
+    /// What the report calls a character to whom something is not available.
+    fn who(&self) -> String {
+        let magic = self.magic.as_ref();
+        magic.map_or(tr!("mundanes").to_owned(), |m| format!("`{}`", m.kind))
+    }
+
+    /// Whether the character can't have the skill and is not excused by having burned out.
+    fn lacks_skill(&self, rules: &Rules, skill: &Skill) -> bool {
+        !self.meets_requires(rules, skill.requires.as_ref()) && !self.burned_in_play(rules)
+    }
+
+    /// The creation method with its priorities.
+    fn method_report(&self, rules: &Rules, report: &mut CreationReport) {
+        let CreationReport { errors, warnings } = report;
         // Play levels modify the Priority system only (Core p.64, GRW p.100).
-        if creating && matches!(self.creation, Creation::PointBuy { level: Some(_) }) {
+        if matches!(self.creation, Creation::PointBuy { level: Some(_) }) {
             errors.add(Area::Creation, tr!("point-buy has no play levels"));
         }
-        if creating && !self.rules.allows_method(self.creation.method()) {
+        if !self.rules.allows_method(self.creation.method()) {
             errors.add(
                 Area::Creation,
                 tr!("creation method: not in the allowed books"),
             );
         }
 
-        if creating
-            && let Creation::Priority { priorities: p, .. }
-            | Creation::SumToTen { priorities: p, .. } = &self.creation
+        if let Creation::Priority { priorities: p, .. } | Creation::SumToTen { priorities: p, .. } =
+            &self.creation
         {
             let letters = p.letters();
             if matches!(self.creation, Creation::Priority { .. }) {
@@ -115,46 +176,57 @@ impl Character {
                 }
                 _ => {}
             }
-            if let (Some(magic), Some(option)) = (&self.magic, self.magic_option(rules)) {
-                let name = tr!("magic type `{id}`", id = magic.kind);
-                let choice = option.free_skills.as_ref();
-                let count = usize::from(choice.map_or(0, |c| c.count));
-                let chosen = magic.free_skills.len();
-                if chosen > count {
+            self.free_skill_report(rules, report);
+        }
+    }
+
+    /// The free skills of the magic type's priority.
+    fn free_skill_report(&self, rules: &Rules, report: &mut CreationReport) {
+        let CreationReport { errors, warnings } = report;
+        if let (Some(magic), Some(option)) = (&self.magic, self.magic_option(rules)) {
+            let name = tr!("magic type `{id}`", id = magic.kind);
+            let choice = option.free_skills.as_ref();
+            let count = usize::from(choice.map_or(0, |c| c.count));
+            let chosen = magic.free_skills.len();
+            if chosen > count {
+                errors.add(
+                    Area::FreeSkills,
+                    tr!(
+                        "{name}: {chosen} free skills, at most {count}",
+                        name,
+                        chosen,
+                        count
+                    ),
+                );
+            } else if chosen < count {
+                warnings.add(
+                    Area::FreeSkills,
+                    tr!(
+                        "{name}: {chosen} of {count} free skills chosen",
+                        name,
+                        chosen,
+                        count
+                    ),
+                );
+            }
+            for id in &magic.free_skills {
+                let skill = rules.skills.iter().find(|s| s.id == *id);
+                if let (Some(c), Some(s)) = (choice, skill)
+                    && !c.allows(s)
+                {
                     errors.add(
                         Area::FreeSkills,
-                        tr!(
-                            "{name}: {chosen} free skills, at most {count}",
-                            name,
-                            chosen,
-                            count
-                        ),
+                        tr!("free skill `{id}`: not allowed for {name}", id, name),
                     );
-                } else if chosen < count {
-                    warnings.add(
-                        Area::FreeSkills,
-                        tr!(
-                            "{name}: {chosen} of {count} free skills chosen",
-                            name,
-                            chosen,
-                            count
-                        ),
-                    );
-                }
-                for id in &magic.free_skills {
-                    let skill = rules.skills.iter().find(|s| s.id == *id);
-                    if let (Some(c), Some(s)) = (choice, skill)
-                        && !c.allows(s)
-                    {
-                        errors.add(
-                            Area::FreeSkills,
-                            tr!("free skill `{id}`: not allowed for {name}", id, name),
-                        );
-                    }
                 }
             }
         }
+    }
 
+    /// The limits of attributes.
+    fn attribute_report(&self, rules: &Rules, report: &mut CreationReport) {
+        let errors = &mut report.errors;
+        let creating = self.career.is_none();
         if let Some(metatype) = rules.metatype(&self.metatype) {
             let mut at_max = Vec::new();
             for &attribute in self.attributes.keys() {
@@ -206,7 +278,12 @@ impl Character {
                 ),
             );
         }
+    }
 
+    /// The limits of skills and skill groups.
+    fn skill_report(&self, rules: &Rules, report: &mut CreationReport) {
+        let errors = &mut report.errors;
+        let creating = self.career.is_none();
         let group_max = self.group_max(rules);
         for (id, &rating) in &self.skill_groups {
             if rating > group_max {
@@ -248,7 +325,12 @@ impl Character {
                 );
             }
         }
+    }
 
+    /// The limits of knowledge skills and languages.
+    fn knowledge_report(&self, rules: &Rules, report: &mut CreationReport) {
+        let CreationReport { errors, warnings } = report;
+        let creating = self.career.is_none();
         for pick in &self.knowledge {
             let name = picked_name(rules, "knowledge-skills", &pick.name);
             let max = self.skill_max(rules, SkillKey::Knowledge(&pick.name));
@@ -284,7 +366,12 @@ impl Character {
         } else if creating && natives == 0 {
             warnings.add(Area::Knowledge, tr!("no native language"));
         }
+    }
 
+    /// What the qualities need, picked or granted.
+    fn quality_report(&self, rules: &Rules, report: &mut CreationReport) {
+        let errors = &mut report.errors;
+        let burned = self.burned_in_play(rules);
         for (i, pick) in self.qualities.iter().enumerate() {
             let Some(quality) = rules.qualities.iter().find(|q| q.id == pick.id) else {
                 continue;
@@ -340,6 +427,12 @@ impl Character {
                 );
             }
         }
+    }
+
+    /// What a drake owes and has to wait for.
+    fn drake_report(&self, rules: &Rules, report: &mut CreationReport) {
+        let CreationReport { errors, warnings } = report;
+        let creating = self.career.is_none();
         if let Some((pick, _)) = self.drake(rules)
             && pick.owed > 0
         {
@@ -371,7 +464,12 @@ impl Character {
                 ),
             );
         }
-        if creating && let Some(tradition) = self.tradition(rules) {
+    }
+
+    /// What the tradition gives for free and is not picked yet.
+    fn tradition_report(&self, rules: &Rules, report: &mut CreationReport) {
+        let warnings = &mut report.warnings;
+        if let Some(tradition) = self.tradition(rules) {
             for id in &tradition.free_qualities {
                 let Some(quality) = rules.qualities.iter().find(|q| q.id == *id) else {
                     continue;
@@ -404,6 +502,11 @@ impl Character {
                 );
             }
         }
+    }
+
+    /// What powers, rituals, spells, mentors and techniques require.
+    fn requirement_report(&self, rules: &Rules, report: &mut CreationReport) {
+        let errors = &mut report.errors;
         let magic = self.magic.as_ref();
         // Ruling (user, 2026-12-22): a mentor's free powers waive their prerequisites.
         let powers = magic.into_iter().flat_map(|m| &m.powers);
@@ -456,14 +559,15 @@ impl Character {
                 );
             }
         }
+    }
 
+    /// Skills and groups that the character cannot have.
+    fn skill_access_report(&self, rules: &Rules, report: &mut CreationReport) {
+        let errors = &mut report.errors;
+        let who = self.who();
+        let unavailable = |s: &Skill| self.lacks_skill(rules, s);
         // Magical and Resonance skills per magic type, Core p.69 + p.89 + p.142-143 /
         // GRW p.70 + p.75 + p.142-143 (rulings A8-A12 in skills.toml).
-        let who = self
-            .magic
-            .as_ref()
-            .map_or(tr!("mundanes").to_owned(), |m| format!("`{}`", m.kind));
-        let unavailable = |s: &Skill| !burned && !self.meets_requires(rules, s.requires.as_ref());
         for pick in self.skills.iter().filter(|p| p.rating > 0) {
             let Some(s) = rules.skills.iter().find(|s| s.id == pick.id) else {
                 continue;
@@ -506,6 +610,13 @@ impl Character {
                 );
             }
         }
+    }
+
+    /// Qualities that exclude each other, or are of no use to the character.
+    fn quality_clash_report(&self, rules: &Rules, report: &mut CreationReport) {
+        let errors = &mut report.errors;
+        let who = self.who();
+        let unavailable = |s: &Skill| self.lacks_skill(rules, s);
         // SG p.176 / SG-DE p.206.
         if let Some(way) = self.qualities.iter().filter(|p| is_way(rules, p)).nth(1) {
             errors.add(Area::Quality(way.id.clone()), tr!("only one Way at a time"));
@@ -565,281 +676,296 @@ impl Character {
                 );
             }
         }
-        if let Some(magic) = &self.magic {
-            // Ruling (user): each list needs the skill that uses it.
-            let rituals = magic.rituals.iter();
-            let rituals = rituals.filter(|pick| {
-                let mut all = rules.rituals.iter();
-                let ritual = all.find(|r| r.id == pick.id);
-                ritual.is_some_and(|r| !self.can_perform(rules, r))
-            });
-            let lists = [
-                (tr!("spells"), magic.spells.len(), "skill/spellcasting"),
-                (
-                    tr!("preparations"),
-                    magic.preparations.len(),
-                    "skill/alchemy",
+    }
+
+    /// Spells, rituals and preparations.
+    fn formula_report(&self, rules: &Rules, magic: &Magic, report: &mut CreationReport) {
+        let CreationReport { errors, warnings } = report;
+        let creating = self.career.is_none();
+        let who = self.who();
+        // Ruling (user): each list needs the skill that uses it.
+        let rituals = magic.rituals.iter();
+        let rituals = rituals.filter(|pick| {
+            let mut all = rules.rituals.iter();
+            let ritual = all.find(|r| r.id == pick.id);
+            ritual.is_some_and(|r| !self.can_perform(rules, r))
+        });
+        let lists = [
+            (tr!("spells"), magic.spells.len(), "skill/spellcasting"),
+            (
+                tr!("preparations"),
+                magic.preparations.len(),
+                "skill/alchemy",
+            ),
+            (tr!("rituals"), rituals.count(), "skill/ritual-spellcasting"),
+        ];
+        for (list, count, skill) in lists {
+            if count > 0 && !self.skill_id_available(rules, skill) {
+                errors.add(
+                    Area::Magic,
+                    tr!(
+                        "{list}: skill `{skill}` not available to {who}",
+                        list,
+                        skill,
+                        who
+                    ),
+                );
+            }
+        }
+
+        let learned = self.limited_formulae();
+        let (free, max) = self.formula_limits(rules);
+        // An adept only has the spells that qualities give, in play too.
+        if learned > max && (creating || magic.kind == ADEPT) {
+            errors.add(
+                Area::Magic,
+                tr!(
+                    "spells, rituals and preparations: {learned}, at most {max}",
+                    learned,
+                    max
                 ),
-                (tr!("rituals"), rituals.count(), "skill/ritual-spellcasting"),
-            ];
-            for (list, count, skill) in lists {
-                if count > 0 && !self.skill_id_available(rules, skill) {
-                    errors.add(
+            );
+        }
+        if creating && learned < free {
+            warnings.add(
+                Area::Magic,
+                tr!("{learned} of {free} free spells chosen", learned, free),
+            );
+        }
+
+        let swapped = self.swapped_spells(rules);
+        if creating && u16::from(magic.swapped_spells) > swapped {
+            errors.add(
+                Area::Magic,
+                tr!(
+                    "swapped spells: {count}, at most {max}",
+                    count = magic.swapped_spells,
+                    max = swapped
+                ),
+            );
+        }
+        let lost = self.swap_karma(rules) - self.karma(rules).swapped_spells;
+        if creating && lost > 0 {
+            warnings.add(Area::Magic, tr!("swapped spells: {lost} Karma lost", lost));
+        }
+    }
+
+    /// Mentors whose advantage the aspect cannot use.
+    fn aspect_report(&self, rules: &Rules, magic: &Magic, report: &mut CreationReport) {
+        let warnings = &mut report.warnings;
+        // Ruling Q3: aspected magicians get the magician advantage, flagged when
+        // their aspect cannot use it.
+        if let (ASPECTED_MAGICIAN, Some(aspect)) = (magic.kind.as_str(), &magic.aspect) {
+            for pick in &self.qualities {
+                let Some(mentor) = self.mentor(rules, pick) else {
+                    continue;
+                };
+                let effects = magician_advantage(mentor, pick).into_iter().flatten();
+                let mut skills = magician_skills(effects).peekable();
+                // Nothing modelled, or no alternative picked yet.
+                if skills.peek().is_none() {
+                    continue;
+                }
+                let usable = skills.any(|id| {
+                    rules
+                        .skills
+                        .iter()
+                        .any(|s| s.id == id && s.group.as_ref() == Some(aspect))
+                });
+                if !usable {
+                    warnings.add(
                         Area::Magic,
                         tr!(
-                            "{list}: skill `{skill}` not available to {who}",
-                            list,
-                            skill,
-                            who
+                            "mentor `{id}`: magician advantage unusable with aspect `{aspect}`",
+                            id = mentor.id,
+                            aspect
                         ),
                     );
                 }
             }
-            let learned = self.limited_formulae();
-            let (free, max) = self.formula_limits(rules);
-            // An adept only has the spells that qualities give, in play too.
-            if learned > max && (creating || magic.kind == ADEPT) {
+        }
+    }
+
+    /// Whether the character has the tradition it needs.
+    fn follower_report(&self, rules: &Rules, magic: &Magic, report: &mut CreationReport) {
+        let CreationReport { errors, warnings } = report;
+        let who = self.who();
+        match (self.follows_tradition(rules), &magic.tradition) {
+            (true, None) => errors.add(Area::Magic, tr!("{who}: needs a tradition", who)),
+            // Ruling Q2: kept in the file, only flagged.
+            (false, Some(t)) if !self.may_follow_tradition(rules) => warnings.add(
+                Area::Magic,
+                tr!("tradition `{id}`: not used by {who}", id = t, who),
+            ),
+            _ => {}
+        }
+    }
+
+    /// Complex forms and sprites.
+    fn resonance_report(&self, rules: &Rules, magic: &Magic, report: &mut CreationReport) {
+        let CreationReport { errors, warnings } = report;
+        let creating = self.career.is_none();
+        let who = self.who();
+        let forms = magic.complex_forms.len();
+        if forms > 0 && self.magic_attribute(rules) != Some(Attribute::Resonance) {
+            errors.add(
+                Area::Resonance,
+                tr!("complex forms: not available to {who}", who),
+            );
+        }
+        let (free, max) = self.complex_form_limits(rules);
+        if forms > max {
+            errors.add(
+                Area::Resonance,
+                tr!("complex forms: {forms}, at most {max}", forms, max),
+            );
+        }
+        if creating && forms < free {
+            warnings.add(
+                Area::Resonance,
+                tr!("{forms} of {free} free complex forms chosen", forms, free),
+            );
+        }
+
+        let sprites = magic.sprites.len();
+        if sprites > 0 && self.magic_attribute(rules) != Some(Attribute::Resonance) {
+            errors.add(Area::Resonance, tr!("sprites: not available to {who}", who));
+        }
+        let max = self.sprites_max(rules);
+        if sprites > max {
+            errors.add(
+                Area::Resonance,
+                tr!("sprites: {sprites}, at most Logic {max}", sprites, max),
+            );
+        }
+    }
+
+    /// Who has adept powers and buys Power Points.
+    fn power_report(&self, rules: &Rules, magic: &Magic, report: &mut CreationReport) {
+        let errors = &mut report.errors;
+        let creating = self.career.is_none();
+        let who = self.who();
+        let magic_rating = self.natural(rules, Attribute::Magic);
+        if !magic.powers.is_empty() && !self.is_adept() {
+            errors.add(
+                Area::Powers,
+                tr!("adept powers: not available to {who}", who),
+            );
+        }
+        match magic.power_points {
+            Some(_) if magic.kind != MYSTIC_ADEPT => errors.add(
+                Area::Powers,
+                tr!("power-points: only mystic adepts buy Power Points"),
+            ),
+            Some(points) if creating && points > magic_rating => errors.add(
+                Area::Powers,
+                tr!(
+                    "power points: {points}, at most Magic {max}",
+                    points,
+                    max = magic_rating
+                ),
+            ),
+            _ => {}
+        }
+    }
+
+    /// The levels of adept powers.
+    fn power_level_report(&self, rules: &Rules, magic: &Magic, report: &mut CreationReport) {
+        let errors = &mut report.errors;
+        let magic_rating = self.natural(rules, Attribute::Magic);
+        for (i, pick) in magic.powers.iter().enumerate() {
+            // Stacked picks are capped together, reported at the first.
+            if pick.level.is_none() || magic.powers[..i].iter().any(|p| p.same_choice(pick)) {
+                continue;
+            }
+            let level = self.stacked_level(pick);
+            if level > magic_rating {
                 errors.add(
-                    Area::Magic,
+                    Area::Powers,
                     tr!(
-                        "spells, rituals and preparations: {learned}, at most {max}",
-                        learned,
+                        "power `{id}`: level {level}, at most Magic {max}",
+                        id = pick.id,
+                        level,
+                        max = magic_rating
+                    ),
+                );
+            }
+            // `check` already reports a single pick over the cap; only stacked ones add up here.
+            if let Some(max) = pick.power(rules).and_then(|p| p.max_level)
+                && level > max
+                && level > pick.level.unwrap_or(0)
+            {
+                errors.add(
+                    Area::Powers,
+                    tr!(
+                        "power `{id}`: level {level}, at most {max}",
+                        id = pick.id,
+                        level,
                         max
                     ),
                 );
             }
-            if creating && learned < free {
-                warnings.add(
-                    Area::Magic,
-                    tr!("{learned} of {free} free spells chosen", learned, free),
+            if let Some((id, rating, max)) = self.improved_ability_max(rules, pick)
+                && level > max
+            {
+                let problem = tr!(
+                    "power `adept-power/improved-ability`: level {level}, at most {max} for `{id}` rated {rating}",
+                    level,
+                    max,
+                    id,
+                    rating
                 );
-            }
-
-            let swapped = self.swapped_spells(rules);
-            if creating && u16::from(magic.swapped_spells) > swapped {
-                errors.add(
-                    Area::Magic,
-                    tr!(
-                        "swapped spells: {count}, at most {max}",
-                        count = magic.swapped_spells,
-                        max = swapped
-                    ),
-                );
-            }
-            let lost = self.swap_karma(rules) - self.karma(rules).swapped_spells;
-            if creating && lost > 0 {
-                warnings.add(Area::Magic, tr!("swapped spells: {lost} Karma lost", lost));
-            }
-
-            // Ruling Q3: aspected magicians get the magician advantage, flagged when
-            // their aspect cannot use it.
-            if let (ASPECTED_MAGICIAN, Some(aspect)) = (magic.kind.as_str(), &magic.aspect) {
-                for pick in &self.qualities {
-                    let Some(mentor) = self.mentor(rules, pick) else {
-                        continue;
-                    };
-                    let effects = magician_advantage(mentor, pick).into_iter().flatten();
-                    let mut skills = magician_skills(effects).peekable();
-                    // Nothing modelled, or no alternative picked yet.
-                    if skills.peek().is_none() {
-                        continue;
-                    }
-                    let usable = skills.any(|id| {
-                        rules
-                            .skills
-                            .iter()
-                            .any(|s| s.id == id && s.group.as_ref() == Some(aspect))
-                    });
-                    if !usable {
-                        warnings.add(
-                            Area::Magic,
-                            tr!(
-                                "mentor `{id}`: magician advantage unusable with aspect `{aspect}`",
-                                id = mentor.id,
-                                aspect
-                            ),
-                        );
-                    }
-                }
-            }
-
-            match (self.follows_tradition(rules), &magic.tradition) {
-                (true, None) => errors.add(Area::Magic, tr!("{who}: needs a tradition", who)),
-                // Ruling Q2: kept in the file, only flagged.
-                (false, Some(t)) if !self.may_follow_tradition(rules) => warnings.add(
-                    Area::Magic,
-                    tr!("tradition `{id}`: not used by {who}", id = t, who),
-                ),
-                _ => {}
-            }
-
-            self.initiation_report(rules, &who, &mut errors);
-            self.group_report(rules, &who, &mut errors);
-
-            let forms = magic.complex_forms.len();
-            if forms > 0 && self.magic_attribute(rules) != Some(Attribute::Resonance) {
-                errors.add(
-                    Area::Resonance,
-                    tr!("complex forms: not available to {who}", who),
-                );
-            }
-            let (free, max) = self.complex_form_limits(rules);
-            if forms > max {
-                errors.add(
-                    Area::Resonance,
-                    tr!("complex forms: {forms}, at most {max}", forms, max),
-                );
-            }
-            if creating && forms < free {
-                warnings.add(
-                    Area::Resonance,
-                    tr!("{forms} of {free} free complex forms chosen", forms, free),
-                );
-            }
-
-            let sprites = magic.sprites.len();
-            if sprites > 0 && self.magic_attribute(rules) != Some(Attribute::Resonance) {
-                errors.add(Area::Resonance, tr!("sprites: not available to {who}", who));
-            }
-            let max = self.sprites_max(rules);
-            if sprites > max {
-                errors.add(
-                    Area::Resonance,
-                    tr!("sprites: {sprites}, at most Logic {max}", sprites, max),
-                );
-            }
-
-            let magic_rating = self.natural(rules, Attribute::Magic);
-            if !magic.powers.is_empty() && !self.is_adept() {
-                errors.add(
-                    Area::Powers,
-                    tr!("adept powers: not available to {who}", who),
-                );
-            }
-            match magic.power_points {
-                Some(_) if magic.kind != MYSTIC_ADEPT => errors.add(
-                    Area::Powers,
-                    tr!("power-points: only mystic adepts buy Power Points"),
-                ),
-                Some(points) if creating && points > magic_rating => errors.add(
-                    Area::Powers,
-                    tr!(
-                        "power points: {points}, at most Magic {max}",
-                        points,
-                        max = magic_rating
-                    ),
-                ),
-                _ => {}
-            }
-            for (i, pick) in magic.powers.iter().enumerate() {
-                // Stacked picks are capped together, reported at the first.
-                if pick.level.is_none() || magic.powers[..i].iter().any(|p| p.same_choice(pick)) {
-                    continue;
-                }
-                let level = self.stacked_level(pick);
-                if level > magic_rating {
-                    errors.add(
-                        Area::Powers,
-                        tr!(
-                            "power `{id}`: level {level}, at most Magic {max}",
-                            id = pick.id,
-                            level,
-                            max = magic_rating
-                        ),
-                    );
-                }
-                // `check` already reports a single pick over the cap; only stacked ones add up here.
-                if let Some(max) = pick.power(rules).and_then(|p| p.max_level)
-                    && level > max
-                    && level > pick.level.unwrap_or(0)
-                {
-                    errors.add(
-                        Area::Powers,
-                        tr!(
-                            "power `{id}`: level {level}, at most {max}",
-                            id = pick.id,
-                            level,
-                            max
-                        ),
-                    );
-                }
-                if let Some((id, rating, max)) = self.improved_ability_max(rules, pick)
-                    && level > max
-                {
-                    let problem = tr!(
-                        "power `adept-power/improved-ability`: level {level}, at most {max} for `{id}` rated {rating}",
-                        level,
-                        max,
-                        id,
-                        rating
-                    );
-                    errors.add(Area::Powers, problem);
-                }
-            }
-            let discounts = magic.powers.iter().filter(|p| p.way).count();
-            let max = self.way_discount_max(rules);
-            if discounts > max {
-                errors.add(
-                    Area::Powers,
-                    tr!("Way discounts: {discounts}, at most {max}", discounts, max),
-                );
-            }
-            for free in self.mentor_powers(rules).1 {
-                let powers: Vec<_> = free.powers.iter().map(|p| format!("`{p}`")).collect();
-                warnings.add(
-                    Area::Powers,
-                    tr!(
-                        "free power {powers} not picked",
-                        powers = powers.join(tr!(" or "))
-                    ),
-                );
-            }
-            let (spent, available) = self.power_points(rules);
-            let atoned = available + f64::from(self.stricture_loss(Attribute::Magic));
-            if spent > available {
-                // What comes back with atonement is no reason to give up a power for good.
-                let problems = match spent > atoned {
-                    true => &mut errors,
-                    false => &mut warnings,
-                };
-                problems.add(
-                    Area::Powers,
-                    tr!(
-                        "Power Points: {spent} spent, {available} available",
-                        spent = decimal(spent),
-                        available = decimal(available)
-                    ),
-                );
-            } else if spent < available {
-                warnings.add(
-                    Area::Powers,
-                    tr!(
-                        "Power Points: {left} unspent",
-                        left = decimal(available - spent)
-                    ),
-                );
+                errors.add(Area::Powers, problem);
             }
         }
+    }
 
-        if burned {
-            for problems in [&mut errors, &mut warnings] {
-                problems.retain(|p: &Problem| {
-                    !matches!(p.area, Area::Magic | Area::Powers | Area::Resonance)
-                });
-            }
+    /// Way discounts, free powers and the Power Points spent.
+    fn power_point_report(&self, rules: &Rules, magic: &Magic, report: &mut CreationReport) {
+        let CreationReport { errors, warnings } = report;
+        let discounts = magic.powers.iter().filter(|p| p.way).count();
+        let max = self.way_discount_max(rules);
+        if discounts > max {
+            errors.add(
+                Area::Powers,
+                tr!("Way discounts: {discounts}, at most {max}", discounts, max),
+            );
         }
-        self.free_organization_report(rules, &mut warnings);
-        let mut report = CreationReport { errors, warnings };
-        if creating {
-            self.budget_report(rules, &mut report);
-        } else {
-            self.career_report(rules, &mut report);
+        for free in self.mentor_powers(rules).1 {
+            let powers: Vec<_> = free.powers.iter().map(|p| format!("`{p}`")).collect();
+            warnings.add(
+                Area::Powers,
+                tr!(
+                    "free power {powers} not picked",
+                    powers = powers.join(tr!(" or "))
+                ),
+            );
         }
-        self.gear_report(rules, &mut report);
-        self.lifestyle_report(rules, &mut report);
-        self.essence_report(rules, &mut report);
-        self.way_report(rules, &mut report);
-        report
+        let (spent, available) = self.power_points(rules);
+        let atoned = available + f64::from(self.stricture_loss(Attribute::Magic));
+        if spent > available {
+            // What comes back with atonement is no reason to give up a power for good.
+            let problems = match spent > atoned {
+                true => errors,
+                false => warnings,
+            };
+            problems.add(
+                Area::Powers,
+                tr!(
+                    "Power Points: {spent} spent, {available} available",
+                    spent = decimal(spent),
+                    available = decimal(available)
+                ),
+            );
+        } else if spent < available {
+            warnings.add(
+                Area::Powers,
+                tr!(
+                    "Power Points: {left} unspent",
+                    left = decimal(available - spent)
+                ),
+            );
+        }
     }
 
     /// What creation allows of contacts and qualities, its points, Karma and what the Karma
