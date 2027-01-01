@@ -72,6 +72,13 @@ file, and the app does not see yours.";
 
 type Job = Box<dyn FnOnce(&mut Desk) -> Result<Value, String> + Send>;
 
+/// Does the work of a tool. A bug in one must neither leave the agent without an answer nor take
+/// the unsaved characters with it.
+fn guarded<T>(work: impl FnOnce() -> Result<T, String>) -> Result<T, String> {
+    catch_unwind(AssertUnwindSafe(work))
+        .unwrap_or_else(|_| Err("Persona failed at this and changed nothing".into()))
+}
+
 /// A tool call for the characters open in the app.
 pub struct Call {
     job: Job,
@@ -90,18 +97,13 @@ impl Call {
         if self.answer.is_closed() {
             return Vec::new();
         }
-        // A bug in a tool must not take the player's unsaved characters with it.
         let work = || {
             let mut desk = Desk::docked(base.clone(), profiles, open)?;
             Ok(((self.job)(&mut desk), desk.into_characters().collect()))
         };
         // An agent goes by the English texts, whatever the player reads.
-        let done = catch_unwind(AssertUnwindSafe(|| Language::English.during(work)));
-        let failed = |e| (Err(e), Vec::new());
-        let (result, characters) = match done {
-            Ok(done) => done.unwrap_or_else(failed),
-            Err(_) => failed("Persona failed at this and changed nothing".into()),
-        };
+        let done = guarded(|| Language::English.during(work));
+        let (result, characters) = done.unwrap_or_else(|e| (Err(e), Vec::new()));
         self.answer.send(result).ok();
         characters
     }
@@ -235,7 +237,9 @@ impl Server {
     ) -> Answer {
         let result = match &self.place {
             // The desk only changes once an edit has worked out.
-            Place::Here(desk) => job(&mut desk.lock().unwrap_or_else(PoisonError::into_inner)),
+            Place::Here(desk) => {
+                guarded(|| job(&mut desk.lock().unwrap_or_else(PoisonError::into_inner)))
+            }
             Place::App(calls) => {
                 let (answer, answered) = oneshot::channel();
                 let job = Box::new(job);
