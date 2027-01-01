@@ -1437,7 +1437,14 @@ impl Rules {
                 require(index, Category::Skills, id, problems)
             }
             CardFact::Requires(requirement) => requirement_problems(requirement, index, problems),
-            _ => {}
+            CardFact::Book(_)
+            | CardFact::Fires(_)
+            | CardFact::MountedWeapon
+            | CardFact::Magic
+            | CardFact::Resonance
+            | CardFact::Spells
+            | CardFact::Persona
+            | CardFact::Aid(_) => {}
         }
     }
 
@@ -1628,7 +1635,7 @@ fn effect_problems(
             Some(Amount::PerLevel { .. }) if !power => {
                 problems.push("a value per level is for adept powers".to_owned())
             }
-            _ => {}
+            Some(Amount::Flat(_) | Amount::PerRating(_) | Amount::PerLevel { .. }) | None => {}
         }
         match pool {
             Some(PoolTarget::Skill(SkillRef::Id(id))) => {
@@ -1655,7 +1662,22 @@ fn effect_problems(
                 }
             }
             Some(PoolTarget::ChosenSpells(id)) => require(index, Category::Skills, id, problems),
-            _ => {}
+            Some(
+                PoolTarget::Skill(SkillRef::Chosen)
+                | PoolTarget::MatrixAction(SkillRef::Chosen)
+                | PoolTarget::All
+                | PoolTarget::Actions
+                | PoolTarget::Attribute(_)
+                | PoolTarget::Attributes(_)
+                | PoolTarget::AnyAttribute(_)
+                | PoolTarget::Dependency
+                | PoolTarget::Category(_)
+                | PoolTarget::Knowledge
+                | PoolTarget::Language
+                | PoolTarget::Test(_)
+                | PoolTarget::SpellCategory(_),
+            )
+            | None => {}
         }
         if let Some(id) = when {
             require(index, Category::Conditions, id, problems);
@@ -1771,7 +1793,14 @@ fn skill_set_problems(set: Option<&SkillSet>, index: &Index, problems: &mut Vec<
             require(index, Category::SkillGroups, id, problems)
         }
         Some(SkillSet::Skill(id)) => require(index, Category::Skills, id, problems),
-        _ => {}
+        Some(
+            SkillSet::Group(SkillRef::Chosen)
+            | SkillSet::Category(_)
+            | SkillSet::Knowledge(_)
+            | SkillSet::Reading
+            | SkillSet::All,
+        )
+        | None => {}
     }
 }
 
