@@ -1,6 +1,7 @@
 use super::*;
 use crate::rules::Amount;
 use crate::rules::RAW;
+use crate::rules::shipped_rules as rules;
 
 mod addiction;
 mod autosofts;
@@ -222,11 +223,6 @@ fn magical(text: &str, magic: &str, attributes: &str) -> String {
     let edge = edge + text[edge..].find('\n').unwrap() + 1;
     let text = format!("{}{attributes}{}", &text[..edge], &text[edge..]);
     text.replacen("\n[attributes]\n", &table, 1)
-}
-
-fn rules() -> Rules {
-    let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/../../data");
-    Rules::load(std::path::Path::new(dir)).unwrap_or_else(|e| panic!("{e:#?}"))
 }
 
 /// The real rules plus option `o` (choices `a`, `b`) and rulesets `ra` (`o = a`),

@@ -11,6 +11,10 @@ mod options;
 
 const DATA: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../data");
 
+pub(crate) fn shipped_rules() -> Rules {
+    Rules::load(Path::new(DATA)).unwrap_or_else(|e| panic!("{e:#?}"))
+}
+
 fn data() -> BTreeMap<String, String> {
     let mut files = BTreeMap::new();
     read_tree(Path::new(DATA), "", &mut files).unwrap();

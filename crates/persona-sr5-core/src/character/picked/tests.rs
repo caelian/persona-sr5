@@ -1,9 +1,9 @@
 use super::*;
+use crate::rules::shipped_rules;
 
 #[test]
 fn old_files_are_updated() {
-    let rules = Rules::load(concat!(env!("CARGO_MANIFEST_DIR"), "/../../data").as_ref());
-    let rules = rules.unwrap();
+    let rules = shipped_rules();
     let character = |knowledge: &str, log: &str| {
         let base = format!(
             "name = \"X\"\nmetatype = \"metatype/human\"\ncreation = {{ method = \"point-buy\" }}\n{knowledge}"

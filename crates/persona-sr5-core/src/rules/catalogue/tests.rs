@@ -1,4 +1,5 @@
 use super::*;
+use crate::rules::shipped_rules;
 
 #[test]
 fn a_build_in_target_finds_the_repository_data() {
@@ -20,8 +21,7 @@ fn a_shipped_program_looks_only_beside_itself() {
 
 #[test]
 fn every_category_has_entries_that_follow_the_options() {
-    let data = concat!(env!("CARGO_MANIFEST_DIR"), "/../../data");
-    let rules = Rules::load(data.as_ref()).unwrap();
+    let rules = shipped_rules();
     for category in rules.categories() {
         assert!(!rules.entries(category).is_empty(), "{category}");
     }

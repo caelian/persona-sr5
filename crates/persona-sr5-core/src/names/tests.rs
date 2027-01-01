@@ -1,10 +1,10 @@
 use super::*;
 use crate::language::Language;
+use crate::rules::shipped_rules;
 
 #[test]
 fn listed_choices_follow_the_language() {
-    let rules = Rules::load(concat!(env!("CARGO_MANIFEST_DIR"), "/../../data").as_ref());
-    let rules = rules.unwrap();
+    let rules = shipped_rules();
     let named = |id: &str, detail: &Picked| {
         let pick: GearPick = toml::from_str(&format!("id = \"{id}\"")).unwrap();
         let detail = Some(detail.clone());
