@@ -39,7 +39,7 @@ impl Character {
     }
 
     /// Spells, preparations, rituals and enchantments learned.
-    pub fn formulae(&self) -> usize {
+    pub(crate) fn formulae(&self) -> usize {
         self.magic.as_ref().map_or(0, |m| {
             m.spells.len() + m.preparations.len() + m.rituals.len() + m.enchantments.len()
         })
@@ -65,7 +65,7 @@ impl Character {
     }
 
     /// Spells given up for mastery Karma, at most the magic option's.
-    pub fn swapped_spells(&self, rules: &Rules) -> u16 {
+    pub(crate) fn swapped_spells(&self, rules: &Rules) -> u16 {
         let swapped = self.magic.as_ref().map_or(0, |m| m.swapped_spells);
         let spells = self.magic_option(rules).map_or(0, |o| o.spells);
         u16::from(swapped).min(spells)
@@ -272,7 +272,7 @@ impl Character {
 
     /// A power's levels over all of the character's own picks of its choice, free and bought
     /// (ruling Q8).
-    pub fn stacked_level(&self, pick: &PowerPick) -> u8 {
+    pub(crate) fn stacked_level(&self, pick: &PowerPick) -> u8 {
         self.magic
             .iter()
             .flat_map(|m| &m.powers)
@@ -281,7 +281,11 @@ impl Character {
     }
 
     /// The free powers of the mentor's adept advantage, none where it doesn't apply.
-    pub fn mentor_gifts<'a>(&self, rules: &'a Rules, pick: &QualityPick) -> Vec<FreePower<'a>> {
+    pub(crate) fn mentor_gifts<'a>(
+        &self,
+        rules: &'a Rules,
+        pick: &QualityPick,
+    ) -> Vec<FreePower<'a>> {
         if !self.mentor_sides(rules, pick).contains(&MentorSide::Adept) {
             return Vec::new();
         }
@@ -552,7 +556,7 @@ impl Character {
     }
 
     /// The test of the mentor's disadvantage.
-    pub fn mentor_test<'a>(&self, rules: &'a Rules) -> Option<&'a MentorTest> {
+    pub(crate) fn mentor_test<'a>(&self, rules: &'a Rules) -> Option<&'a MentorTest> {
         self.qualities
             .iter()
             .find_map(|pick| self.mentor(rules, pick)?.test.as_ref())
@@ -609,10 +613,11 @@ pub struct Attack<'a> {
 
 pub static MENTOR_SPIRIT: QualityId = QualityId::new("quality/mentor-spirit");
 
-pub static LATENT_DRACOMORPHOSIS: QualityId = QualityId::new("quality/latent-dracomorphosis");
+pub(crate) static LATENT_DRACOMORPHOSIS: QualityId =
+    QualityId::new("quality/latent-dracomorphosis");
 
 /// The spirit type a ritual pick names, for rituals learned per spirit type.
-pub fn ritual_spirit<'a>(rules: &Rules, pick: &'a RitualPick) -> Option<&'a String> {
+pub(crate) fn ritual_spirit<'a>(rules: &Rules, pick: &'a RitualPick) -> Option<&'a String> {
     let ritual = rules.rituals.iter().find(|r| r.id == pick.id)?;
     (ritual.version == Some(SpellVersion::Spirit)).then_some(pick.detail.as_ref()?)
 }
@@ -682,7 +687,7 @@ pub struct FreePower<'a> {
 }
 
 impl<'a> FreePower<'a> {
-    pub fn new(powers: &'a [String], entry: &'a MentorPower) -> Self {
+    pub(crate) fn new(powers: &'a [String], entry: &'a MentorPower) -> Self {
         FreePower {
             powers,
             entry,

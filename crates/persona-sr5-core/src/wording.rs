@@ -9,7 +9,7 @@ use crate::character::{
     Career, Character, CreationMethod, Initiation, NATURAL, Picked, QualityPick, Side, SkillPick,
     gift_category,
 };
-use crate::edit::{Gone, attribute_start, found_losses};
+use crate::edit::{Gone, found_losses};
 use crate::language::{in_sentence, translated};
 use crate::names::*;
 use crate::rules::{Attribute, Category, Rules};
@@ -82,7 +82,7 @@ fn with_natural_ratings(rules: &Rules, c: &Character) -> Character {
         .chain([Attribute::Magic, Attribute::Resonance])
     {
         if !c.attributes.contains_key(&a)
-            && let Some(start) = attribute_start(rules, c, a)
+            && let Some(start) = c.attribute_start(rules, a)
         {
             seen.attributes.insert(a, start);
         }

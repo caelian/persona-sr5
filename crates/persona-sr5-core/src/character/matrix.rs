@@ -41,7 +41,7 @@ impl<'a> MatrixPersona<'a> {
 
 impl GearPick {
     /// What the values of its attribute array are for, highest first.
-    pub fn matrix_order(&self) -> [MatrixAttribute; 4] {
+    pub(crate) fn matrix_order(&self) -> [MatrixAttribute; 4] {
         self.arrangement.unwrap_or(MatrixAttribute::ALL)
     }
 
@@ -122,7 +122,7 @@ impl Character {
     }
 
     /// Whether the character gets more out of cyberdecks (RF p.148, SL-DE p.129).
-    pub fn is_overclocker(&self, rules: &Rules) -> bool {
+    pub(crate) fn is_overclocker(&self, rules: &Rules) -> bool {
         self.stat_bonus(rules, Stat::Overclocking) > 0
     }
 

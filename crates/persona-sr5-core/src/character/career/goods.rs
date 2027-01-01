@@ -64,7 +64,7 @@ impl GearPick {
 }
 
 /// The innermost item that makes the difference, as before and after, and the one it is in.
-pub fn changed_part<'a>(
+pub(crate) fn changed_part<'a>(
     before: &'a GearPick,
     after: &'a GearPick,
 ) -> (

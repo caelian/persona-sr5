@@ -37,30 +37,30 @@ impl From<Rate> for f64 {
 impl Rate {
     const ONE: u32 = 10_000;
 
-    pub fn is_zero(self) -> bool {
+    pub(crate) fn is_zero(self) -> bool {
         self.0 == 0
     }
 
     /// What a price in nuyen comes to, the fee in percent on top; a started unit counts in full.
-    pub fn cost(self, nuyen: u32, fee: u8) -> u32 {
+    pub(crate) fn cost(self, nuyen: u32, fee: u8) -> u32 {
         let parts = u128::from(nuyen) * u128::from(self.0) * (100 + u128::from(fee));
         whole(parts.div_ceil(u128::from(Self::ONE) * 100))
     }
 
     /// What one gets for nuyen after the fee, in whole units.
-    pub fn proceeds(self, nuyen: u32, fee: u8) -> u32 {
+    pub(crate) fn proceeds(self, nuyen: u32, fee: u8) -> u32 {
         let parts = u128::from(nuyen) * u128::from(self.0) * kept(fee);
         whole(parts / (u128::from(Self::ONE) * 100))
     }
 
     /// The nuyen one gets for an amount after the fee; none without a rate.
-    pub fn in_nuyen(self, amount: u32, fee: u8) -> u32 {
+    pub(crate) fn in_nuyen(self, amount: u32, fee: u8) -> u32 {
         let parts = u128::from(amount) * u128::from(Self::ONE) * kept(fee);
         whole(parts.checked_div(u128::from(self.0) * 100).unwrap_or(0))
     }
 
     /// The nuyen that pay a price in the currency, a started one in full.
-    pub fn worth(self, amount: u32) -> u32 {
+    pub(crate) fn worth(self, amount: u32) -> u32 {
         let parts = u128::from(amount) * u128::from(Self::ONE);
         whole(parts.div_ceil(u128::from(self.0.max(1))))
     }

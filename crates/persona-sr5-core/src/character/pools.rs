@@ -66,7 +66,7 @@ impl Character {
     }
 
     /// The ids of the picked and granted qualities.
-    pub fn quality_ids<'a>(&'a self, rules: &'a Rules) -> BTreeSet<&'a QualityId> {
+    pub(crate) fn quality_ids<'a>(&'a self, rules: &'a Rules) -> BTreeSet<&'a QualityId> {
         let granted = self.granted_qualities(rules).into_iter().map(|g| g.id);
         let picked = self.qualities.iter().map(|q| &q.id);
         picked.chain(granted).collect()
@@ -273,18 +273,6 @@ impl Character {
         let ballistic = ballistic.then(|| ["ballistic".to_owned()]);
         let against = ballistic.as_ref().map(|b| Against::Attack(b));
         self.skill_pool(rules, s, None, attribute, against)
-    }
-
-    /// The skill's test against spirits of the type, e.g. Binding (Core p.300,
-    /// GRW p.300); `None` like `dice_pool`.
-    pub fn spirit_pool<'a>(
-        &'a self,
-        rules: &'a Rules,
-        skill: &SkillId,
-        spirit: &str,
-    ) -> Option<DicePool<'a>> {
-        let s = rules.skills.iter().find(|s| s.id == *skill)?;
-        self.skill_pool(rules, s, None, s.attribute, Some(Against::Spirit(spirit)))
     }
 
     /// The skill's test casting a spell, preparation or ritual of the category
@@ -1122,7 +1110,7 @@ pub struct Derived {
 pub static GUNNERY: SkillId = SkillId::new("skill/gunnery");
 
 /// On tests the specialization covers (Core p.129, GRW p.129).
-pub const SPECIALIZATION_DICE: i32 = 2;
+pub(crate) const SPECIALIZATION_DICE: i32 = 2;
 
 /// Those that cover some attacks with any weapon of the skill, or tests with any vehicle; the rest
 /// of what a weapon or vehicle doesn't name never covers one with it.
@@ -1589,11 +1577,18 @@ pub enum Specialized {
 }
 
 impl Scope<'_> {
+    /// Whether it is for some types of spirits only, `spirit` among them.
+    pub fn covers_spirit(self, spirit: &str) -> bool {
+        match self {
+            Scope::Spirit(id) => id == spirit,
+            Scope::OtherSpirits(not) => not.iter().all(|id| id != spirit),
+            _ => false,
+        }
+    }
+
     fn covers(self, against: Against) -> bool {
         match (self, against) {
             (Scope::Action(id), Against::Action(action)) => id == action,
-            (Scope::Spirit(id), Against::Spirit(spirit)) => id == spirit,
-            (Scope::OtherSpirits(not), Against::Spirit(spirit)) => !not.iter().any(|n| n == spirit),
             (Scope::Spell(c), Against::Spell(category)) => c == category,
             _ => false,
         }
@@ -1611,7 +1606,6 @@ pub struct Initiative {
 #[derive(Clone, Copy)]
 enum Against<'a> {
     Action(&'a str),
-    Spirit(&'a str),
     Spell(SpellCategory),
     /// With a weapon, vehicle or complex form that these specializations of the skill cover.
     Attack(&'a [String]),

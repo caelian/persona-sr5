@@ -18,7 +18,7 @@ macro_rules! categories {
                 }
             }
 
-            pub const fn name(self) -> &'static str {
+            pub(crate) const fn name(self) -> &'static str {
                 match self {
                     $(Self::$category => $name,)*
                 }

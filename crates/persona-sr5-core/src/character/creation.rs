@@ -22,7 +22,7 @@ impl Character {
 
     /// The limits that always hold and, until the career starts, those of creation with its
     /// pools and budgets.
-    pub fn creation_report(&self, rules: &Rules) -> CreationReport {
+    pub(crate) fn creation_report(&self, rules: &Rules) -> CreationReport {
         let mut report = CreationReport::default();
         let creating = self.career.is_none();
         if creating {
@@ -1277,7 +1277,7 @@ impl Character {
     /// Adds up to `times` points with `add` while the pool pays for them in full, without
     /// touching another pool. At half price every other point is free, also when none are left.
     /// In play there are none to spend.
-    pub fn spend_points(
+    pub(crate) fn spend_points(
         &mut self,
         rules: &Rules,
         pool: &str,

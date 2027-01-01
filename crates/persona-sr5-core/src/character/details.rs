@@ -22,7 +22,11 @@ impl Rules {
 
 impl Gear {
     /// What an item is for or called, as far as that is listed; `skill` is the one it names.
-    pub fn listed_details<'a>(&'a self, rules: &'a Rules, skill: Option<&SkillId>) -> Vec<&'a str> {
+    pub(crate) fn listed_details<'a>(
+        &'a self,
+        rules: &'a Rules,
+        skill: Option<&SkillId>,
+    ) -> Vec<&'a str> {
         let knowledge = |languages: bool| {
             let listed = rules.knowledge_skills.iter();
             let listed = listed.filter(|k| (k.kind == KnowledgeKind::Language) == languages);

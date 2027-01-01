@@ -135,7 +135,7 @@ impl Dependency {
     ];
 
     /// The tests it takes, each with the kind it is for.
-    pub fn tests(self) -> &'static [(Dependency, Test)] {
+    pub(crate) fn tests(self) -> &'static [(Dependency, Test)] {
         let both = &[
             (Dependency::Psychological, Test::PsychologicalAddiction),
             (Dependency::Physiological, Test::PhysiologicalAddiction),
@@ -148,7 +148,7 @@ impl Dependency {
     }
 
     /// Whether withdrawal makes tests with the attribute harder.
-    pub fn affects(self, attribute: Attribute) -> bool {
+    pub(crate) fn affects(self, attribute: Attribute) -> bool {
         let is = |kind: AttributeKind| kind.attributes().contains(&attribute);
         match self {
             Dependency::Psychological => is(AttributeKind::Mental),

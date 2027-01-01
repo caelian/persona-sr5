@@ -228,7 +228,7 @@ impl Rules {
     }
 
     /// Entries and specializations without text in `lang`; English must have none.
-    pub fn missing_text(&self, lang: &str) -> Vec<LoadError> {
+    pub(crate) fn missing_text(&self, lang: &str) -> Vec<LoadError> {
         let texts = self.texts.get(lang);
         let mut missing = Vec::new();
         for ((category, id), parts) in self.index() {
@@ -276,7 +276,7 @@ impl Rules {
     }
 
     /// The item that is the same thing as the feature (its `same-as`), if one is sold.
-    pub fn item_of_feature(&self, id: &str) -> Option<&str> {
+    pub(crate) fn item_of_feature(&self, id: &str) -> Option<&str> {
         let feature = self.gear_features.iter().find(|f| f.id == id)?;
         feature.same_as.as_deref()
     }
@@ -330,7 +330,7 @@ impl Rules {
         ids.find(|id| self.is_named(Category::ContactRoles, id, name))
     }
 
-    pub fn organization(&self, id: &str) -> Option<&Organization> {
+    pub(crate) fn organization(&self, id: &str) -> Option<&Organization> {
         self.organizations.iter().find(|o| o.id == id)
     }
 

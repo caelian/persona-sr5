@@ -30,7 +30,7 @@ pub enum Striking {
 }
 
 impl Striking {
-    pub fn name(self) -> String {
+    pub(crate) fn name(self) -> String {
         match self {
             Striking::Limb(place, side) => spot_name((place, side)),
             Striking::BothArms(Side::SECOND) => tr!("both second arms").to_owned(),
@@ -140,7 +140,7 @@ impl Unarmed<'_> {
 impl Gear {
     /// What a weapon in `host` can be held in, or an implanted one be put in, by a character
     /// with a second pair of arms; none where there is no choice.
-    pub fn grips(&self, host: Option<&Gear>) -> &'static [Grip] {
+    pub(crate) fn grips(&self, host: Option<&Gear>) -> &'static [Grip] {
         let held = self.weapons.iter().any(|w| w.accuracy.is_some());
         let mounted = self.vehicle.is_some() || host.is_some_and(|h| h.weapon_mount.is_some());
         if !held || mounted {
@@ -291,7 +291,7 @@ impl Character {
     }
 
     /// What such a weapon is held in without a choice.
-    pub fn usual_grip(&self, rules: &Rules, gear: &Gear) -> Grip {
+    pub(crate) fn usual_grip(&self, rules: &Rules, gear: &Gear) -> Grip {
         let main = self.first_main_hand(rules);
         match gear.two_handed {
             Some(_) => Grip::both(main),

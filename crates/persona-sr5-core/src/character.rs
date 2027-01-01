@@ -64,21 +64,22 @@ mod weapons;
 
 pub use addiction::Habit;
 pub use autosofts::{Autopilot, AutopilotTest, VehicleMatrix};
-pub use career::{Advance, Bill, Career, Entry, InPlay, Income, Toll, Trade, changed_part};
+pub(crate) use career::changed_part;
+pub use career::{Advance, Bill, Career, Entry, InPlay, Income, Toll, Trade};
 pub use creation::*;
 pub use defending::{Defending, DefenseWay};
 pub use details::unknown_detail;
 pub use essence::{ESSENCE_MAX, Essence};
 pub use foci::Foci;
-pub(crate) use foci::WAY_DISCOUNT;
-pub use foci::focus_force;
+pub(crate) use foci::{WAY_DISCOUNT, focus_force};
 pub use gear::{Availability, WornArmor};
 pub use karma::*;
 pub use lifestyles::{
     CategoryLevel, CostPart, Fatigue, LifestyleCost, LifestylePoints, PERMANENT_MONTHS,
     ResponseTime, lifestyle_option,
 };
-pub use limbs::{LIMB_ATTRIBUTE, LIMB_ATTRIBUTES, LimbTest, TestLimbs};
+pub(crate) use limbs::LIMB_ATTRIBUTE;
+pub use limbs::{LIMB_ATTRIBUTES, LimbTest, TestLimbs};
 pub use matrix::MatrixPersona;
 pub use model::*;
 pub use modifications::WeaponModification;
@@ -99,12 +100,12 @@ pub use virtual_reality::{SimMode, VirtualReality};
 pub use weapons::{AttackValues, Control, Mounted, Striking, Unarmed, UnarmedKind};
 
 pub(crate) use initiation::gift_category;
-pub(crate) use magic::IMPROVED_ABILITY;
 use magic::*;
 pub use magic::{
-    ADEPT, ActivePower, Attack, FreePower, LATENT_DRACOMORPHOSIS, MENTOR_SPIRIT, MYSTIC_ADEPT,
-    is_mastery, is_way, mentor_offers_skill, power_allows_skill, power_cost, ritual_spirit,
+    ADEPT, ActivePower, Attack, FreePower, MENTOR_SPIRIT, MYSTIC_ADEPT, is_mastery, is_way,
+    mentor_offers_skill, power_allows_skill, power_cost,
 };
+pub(crate) use magic::{IMPROVED_ABILITY, LATENT_DRACOMORPHOSIS, ritual_spirit};
 use problem::Problems;
 use skills::*;
 
@@ -435,10 +436,21 @@ impl Character {
         spells.filter(|s| wanted(&s.id)).count()
     }
 
+    /// The rating an attribute starts from: the metatype's minimum, or the magic type's
+    /// start; `None` for one the character doesn't have.
+    pub fn attribute_start(&self, rules: &Rules, attribute: Attribute) -> Option<u8> {
+        if matches!(attribute, Attribute::Magic | Attribute::Resonance) {
+            let (own, start) = self.magic_start(rules)?;
+            return (own == attribute).then_some(start);
+        }
+        let metatype = rules.metatype(&self.metatype)?;
+        Some(metatype.attributes.get(attribute)?.min)
+    }
+
     /// Natural maximum after metatype and quality effects, for Magic and Resonance
     /// the creation maximum less the Essence loss, and the grade of initiation or submersion
     /// on top (Core p.257, p.325 / GRW p.256, p.324); `None` for an unknown metatype.
-    pub fn attribute_max(&self, rules: &Rules, attribute: Attribute) -> Option<u8> {
+    pub(crate) fn attribute_max(&self, rules: &Rules, attribute: Attribute) -> Option<u8> {
         let metatype = rules.metatype(&self.metatype)?;
         let base = match attribute {
             Attribute::Magic | Attribute::Resonance => rules.creation.magic_max,

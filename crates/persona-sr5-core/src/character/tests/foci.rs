@@ -95,11 +95,11 @@ fn foci_are_made_for_spells_or_spirits() {
     let c = awakened("magic-type/magician", &gear);
     assert_eq!(c.check(&rules).texts(), Vec::<String>::new());
     assert_eq!(
-        total(c.spirit_pool(&rules, &SkillId::new("skill/summoning"), "spirit/fire")),
+        total(spirit_pool(&c, &rules, "skill/summoning", "spirit/fire")),
         9
     );
     assert_eq!(
-        total(c.spirit_pool(&rules, &SkillId::new("skill/summoning"), "spirit/air")),
+        total(spirit_pool(&c, &rules, "skill/summoning", "spirit/air")),
         7
     );
     let resisting = c.situational_dice(&rules);

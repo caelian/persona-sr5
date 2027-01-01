@@ -114,7 +114,7 @@ impl RuleChoices {
     }
 
     /// The original books allowed besides Core.
-    pub fn allowed_books(&self) -> impl Iterator<Item = &String> {
+    pub(crate) fn allowed_books(&self) -> impl Iterator<Item = &String> {
         let inherited = self.profile_books().iter();
         self.books
             .iter()
@@ -647,7 +647,7 @@ pub enum ContactService {
 }
 
 impl ContactService {
-    pub const ALL: [Self; 6] = [
+    pub(crate) const ALL: [Self; 6] = [
         Self::Legwork,
         Self::Networking,
         Self::Swag,
@@ -657,7 +657,7 @@ impl ContactService {
     ];
 
     /// The only ones an organization has to offer (RF p.177 / SL-DE p.181).
-    pub const OF_ORGANIZATIONS: [Self; 2] = [Self::Legwork, Self::Networking];
+    pub(crate) const OF_ORGANIZATIONS: [Self; 2] = [Self::Legwork, Self::Networking];
 
     pub fn name(self) -> &'static str {
         match self {
@@ -1005,9 +1005,10 @@ pub enum Side {
 }
 
 impl Side {
-    pub const ALL: [Side; 4] = [Self::Left, Self::Right, Self::SecondLeft, Self::SecondRight];
-    pub const FIRST: [Side; 2] = [Self::Left, Self::Right];
-    pub const SECOND: [Side; 2] = [Self::SecondLeft, Self::SecondRight];
+    pub(crate) const ALL: [Side; 4] =
+        [Self::Left, Self::Right, Self::SecondLeft, Self::SecondRight];
+    pub(crate) const FIRST: [Side; 2] = [Self::Left, Self::Right];
+    pub(crate) const SECOND: [Side; 2] = [Self::SecondLeft, Self::SecondRight];
 
     pub fn name(self) -> &'static str {
         match self {
@@ -1019,7 +1020,7 @@ impl Side {
     }
 
     /// The other one of the pair.
-    pub fn other(self) -> Side {
+    pub(crate) fn other(self) -> Side {
         match self {
             Side::Left => Side::Right,
             Side::Right => Side::Left,
@@ -1029,7 +1030,7 @@ impl Side {
     }
 
     /// The same side of the first pair.
-    pub fn first(self) -> Side {
+    pub(crate) fn first(self) -> Side {
         match self {
             Side::Left | Side::SecondLeft => Side::Left,
             Side::Right | Side::SecondRight => Side::Right,
@@ -1059,7 +1060,7 @@ pub enum Grip {
 }
 
 impl Grip {
-    pub const ALL: [Grip; 6] = [
+    pub(crate) const ALL: [Grip; 6] = [
         Self::Left,
         Self::Right,
         Self::Both,
@@ -1068,12 +1069,13 @@ impl Grip {
         Self::SecondBoth,
     ];
     /// In one hand.
-    pub const ONE: [Grip; 4] = [Self::Left, Self::Right, Self::SecondLeft, Self::SecondRight];
+    pub(crate) const ONE: [Grip; 4] =
+        [Self::Left, Self::Right, Self::SecondLeft, Self::SecondRight];
     /// In two hands.
-    pub const TWO: [Grip; 2] = [Self::Both, Self::SecondBoth];
+    pub(crate) const TWO: [Grip; 2] = [Self::Both, Self::SecondBoth];
 
     /// Both hands of the pair with `side`.
-    pub fn both(side: Side) -> Grip {
+    pub(crate) fn both(side: Side) -> Grip {
         if side == side.first() {
             Self::Both
         } else {
@@ -1081,7 +1083,7 @@ impl Grip {
         }
     }
 
-    pub fn hands(self) -> &'static [Side] {
+    pub(crate) fn hands(self) -> &'static [Side] {
         match self {
             Grip::Left => &[Side::Left],
             Grip::Right => &[Side::Right],
@@ -1197,7 +1199,7 @@ pub struct QualityPick {
 
 impl QualityPick {
     /// Whether both can't be listed together.
-    pub fn clashes(&self, other: &QualityPick, repeatable: Repeatable) -> bool {
+    pub(crate) fn clashes(&self, other: &QualityPick, repeatable: Repeatable) -> bool {
         self.id == other.id
             && match repeatable {
                 Repeatable::Never => true,

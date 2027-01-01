@@ -24,7 +24,10 @@ impl GearPick {
 
 impl Character {
     /// The drugs that work on the character or did until just now, each once.
-    pub fn drugs<'a>(&'a self, rules: &'a Rules) -> Vec<(&'a GearPick, &'a Drug, DrugPhase)> {
+    pub(crate) fn drugs<'a>(
+        &'a self,
+        rules: &'a Rules,
+    ) -> Vec<(&'a GearPick, &'a Drug, DrugPhase)> {
         let mut taken: Vec<(&GearPick, &Drug, DrugPhase)> = Vec::new();
         for pick in self.gear.iter().flat_map(GearPick::all) {
             if let (Some(phase), Some(drug)) = (pick.taken, pick.drug(rules))

@@ -12,7 +12,11 @@ impl Character {
     }
 
     /// The implant that leaves no place for `pick`: another one of it, or one that excludes it.
-    pub fn kept_out_by<'a>(&'a self, rules: &'a Rules, pick: &GearPick) -> Option<&'a GearPick> {
+    pub(crate) fn kept_out_by<'a>(
+        &'a self,
+        rules: &'a Rules,
+        pick: &GearPick,
+    ) -> Option<&'a GearPick> {
         let gear = pick.gear(rules).filter(|g| g.is_implant())?;
         let mut implants = self.implants(rules);
         implants
@@ -61,7 +65,7 @@ impl Character {
     /// Adds the item, switched off if it is for a while only, something in use does not
     /// work beside it or no skilljack has room for it: which one is in use is up to the
     /// player (ruling, user 2026-12-23).
-    pub fn add_gear(&mut self, rules: &Rules, mut pick: GearPick) {
+    pub(crate) fn add_gear(&mut self, rules: &Rules, mut pick: GearPick) {
         if let Some(gear) = pick.gear(rules)
             && (gear.on_demand
                 || self.conflicting(&pick, gear).next().is_some()
@@ -75,7 +79,7 @@ impl Character {
 
     /// Puts the item on or takes it off; an implant switched on switches off what does not
     /// work beside it.
-    pub fn switch_gear(&mut self, rules: &Rules, i: usize, on: bool) {
+    pub(crate) fn switch_gear(&mut self, rules: &Rules, i: usize, on: bool) {
         if i >= self.gear.len() {
             return;
         }
@@ -85,7 +89,7 @@ impl Character {
 
     /// Switches the item's WiFi; off, an implant in use switches off what only works beside
     /// it with WiFi.
-    pub fn switch_wifi(&mut self, rules: &Rules, i: usize, on: bool) {
+    pub(crate) fn switch_wifi(&mut self, rules: &Rules, i: usize, on: bool) {
         if let Some(pick) = self.gear.get_mut(i) {
             pick.offline = !on;
             self.stow_conflicting(rules, i);
