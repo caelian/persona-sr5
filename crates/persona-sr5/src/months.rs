@@ -30,20 +30,15 @@ pub(super) fn ask_month(this: &mut Persona, window: &mut Window, cx: &mut Contex
     let entity = cx.entity();
     window.open_dialog(cx, move |dialog, _, cx| {
         let mut month = chosen.borrow().clone();
-        let typed_hits = add_hits(&mut month, &rules, &character, &hits, cx);
-        let fund_dice = month.fund_dice(&rules, &character);
-        // Anything but a number is no valid roll either.
-        let typed_roll = fund_roll.read(cx).value().trim().parse();
-        month.fund_roll = fund_dice.map_or(0, |_| typed_roll.unwrap_or(0));
-        let bills = bills(&rules, &character, &month);
-        // A home may count as used no more.
-        let due = |home: usize| bills.rent.iter().any(|(i, _)| *i == home);
-        month.unpaid.rent.retain(|m| due(m.lifestyle));
-        let typed = typed_hits
-            .and_then(|()| check_dice(&month, &rules, &character))
-            .and_then(|()| add_debts(&mut month.unpaid, &character, &debts, cx));
+        let text = |input: &Entity<InputState>| input.read(cx).value().trim().to_owned();
+        let typed = Typed {
+            hits: hits.iter().map(text).collect(),
+            debts: debts.iter().map(text).collect(),
+            fund_roll: text(&fund_roll),
+        };
+        let (bills, read) = read_month(&mut month, &typed, &rules, &character);
         let mut after = character.clone();
-        let payment = typed.and_then(|()| picker.read(cx));
+        let payment = read.and_then(|()| picker.read(cx));
         let passed = payment.and_then(|payment| {
             let pass = |c: &mut Character| pass_month(&rules, c, &month);
             payment.pay(&rules, &mut after, pass).map(|()| payment)
@@ -120,6 +115,34 @@ pub(super) fn ask_month(this: &mut Persona, window: &mut Window, cx: &mut Contex
 
 type Chosen = Rc<RefCell<Month>>;
 
+/// The texts typed, trimmed; hits and debts by the place of their home.
+struct Typed {
+    hits: Vec<String>,
+    debts: Vec<String>,
+    fund_roll: String,
+}
+
+/// Adds what is typed to what is chosen. Returns what is due then, and what is missing or wrong.
+fn read_month(
+    month: &mut Month,
+    typed: &Typed,
+    rules: &Rules,
+    character: &Character,
+) -> (Bills, Result<(), String>) {
+    let hits = add_hits(month, rules, character, &typed.hits);
+    let fund_dice = month.fund_dice(rules, character);
+    // Anything but a number is no valid roll either.
+    month.fund_roll = fund_dice.map_or(0, |_| typed.fund_roll.parse().unwrap_or(0));
+    let bills = bills(rules, character, month);
+    // A home may count as used no more.
+    let due = |home: usize| bills.rent.iter().any(|(i, _)| *i == home);
+    month.unpaid.rent.retain(|m| due(m.lifestyle));
+    let read = hits
+        .and_then(|()| check_dice(month, rules, character))
+        .and_then(|()| add_debts(&mut month.unpaid, character, &typed.debts));
+    (bills, read)
+}
+
 /// Asks for each home that is only paid when used whether it was.
 fn used_rows(rules: &Rules, character: &Character, used: &[usize], chosen: &Chosen) -> Option<Div> {
     let homes = character.lifestyles.iter().enumerate();
@@ -159,21 +182,34 @@ fn rolls_of(month: &mut Month, home: usize) -> &mut HomeRolls {
     &mut month.rolls[place]
 }
 
+/// A critical glitch has no hits.
+fn set_hunting(rolls: &mut HomeRolls, hits: u8) {
+    rolls.hunting = hits;
+    if hits > 0 && rolls.glitch == Some(Glitch::Critical) {
+        rolls.glitch = None;
+    }
+}
+
+fn set_glitch(rolls: &mut HomeRolls, glitch: Option<Glitch>) {
+    rolls.glitch = glitch;
+    if glitch == Some(Glitch::Critical) {
+        rolls.hunting = 0;
+    }
+}
+
 /// Puts the hits typed to the homes with a test for their rent.
 fn add_hits(
     month: &mut Month,
     rules: &Rules,
     character: &Character,
-    hits: &[Entity<InputState>],
-    cx: &App,
+    hits: &[String],
 ) -> Result<(), String> {
     for (i, pick) in character.lifestyles.iter().enumerate() {
         let used = month.used.contains(&i);
         if month_tests(rules, pick, used).business.is_none() {
             continue;
         }
-        let text = hits[i].read(cx).value();
-        rolls_of(month, i).business = match text.trim() {
+        rolls_of(month, i).business = match &*hits[i] {
             "" => 0,
             text => text
                 .parse()
@@ -239,24 +275,14 @@ fn roll_rows(
                 limit,
                 threshold
             );
-            let hits = numbers("hunting", 0..=limit, rolls.hunting, |r, n| {
-                r.hunting = n;
-                // A critical glitch has none.
-                if n > 0 && r.glitch == Some(Glitch::Critical) {
-                    r.glitch = None;
-                }
-            });
+            let hits = numbers("hunting", 0..=limit, rolls.hunting, set_hunting);
             let glitches = vec![
                 (None, tr!("No glitch").into()),
                 (Some(Glitch::Normal), tr!("Glitch").into()),
                 (Some(Glitch::Critical), tr!("Critical glitch").into()),
             ];
             let choose = choosing(chosen, move |c: &mut Month, glitch: &Option<Glitch>| {
-                let rolls = rolls_of(c, i);
-                rolls.glitch = *glitch;
-                if *glitch == Some(Glitch::Critical) {
-                    rolls.hunting = 0;
-                }
+                set_glitch(rolls_of(c, i), *glitch);
             });
             let id = SharedString::from(format!("month-glitch-{i}"));
             let glitches = radio_row(id, glitches, rolls.glitch, choose);
@@ -281,20 +307,14 @@ fn roll_rows(
 }
 
 /// Puts the debts typed to the homes that are lost.
-fn add_debts(
-    unpaid: &mut Unpaid,
-    character: &Character,
-    debts: &[Entity<InputState>],
-    cx: &App,
-) -> Result<(), String> {
+fn add_debts(unpaid: &mut Unpaid, character: &Character, debts: &[String]) -> Result<(), String> {
     for missed in &mut unpaid.rent {
         if missed.roll == 0 {
             return Err(tr!("Enter the 1D6 rolled for each rent not paid").into());
         }
         let pick = &character.lifestyles[missed.lifestyle];
         if pick.is_lost_at(missed.roll) {
-            let text = debts[missed.lifestyle].read(cx).value();
-            missed.debt = match text.trim() {
+            missed.debt = match &*debts[missed.lifestyle] {
                 "" => 0,
                 text => parse_nuyen(text).ok_or_else(whole_nuyen)?,
             };
@@ -496,3 +516,6 @@ fn dues_rows(
     });
     rows.collect()
 }
+
+#[cfg(test)]
+mod tests;

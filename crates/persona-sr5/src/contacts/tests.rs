@@ -44,3 +44,45 @@ fn an_organization_needs_a_name_and_a_price() {
         assert_eq!(read(name, karma), None, "{name} {karma}");
     }
 }
+
+#[test]
+fn a_bad_reputation_is_paid_in_karma_or_chips() {
+    let (rules, mut c) = rules_and_human();
+    c.career = Some(Career::new(c.clone()));
+    let ways = |c: &Character, chips| {
+        let fixer = Contact {
+            loyalty: 2,
+            chips,
+            ..Contact::default()
+        };
+        let ways = ways_to_improve(&rules, c, &fixer).into_iter();
+        ways.map(|(label, _, price)| (label, price.chips, price.karma))
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(ways(&c, 2), []);
+    assert_eq!(ways(&c, 3), [("Improve", 3, 0)]);
+
+    let infamous = LogEntry {
+        notoriety: i32::from(c.street_cred().total()) + 5,
+        ..LogEntry::default()
+    };
+    add_reward(&mut c, infamous);
+    assert_eq!(ways(&c, 2), []);
+    assert_eq!(ways(&c, 6), [("Pay Karma", 3, 2)]);
+    assert_eq!(ways(&c, 7), [("Pay Karma", 3, 2), ("Pay chips", 7, 0)]);
+
+    c.career = None;
+    assert_eq!(ways(&c, 7), []);
+}
+
+#[test]
+fn the_price_of_loyalty_names_karma_only_when_it_costs_some() {
+    let price = |karma| LoyaltyPrice {
+        chips: 3,
+        karma,
+        weeks: 3,
+    };
+    let free = "Loyalty 2 → 3: 3 chips, 3 weeks with the contact";
+    assert_eq!(improvement(2, price(0)), free);
+    assert_eq!(improvement(2, price(2)), format!("{free}, 2 Karma"));
+}
