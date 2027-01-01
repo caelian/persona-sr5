@@ -9,6 +9,8 @@ A Shadowrun 5th Edition character builder, written in Rust with [GPUI](https://w
 - `data/play-sheet`: the layout of the play sheet, in Rune. `pen`, `page`, `flow`, `tables` and `cards` draw, the other modules say what each chapter shows. `stats` and `art` hold the attributes and the artwork of each archetype.
 - `tools`: generators for the rules data. Data files that have a `tools/gen_*.py` are generated: edit the generator and rerun it (`python -I tools/gen_skills.py .`), never the TOML.
 
+How these work together, and why they are as they are: [ARCHITECTURE.md](ARCHITECTURE.md).
+
 ## Using it from an AI agent
 
 ### In the app
