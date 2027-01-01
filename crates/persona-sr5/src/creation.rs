@@ -243,41 +243,6 @@ fn magic_gives(rules: &Rules, character: &Character, row: &PriorityRow) -> Gives
     Ok(magic_option_text(kind, option))
 }
 
-/// "Magic 6, 2 skills at 5, 10 spells".
-pub(super) fn magic_option_text(kind: &MagicType, option: &MagicOption) -> String {
-    let mut gives = vec![format!(
-        "{} {}",
-        attribute_name(kind.attribute),
-        option.rating
-    )];
-    for (choice, one, many) in [
-        (&option.free_skills, tr!("skill"), tr!("skills")),
-        (
-            &option.free_skill_groups,
-            tr!("skill group"),
-            tr!("skill groups"),
-        ),
-    ] {
-        if let Some(choice) = choice {
-            let count = counted(choice.count.into(), one, many);
-            gives.push(tr!("{count} at {rating}", count, rating = choice.rating));
-        }
-    }
-    for (count, one, many) in [
-        (option.spells, tr!("spell"), tr!("spells")),
-        (
-            option.complex_forms,
-            tr!("complex form"),
-            tr!("complex forms"),
-        ),
-    ] {
-        if count > 0 {
-            gives.push(counted(count, one, many));
-        }
-    }
-    gives.join(", ")
-}
-
 /// Menu of the creation methods the books of `rules` have.
 pub(super) fn method_menu(
     id: &'static str,

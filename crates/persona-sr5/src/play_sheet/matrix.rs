@@ -2,7 +2,6 @@
 
 use super::sheet::{Group, Listed, Test, dice, group, listed, made_of, times_text};
 use super::*;
-use crate::matrix::{defense_tests, vr_lacks};
 use persona_sr5_core::character::SimMode;
 
 const AR_VR: &str = "condition/using-ar-vr-simsense";

@@ -169,7 +169,7 @@ fn home_options(rules: &Rules, pick: &LifestylePick) -> Vec<String> {
 
 /// What has to be paid besides the homes.
 pub(super) fn expenses(rules: &Rules, character: &Character) -> Vec<Line> {
-    let all = super::super::lifestyles::expenses(rules, character).into_iter();
+    let all = crate::texts::expenses(rules, character).into_iter();
     all.map(|(label, cost)| line(label, a_month(cost)))
         .collect()
 }

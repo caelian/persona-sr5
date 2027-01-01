@@ -1,25 +1,33 @@
 //! What weapons, their accessories and ammunition do, in the words of the book tables.
 
-use super::*;
-use persona_sr5_core::character::{Control, ToxinValues, Unarmed, UnarmedKind, WeaponModification};
-use persona_sr5_core::rules::{
-    Accuracy, Autosoft, Blast, FiringRange, Load, SpecialDamage, Speed, ToxinDamage, Vector, Weapon,
+use persona_sr5_core::character::{
+    AttackValues, BonusKind, Character, Control, DicePool, GUNNERY, GearPick, Picked, ToxinValues,
+    Unarmed, UnarmedKind, WeaponModification,
 };
+use persona_sr5_core::language::in_sentence;
+use persona_sr5_core::names::{
+    ammo_label, capitalized, counted, display_name, feature_names, power_label, skill_label,
+};
+use persona_sr5_core::rules::{
+    Accuracy, Autosoft, Blast, Category, FiringRange, Gear, Load, Rules, SpecialDamage, Speed,
+    ToxinDamage, Vector, Weapon,
+};
+use persona_sr5_core::tr;
 
 /// A way to attack, or what an accessory or ammunition does for one.
-pub(super) struct AttackText<'a> {
+pub(crate) struct AttackText<'a> {
     /// The skill's name.
-    pub(super) title: String,
-    pub(super) lines: Vec<String>,
-    pub(super) pool: Option<DicePool<'a>>,
+    pub(crate) title: String,
+    pub(crate) lines: Vec<String>,
+    pub(crate) pool: Option<DicePool<'a>>,
     /// The kinds of bonuses the lines have already.
-    pub(super) counted: &'static [BonusKind],
+    pub(crate) counted: &'static [BonusKind],
 }
 
 /// In the hands of `character`, as part of `host`: the lines "Pistols · Accuracy 5 (7)" and "DV 8P · AP -1 · SA ·
 /// 15 (c)" for each way to attack with it, and what it does for the weapon it goes on or is
 /// fired from.
-pub(super) fn weapon_texts<'a>(
+pub(crate) fn weapon_texts<'a>(
     rules: &'a Rules,
     character: &'a Character,
     pick: &'a GearPick,
@@ -64,7 +72,7 @@ pub(super) fn weapon_texts<'a>(
     texts
 }
 
-pub(super) fn way_text(mut way: WeaponWay) -> AttackText {
+pub(crate) fn way_text(mut way: WeaponWay) -> AttackText {
     AttackText {
         lines: weapon_lines(&way),
         title: way.skill,
@@ -74,37 +82,37 @@ pub(super) fn way_text(mut way: WeaponWay) -> AttackText {
 }
 
 /// A way to attack with a weapon, its values as the book tables write them.
-pub(super) struct WeaponWay<'a> {
+pub(crate) struct WeaponWay<'a> {
     /// The skill's name.
-    pub(super) skill: String,
+    pub(crate) skill: String,
     /// Which way it is where there are several.
-    pub(super) usage: Option<String>,
+    pub(crate) usage: Option<String>,
     /// Only for what a vehicle or a platform carries; all ways but the first leave out the values
     /// that are the same.
-    pub(super) control: Option<Control>,
+    pub(crate) control: Option<Control>,
     /// With values of its own nonetheless.
-    pub(super) differs: bool,
-    pub(super) accuracy: Option<String>,
+    pub(crate) differs: bool,
+    pub(crate) accuracy: Option<String>,
     /// What else changes the limit.
-    pub(super) limits: Vec<String>,
-    pub(super) damage: Option<String>,
-    pub(super) ap: i32,
-    pub(super) reach: i8,
-    pub(super) blast: Option<String>,
-    pub(super) modes: String,
-    pub(super) recoil: Option<String>,
-    pub(super) ammo: String,
-    pub(super) range: Option<String>,
-    pub(super) loaded: Option<String>,
+    pub(crate) limits: Vec<String>,
+    pub(crate) damage: Option<String>,
+    pub(crate) ap: i32,
+    pub(crate) reach: i8,
+    pub(crate) blast: Option<String>,
+    pub(crate) modes: String,
+    pub(crate) recoil: Option<String>,
+    pub(crate) ammo: String,
+    pub(crate) range: Option<String>,
+    pub(crate) loaded: Option<String>,
     /// A line for its values, then one for each thing it does.
-    pub(super) toxin: Vec<String>,
-    pub(super) pool: Option<DicePool<'a>>,
+    pub(crate) toxin: Vec<String>,
+    pub(crate) pool: Option<DicePool<'a>>,
     /// The kinds of bonuses the values have already.
-    pub(super) counted: &'static [BonusKind],
+    pub(crate) counted: &'static [BonusKind],
 }
 
 /// Each way to attack with the weapon `pick`, which is part of `host`.
-pub(super) fn weapon_ways<'a>(
+pub(crate) fn weapon_ways<'a>(
     rules: &'a Rules,
     character: &'a Character,
     pick: &'a GearPick,
@@ -122,7 +130,7 @@ pub(super) fn weapon_ways<'a>(
 
 /// The attacks with what is no item, each with the name of the quality or power it comes from:
 /// natural weapons, then what powers allow with whatever is at hand.
-pub(super) fn itemless_ways<'a>(
+pub(crate) fn itemless_ways<'a>(
     rules: &'a Rules,
     character: &'a Character,
 ) -> impl Iterator<Item = (String, WeaponWay<'a>)> {
@@ -139,7 +147,7 @@ pub(super) fn itemless_ways<'a>(
 }
 
 /// `None` for the usual way.
-pub(super) fn control_title(control: Option<Control>) -> Option<&'static str> {
+pub(crate) fn control_title(control: Option<Control>) -> Option<&'static str> {
     match control? {
         Control::Remote => None,
         Control::ByHand => Some(tr!("By hand")),
@@ -298,7 +306,7 @@ fn toxin_text(rules: &Rules, values: &ToxinValues, named: bool) -> String {
 }
 
 /// "Contact, inhalation"
-pub(super) fn vectors_text(gear: &Gear) -> String {
+pub(crate) fn vectors_text(gear: &Gear) -> String {
     let vectors = gear.vectors.iter();
     let vectors = vectors.map(|vector| match vector {
         Vector::Contact => tr!("Contact"),
@@ -310,7 +318,7 @@ pub(super) fn vectors_text(gear: &Gear) -> String {
     capitalized(&vectors.join(", "))
 }
 
-pub(super) fn speed_text(speed: Speed) -> String {
+pub(crate) fn speed_text(speed: Speed) -> String {
     let after = |time| tr!("After {time}", time);
     match speed {
         Speed::Turns(0) => tr!("Immediate").to_owned(),
@@ -331,7 +339,7 @@ fn toxin_lines(rules: &Rules, values: &ToxinValues, named: bool) -> Vec<String> 
 }
 
 /// The same for what is no weapon, without its name for a toxin itself.
-pub(super) fn toxin_notes(rules: &Rules, character: &Character, pick: &GearPick) -> Vec<String> {
+pub(crate) fn toxin_notes(rules: &Rules, character: &Character, pick: &GearPick) -> Vec<String> {
     let values = character.toxin(rules, pick);
     values.map_or(Vec::new(), |v| toxin_lines(rules, &v, v.gear.id != pick.id))
 }
@@ -359,7 +367,7 @@ fn plus(value: u8, bonus: i32) -> u8 {
 }
 
 /// "AP -2": what `times` the modification does.
-pub(super) fn modification_text(what: WeaponModification, times: usize) -> String {
+pub(crate) fn modification_text(what: WeaponModification, times: usize) -> String {
     match what {
         WeaponModification::Damage => tr!("DV +{times}", times),
         WeaponModification::ArmorPenetration => tr!("AP -{times}", times),
@@ -372,7 +380,7 @@ pub(super) fn modification_text(what: WeaponModification, times: usize) -> Strin
 }
 
 /// "Modified: AP -2, RC +1"
-pub(super) fn modifications_text(pick: &GearPick) -> Option<String> {
+pub(crate) fn modifications_text(pick: &GearPick) -> Option<String> {
     let texts = WeaponModification::ALL.map(|what| {
         let times = pick.modifications.iter().filter(|m| **m == what).count();
         (times > 0).then(|| modification_text(what, times))
@@ -382,7 +390,7 @@ pub(super) fn modifications_text(pick: &GearPick) -> Option<String> {
 }
 
 /// "Concealability +4", "Concealability +2 (compact +0)"
-pub(super) fn concealability_text(rules: &Rules, pick: &GearPick) -> Option<String> {
+pub(crate) fn concealability_text(rules: &Rules, pick: &GearPick) -> Option<String> {
     let usual = pick.concealability(rules)?;
     let compact = pick.concealability_compact(rules);
     let compact = compact.map(|n| tr!(" (compact {by})", by = format!("{n:+}")));
@@ -392,7 +400,7 @@ pub(super) fn concealability_text(rules: &Rules, pick: &GearPick) -> Option<Stri
 
 /// "Accuracy Physical limit · DV 5P or S · AP -2", "Left arm · DV 9P": the attacks without a
 /// weapon, the body's first.
-pub(super) fn unarmed_texts<'a>(rules: &'a Rules, character: &'a Character) -> Vec<AttackText<'a>> {
+pub(crate) fn unarmed_texts<'a>(rules: &'a Rules, character: &'a Character) -> Vec<AttackText<'a>> {
     let texts = character.unarmed(rules).into_iter().map(|attack| {
         let with = attack.limb.as_ref().map(|limb| capitalized(limb));
         let with = with.unwrap_or_else(|| tr!("Accuracy Physical limit").to_owned());
@@ -417,7 +425,7 @@ fn ap_text(ap: i32) -> String {
 }
 
 /// "5S", "7P or S".
-pub(super) fn unarmed_damage(attack: &Unarmed) -> String {
+pub(crate) fn unarmed_damage(attack: &Unarmed) -> String {
     let value = attack.damage;
     match attack.kind {
         UnarmedKind::Stun => tr!("{value}S", value),
@@ -427,7 +435,7 @@ pub(super) fn unarmed_damage(attack: &Unarmed) -> String {
 }
 
 /// "5 (7)": the value with everything in use in brackets, as the books print it.
-pub(super) fn bracketed(plain: i32, full: i32) -> String {
+pub(crate) fn bracketed(plain: i32, full: i32) -> String {
     if plain == full {
         plain.to_string()
     } else {

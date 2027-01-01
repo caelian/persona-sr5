@@ -1,5 +1,4 @@
 use super::details::*;
-use super::drugs::{dependency_name, habit_text};
 use super::*;
 
 use persona_sr5_core::edit::qualities::*;

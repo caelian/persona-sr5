@@ -1,6 +1,6 @@
-use super::gear::{capacity_gauge, effects_text};
+use super::gear::capacity_gauge;
 use super::*;
-use persona_sr5_core::character::{MatrixPersona, SimMode, VirtualReality};
+use persona_sr5_core::character::{MatrixPersona, SimMode};
 use persona_sr5_core::edit::gear::{
     arrange, can_overclock, overclock, run_persona, slaving_stopped_by, stopped_by, switch,
 };
@@ -144,26 +144,6 @@ fn initiative(rules: &Rules, character: &Character, cx: &App) -> Option<Div> {
         .children(cable)
         .children(hints.map(|text: String| muted(text, cx).pt_2().text_xs()));
     Some(block)
-}
-
-/// What is missing for virtual reality.
-pub(super) fn vr_lacks(vr: &VirtualReality) -> Vec<&'static str> {
-    let interface = vr
-        .lacks_neural_interface
-        .then(|| tr!("VR needs a direct neural interface: trodes, a datajack or an implant."));
-    let module = vr.lacks_sim_module.then(|| {
-        tr!("VR needs a sim module: in the device the persona runs on, or a control rig.")
-    });
-    [interface, module].into_iter().flatten().collect()
-}
-
-/// The tests against what others do to the persona.
-pub(super) fn defense_tests() -> [(&'static str, Test); 3] {
-    [
-        (tr!("Resist Matrix damage"), Test::MatrixDamage),
-        (tr!("Resist biofeedback damage"), Test::BiofeedbackDamage),
-        (tr!("Defend against Trace Icon"), Test::TraceDefense),
-    ]
 }
 
 fn defenses(rules: &Rules, character: &Character, cx: &App) -> Div {

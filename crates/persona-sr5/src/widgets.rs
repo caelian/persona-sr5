@@ -832,16 +832,6 @@ pub(super) fn edit_with_rules(
     }
 }
 
-/// Why `parse_nuyen` takes no other text.
-pub(super) fn whole_nuyen() -> &'static str {
-    tr!("Whole numbers only, just the digits")
-}
-
-/// Text of the player's own within one of the app's.
-pub(super) fn quoted(text: &str) -> String {
-    format!("\"{text}\"")
-}
-
 /// The whole amount typed, digits only: a point or comma could be thousands or decimals.
 pub(super) fn parse_nuyen(text: &str) -> Option<u32> {
     let digits = text.chars().all(|c| c.is_ascii_digit());

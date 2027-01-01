@@ -1,10 +1,8 @@
 //! What vehicles, foci, drugs and other things take at the table.
 
-use super::drugs::{drug_texts, habit_with};
 use super::sheet::{
     Dice, Group, Item, dice, dice_beside, group, is_armor, item, known_gear, times_text,
 };
-use super::weapons::weapon_ways;
 use super::*;
 use persona_sr5_core::character::Control;
 

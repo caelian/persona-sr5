@@ -85,28 +85,6 @@ fn shown_of(all: usize) -> String {
     }
 }
 
-/// A box of a condition monitor, by what filling it does.
-#[derive(Debug, Clone, Copy, PartialEq)]
-pub(super) enum WoundBox {
-    /// Never counts for wound modifiers.
-    Ignored,
-    Counted,
-    /// The wound modifier becomes this.
-    Step(u8),
-}
-
-pub(super) fn wound_boxes(count: u8, d: &Derived) -> Vec<WoundBox> {
-    let ignored = d.wound_boxes_ignored;
-    let interval = d.wound_interval.max(1);
-    let filling = |n: u8| match n {
-        _ if d.no_wound_modifiers => WoundBox::Counted,
-        _ if n <= ignored => WoundBox::Ignored,
-        _ if (n - ignored).is_multiple_of(interval) => WoundBox::Step((n - ignored) / interval),
-        _ => WoundBox::Counted,
-    };
-    (1..=count).map(filling).collect()
-}
-
 /// The monitors as rows of boxes, and what they do to the character's tests.
 fn condition(rules: &Rules, character: &Character, d: &Derived, cx: &mut Context<Persona>) -> Div {
     let row = |label: &'static str, value: Value, boxes: Vec<WoundBox>| {

@@ -1,5 +1,5 @@
 use super::*;
-use persona_sr5_core::character::Striking;
+use persona_sr5_core::character::{BasePart, Striking};
 
 #[test]
 fn numbers_are_explained() {
@@ -11,7 +11,7 @@ fn numbers_are_explained() {
     assert_eq!(c.check(&rules), Vec::new());
     let text = |skill: &str| {
         let pool = c.dice_pool(&rules, &skill.into(), None).unwrap();
-        (sum_text(&pool.base), groups(&rules, &pool.bonuses))
+        (sum_text(&pool.base), bonus_groups(&rules, &pool.bonuses))
     };
     let group = |condition: Option<&str>, source: &str, by: &str| BonusGroup {
         condition: condition.map(str::to_owned),
@@ -105,7 +105,7 @@ fn bonuses_for_some_tests_are_named() {
         let pool = c
             .dice_pool(&rules, &SkillId::new("skill/pistols"), None)
             .unwrap();
-        let group = groups(&rules, &pool.bonuses).remove(0);
+        let group = bonus_groups(&rules, &pool.bonuses).remove(0);
         (pool.total(), group.condition.unwrap(), group.bonuses)
     };
     let dice = |by: &str| vec![("Pistols".to_owned(), by.to_owned())];

@@ -1,5 +1,9 @@
 use super::*;
+use crate::rules_and_human;
+use persona_sr5_core::character::{ADEPT, Loaded, NATURAL, PowerPick, Side};
 use persona_sr5_core::edit::gear::new_pick;
+use persona_sr5_core::edit::set_magic_type;
+use persona_sr5_core::rules::{Attribute, GearCategory, SkillId};
 
 fn lines(texts: Vec<AttackText>) -> Vec<Vec<String>> {
     texts.into_iter().map(|t| t.lines).collect()

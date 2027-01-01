@@ -1,7 +1,6 @@
 //! The character as a play sheet needs it, in the terms of the app: finished values and texts,
 //! nothing about how they look. This is what a layout can use; every field has its name there.
 
-use super::drugs::{drug_notes, habit_text, taken_title};
 use super::gear::{Drug, Focus, Owned, Roll, driver_rolls, own_rolls};
 use super::matrix::{Devices, Matrix};
 use super::profile::{Home, Identity, Reputation};

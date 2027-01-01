@@ -1,18 +1,19 @@
 use super::weapons::{speed_text, vectors_text};
-use super::*;
-
-use persona_sr5_core::character::{DrugPhase, Habit};
-use persona_sr5_core::rules::{Dependency, Drug, Duration};
+use persona_sr5_core::character::{Character, DrugPhase, GearPick, Habit};
+use persona_sr5_core::described::bonus_texts;
+use persona_sr5_core::names::{capitalized, counted, feature_names, gear_label};
+use persona_sr5_core::rules::{Attribute, Dependency, Drug, Duration, Rules};
+use persona_sr5_core::tr;
 
 /// The states to choose from, `None` = not taken.
-pub(super) fn phases(drug: &Drug) -> Vec<(String, Option<DrugPhase>)> {
+pub(crate) fn phases(drug: &Drug) -> Vec<(String, Option<DrugPhase>)> {
     let afterwards = drug.has_aftermath().then_some(Some(DrugPhase::Afterwards));
     let phases = [None, Some(DrugPhase::InEffect)].into_iter();
     let phases = phases.chain(afterwards);
     phases.map(|p| (phase_title(p), p)).collect()
 }
 
-pub(super) fn phase_title(phase: Option<DrugPhase>) -> String {
+pub(crate) fn phase_title(phase: Option<DrugPhase>) -> String {
     capitalized(match phase {
         None => tr!("Not taken"),
         Some(DrugPhase::InEffect) => tr!("In effect"),
@@ -21,17 +22,17 @@ pub(super) fn phase_title(phase: Option<DrugPhase>) -> String {
 }
 
 /// What a drug does, each part as single texts.
-pub(super) struct DrugTexts {
+pub(crate) struct DrugTexts {
     /// "Inhalation", "Immediate", "Lasts 10 × 1D6 minutes"
-    pub(super) taken: [String; 3],
-    pub(super) in_effect: Vec<String>,
-    pub(super) afterwards: Vec<String>,
+    pub(crate) taken: [String; 3],
+    pub(crate) in_effect: Vec<String>,
+    pub(crate) afterwards: Vec<String>,
     /// How it gets along with what else is in use.
-    pub(super) beside: Vec<String>,
+    pub(crate) beside: Vec<String>,
 }
 
 /// `None` for what is no drug, such as a BTL.
-pub(super) fn drug_texts(
+pub(crate) fn drug_texts(
     rules: &Rules,
     character: &Character,
     pick: &GearPick,
@@ -86,7 +87,7 @@ pub(super) fn drug_texts(
 /// "Inhalation · Immediate · Lasts 10 × 1D6 minutes · Addiction 8, threshold 3, …", what it does
 /// in effect and afterwards, then how it gets along with what else is in use; only the addiction
 /// of a BTL.
-pub(super) fn drug_lines(rules: &Rules, character: &Character, pick: &GearPick) -> Vec<String> {
+pub(crate) fn drug_lines(rules: &Rules, character: &Character, pick: &GearPick) -> Vec<String> {
     let addiction = habit_text(&character.habit(rules, &pick.id));
     let Some(drug) = drug_texts(rules, character, pick) else {
         return addiction.into_iter().collect();
@@ -108,14 +109,14 @@ pub(super) fn drug_lines(rules: &Rules, character: &Character, pick: &GearPick) 
 }
 
 /// "In effect", also of a drug in the item.
-pub(super) fn taken_title(rules: &Rules, pick: &GearPick) -> Option<String> {
+pub(crate) fn taken_title(rules: &Rules, pick: &GearPick) -> Option<String> {
     let dose = || pick.dose(rules).and_then(|dose| dose.taken);
     let phase = pick.taken.or_else(dose)?;
     Some(phase_title(Some(phase)))
 }
 
 /// The same with its features, for the drug in the item if it is none itself.
-pub(super) fn drug_notes(rules: &Rules, character: &Character, pick: &GearPick) -> Vec<String> {
+pub(crate) fn drug_notes(rules: &Rules, character: &Character, pick: &GearPick) -> Vec<String> {
     let addictive = |p: &&GearPick| p.gear(rules).is_some_and(|g| g.addiction.is_some());
     let Some(drug) = std::iter::once(pick)
         .chain(pick.dose(rules))
@@ -153,12 +154,12 @@ fn duration_text(duration: Duration, body: u8) -> String {
 
 /// "Addiction 8, threshold 3, psychological, test after 3 weeks of use in a row", as far as the
 /// books say it.
-pub(super) fn habit_text(habit: &Habit) -> Option<String> {
+pub(crate) fn habit_text(habit: &Habit) -> Option<String> {
     habit_with(habit, |n| tr!("Addiction {n}", n))
 }
 
 /// The same with the Rating named by `rating`.
-pub(super) fn habit_with(habit: &Habit, rating: impl Fn(u32) -> String) -> Option<String> {
+pub(crate) fn habit_with(habit: &Habit, rating: impl Fn(u32) -> String) -> Option<String> {
     let weeks = habit.weeks().and_then(|n| u16::try_from(n).ok());
     let threshold = habit.threshold?;
     let texts = [
@@ -175,7 +176,7 @@ pub(super) fn habit_with(habit: &Habit, rating: impl Fn(u32) -> String) -> Optio
     Some(texts.into_iter().flatten().collect::<Vec<_>>().join(", "))
 }
 
-pub(super) fn dependency_name(kind: Dependency) -> &'static str {
+pub(crate) fn dependency_name(kind: Dependency) -> &'static str {
     match kind {
         Dependency::Psychological => tr!("psychological"),
         Dependency::Physiological => tr!("physiological"),

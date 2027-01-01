@@ -1,4 +1,5 @@
 use super::*;
+use crate::rules_and_human;
 use persona_sr5_core::edit::gear::new_pick;
 
 #[test]
