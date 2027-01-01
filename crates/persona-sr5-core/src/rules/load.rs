@@ -628,6 +628,29 @@ impl Rules {
 
     fn check(&self, errors: &mut Vec<LoadError>) {
         self.check_options(errors);
+        self.check_books(errors);
+        let index = self.index();
+        self.check_skills(&index, errors);
+        self.check_organizations(&index, errors);
+        self.check_lifestyles(&index, errors);
+        self.check_spells(&index, errors);
+        self.check_rule_cards(&index, errors);
+        self.check_matrix(&index, errors);
+        self.check_adept_powers(&index, errors);
+        self.check_gear(&index, errors);
+        self.check_traditions(&index, errors);
+        self.check_mentors(&index, errors);
+        self.check_drakes(&index, errors);
+        self.check_effects(&index, errors);
+        self.check_qualities(&index, errors);
+        self.check_metatypes(&index, errors);
+        self.check_magic_types(&index, errors);
+        self.check_priorities(&index, errors);
+        self.check_texts(&index, errors);
+    }
+
+    /// Books and the languages they are in.
+    fn check_books(&self, errors: &mut Vec<LoadError>) {
         for book in &self.books {
             if !self.texts.contains_key(&book.language) {
                 let message = format!("language `{0}` has no lang/{0} directory", book.language);
@@ -656,64 +679,78 @@ impl Rules {
                 "English texts are required",
             ));
         }
+    }
 
-        let index = self.index();
+    /// Skills.
+    fn check_skills(&self, index: &Index, errors: &mut Vec<LoadError>) {
         for skill in &self.skills {
             let mut problems = Vec::new();
             if let Some(group) = &skill.group {
-                require(&index, "skill-groups", group, &mut problems);
+                require(index, "skill-groups", group, &mut problems);
             }
             if let Some(requires) = &skill.requires {
-                requirement_problems(requires, &index, &mut problems);
+                requirement_problems(requires, index, &mut problems);
             }
             report(errors, "skills.toml", &skill.id, problems);
         }
+    }
+
+    /// Organizations.
+    fn check_organizations(&self, index: &Index, errors: &mut Vec<LoadError>) {
         for organization in &self.organizations {
             let mut problems = Vec::new();
             if let Some(requires) = &organization.requires {
-                requirement_problems(requires, &index, &mut problems);
+                requirement_problems(requires, index, &mut problems);
             }
             report(errors, "organizations.toml", &organization.id, problems);
         }
+    }
+
+    /// Lifestyles with their options and entertainments.
+    fn check_lifestyles(&self, index: &Index, errors: &mut Vec<LoadError>) {
         for lifestyle in &self.lifestyles {
             let mut problems = Vec::new();
             if let Some(next) = &lifestyle.next {
-                require(&index, "lifestyles", next, &mut problems);
+                require(index, "lifestyles", next, &mut problems);
             }
             for id in &lifestyle.included {
-                require(&index, "lifestyle-options", id, &mut problems);
+                require(index, "lifestyle-options", id, &mut problems);
             }
             report(errors, "lifestyles.toml", &lifestyle.id, problems);
         }
         for option in &self.lifestyle_options {
             let mut problems = Vec::new();
             for id in &option.excludes {
-                require(&index, "entertainments", id, &mut problems);
+                require(index, "entertainments", id, &mut problems);
             }
             for id in &option.excludes_options {
-                require(&index, "lifestyle-options", id, &mut problems);
+                require(index, "lifestyle-options", id, &mut problems);
             }
             if let Some(id) = &option.only {
-                require(&index, "lifestyles", id, &mut problems);
+                require(index, "lifestyles", id, &mut problems);
             }
             if let Some(requires) = &option.requires {
-                requirement_problems(requires, &index, &mut problems);
+                requirement_problems(requires, index, &mut problems);
             }
-            home_effect_problems(&option.effects, &index, &mut problems);
+            home_effect_problems(&option.effects, index, &mut problems);
             report(errors, "lifestyle-options.toml", &option.id, problems);
         }
         for entertainment in &self.entertainments {
             let mut problems = Vec::new();
             let lifestyles = [&entertainment.free_from, &entertainment.needs_lifestyle];
             for id in lifestyles.into_iter().flatten() {
-                require(&index, "lifestyles", id, &mut problems);
+                require(index, "lifestyles", id, &mut problems);
             }
             if let Some(id) = &entertainment.replaces {
-                require(&index, "entertainments", id, &mut problems);
+                require(index, "entertainments", id, &mut problems);
             }
-            home_effect_problems(&entertainment.effects, &index, &mut problems);
+            home_effect_problems(&entertainment.effects, index, &mut problems);
             report(errors, "entertainments.toml", &entertainment.id, problems);
         }
+    }
+
+    /// Spells, rituals, and what initiates and submerged technomancers learn.
+    fn check_spells(&self, index: &Index, errors: &mut Vec<LoadError>) {
         for spell in &self.spells {
             let mut problems = Vec::new();
             let direct = spell.keywords.iter().any(|k| k == "direct");
@@ -725,7 +762,7 @@ impl Rules {
                 problems.push("only an `indirect` spell has a DV and AP to change".to_owned());
             }
             if let Some(requires) = &spell.requires {
-                requirement_problems(requires, &index, &mut problems);
+                requirement_problems(requires, index, &mut problems);
             }
             report(errors, "spells.toml", &spell.id, problems);
         }
@@ -735,7 +772,7 @@ impl Rules {
                 problems.push("a ritual has no `attribute` version".to_owned());
             }
             if let Some(requires) = &ritual.requires {
-                requirement_problems(requires, &index, &mut problems);
+                requirement_problems(requires, index, &mut problems);
             }
             report(errors, "rituals.toml", &ritual.id, problems);
         }
@@ -744,18 +781,18 @@ impl Rules {
         for (file, metamagic) in metamagics.chain(echoes) {
             let mut problems = Vec::new();
             if let Some(requires) = &metamagic.requires {
-                requirement_problems(requires, &index, &mut problems);
+                requirement_problems(requires, index, &mut problems);
             }
             if let Some(ritual) = &metamagic.ritual {
-                require(&index, "rituals", ritual, &mut problems);
+                require(index, "rituals", ritual, &mut problems);
             }
             if let Some(spirit) = &metamagic.spirit {
-                require(&index, "spirits", spirit, &mut problems);
+                require(index, "spirits", spirit, &mut problems);
             }
             if let Some(gear) = &metamagic.gear {
-                require(&index, "gear", gear, &mut problems);
+                require(index, "gear", gear, &mut problems);
             }
-            grade_effect_problems(&metamagic.effects, &index, &mut problems);
+            grade_effect_problems(&metamagic.effects, index, &mut problems);
             report(errors, file, &metamagic.id, problems);
         }
         for (file, techniques) in [
@@ -764,50 +801,62 @@ impl Rules {
         ] {
             for technique in techniques {
                 let mut problems = Vec::new();
-                requirement_problems(&technique.requires, &index, &mut problems);
-                grade_effect_problems(&technique.effects, &index, &mut problems);
+                requirement_problems(&technique.requires, index, &mut problems);
+                grade_effect_problems(&technique.effects, index, &mut problems);
                 report(errors, file, &technique.id, problems);
             }
         }
+    }
+
+    /// Rule cards.
+    fn check_rule_cards(&self, index: &Index, errors: &mut Vec<LoadError>) {
         for card in &self.rule_cards {
             let mut problems = Vec::new();
             let rows = card.rows.iter();
             for fact in rows.flat_map(|row| row.needs.iter().chain(&row.unless)) {
-                self.fact_problems(fact, &index, &mut problems);
+                self.fact_problems(fact, index, &mut problems);
             }
             report(errors, "rule-cards.toml", &card.id, problems);
         }
+    }
+
+    /// Actions in the Matrix, and sprites.
+    fn check_matrix(&self, index: &Index, errors: &mut Vec<LoadError>) {
         for action in &self.matrix_actions {
             let mut problems = Vec::new();
             if let Some(test) = &action.test {
-                require(&index, "skills", &test.skill, &mut problems);
+                require(index, "skills", &test.skill, &mut problems);
             }
             report(errors, "matrix-actions.toml", &action.id, problems);
         }
         for action in &self.resonance_actions {
             let mut problems = Vec::new();
             if let Some(test) = &action.test {
-                require(&index, "skills", &test.skill, &mut problems);
+                require(index, "skills", &test.skill, &mut problems);
             }
             report(errors, "resonance-actions.toml", &action.id, problems);
         }
         for sprite in &self.sprites {
             let mut problems = Vec::new();
             for id in &sprite.skills {
-                require(&index, "skills", id, &mut problems);
+                require(index, "skills", id, &mut problems);
             }
             for id in &sprite.powers {
-                require(&index, "sprite-powers", id, &mut problems);
+                require(index, "sprite-powers", id, &mut problems);
             }
             report(errors, "sprites.toml", &sprite.id, problems);
         }
         for power in &self.sprite_powers {
             let mut problems = Vec::new();
             if let Some(test) = &power.test {
-                require(&index, "skills", &test.skill, &mut problems);
+                require(index, "skills", &test.skill, &mut problems);
             }
             report(errors, "sprite-powers.toml", &power.id, problems);
         }
+    }
+
+    /// Adept powers.
+    fn check_adept_powers(&self, index: &Index, errors: &mut Vec<LoadError>) {
         for power in &self.adept_powers {
             let costs = [
                 power.cost.is_some(),
@@ -837,7 +886,7 @@ impl Rules {
                 problems.push("`max-level` is at least 1 and goes with `per-level`".to_owned());
             }
             if let Some(requires) = &power.requires {
-                requirement_problems(requires, &index, &mut problems);
+                requirement_problems(requires, index, &mut problems);
             }
             if (power.choice == Some(PowerChoice::Skill)) == power.skills.is_empty() {
                 problems.push("`skills` goes with a `skill` choice, and only there".to_owned());
@@ -849,23 +898,23 @@ impl Rules {
                 if matches!(set, SkillSet::Group(SkillRef::Chosen)) {
                     problems.push("a power cannot use the `chosen` group".to_owned());
                 }
-                skill_set_problems(Some(set), &index, &mut problems);
+                skill_set_problems(Some(set), index, &mut problems);
             }
             for id in &power.except {
-                require(&index, "skills", id, &mut problems);
+                require(index, "skills", id, &mut problems);
             }
             if !power.details.is_empty() && power.choice != Some(PowerChoice::Detail) {
                 problems.push("`details` goes with a `detail` choice".to_owned());
             }
             let parts = PartOptions::from([detail_options(&power.details)]);
             let effects = &power.effects;
-            effect_problems(effects, false, 0, Some(&parts), true, &index, &mut problems);
+            effect_problems(effects, false, 0, Some(&parts), true, index, &mut problems);
             let gives = |e: &Effect| matches!(e, Effect::Grant { .. } | Effect::Choose { .. });
             if power.effects.iter().any(gives) {
                 problems.push("a power cannot `grant` or `choose`".to_owned());
             }
             if let Some(weapon) = &power.weapon {
-                weapon_problems(weapon, &index, &mut problems);
+                weapon_problems(weapon, index, &mut problems);
             }
             let choice = power.choice;
             if chooses_skill(&power.effects) && choice != Some(PowerChoice::Skill) {
@@ -880,25 +929,29 @@ impl Rules {
             pick_only_choice_problems(&power.effects, "power", &mut problems);
             report(errors, "adept-powers.toml", &power.id, problems);
         }
+    }
+
+    /// Gear and its features.
+    fn check_gear(&self, index: &Index, errors: &mut Vec<LoadError>) {
         for GearFeature { id, same_as } in &self.gear_features {
             let mut problems = Vec::new();
             if !["feature/", "wifi/"].iter().any(|k| id.starts_with(k)) {
                 problems.push("its id needs to start with `feature/` or `wifi/`".to_owned());
             }
             if let Some(item) = same_as {
-                require(&index, "gear", item, &mut problems);
+                require(index, "gear", item, &mut problems);
             }
             report(errors, "gear-features.toml", id, problems);
         }
         for item in &self.gear {
             let mut problems = item.problems();
             if let Some(Fits::Item(id)) = &item.fits {
-                require(&index, "gear", id, &mut problems);
+                require(index, "gear", id, &mut problems);
             }
             let others = item.includes.iter().chain(&item.needs);
             let others = others.chain(&item.excludes).chain(&item.wifi_with);
             for id in others.chain(&item.conflicts) {
-                require(&index, "gear", id, &mut problems);
+                require(index, "gear", id, &mut problems);
             }
             for id in &item.conflicts {
                 let other = self.gear.iter().find(|g| g.id == *id);
@@ -913,20 +966,20 @@ impl Rules {
                 }
             }
             for id in &item.replaces {
-                require(&index, "qualities", id, &mut problems);
+                require(index, "qualities", id, &mut problems);
             }
             let ratings = item.ratings.map_or(0, |[_, top]| usize::from(top));
             let drug = item.drug.iter().flat_map(|d| [&d.effects, &d.afterwards]);
             for effects in [&item.effects, &item.wifi_effects].into_iter().chain(drug) {
-                effect_problems(effects, false, ratings, None, true, &index, &mut problems);
+                effect_problems(effects, false, ratings, None, true, index, &mut problems);
             }
             for weapon in &item.weapons {
-                weapon_problems(weapon, &index, &mut problems);
+                weapon_problems(weapon, index, &mut problems);
             }
             if let Some(vehicle) = &item.vehicle {
                 let (skill, special) = (&vehicle.skill, &vehicle.specializations);
-                require(&index, "skills", skill, &mut problems);
-                specializations_exist(&index, skill, special, &mut problems);
+                require(index, "skills", skill, &mut problems);
+                specializations_exist(index, skill, special, &mut problems);
             }
             let usages = item.weapons.iter().filter_map(|w| w.usage.as_ref());
             for id in item
@@ -935,18 +988,22 @@ impl Rules {
                 .chain(&item.wifi_features)
                 .chain(usages)
             {
-                require(&index, "gear-features", id, &mut problems);
+                require(index, "gear-features", id, &mut problems);
             }
             report(errors, "gear.toml", &item.id, problems);
         }
+    }
+
+    /// Spirits and traditions.
+    fn check_traditions(&self, index: &Index, errors: &mut Vec<LoadError>) {
         for spirit in &self.spirits {
             let mut problems = Vec::new();
             if let Some(stats) = &spirit.stats {
                 for id in &stats.skills {
-                    require(&index, "skills", id, &mut problems);
+                    require(index, "skills", id, &mut problems);
                 }
                 for id in stats.powers.iter().chain(&stats.optional) {
-                    require(&index, "critter-powers", id, &mut problems);
+                    require(index, "critter-powers", id, &mut problems);
                 }
                 let has = |power| {
                     stats
@@ -969,22 +1026,26 @@ impl Rules {
             if let Some(s) = &tradition.spirits {
                 for id in s.types() {
                     if id != ANY_SPIRIT {
-                        require(&index, "spirits", id, &mut problems);
+                        require(index, "spirits", id, &mut problems);
                     }
                 }
             }
             for id in &tradition.free_qualities {
-                require(&index, "qualities", id, &mut problems);
+                require(index, "qualities", id, &mut problems);
             }
             for free in &tradition.adept {
-                self.free_power_problems(free, &index, &mut problems);
+                self.free_power_problems(free, index, &mut problems);
             }
             report(errors, "traditions.toml", &tradition.id, problems);
         }
+    }
+
+    /// Mentor spirits.
+    fn check_mentors(&self, index: &Index, errors: &mut Vec<LoadError>) {
         for mentor in &self.mentor_spirits {
             let mut problems = Vec::new();
             if let Some(requires) = &mentor.requires {
-                requirement_problems(requires, &index, &mut problems);
+                requirement_problems(requires, index, &mut problems);
             }
             if mentor.magician_choice.len() == 1 {
                 problems.push("`magician-choice` needs two alternatives".to_owned());
@@ -1001,7 +1062,7 @@ impl Rules {
                 .chain(mentor.magician_choice.values())
                 .collect();
             for effects in &lists {
-                effect_problems(effects, false, 0, None, false, &index, &mut problems);
+                effect_problems(effects, false, 0, None, false, index, &mut problems);
                 self.grant_problems(effects, &mut problems);
                 pick_only_choice_problems(effects, "mentor", &mut problems);
             }
@@ -1011,29 +1072,37 @@ impl Rules {
             if chooses_skill(&mentor.all) == mentor.skill_choice.is_empty() {
                 problems.push("`skill-choice` goes with a `chosen` skill in `all`".to_owned());
             }
-            active_set_problems(&mentor.skill_choice, "skill-choice", &index, &mut problems);
+            active_set_problems(&mentor.skill_choice, "skill-choice", index, &mut problems);
             for free in &mentor.adept {
-                self.free_power_problems(free, &index, &mut problems);
+                self.free_power_problems(free, index, &mut problems);
             }
             for id in mentor.test.iter().flat_map(|t| &t.when) {
-                require(&index, "conditions", id, &mut problems);
+                require(index, "conditions", id, &mut problems);
             }
             report(errors, "mentor-spirits.toml", &mentor.id, problems);
         }
+    }
+
+    /// Drake types and powers.
+    fn check_drakes(&self, index: &Index, errors: &mut Vec<LoadError>) {
         for drake in &self.drake_types {
             let mut problems = Vec::new();
             for id in &drake.powers {
-                require(&index, "drake-powers", id, &mut problems);
+                require(index, "drake-powers", id, &mut problems);
             }
             report(errors, "drake-types.toml", &drake.id, problems);
         }
         for power in &self.drake_powers {
             let mut problems = Vec::new();
             for id in &power.types {
-                require(&index, "drake-types", id, &mut problems);
+                require(index, "drake-types", id, &mut problems);
             }
             report(errors, "drake-powers.toml", &power.id, problems);
         }
+    }
+
+    /// The effects of metatypes, traditions, drake powers and qualities.
+    fn check_effects(&self, index: &Index, errors: &mut Vec<LoadError>) {
         let metatypes = self.metatypes.iter().map(|m| {
             (
                 "metatypes.toml",
@@ -1095,7 +1164,7 @@ impl Rules {
                 ratings,
                 parts.as_ref(),
                 false,
-                &index,
+                index,
                 &mut problems,
             );
             self.grant_problems(effects, &mut problems);
@@ -1113,14 +1182,18 @@ impl Rules {
                 problems.push(format!("a {who} cannot use the `chosen` spirit"));
             }
             if let Some(requires) = requires {
-                requirement_problems(requires, &index, &mut problems);
+                requirement_problems(requires, index, &mut problems);
             }
             report(errors, file, id, problems);
         }
+    }
+
+    /// What qualities cost, give and let choose.
+    fn check_qualities(&self, index: &Index, errors: &mut Vec<LoadError>) {
         for q in &self.qualities {
             let mut problems = Vec::new();
             for given in q.gear.iter().flat_map(GearPick::all) {
-                require(&index, "gear", &given.id, &mut problems);
+                require(index, "gear", &given.id, &mut problems);
                 if !given.factory {
                     problems.push(format!("`{}` has to be marked `factory`", given.id));
                 }
@@ -1142,7 +1215,7 @@ impl Rules {
                     problems.push(format!("karma part `{part}` lists `{}` twice", option.id));
                 }
                 for requires in options.iter().filter_map(|o| o.requires.as_ref()) {
-                    requirement_problems(requires, &index, &mut problems);
+                    requirement_problems(requires, index, &mut problems);
                 }
                 for book in options.iter().filter_map(|o| o.book.as_ref()) {
                     if !self.books.iter().any(|b| b.id == *book) {
@@ -1152,31 +1225,35 @@ impl Rules {
             }
             if let Some(choices) = &q.choices {
                 if let ChoiceCount::PerRanks { skill, .. } = &choices.count {
-                    require(&index, "skills", skill, &mut problems);
+                    require(index, "skills", skill, &mut problems);
                 }
                 if let ChoiceOf::Options(options) = &choices.of {
                     for requires in options.iter().filter_map(|o| o.requires.as_ref()) {
-                        requirement_problems(requires, &index, &mut problems);
+                        requirement_problems(requires, index, &mut problems);
                     }
                 }
             }
             if let Some(weapon) = &q.weapon {
-                weapon_problems(weapon, &index, &mut problems);
+                weapon_problems(weapon, index, &mut problems);
             }
             if let Some(way) = &q.way {
-                self.way_problems(way, &index, &mut problems);
+                self.way_problems(way, index, &mut problems);
             }
             for id in q.mastery.iter().flat_map(|m| &m.traditions) {
-                require(&index, "traditions", id, &mut problems);
+                require(index, "traditions", id, &mut problems);
             }
             if let Some(drake) = &q.drake {
-                require(&index, "elements", &drake.element, &mut problems);
+                require(index, "elements", &drake.element, &mut problems);
             }
             report(errors, "qualities.toml", &q.id, problems);
         }
+    }
+
+    /// What metatypes cost with each creation method.
+    fn check_metatypes(&self, index: &Index, errors: &mut Vec<LoadError>) {
         for id in self.point_buy.metatype_karma.keys() {
             let mut problems = Vec::new();
-            require(&index, "metatypes", id, &mut problems);
+            require(index, "metatypes", id, &mut problems);
             report(errors, POINT_BUY, id, problems);
         }
         for m in &self.metatypes {
@@ -1202,9 +1279,13 @@ impl Rules {
                 errors.push(LoadError::new(PRIORITY, Some(&m.id), "at no priority"));
             }
         }
+    }
+
+    /// Magic types, and what they cost with each creation method.
+    fn check_magic_types(&self, index: &Index, errors: &mut Vec<LoadError>) {
         for id in self.point_buy.magic_type_karma.keys() {
             let mut problems = Vec::new();
-            require(&index, "magic-types", id, &mut problems);
+            require(index, "magic-types", id, &mut problems);
             report(errors, POINT_BUY, id, problems);
         }
         for m in &self.magic_types {
@@ -1224,7 +1305,7 @@ impl Rules {
             }
             let mut problems = Vec::new();
             for group in &m.aspects {
-                require(&index, "skill-groups", group, &mut problems);
+                require(index, "skill-groups", group, &mut problems);
             }
             report(errors, "magic-types.toml", &m.id, problems);
             if !self
@@ -1235,6 +1316,10 @@ impl Rules {
                 errors.push(LoadError::new(PRIORITY, Some(&m.id), "at no priority"));
             }
         }
+    }
+
+    /// The priority table and the play levels.
+    fn check_priorities(&self, index: &Index, errors: &mut Vec<LoadError>) {
         for letter in [
             Priority::A,
             Priority::B,
@@ -1253,16 +1338,16 @@ impl Rules {
                     }
                     for id in row.special_attribute_points.keys() {
                         let mut problems = Vec::new();
-                        require(&index, "metatypes", id, &mut problems);
+                        require(index, "metatypes", id, &mut problems);
                         report(errors, PRIORITY, id, problems);
                     }
                     for (id, option) in &row.magic {
                         let mut problems = Vec::new();
-                        require(&index, "magic-types", id, &mut problems);
+                        require(index, "magic-types", id, &mut problems);
                         let choices = [&option.free_skills, &option.free_skill_groups];
                         for choice in choices.into_iter().flatten() {
                             for group in &choice.groups {
-                                require(&index, "skill-groups", group, &mut problems);
+                                require(index, "skill-groups", group, &mut problems);
                             }
                             if choice.category.is_some() && !choice.groups.is_empty() {
                                 problems.push("sets both `category` and `groups`".to_owned());
@@ -1279,7 +1364,10 @@ impl Rules {
                 errors.push(LoadError::new(CREATION, None, message));
             }
         }
+    }
 
+    /// The texts of all languages.
+    fn check_texts(&self, index: &Index, errors: &mut Vec<LoadError>) {
         for (lang, categories) in &self.texts {
             for (category, entries) in categories {
                 let file = format!("lang/{lang}/{category}.toml");
