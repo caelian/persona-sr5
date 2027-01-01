@@ -105,7 +105,12 @@ impl Settings {
 
 /// Moves a broken file out of the way of the next save, and tells where to.
 fn keep_aside(path: &Path) -> Option<String> {
-    let aside = path.with_extension("broken.toml");
+    // One kept before may be the only copy of the player's profiles.
+    let mut names = (1..).map(|n| match n {
+        1 => path.with_extension("broken.toml"),
+        n => path.with_extension(format!("broken-{n}.toml")),
+    });
+    let aside = names.find(|aside| !aside.exists())?;
     std::fs::rename(path, &aside).ok()?;
     let kept = tr!("The file was kept as {path}.", path = aside.display());
     Some(format!("\n{kept}"))

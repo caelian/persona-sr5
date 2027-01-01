@@ -11,6 +11,17 @@ fn a_broken_file_is_kept_aside() {
     assert!(!path.exists());
     let kept = std::fs::read_to_string(folder.join("settings.broken.toml"));
     assert_eq!(kept.unwrap(), "theme = ");
+
+    // The next one leaves it there.
+    std::fs::write(&path, "paper = ").unwrap();
+    assert!(
+        keep_aside(&path)
+            .unwrap()
+            .contains("settings.broken-2.toml")
+    );
+    let kept = |name| std::fs::read_to_string(folder.join(name)).unwrap();
+    assert_eq!(kept("settings.broken.toml"), "theme = ");
+    assert_eq!(kept("settings.broken-2.toml"), "paper = ");
     std::fs::remove_dir_all(&folder).unwrap();
 }
 
@@ -47,15 +58,10 @@ fn a_change_keeps_what_is_in_the_file() {
     assert!(saved.unwrap().unwrap().contains("settings.broken.toml"));
     assert_eq!(Settings::load(path), (third, None));
 
-    // One that can't be kept stays as it is.
-    let aside = folder.join("settings.broken.toml");
-    std::fs::remove_file(&aside).unwrap();
-    std::fs::create_dir(&aside).unwrap();
-    std::fs::write(aside.join("full"), "").unwrap();
-    std::fs::write(&file, "paper = ").unwrap();
-    assert!(change(|s| s.look = Look::Ink).1.is_err());
-    assert!(Settings::load(path).1.is_some());
-    assert_eq!(std::fs::read_to_string(&file).unwrap(), "paper = ");
+    // Nothing is written when the broken one can't be kept, here as it is gone.
+    std::fs::remove_file(&file).unwrap();
+    assert!(used.save_over(path, Some("broken".into())).is_err());
+    assert!(!file.exists());
     std::fs::remove_dir_all(&folder).unwrap();
 
     assert!(used.save_over(None, None).is_err());
