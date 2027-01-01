@@ -129,7 +129,152 @@ fn tie_kinds() -> [Tie; 2] {
     ]
 }
 
-/// What the contact mostly does for the character, and what ties them to each other.
+/// "Chips owed to you: 3"
+pub(super) fn chips_owed(chips: i16) -> String {
+    let n = chips.unsigned_abs();
+    match chips {
+        0 => tr!("No chips owed").into(),
+        1.. => tr!("Chips owed to you: {n}", n),
+        _ => tr!("Chips you owe: {n}", n),
+    }
+}
+
+/// The chips the contact and the character owe each other, and what they can do for Loyalty.
+fn chips(
+    i: usize,
+    rules: &Rules,
+    character: &Character,
+    contact: &Contact,
+    cx: &mut Context<Persona>,
+) -> Option<Div> {
+    if !has_chips(character, contact) {
+        return None;
+    }
+    let step = |label: &'static str, by: i16, cx: &mut Context<Persona>| {
+        Button::new(SharedString::from(format!("contact-{i}-chips{label}")))
+            .label(label)
+            .small()
+            .compact()
+            .on_click(cx.listener(move |this, _, _, cx| {
+                this.edit(cx, |c| {
+                    if let Some(contact) = c.contacts.get_mut(i) {
+                        contact.chips = contact.chips.saturating_add(by)
+                    }
+                })
+            }))
+    };
+    let amount = match contact.chips {
+        0 => "0".to_owned(),
+        n => format!("{n:+}"),
+    };
+    let amount = div().w(px(32.0)).text_center().child(amount);
+    let owed = chips_owed(contact.chips);
+    let balance = div()
+        .h_flex()
+        .gap_1()
+        .child(note(tr!("Chips").into(), cx))
+        .child(step("-", -1, cx))
+        .child(with_tooltip(format!("contact-{i}-owed"), owed, amount))
+        .child(step("+", 1, cx));
+    let price = |surcharge| loyalty_price(rules, character, contact, surcharge);
+    let improve = price(Surcharge::Karma).map(|least| {
+        let button = Button::new(SharedString::from(format!("contact-{i}-improve")))
+            .label(tr!("Improve relationship…"))
+            .small()
+            .disabled(contact.chips < least.chips)
+            .on_click(cx.listener(move |this, _, window, cx| ask_improve(this, i, window, cx)));
+        let about = improvement(contact.loyalty, least);
+        with_tooltip(format!("contact-{i}-improve-price"), about, button)
+    });
+    Some(div().h_flex().gap_2p5().child(balance).children(improve))
+}
+
+/// "Loyalty 2 → 3: 3 chips, 3 weeks with the contact"
+fn improvement(loyalty: u8, price: LoyaltyPrice) -> String {
+    let about = tr!(
+        "Loyalty {from} → {to}: {chips} chips, {weeks} weeks with the contact",
+        from = loyalty,
+        to = loyalty + 1,
+        chips = price.chips,
+        weeks = price.weeks
+    );
+    match price.karma {
+        0 => about,
+        karma => format!("{about}, {}", tr!("{karma} Karma", karma)),
+    }
+}
+
+/// Asks whether to spend chips on the Loyalty of a contact, and how to pay for a bad reputation.
+fn ask_improve(this: &mut Persona, i: usize, window: &mut Window, cx: &mut Context<Persona>) {
+    let (Ok(rules), Some(character)) = (&this.rules, &this.character) else {
+        return;
+    };
+    let Some(contact) = character.contacts.get(i) else {
+        return;
+    };
+    let price = |surcharge| loyalty_price(rules, character, contact, surcharge);
+    let Some(least) = price(Surcharge::Karma) else {
+        return;
+    };
+    let mut ways = vec![(tr!("Improve"), Surcharge::Karma, least)];
+    let mut detail = Vec::new();
+    if least.karma > 0 {
+        detail.push(
+            tr!("Your Notoriety is above your Street Cred: it costs more Karma or chips.").into(),
+        );
+        ways[0].0 = tr!("Pay Karma");
+        ways.extend(price(Surcharge::Chips).map(|p| (tr!("Pay chips"), Surcharge::Chips, p)));
+    }
+    ways.retain(|(_, _, price)| contact.chips >= price.chips);
+    if ways.is_empty() {
+        return;
+    }
+    detail.extend(
+        ways.iter()
+            .map(|(_, _, price)| improvement(contact.loyalty, *price)),
+    );
+    let actions = ways.into_iter().map(|(label, surcharge, _)| {
+        let improve: MenuAction = Rc::new(move |this, _, cx| {
+            edit_with_rules(this, cx, |r, c| {
+                // What it costs was checked before it was offered.
+                let _ = improve_loyalty(r, c, i, surcharge);
+            })
+        });
+        (label, improve)
+    });
+    let actions = actions.collect();
+    let title = tr!("Improve the relationship?");
+    ask(title, detail, actions, tr!("Cancel"), window, cx);
+}
+
+/// Menu of `all`, or none of them, by their names.
+fn one_of<T: Copy + 'static>(
+    id: String,
+    all: &[T],
+    (chosen, name): (Option<T>, fn(T) -> &'static str),
+    cx: &mut Context<Persona>,
+    set: impl Fn(&mut Character, Option<T>) + 'static,
+) -> AnyElement {
+    let options = std::iter::once(None).chain(all.iter().copied().map(Some));
+    let label = |one: Option<T>| one.map_or(tr!("None"), name).to_owned();
+    let options = options.map(|one| (label(one), one)).collect();
+    select(id, label(chosen), options, cx, move |_, c, one| set(c, one))
+}
+
+/// What goes below the name of a contact, with its title below the role.
+fn below_name(title: &'static str, content: Div, cx: &App) -> Div {
+    let title = note(title.into(), cx).text_right();
+    div()
+        .h_flex()
+        .items_start()
+        .gap_2p5()
+        .pb_1()
+        .child(cell(ROLE).flex_none().child(title))
+        .child(content)
+}
+
+/// What the contact mostly does for the character and is paid with, what ties them to each
+/// other, and who owes whom.
 fn ties(
     i: usize,
     rules: &Rules,
@@ -137,33 +282,50 @@ fn ties(
     contact: &Contact,
     cx: &mut Context<Persona>,
 ) -> Div {
-    let services = contact_services(contact).iter().map(|&s| (s.name(), s));
-    let options = std::iter::once((tr!("None").to_owned(), None))
-        .chain(services.map(|(name, s)| (name.to_owned(), Some(s))))
-        .collect();
-    let label = contact.service.map_or(tr!("None"), ContactService::name);
-    let id = format!("contact-{i}-service");
-    let service = select(id, label.into(), options, cx, move |_, c, service| {
-        if let Some(contact) = c.contacts.get_mut(i) {
-            contact.service = service
-        }
-    });
-    let row = div()
+    let services = contact_services(contact);
+    let service = one_of(
+        format!("contact-{i}-service"),
+        services,
+        (contact.service, ContactService::name),
+        cx,
+        move |c, service| {
+            if let Some(contact) = c.contacts.get_mut(i) {
+                contact.service = service
+            }
+        },
+    );
+    let payment = one_of(
+        format!("contact-{i}-payment"),
+        &ContactPayment::ALL,
+        (contact.payment, ContactPayment::name),
+        cx,
+        move |c, payment| {
+            if let Some(contact) = c.contacts.get_mut(i) {
+                contact.payment = payment
+            }
+        },
+    );
+    let payment = div()
         .h_flex()
         .gap_2p5()
-        .pb_1()
-        .child(
-            cell(ROLE)
-                .flex_none()
-                .child(note(tr!("Service").into(), cx).text_right()),
-        )
-        .child(service);
+        .child(note(tr!("Payment").into(), cx))
+        .child(payment);
+    // Too much for one line of a narrow window.
+    let row = div()
+        .h_flex()
+        .flex_wrap()
+        .flex_1()
+        .min_w_0()
+        .gap_2p5()
+        .child(service)
+        .child(payment);
     if contact.organization.is_some() {
         // In play it may have come for free.
         let price = character.career.is_none().then(|| contact.karma(rules));
-        return row.children(price.map(|karma| note(tr!("{karma} Karma", karma), cx)));
+        let row = row.children(price.map(|karma| note(tr!("{karma} Karma", karma), cx)));
+        return below_name(tr!("Service"), row, cx);
     }
-    row.children(tie_kinds().map(|(id, name, tie)| {
+    let row = row.children(tie_kinds().map(|(id, name, tie)| {
         let id = format!("contact-{i}-{id}");
         let mut tied = contact.clone();
         let on = *tie(&mut tied);
@@ -175,7 +337,8 @@ fn ties(
         let more = karma - tied.karma(rules);
         let check = checkbox(id.clone(), on, cx, move |_, c, on| {
             if let Some(contact) = c.contacts.get_mut(i) {
-                *tie(contact) = on
+                *tie(contact) = on;
+                settle_chips(contact)
             }
         });
         let check = check.label(name).disabled(!on && !fits);
@@ -192,7 +355,9 @@ fn ties(
             )
         };
         with_tooltip(format!("{id}-price"), price, check).into_any_element()
-    }))
+    }));
+    let row = row.children(chips(i, rules, character, contact, cx));
+    below_name(tr!("Service"), row, cx)
 }
 
 /// The places of the contacts by name, those still without one first.
@@ -264,18 +429,8 @@ pub(super) fn contacts(
             }
             None => connection.into_any_element(),
         };
-        // Below the name.
-        let notes = div()
-            .h_flex()
-            .items_start()
-            .gap_2p5()
-            .pb_1()
-            .child(
-                cell(ROLE)
-                    .flex_none()
-                    .child(note(tr!("Notes").into(), cx).text_right()),
-            )
-            .child(div().flex_1().min_w_0().child(Textarea::new(notes)));
+        let notes = div().flex_1().min_w_0().child(Textarea::new(notes));
+        let notes = below_name(tr!("Notes"), notes, cx);
         rows.push(
             div()
                 .v_flex()

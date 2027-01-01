@@ -622,6 +622,13 @@ pub struct Contact {
         skip_serializing_if = "Option::is_none"
     )]
     pub organization_karma: Option<u8>,
+    /// How they like to be paid.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub payment: Option<ContactPayment>,
+    /// The chips (RF p.176 / SL-DE p.180) they owe the character, below zero those the character
+    /// owes them. What the career log has of it adds up to this.
+    #[serde(default, skip_serializing_if = "is_zero_i16")]
+    pub chips: i16,
     /// The player's own; the career log goes without them.
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub notes: String,
@@ -660,6 +667,52 @@ impl ContactService {
             Self::ShadowService => tr!("Shadow service"),
             Self::PersonalFavor => tr!("Personal favor"),
             Self::Support => tr!("Support"),
+        }
+    }
+}
+
+/// What a contact takes for help (RF p.179 / SL-DE p.184).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Serialize, JsonSchema)]
+#[serde(rename_all = "kebab-case")]
+pub enum ContactPayment {
+    Credstick,
+    HardCurrency,
+    CorporateScrip,
+    ForeignCurrency,
+    DrekJobs,
+    ShadowrunnerJob,
+    FreeLabor,
+    WorkItems,
+    EasyToSellItems,
+    HobbyItems,
+}
+
+impl ContactPayment {
+    pub const ALL: [Self; 10] = [
+        Self::Credstick,
+        Self::HardCurrency,
+        Self::CorporateScrip,
+        Self::ForeignCurrency,
+        Self::DrekJobs,
+        Self::ShadowrunnerJob,
+        Self::FreeLabor,
+        Self::WorkItems,
+        Self::EasyToSellItems,
+        Self::HobbyItems,
+    ];
+
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::Credstick => tr!("Cash: credstick"),
+            Self::HardCurrency => tr!("Cash: hard currency"),
+            Self::CorporateScrip => tr!("Cash: corporate scrip"),
+            Self::ForeignCurrency => tr!("Cash: foreign currency"),
+            Self::DrekJobs => tr!("Service: drek jobs"),
+            Self::ShadowrunnerJob => tr!("Service: shadowrunner job"),
+            Self::FreeLabor => tr!("Service: free labor"),
+            Self::WorkItems => tr!("Barter: items for their work"),
+            Self::EasyToSellItems => tr!("Barter: easy to sell"),
+            Self::HobbyItems => tr!("Barter: for hobby or vice"),
         }
     }
 }
@@ -1193,6 +1246,10 @@ impl SkillPick {
             None => tr!("skill `{id}`", id = self.id),
         }
     }
+}
+
+fn is_zero_i16(n: &i16) -> bool {
+    *n == 0
 }
 
 fn is_zero_i8(n: &i8) -> bool {

@@ -35,9 +35,9 @@ use gpui_component::{
 };
 use persona_sr5_core::character::{
     ADEPT, Appearance, Area, AttackValues, BasePart, Bonus, BonusKind, BonusTo, CLEARING_COST,
-    Career, Character, ComplexFormPick, Contact, ContactService, CostPart, Creation,
-    CreationMethod, CreationReport, Derived, DicePool, ESSENCE_MAX, Entry as LogEntry, Essence,
-    Formula, GUNNERY, GearPick, Grip, InPlay, Initiative, KNOWLEDGE_POINTS, KnowledgeKind,
+    Career, Character, ComplexFormPick, Contact, ContactPayment, ContactService, CostPart,
+    Creation, CreationMethod, CreationReport, Derived, DicePool, ESSENCE_MAX, Entry as LogEntry,
+    Essence, Formula, GUNNERY, GearPick, Grip, InPlay, Initiative, KNOWLEDGE_POINTS, KnowledgeKind,
     KnowledgePick, LETTERS, LIMB_ATTRIBUTES, Level, LifestyleCost, Loaded, MENTOR_SPIRIT,
     MYSTIC_ADEPT, Magic, MentorSide, NATURAL, Picked, Portrait, PowerPick, Priorities, Priority,
     Profile, QualityPick, RitualPick, RuleChoices, Scope, Side, SkillKey, SkillPick, Source,

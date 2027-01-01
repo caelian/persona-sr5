@@ -440,8 +440,8 @@ struct Contact {
     name: String,
     /// What they are, unless that is the name.
     role: Option<String>,
-    /// What they mostly do, and what ties them to the character.
-    ties: Vec<&'static str>,
+    /// What they mostly do, what ties them to the character, how to pay them and who owes whom.
+    ties: Vec<String>,
     /// Its Connection is a dice bonus.
     organization: bool,
     connection: u8,
@@ -723,10 +723,13 @@ impl Sheet {
             let service = contact.service.map(ContactService::name);
             let family = contact.family.then(|| tr!("Family"));
             let blackmail = contact.blackmail.then(|| tr!("Blackmail"));
+            let payment = contact.payment.map(ContactPayment::name);
+            let ties = [service, family, blackmail, payment].into_iter().flatten();
+            let chips = (contact.chips != 0).then(|| chips_owed(contact.chips));
             Contact {
                 name,
                 role,
-                ties: [service, family, blackmail].into_iter().flatten().collect(),
+                ties: ties.map(String::from).chain(chips).collect(),
                 organization: contact.organization.is_some(),
                 connection: contact.connection,
                 loyalty: contact.loyalty,

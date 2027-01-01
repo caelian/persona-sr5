@@ -253,8 +253,9 @@ impl Character {
     /// Rulings (user 2026-12-27): a contact met in play costs Connection + Loyalty or nothing
     /// (RF p.177 / SL-DE p.181), what changes later costs nothing.
     /// Ruling (user 2027-01-01): so does an organization, for its listed Karma.
+    /// Chips spent on Loyalty that is taken back return to the contact.
     pub(super) fn log_contacts(
-        &self,
+        &mut self,
         before: &Character,
         rules: &Rules,
         career: &mut Career,
@@ -265,17 +266,44 @@ impl Character {
         let same = |old: &Contact, new: &Contact| {
             as_many || (&old.role, &old.name) == (&new.role, &new.name)
         };
+        let chips = |career: &Career| career.log.iter().map(|e| e.chips).sum::<i32>();
+        let mut returned = Vec::new();
         for (old, new) in changed(&before.contacts, &self.contacts, same) {
             let ratings = |c: &Contact| (c.connection, c.loyalty);
+            let (entries, logged) = (career.log.len(), chips(career));
             if let (Some(old), Some(new)) = (old, new)
                 && ratings(old) == ratings(new)
             {
                 career.rename_contact(old, new);
-                continue;
+            } else {
+                let karma = new.filter(|_| old.is_none()).map_or(0, |c| c.karma(rules));
+                let [before, after] = [old, new].map(|c| c.map(Contact::as_logged));
+                career.change(Advance::Contact { before, after }, karma, how);
             }
-            let karma = new.filter(|_| old.is_none()).map_or(0, |c| c.karma(rules));
-            let [before, after] = [old, new].map(|c| c.map(Contact::without_notes));
-            career.change(Advance::Contact { before, after }, karma, how);
+            let Some(new) = new else {
+                // Whoever was never met never had any.
+                if let Some(old) = old.filter(|_| career.log.len() < entries) {
+                    let of_old = Some(old.chips_entry());
+                    career.log.retain(|e| e.advance != of_old);
+                }
+                continue;
+            };
+            let [had, has] = [old, Some(new)].map(|c| c.map_or(0, |c| i32::from(c.chips)));
+            let back = if new.blackmail {
+                0
+            } else {
+                chips(career) - logged
+            };
+            if had == has {
+                let place = self.contacts.iter().position(|c| std::ptr::eq(c, new));
+                returned.extend(place.map(|i| (i, back)));
+            } else {
+                career.log_chips(new, has - had - back);
+            }
+        }
+        for (i, chips) in returned {
+            let balance = &mut self.contacts[i].chips;
+            *balance = balance.saturating_add(i16::try_from(chips).unwrap_or(i16::MAX));
         }
     }
 
@@ -502,10 +530,18 @@ impl Contact {
         [connection, loyalty..=loyalty]
     }
 
-    /// As the log has it.
-    fn without_notes(&self) -> Contact {
+    fn chips_entry(&self) -> Advance {
+        Advance::Chips {
+            role: self.role.clone(),
+            name: self.name.clone(),
+        }
+    }
+
+    /// Without what is of today alone, the notes and chips.
+    pub(crate) fn as_logged(&self) -> Contact {
         Contact {
             notes: String::new(),
+            chips: 0,
             ..self.clone()
         }
     }
@@ -598,14 +634,32 @@ impl Career {
         }
     }
 
+    /// Logs chips that came or went; those of the same contact in a row add up.
+    fn log_chips(&mut self, contact: &Contact, chips: i32) {
+        let advance = Some(contact.chips_entry());
+        let last = self.log.pop_if(|e| e.advance == advance);
+        let chips = chips + last.map_or(0, |e| e.chips);
+        if chips != 0 {
+            self.log.push(Entry {
+                chips,
+                advance,
+                ..Entry::default()
+            });
+        }
+    }
+
     /// Its entries, from the newest back to when it came, are about all that is new but ratings.
     fn rename_contact(&mut self, old: &Contact, new: &Contact) {
-        let mut now = old.without_notes();
+        let (before, after) = (Some(old.chips_entry()), new.chips_entry());
+        for entry in self.log.iter_mut().filter(|e| e.advance == before) {
+            entry.advance = Some(after.clone());
+        }
+        let mut now = old.as_logged();
         let rename = |c: &mut Contact| {
             *c = Contact {
                 connection: c.connection,
                 loyalty: c.loyalty,
-                ..new.without_notes()
+                ..new.as_logged()
             };
         };
         for entry in self.log.iter_mut().rev() {

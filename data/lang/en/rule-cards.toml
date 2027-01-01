@@ -1002,3 +1002,50 @@ reach = "To reach one: 2D6, at least as high as the Connection"
 price = "Price: Information costs about Connection × 100¥, goods or services up to Connection × 1,000¥; friends take up to Loyalty × 10% off"
 haggling = "Haggling: Negotiation + CHA [Social]{negotiation}, and as many more dice as the Loyalty; each net hit is 10%"
 favors = "Favors: Rated up to the Loyalty they are granted, others take a Negotiation Test; you owe one in return"
+
+["rule-card/chips"]
+name = "Chips"
+source = { book = "book/rf", page = 176 }
+
+["rule-card/chips".choices]
+owing = "Owing: A favor done for you costs chips equal to its rating; paid back it is twice that, in favors, cash or goods"
+earning = "Earning: Favors you do a contact without asking for anything; 1 less from family"
+spending = "Spending: 1 die each on the Negotiation Test for a favor, at most 4; or services, as the gamemaster says"
+improving = "Loyalty +1: Chips and weeks equal to the new Loyalty, 1 chip less for family; per 2 points of Notoriety above Street Cred 1 Karma or 2 chips more"
+deadline = "Deadline: 4 weeks up to 100¥, 3 up to 1,000¥, 2 up to 10,000¥, 1 up to 100,000¥"
+overdue = "Overdue: Each week a Loyalty Test (weeks passed), or Loyalty -1"
+refusing = "Refusing a favor you owe: Loyalty Test (chips it was worth)"
+
+["rule-card/testing-loyalty"]
+name = "Testing loyalty"
+source = { book = "book/rf", page = 177 }
+
+["rule-card/testing-loyalty".choices]
+test = "Loyalty Test: {intuition} dice from your INT, and the Loyalty; 1 more for family"
+duress = "Under duress: Its hits are more dice for the contact to resist threats, torture or bribes"
+family = "Family at work: Helps as if the Loyalty were 1 lower"
+losing-touch = "Losing touch: No contact for as many months as the Loyalty, then a Loyalty Test (2), or Loyalty -1"
+intimidation = "Intimidation: Helps to haggle for something for nothing, but each time Loyalty -1, and it can never improve again"
+con = "Con{con}: Once in a downtime, keeps the Loyalty; +1 with more net hits than the Loyalty, -1 if it fails. With debts or favors left undone a failed Loyalty Test takes 2, and you get 1 Notoriety"
+blackmail = "Blackmail: Works only by intimidation, without chips or lost Loyalty; a failed Loyalty Test ends it, with 1 Notoriety and people out for payback"
+zero = "Loyalty 0: Lost by the next run unless you mend it, and all chips with it"
+
+["rule-card/further-contacts"]
+name = "Further contacts"
+source = { book = "book/rf", page = 177 }
+
+["rule-card/further-contacts".choices]
+know-a-guy = "I know a guy: Edge equal to twice the Connection brings back someone from your past, Loyalty 1, if the gamemaster agrees. It returns when you next earn Karma; to keep them, pay the usual Karma"
+networking = "Social networking: Leadership + CHA [Social]{leadership}; each hit lets one contact join in a Teamwork Test. Each takes the full price"
+
+["rule-card/do-i-know-you"]
+name = "Do I know you?"
+source = { book = "book/rf", page = 179 }
+
+["rule-card/do-i-know-you".choices]
+test = "Memory Test: {memory} dice; others roll theirs to know you"
+same-sprawl = "Threshold 5: Runners of the same sprawl"
+same-country = "Threshold 7: Runners of the same country; syndicates and police of the sprawl"
+same-continent = "Threshold 9: Runners of the same continent; syndicates and police of the country"
+public = "Threshold 10: Everyone else"
+known = "Lower: By the Public Awareness of whoever is to be known, and but for everyone else, by the higher of their Street Cred and Notoriety, which also tells how they are seen"

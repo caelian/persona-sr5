@@ -988,8 +988,63 @@ card(PROFILE, "asking-a-contact", ("Asking a contact", 389), ("Eine Connection f
     ("favors", "Favors: Rated up to the Loyalty they are granted, others take a Negotiation Test; you owe one in return",
      "Gefallen: Mit einer Stufe bis zur Loyalität werden sie gewährt, andere brauchen eine Probe auf Verhandlung; dafür schuldest du einen"),
 ])
+# RF p.176-179, SL-DE p.180-183. Where they differ on family, the newer German text holds: doing them
+# a favor earns less, not asking one.
+def dealing(id, en, de, rows):
+    card(PROFILE, id, (*en, "rf"), (*de, "sl-de"), rows)
+dealing("chips", ("Chips", 176), ("Gefallenpunkte", 180), [
+    ("owing", "Owing: A favor done for you costs chips equal to its rating; paid back it is twice that, in favors, cash or goods",
+     "Schulden: Ein Gefallen für dich kostet so viele Punkte wie seine Stufe; zurückgezahlt wird das Doppelte, in Gefallen, Geld oder Waren"),
+    ("earning", "Earning: Favors you do a contact without asking for anything; 1 less from family",
+     "Verdienen: Gefallen, die du einer Connection ohne Gegenleistung tust; 1 weniger bei Familie"),
+    ("spending", "Spending: 1 die each on the Negotiation Test for a favor, at most 4; or services, as the gamemaster says",
+     "Ausgeben: Je 1 Würfel auf die Verhandlung um einen Gefallen, höchstens 4; oder für Dienste, wie die Spielleitung sagt"),
+    ("improving", "Loyalty +1: Chips and weeks equal to the new Loyalty, 1 chip less for family; per 2 points of Notoriety above Street Cred 1 Karma or 2 chips more",
+     "Loyalität +1: So viele Punkte und Wochen wie die neue Loyalität, 1 Punkt weniger bei Familie; je 2 Schlechter Ruf über dem Straßenruf 1 Karma oder 2 Punkte mehr"),
+    ("deadline", "Deadline: 4 weeks up to 100¥, 3 up to 1,000¥, 2 up to 10,000¥, 1 up to 100,000¥",
+     "Frist: 4 Wochen bis 100¥, 3 bis 1.000¥, 2 bis 10.000¥, 1 bis 100.000¥"),
+    ("overdue", "Overdue: Each week a Loyalty Test (weeks passed), or Loyalty -1",
+     "Überfällig: Jede Woche eine Loyalitätsprobe (vergangene Wochen), sonst Loyalität -1"),
+    ("refusing", "Refusing a favor you owe: Loyalty Test (chips it was worth)",
+     "Geschuldeten Gefallen verweigern: Loyalitätsprobe (Punkte, die er wert war)"),
+])
+dealing("testing-loyalty", ("Testing loyalty", 177), ("Loyalität auf der Probe", 181), [
+    ("test", "Loyalty Test: {intuition} dice from your INT, and the Loyalty; 1 more for family",
+     "Loyalitätsprobe: {intuition} Würfel aus deiner INT und die Loyalität; 1 mehr bei Familie"),
+    ("duress", "Under duress: Its hits are more dice for the contact to resist threats, torture or bribes",
+     "Unter Druck: Ihre Erfolge sind zusätzliche Würfel der Connection gegen Drohung, Folter oder Bestechung"),
+    ("family", "Family at work: Helps as if the Loyalty were 1 lower",
+     "Familie bei der Arbeit: Hilft, als wäre die Loyalität um 1 niedriger"),
+    ("losing-touch", "Losing touch: No contact for as many months as the Loyalty, then a Loyalty Test (2), or Loyalty -1",
+     "Aus den Augen: So viele Monate wie die Loyalität ohne Kontakt, dann eine Loyalitätsprobe (2), sonst Loyalität -1"),
+    ("intimidation", "Intimidation: Helps to haggle for something for nothing, but each time Loyalty -1, and it can never improve again",
+     "Einschüchtern: Hilft, etwas umsonst auszuhandeln, aber jedes Mal Loyalität -1, und sie wird nie wieder besser"),
+    ("con", "Con{con}: Once in a downtime, keeps the Loyalty; +1 with more net hits than the Loyalty, -1 if it fails. With debts or favors left undone a failed Loyalty Test takes 2, and you get 1 Notoriety",
+     "Überreden{con}: Einmal zwischen zwei Runs, erhält die Loyalität; +1 bei mehr Nettoerfolgen als Loyalität, -1 bei Misslingen. Mit offenen Schulden oder Gefallen kostet eine misslungene Loyalitätsprobe 2, und du bekommst 1 Schlechten Ruf"),
+    ("blackmail", "Blackmail: Works only by intimidation, without chips or lost Loyalty; a failed Loyalty Test ends it, with 1 Notoriety and people out for payback",
+     "Erpressung: Geht nur mit Einschüchtern, ohne Punkte und Verlust von Loyalität; eine misslungene Loyalitätsprobe beendet sie, mit 1 Schlechtem Ruf und Leuten, die Rache wollen"),
+    ("zero", "Loyalty 0: Lost by the next run unless you mend it, and all chips with it",
+     "Loyalität 0: Zum nächsten Run verloren, wenn du sie nicht kittest, samt allen Gefallenpunkten"),
+])
+dealing("further-contacts", ("Further contacts", 177), ("Weitere Connections", 181), [
+    ("know-a-guy", "I know a guy: Edge equal to twice the Connection brings back someone from your past, Loyalty 1, if the gamemaster agrees. It returns when you next earn Karma; to keep them, pay the usual Karma",
+     "Ich kenne da jemanden: Edge in Höhe des doppelten Einflusses holt jemanden aus deiner Vergangenheit zurück, Loyalität 1, wenn die Spielleitung zustimmt. Es kommt wieder, wenn du Karma verdienst; zum Behalten zahlst du das übliche Karma"),
+    ("networking", "Social networking: Leadership + CHA [Social]{leadership}; each hit lets one contact join in a Teamwork Test. Each takes the full price",
+     "Soziale Netzwerke: Führung + CHA [Sozial]{leadership}; je Erfolg macht eine Connection bei einer Teamworkprobe mit. Jede nimmt den vollen Preis"),
+])
+dealing("do-i-know-you", ("Do I know you?", 179), ("Kennen wir uns?", 183), [
+    ("test", "Memory Test: {memory} dice; others roll theirs to know you", "Erinnerungsvermögen: {memory} Würfel; andere würfeln mit ihrem, um dich zu kennen"),
+    ("same-sprawl", "Threshold 5: Runners of the same sprawl", "Schwellenwert 5: Runner aus demselben Sprawl"),
+    ("same-country", "Threshold 7: Runners of the same country; syndicates and police of the sprawl",
+     "Schwellenwert 7: Runner aus demselben Land; Syndikate und Polizei des Sprawls"),
+    ("same-continent", "Threshold 9: Runners of the same continent; syndicates and police of the country",
+     "Schwellenwert 9: Runner vom selben Kontinent; Syndikate und Polizei des Landes"),
+    ("public", "Threshold 10: Everyone else", "Schwellenwert 10: Alle anderen"),
+    ("known", "Lower: By the Public Awareness of whoever is to be known, and but for everyone else, by the higher of their Street Cred and Notoriety, which also tells how they are seen",
+     "Niedriger: Um die Prominenz der Person, und außer bei allen anderen um den höheren Wert von Straßenruf und Schlechtem Ruf, der auch sagt, wie man sie sieht"),
+])
 
-cards = ["# Rules in a few words, as cards of the play sheet (Core p.44-57, 134, 141, 158-200, 205-209, 228-236,\n# 247-248, 250-256, 281-282, 300-304, 312-316, 318-319, 363-369, 387-389, 443, RG p.111-126, GRW p.46-59, 134, 141, 163-198, 204-207, 225-234, 244-245, 248-253, 445, 279-280, 299-302, 312-315, 317-319, 366-372, 387-390, KF p.110-126).\n"
+cards = ["# Rules in a few words, as cards of the play sheet (Core p.44-57, 134, 141, 158-200, 205-209, 228-236,\n# 247-248, 250-256, 281-282, 300-304, 312-316, 318-319, 363-369, 387-389, 443, RG p.111-126, RF p.176-179, GRW p.46-59, 134, 141, 163-198, 204-207, 225-234, 244-245, 248-253, 445, 279-280, 299-302, 312-315, 317-319, 366-372, 387-390, KF p.110-126, SL-DE p.180-183).\n"
          "# Their texts are in lang."]
 for id, _, _, section in CARDS:
     rows = [f"    {{ id = {q(row[0])}{''.join(', ' + when for when in row[3:])} }},\n" for row in ROWS[id]]

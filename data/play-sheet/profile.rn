@@ -149,7 +149,10 @@ fn contacts(c, sheet) {
         parts
     }).collect::<Vec>();
     if !all.is_empty() {
-        all.push(words::ruled(words::card(own.rules.profile, "asking-a-contact")));
+        // Those of Run Faster are only there with the book.
+        for id in ["asking-a-contact", "chips", "testing-loyalty", "further-contacts", "do-i-know-you"] {
+            all.extend(own.rules.profile.iter().filter(|card| card.id == id).map(words::ruled).collect::<Vec>());
+        }
     }
     all
 }

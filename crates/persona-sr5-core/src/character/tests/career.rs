@@ -683,6 +683,107 @@ fn contacts_are_paid_when_new_and_free_after() {
 }
 
 #[test]
+fn chips_improve_a_relationship() {
+    let (rules, _) = rules_and_human();
+    let mut c = started(&rules);
+    c.contacts = [(false, false), (true, false), (false, true)]
+        .map(|(family, blackmail)| Contact {
+            name: "Fixer".into(),
+            connection: 3,
+            loyalty: 2,
+            family,
+            blackmail,
+            chips: 5,
+            ..Contact::default()
+        })
+        .into();
+    let price = |c: &Character, i: usize, surcharge| {
+        let price = loyalty_price(&rules, c, &c.contacts[i], surcharge)?;
+        Some((price.chips, price.karma, price.weeks))
+    };
+    assert_eq!(price(&c, 0, Surcharge::Karma), Some((3, 0, 3)));
+    assert_eq!(price(&c, 1, Surcharge::Chips), Some((2, 0, 3)));
+    assert_eq!(price(&c, 2, Surcharge::Karma), None);
+
+    let infamy = c.street_cred().total() + 5;
+    let infamous = Entry {
+        notoriety: infamy.into(),
+        ..Entry::default()
+    };
+    add_reward(&mut c, infamous);
+    assert_eq!(price(&c, 0, Surcharge::Karma), Some((3, 2, 3)));
+    assert_eq!(price(&c, 0, Surcharge::Chips), Some((7, 0, 3)));
+    let unchanged = c.clone();
+    assert!(improve_loyalty(&rules, &mut c, 0, Surcharge::Chips).is_err());
+    assert!(improve_loyalty(&rules, &mut c, 2, Surcharge::Karma).is_err());
+    assert_eq!(c, unchanged);
+
+    let improve = |c: &mut Character| improve_loyalty(&rules, c, 0, Surcharge::Karma).unwrap();
+    assert_eq!(edited(&rules, &mut c, improve), -2);
+    assert_eq!((c.contacts[0].loyalty, c.contacts[0].chips), (3, 2));
+    let logged = "Contact Fixer: Connection 3, Loyalty 2 → 3 (-2 Karma, -3 Chips)";
+    assert_eq!(log(&rules, &c).last().unwrap(), logged);
+
+    // Clicks in a row are one entry, and none if they come to nothing.
+    let chips = |n: i16| move |c: &mut Character| c.contacts[0].chips += n;
+    let entries = log(&rules, &c).len();
+    for n in [1, 1, -1, -1] {
+        edited(&rules, &mut c, chips(n));
+    }
+    assert_eq!(log(&rules, &c).len(), entries);
+    for n in [-1, -2] {
+        assert_eq!(edited(&rules, &mut c, chips(n)), 0);
+    }
+    edited(&rules, &mut c, |c| c.contacts[0].name = "Quill".into());
+    assert_eq!(log(&rules, &c).len(), entries + 1);
+    assert_eq!(log(&rules, &c).last().unwrap(), "Contact Quill (-3 Chips)");
+    // It had 5 to begin with.
+    let adds_up = |c: &Character| {
+        let log = &c.career.as_ref().unwrap().log;
+        5 + log.iter().map(|e| e.chips).sum::<i32>() == i32::from(c.contacts[0].chips)
+    };
+    assert!(adds_up(&c));
+
+    let mut most = c.clone();
+    for n in [i16::MAX, i16::MIN] {
+        edited(&rules, &mut most, |c| c.contacts[0].chips = n);
+        assert!(adds_up(&most));
+    }
+
+    // A step back returns what was spent, and leaves a balance set along with it.
+    let mut set = c.clone();
+    let both = |c: &mut Character| (c.contacts[0].loyalty, c.contacts[0].chips) = (2, 9);
+    assert_eq!(edited(&rules, &mut set, both), 2);
+    assert!(set.contacts[0].chips == 9 && adds_up(&set));
+    assert_eq!(edited(&rules, &mut c, |c| c.contacts[0].loyalty = 2), 2);
+    assert!(c.contacts[0].chips == 2 && adds_up(&c));
+    // A step that was free returns nothing.
+    edited(&rules, &mut c, |c| c.contacts[0].loyalty = 3);
+    edited(&rules, &mut c, |c| c.contacts[0].loyalty = 2);
+    assert!(c.contacts[0].chips == 2 && adds_up(&c));
+
+    // Taken back altogether, a contact leaves nothing in the log.
+    let before = log(&rules, &c);
+    let doc = Contact {
+        name: "Doc".into(),
+        connection: 1,
+        loyalty: 1,
+        ..Contact::default()
+    };
+    edited(&rules, &mut c, |c| c.contacts.push(doc));
+    edited(&rules, &mut c, |c| c.contacts[3].chips = 2);
+    assert_eq!(log(&rules, &c).last().unwrap(), "Contact Doc (+2 Chips)");
+    edited(&rules, &mut c, |c| drop(c.contacts.pop()));
+    assert_eq!(log(&rules, &c), before);
+
+    c.contacts[0].loyalty = rules.creation.loyalty_max;
+    assert_eq!(price(&c, 0, Surcharge::Karma), None);
+    c.contacts[1].blackmail = true;
+    settle_chips(&mut c.contacts[1]);
+    assert_eq!(c.contacts[1].chips, 0);
+}
+
+#[test]
 fn a_mystic_adept_buys_power_points_in_play() {
     let (rules, _) = rules_and_human();
     let mut c = started(&rules);
