@@ -1053,7 +1053,7 @@ fn power_list(
     ids.dedup();
     let free_powers = ids
         .into_iter()
-        .filter_map(|id| rules.adept_powers.iter().find(|p| p.id == *id))
+        .filter_map(|id| rules.adept_powers.by_id(id))
         .flat_map(|power| {
             let mut levels: Vec<Option<u8>> = free
                 .iter()
@@ -1467,7 +1467,7 @@ fn formulae(
     let rows: Vec<_> = by_name(learned.iter().enumerate(), |(_, f)| formula_label(rules, f))
         .into_iter()
         .map(|(i, f)| {
-            let spell = rules.spells.iter().find(|s| s.id == f.id);
+            let spell = rules.spells.by_id(&f.id);
             let category = spell.map_or(String::new(), |s| category_title(s.category).to_owned());
             let label = formula_label(rules, f);
             magic_row(label, category, format!("{title}-{i}"), cx, move |m| {

@@ -180,7 +180,7 @@ impl Character {
         let mut problems = Vec::new();
         let mut free: Vec<_> = self.gear.iter().filter(|p| p.factory).collect();
         for pick in &self.qualities {
-            let quality = rules.qualities.iter().find(|q| q.id == pick.id);
+            let quality = rules.qualities.by_id(&pick.id);
             for given in quality.iter().flat_map(|q| &q.gear) {
                 match free.iter().position(|p| p.is_given(given)) {
                     Some(i) => drop(free.remove(i)),

@@ -210,7 +210,7 @@ impl Character {
                 );
             }
             for id in &magic.free_skills {
-                let skill = rules.skills.iter().find(|s| s.id == *id);
+                let skill = rules.skills.by_id(id);
                 if let (Some(c), Some(s)) = (choice, skill)
                     && !c.allows(s)
                 {
@@ -373,7 +373,7 @@ impl Character {
         let errors = &mut report.errors;
         let burned = self.burned_in_play(rules);
         for (i, pick) in self.qualities.iter().enumerate() {
-            let Some(quality) = rules.qualities.iter().find(|q| q.id == pick.id) else {
+            let Some(quality) = rules.qualities.by_id(&pick.id) else {
                 continue;
             };
             if pick.lacks_detail(quality) {
@@ -416,7 +416,7 @@ impl Character {
             }
         }
         for granted in self.granted_qualities(rules) {
-            let quality = rules.qualities.iter().find(|q| q.id == *granted.id);
+            let quality = rules.qualities.by_id(granted.id);
             let requires = quality.and_then(|q| q.requires.as_ref());
             // Other sources give them whatever the character is.
             let trait_of_metatype =
@@ -472,7 +472,7 @@ impl Character {
         let warnings = &mut report.warnings;
         if let Some(tradition) = self.tradition(rules) {
             for id in &tradition.free_qualities {
-                let Some(quality) = rules.qualities.iter().find(|q| q.id == *id) else {
+                let Some(quality) = rules.qualities.by_id(id) else {
                     continue;
                 };
                 let picked = self
@@ -533,7 +533,7 @@ impl Character {
             .into_iter()
             .flat_map(|m| m.spells.iter().chain(&m.preparations))
             .filter_map(|pick| {
-                let spell = rules.spells.iter().find(|s| s.id == pick.id)?;
+                let spell = rules.spells.by_id(&pick.id)?;
                 Some((tr!("spell"), &spell.id, &spell.requires))
             });
         let mentors = self.qualities.iter().filter_map(|pick| {
@@ -570,7 +570,7 @@ impl Character {
         // Magical and Resonance skills per magic type, Core p.69 + p.89 + p.142-143 /
         // GRW p.70 + p.75 + p.142-143 (rulings A8-A12 in skills.toml).
         for pick in self.skills.iter().filter(|p| p.rating > 0) {
-            let Some(s) = rules.skills.iter().find(|s| s.id == pick.id) else {
+            let Some(s) = rules.skills.by_id(&pick.id) else {
                 continue;
             };
             if unavailable(s) {
@@ -1063,8 +1063,7 @@ impl Character {
             for pick in &self.skills {
                 let group = rules
                     .skills
-                    .iter()
-                    .find(|s| s.id == pick.id)
+                    .by_id(&pick.id)
                     .and_then(|s| s.group.as_ref())
                     .filter(|g| self.group_rating(rules, g) > 0);
                 if let Some(group) = group

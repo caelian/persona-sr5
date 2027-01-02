@@ -1,7 +1,7 @@
 use super::*;
 
 fn pick(rules: &Rules, id: &str) -> GearPick {
-    new_pick(rules.gear.iter().find(|g| g.id == id).unwrap())
+    new_pick(rules.gear.by_id(id).unwrap())
 }
 
 #[test]
@@ -93,7 +93,7 @@ fn items_are_bought_once_their_choices_are_made() {
 #[test]
 fn qi_foci_are_bought_once_their_power_is_complete() {
     let (rules, _) = rules_and_human();
-    let gear = rules.gear.iter().find(|g| g.id == "focus/qi").unwrap();
+    let gear = rules.gear.by_id("focus/qi").unwrap();
     let mut focus = new_pick(gear);
     let buy = |pick: &GearPick, text| finished(&rules, gear, None, pick, text);
     let lowest = |id: &str| {
@@ -211,7 +211,7 @@ fn implants_say_what_they_do_and_when_they_do_not_fit() {
 #[test]
 fn limbs_take_some_parts_twice() {
     let (rules, _) = rules_and_human();
-    let gear = |id: &str| rules.gear.iter().find(|g| g.id == id).unwrap();
+    let gear = |id: &str| rules.gear.by_id(id).unwrap();
     let twice = |part, host| of_use_twice(gear(part), gear(host));
     assert!(twice(
         "cyber/smuggling-compartment",

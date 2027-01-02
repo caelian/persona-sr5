@@ -11,6 +11,7 @@ mod category;
 mod creation;
 mod currency;
 mod data;
+mod data_files;
 mod effect;
 mod gear;
 mod ids;
@@ -24,6 +25,7 @@ pub use category::*;
 pub use creation::*;
 pub use currency::*;
 pub use data::*;
+pub use data_files::*;
 pub use effect::*;
 pub use gear::*;
 pub use ids::*;
@@ -39,15 +41,15 @@ pub struct Rules {
     pub metatypes: Vec<Metatype>,
     pub magic_types: Vec<MagicType>,
     pub skill_groups: Vec<SkillGroup>,
-    pub skills: Vec<Skill>,
+    pub skills: Catalogue<Skill>,
     pub knowledge_skills: Vec<KnowledgeSkill>,
-    pub qualities: Vec<Quality>,
+    pub qualities: Catalogue<Quality>,
     pub contact_roles: Vec<ContactRole>,
     pub organizations: Vec<Organization>,
     pub conditions: Vec<Condition>,
     pub matrix_actions: Vec<MatrixAction>,
     pub resonance_actions: Vec<ResonanceAction>,
-    pub spells: Vec<Spell>,
+    pub spells: Catalogue<Spell>,
     pub rituals: Vec<Ritual>,
     pub metamagics: Vec<Metamagic>,
     pub echoes: Vec<Metamagic>,
@@ -60,7 +62,7 @@ pub struct Rules {
     pub complex_forms: Vec<ComplexForm>,
     pub sprites: Vec<Sprite>,
     pub sprite_powers: Vec<SpritePower>,
-    pub adept_powers: Vec<AdeptPower>,
+    pub adept_powers: Catalogue<AdeptPower>,
     pub critter_powers: Vec<CritterPower>,
     pub spirits: Vec<Spirit>,
     pub elements: Vec<Element>,
@@ -69,7 +71,7 @@ pub struct Rules {
     pub traditions: Vec<Tradition>,
     pub mentor_spirits: Vec<MentorSpirit>,
     pub gear_features: Vec<GearFeature>,
-    pub gear: Vec<Gear>,
+    pub gear: Catalogue<Gear>,
     pub addictions: Vec<Addictive>,
     pub lifestyles: Vec<Lifestyle>,
     pub lifestyle_options: Vec<LifestyleOption>,

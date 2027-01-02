@@ -39,7 +39,7 @@ fn a_purchase_and_its_rate_are_one_change() {
         fee: 10,
     };
     let start = nuyen_left(&rules, &c);
-    let knife = rules.gear.iter().find(|g| g.id == "weapon/knife");
+    let knife = rules.gear.by_id("weapon/knife");
     let knife = persona_sr5_core::edit::gear::new_pick(knife.unwrap());
     let buy = |c: &mut Character| {
         c.change_in_play(&rules, InPlay::Paid(100), |c| c.gear.push(knife));

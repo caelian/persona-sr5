@@ -154,7 +154,7 @@ impl Character {
         ] {
             for (i, pick) in picks.iter().enumerate() {
                 let name = format!("{list} `{}`", pick.id);
-                let Some(spell) = rules.spells.iter().find(|s| s.id == pick.id) else {
+                let Some(spell) = rules.spells.by_id(&pick.id) else {
                     errors.add(Area::Magic, tr!("unknown {name}", name));
                     continue;
                 };
@@ -350,7 +350,7 @@ impl Character {
         }
         for (i, pick) in self.skills.iter().enumerate() {
             let name = pick.label();
-            let Some(skill) = rules.skills.iter().find(|s| s.id == pick.id) else {
+            let Some(skill) = rules.skills.by_id(&pick.id) else {
                 errors.add(Area::Skills, tr!("unknown {name}", name));
                 continue;
             };
@@ -505,7 +505,7 @@ impl Character {
         for (i, pick) in self.qualities.iter().enumerate() {
             let name = tr!("quality `{id}`", id = pick.id);
             let area = || Area::Quality(pick.id.clone());
-            let Some(quality) = rules.qualities.iter().find(|q| q.id == pick.id) else {
+            let Some(quality) = rules.qualities.by_id(&pick.id) else {
                 errors.add(area(), tr!("unknown {name}", name));
                 continue;
             };
@@ -605,7 +605,7 @@ impl Character {
             ),
             (false, None, None) => {}
             (false, ..) => errors.add(area(), tr!("{name}: takes no skill", name)),
-            (true, Some(id), None) => match rules.skills.iter().find(|s| s.id == *id) {
+            (true, Some(id), None) => match rules.skills.by_id(id) {
                 None => errors.add(area(), tr!("{name}: unknown skill `{id}`", name, id)),
                 Some(s) if s.specific && pick.detail.is_none() => {
                     errors.add(area(), tr!("{name}: skill `{id}` needs a detail", name, id))
@@ -1059,7 +1059,7 @@ impl Character {
             }
         }
         for pick in &self.qualities {
-            let quality = rules.qualities.iter().find(|q| q.id == pick.id);
+            let quality = rules.qualities.by_id(&pick.id);
             let chosen = quality
                 .into_iter()
                 .flat_map(|q| q.chosen_options(&pick.parts));

@@ -91,7 +91,7 @@ pub fn set_tradition(rules: &Rules, c: &mut Character, id: Option<String>) {
 
 /// Which mentors the quality brings, if any.
 pub fn mentor_kind(rules: &Rules, pick: &QualityPick) -> Option<MentorKind> {
-    rules.qualities.iter().find(|q| q.id == pick.id)?.mentor
+    rules.qualities.by_id(&pick.id)?.mentor
 }
 
 /// Replaces the Way; the old one's discounts go with it, and a Way that brings a

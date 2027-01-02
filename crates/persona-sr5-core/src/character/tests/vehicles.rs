@@ -29,7 +29,7 @@ fn part(id: &str) -> String {
 fn monitors_and_soak_go_by_body() {
     let rules = rules();
     let of = |id: &str| {
-        let gear = rules.gear.iter().find(|g| g.id == id).unwrap();
+        let gear = rules.gear.by_id(id).unwrap();
         let v = gear.vehicle.as_ref().unwrap();
         (v.is_drone(), v.monitor(), v.soak())
     };
@@ -44,7 +44,7 @@ fn a_specialization_covers_the_vehicles_it_names() {
     let rules = rules();
     let c = driver("");
     let dice = |id: &str| {
-        let gear = rules.gear.iter().find(|g| g.id == id).unwrap();
+        let gear = rules.gear.by_id(id).unwrap();
         let pool = c.vehicle_pool(&rules, &new_pick(gear))?;
         let named = pool.bonuses.iter().filter_map(|b| match b.scope {
             Scope::Specialization { name, .. } => Some(name),
@@ -88,10 +88,7 @@ fn weapon_mounts_are_limited_by_body() {
     assert_eq!(of("drone/steel-lynx", &standard), ((3, 2), vec![full]));
 
     let c = driver(&vehicle("drone/steel-lynx", ""));
-    let mount = rules
-        .gear
-        .iter()
-        .find(|g| g.id == "vehicle-mod/standard-weapon-mount");
+    let mount = rules.gear.by_id("vehicle-mod/standard-weapon-mount");
     let why = misfit(&rules, &c, &[0], mount.unwrap(), None);
     assert_eq!(why.unwrap(), "Needs 1 weapon mount, 0 left");
 }
@@ -115,10 +112,7 @@ fn only_vehicles_have_mounts_operated_by_hand() {
     assert_eq!(drone.check(&rules).texts(), [problem]);
     let mut drone = drone;
     drone.gear[0].with[0].with.clear();
-    let manual = rules
-        .gear
-        .iter()
-        .find(|g| g.id == "vehicle-mod/manual-operation");
+    let manual = rules.gear.by_id("vehicle-mod/manual-operation");
     let why = misfit(&rules, &drone, &[0, 0], manual.unwrap(), None);
     assert_eq!(why.unwrap(), "Not for drones");
 }
@@ -170,7 +164,7 @@ fn factory_sensors_are_within_their_maximum() {
 }
 
 pub(super) fn gear<'a>(rules: &'a Rules, id: &str) -> &'a Gear {
-    rules.gear.iter().find(|g| g.id == id).unwrap()
+    rules.gear.by_id(id).unwrap()
 }
 
 /// Agility 4, Logic 5 and Gunnery 3, with this vehicle and what is bought into it.

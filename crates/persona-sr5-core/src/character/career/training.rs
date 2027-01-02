@@ -74,7 +74,7 @@ impl Advance {
         // The members of a group are alike in all that is asked here.
         let skill = match self {
             Advance::Skill { id, .. } | Advance::Specialization { skill: id, .. } => {
-                rules.skills.iter().find(|s| s.id == *id)
+                rules.skills.by_id(id)
             }
             Advance::SkillGroup { id, .. } => rules.members(id).next(),
             _ => None,

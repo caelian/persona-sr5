@@ -7,7 +7,7 @@ fn drugs_say_what_they_do_and_what_they_get_in_the_way_of() {
     let (rules, mut human) = rules_and_human();
     let drug = |id: &str, taken| GearPick {
         taken,
-        ..new_pick(rules.gear.iter().find(|g| g.id == id).unwrap())
+        ..new_pick(rules.gear.by_id(id).unwrap())
     };
     human.attributes.insert(Attribute::Body, 3);
     let cram = drug("drug/cram", None);

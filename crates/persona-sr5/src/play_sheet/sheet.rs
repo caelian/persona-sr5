@@ -611,7 +611,7 @@ impl Sheet {
         let cast = magic
             .iter()
             .flat_map(|m| m.spells.iter().chain(&m.preparations));
-        let cast = cast.filter_map(|f| rules.spells.iter().find(|s| s.id == f.id));
+        let cast = cast.filter_map(|f| rules.spells.by_id(&f.id));
         let cast: Vec<_> = cast.collect();
         let known = character.rituals(rules);
         let rituals = known.iter().map(|pick| {

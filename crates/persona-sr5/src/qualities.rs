@@ -98,7 +98,7 @@ fn section(
         rows.push((name, row.child(cell(REMOVE).flex_none())));
     }
     for (i, pick) in character.qualities.iter().enumerate() {
-        let quality = rules.qualities.iter().find(|q| q.id == pick.id);
+        let quality = rules.qualities.by_id(&pick.id);
         // An unknown quality is listed too, so it can be removed.
         if quality.map_or(QualityKind::Positive, |q| q.kind) == kind {
             let name = quality_label(rules, pick);
@@ -913,7 +913,7 @@ fn quality_details(
     let rules = this.rules.as_ref().ok()?;
     let character = this.character.as_ref()?;
     let draft = this.qualities.draft.as_ref()?;
-    let quality = rules.qualities.iter().find(|q| q.id == draft.id)?;
+    let quality = rules.qualities.by_id(&draft.id)?;
     let finished = finished(rules, character, quality, draft, &text.read(cx).value());
     let title = display_name(rules, Category::Qualities, &quality.id);
     let mut body = div().v_flex().child(div().font_semibold().child(title));

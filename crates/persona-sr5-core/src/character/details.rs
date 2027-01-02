@@ -105,7 +105,7 @@ impl QualityPick {
         if let Some(skill) = &self.skill {
             return rules.exotic_uses(skill);
         }
-        let quality = rules.qualities.iter().find(|q| q.id == self.id);
+        let quality = rules.qualities.by_id(&self.id);
         match quality {
             Some(q) if chooses_dependency(&q.effects) => {
                 let gear = rules.gear.iter().filter(|g| g.addiction.is_some());

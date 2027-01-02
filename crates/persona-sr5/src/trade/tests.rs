@@ -28,7 +28,7 @@ fn the_percentage_steps_to_the_next_amount() {
 #[test]
 fn goods_are_asked_about_where_nuyen_change_hands() {
     let (rules, mut c) = rules_and_human();
-    let pistol = rules.gear.iter().find(|g| g.id == "weapon/ares-predator-v");
+    let pistol = rules.gear.by_id("weapon/ares-predator-v");
     let pistol = new_pick(pistol.unwrap());
     let list = pistol.cost(&rules);
     let buy = |r: &Rules, c: &mut Character| buy(r, c, &vec![], pistol.clone());

@@ -1,7 +1,7 @@
 use super::*;
 
 fn pick(rules: &Rules, id: &str) -> GearPick {
-    new_pick(rules.gear.iter().find(|g| g.id == id).unwrap())
+    new_pick(rules.gear.by_id(id).unwrap())
 }
 
 #[test]
@@ -10,7 +10,7 @@ fn parts_are_bought_into_their_item_once_they_fit() {
     let mut eyes = pick(&rules, "cyber/cybereyes");
     eyes.grade = Grade::Alphaware;
     c.gear = vec![eyes];
-    let smartlink = rules.gear.iter().find(|g| g.id == "cyber/smartlink");
+    let smartlink = rules.gear.by_id("cyber/smartlink");
     let smartlink = smartlink.unwrap();
     let part = new_part(&rules, smartlink, &c.gear[0]).in_grade(Grade::Alphaware);
     assert_eq!(misfit(&rules, &c, &[0], smartlink, part.rating), None);
@@ -24,7 +24,7 @@ fn parts_are_bought_into_their_item_once_they_fit() {
 #[test]
 fn cyberguns_take_only_what_fits_them_and_their_limb() {
     let (rules, mut c) = rules_and_human();
-    let gear = |id: &str| rules.gear.iter().find(|g| g.id == id).unwrap();
+    let gear = |id: &str| rules.gear.by_id(id).unwrap();
     let into = |part: &str, host: &str| gear(part).goes_into(gear(host));
     assert!(
         into("cyber/hold-out", "cyber/obvious-foot")
@@ -87,11 +87,7 @@ fn a_part_replaces_nothing_with_parts_of_its_own() {
 #[test]
 fn licences_keep_to_the_rating_of_their_sin() {
     let (rules, _) = rules_and_human();
-    let licence = rules
-        .gear
-        .iter()
-        .find(|g| g.id == "identity/fake-license")
-        .unwrap();
+    let licence = rules.gear.by_id("identity/fake-license").unwrap();
     let mut sin = pick(&rules, "identity/fake-sin");
     sin.rating = Some(4);
     sin.with = vec![
@@ -107,7 +103,7 @@ fn licences_keep_to_the_rating_of_their_sin() {
 #[test]
 fn sensor_functions_keep_to_the_rating_of_their_sensor() {
     let (rules, _) = rules_and_human();
-    let function = |id: &str| rules.gear.iter().find(|g| g.id == id).unwrap();
+    let function = |id: &str| rules.gear.by_id(id).unwrap();
     let mut sensor = pick(&rules, "sensor/single");
     sensor.with = vec![new_part(&rules, function("sensor/camera"), &sensor)];
     assert_eq!(sensor.with[0].rating, Some(2));

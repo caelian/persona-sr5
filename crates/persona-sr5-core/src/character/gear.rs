@@ -21,7 +21,7 @@ pub(super) type Hosted<'a> = (&'a GearPick, Option<&'a GearPick>);
 
 impl GearPick {
     pub fn gear<'a>(&self, rules: &'a Rules) -> Option<&'a Gear> {
-        rules.gear.iter().find(|g| g.id == self.id)
+        rules.gear.by_id(&self.id)
     }
 
     /// Whether it can be found out and burned.
@@ -32,7 +32,7 @@ impl GearPick {
     /// The skill it is for.
     pub(super) fn named_skill<'a>(&self, rules: &'a Rules) -> Option<&'a Skill> {
         let id = self.skill.as_ref()?;
-        rules.skills.iter().find(|s| s.id == *id)
+        rules.skills.by_id(id)
     }
 
     /// Whether it needs a `detail`: a name, or what a specific skill is for.

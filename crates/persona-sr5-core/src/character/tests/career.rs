@@ -110,7 +110,7 @@ fn a_group_rises_only_while_it_is_even() {
     assert_eq!(edited(&rules, &mut c, group(4)), 25);
     assert_eq!(c.career, apart.career);
     assert_eq!(c.skill_groups, apart.skill_groups);
-    let skill = rules.skills.iter().find(|s| s.id == PISTOLS).unwrap();
+    let skill = rules.skills.by_id(&PISTOLS).unwrap();
     assert_eq!(skill_range(&rules, &c, skill, None), 3..=12);
     // A specialization breaks it up for good, at any rating.
     let special = |c: &mut Character| {
@@ -868,7 +868,7 @@ fn a_focus_is_bonded_for_karma() {
 }
 
 fn item(rules: &Rules, id: &str) -> GearPick {
-    gear::new_pick(rules.gear.iter().find(|g| g.id == id).unwrap())
+    gear::new_pick(rules.gear.by_id(id).unwrap())
 }
 
 /// Nuyen left.
@@ -1680,7 +1680,7 @@ fn metamagics_of_spirits_and_traditions() {
 fn metamagics_add_spirits_and_lower_drain() {
     let (rules, _) = rules_and_human();
     let mut c = started(&rules);
-    let ball = rules.spells.iter().find(|s| s.id == "spell/manaball");
+    let ball = rules.spells.by_id("spell/manaball");
     let ball = ball.unwrap();
     assert!(c.further_spirits(&rules).is_empty());
     assert_eq!(c.spellcasting_drain(&rules, ball), ball.drain);
@@ -2126,7 +2126,7 @@ fn magical_groups_cost_karma_and_dues() {
     assert_eq!(c.group_dues(&rules), 9);
     let log = |c: &Character| c.career.as_ref().unwrap().log.len();
     let entries = log(&c);
-    let heal = rules.spells.iter().find(|s| s.id == "spell/heal").unwrap();
+    let heal = rules.spells.by_id("spell/heal").unwrap();
     let broken = |g: &mut MagicalGroup| {
         g.strictures.insert(Stricture::Secrecy, true);
     };

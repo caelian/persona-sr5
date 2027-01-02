@@ -334,7 +334,7 @@ fn cyberarms_replace_the_second_pair_too() {
     };
     assert!(!missing(&c) && missing(&born("human", arm)));
     let mut c = born("nartaki", "");
-    let limb = |id: &str| rules.gear.iter().find(|g| g.id == id).unwrap();
+    let limb = |id: &str| rules.gear.by_id(id).unwrap();
     for id in ["cyber/obvious-full-arm", "cyber/obvious-full-leg"].repeat(4) {
         let side = c.side_for(&rules, limb(id));
         c.gear.push(GearPick {

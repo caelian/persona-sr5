@@ -612,7 +612,7 @@ fn ratings_above_six_are_beyond_creation() {
 #[test]
 fn some_items_are_used_up() {
     let rules = rules();
-    let used_up = |id: &str| rules.gear.iter().find(|g| g.id == id).unwrap().used_up;
+    let used_up = |id: &str| rules.gear.by_id(id).unwrap().used_up;
     for id in [
         "ammo/apds",
         "weapon/injection-arrow",

@@ -175,13 +175,10 @@ fn weapon_foci_help_with_their_weapon() {
             .is_empty()
     );
 
-    let gear = |id: &str| rules.gear.iter().find(|g| g.id == id).unwrap();
+    let gear = |id: &str| rules.gear.by_id(id).unwrap();
     assert!(!gear("focus/weapon").goes_into(gear("weapon/ares-predator-v")));
     // A weapon focus opens Elemental Weapon.
-    let power = rules
-        .adept_powers
-        .iter()
-        .find(|p| p.id == "adept-power/elemental-weapon");
+    let power = rules.adept_powers.by_id("adept-power/elemental-weapon");
     let requires = power.unwrap().requires.as_ref();
     assert!(c.meets_requires(&rules, requires));
     c.gear.clear();
@@ -239,7 +236,7 @@ fn creation_limits_bonded_foci() {
 
 /// A qi focus at the Force for its power.
 fn qi(rules: &Rules, power: &str) -> GearPick {
-    let gear = rules.gear.iter().find(|g| g.id == "focus/qi").unwrap();
+    let gear = rules.gear.by_id("focus/qi").unwrap();
     let mut pick = crate::edit::gear::new_pick(gear);
     pick.bonded = true;
     crate::edit::gear::set_power(rules, &mut pick, toml::from_str(power).unwrap());

@@ -84,7 +84,7 @@ fn a_power_is_set_up_within_its_limits_before_it_is_added() {
     let (rules, mut c) = rules_and_human();
     set_magic_type(&rules, &mut c, Some("magic-type/adept".into()));
     c.attributes.insert(Attribute::Magic, 3);
-    let power = |id: &str| rules.adept_powers.iter().find(|p| p.id == id).unwrap();
+    let power = |id: &str| rules.adept_powers.by_id(id).unwrap();
     let attribute = power("adept-power/improved-physical-attribute");
     let base = PowerPick {
         id: attribute.id.clone(),

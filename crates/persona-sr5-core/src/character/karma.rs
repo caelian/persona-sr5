@@ -155,7 +155,7 @@ impl Character {
             })
             .collect();
         let group_of = |pick: &SkillPick| {
-            let skill = rules.skills.iter().find(|s| s.id == pick.id)?;
+            let skill = rules.skills.by_id(&pick.id)?;
             skill.group.as_deref().filter(|_| pick.detail.is_none())
         };
 
@@ -276,7 +276,7 @@ impl Character {
         }
 
         for pick in &self.skills {
-            let Some(skill) = rules.skills.iter().find(|s| s.id == pick.id) else {
+            let Some(skill) = rules.skills.by_id(&pick.id) else {
                 continue;
             };
             let base = skill
@@ -328,7 +328,7 @@ impl Character {
 
         let mut mastery = 0;
         for pick in &self.qualities {
-            let Some(quality) = rules.qualities.iter().find(|q| q.id == pick.id) else {
+            let Some(quality) = rules.qualities.by_id(&pick.id) else {
                 continue;
             };
             if self.quality_is_free(rules, pick) {
@@ -411,7 +411,7 @@ impl Character {
     pub(super) fn free_mastery(&self, rules: &Rules) -> Option<&QualityPick> {
         let max = self.tradition(rules)?.free_mastery?;
         let cost = |pick: &QualityPick| {
-            let quality = rules.qualities.iter().find(|q| q.id == pick.id)?;
+            let quality = rules.qualities.by_id(&pick.id)?;
             quality.mastery.as_ref()?;
             Some(self.quality_karma(quality, pick)).filter(|cost| *cost <= max)
         };
@@ -523,13 +523,9 @@ impl Character {
     }
 
     pub(super) fn skill_cost(&self, rules: &Rules, id: &SkillId) -> CostFactors {
-        rules
-            .skills
-            .iter()
-            .find(|s| s.id == *id)
-            .map_or(CostFactors::ONE, |skill| {
-                self.cost(rules, |set, pick| covers(set, pick, skill))
-            })
+        rules.skills.by_id(id).map_or(CostFactors::ONE, |skill| {
+            self.cost(rules, |set, pick| covers(set, pick, skill))
+        })
     }
 
     /// What the step up to this rating costs in play, `rate` x rating less the discounts whose

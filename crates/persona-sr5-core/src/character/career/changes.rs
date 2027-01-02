@@ -676,5 +676,5 @@ impl Career {
 }
 
 fn listed<'a>(rules: &'a Rules, pick: &QualityPick) -> Option<&'a Quality> {
-    rules.qualities.iter().find(|q| q.id == pick.id)
+    rules.qualities.by_id(&pick.id)
 }

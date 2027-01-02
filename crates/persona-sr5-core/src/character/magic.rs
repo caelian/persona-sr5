@@ -623,7 +623,7 @@ pub(crate) fn ritual_spirit<'a>(rules: &Rules, pick: &'a RitualPick) -> Option<&
 }
 
 fn quality<'a>(rules: &'a Rules, pick: &QualityPick) -> Option<&'a Quality> {
-    rules.qualities.iter().find(|q| q.id == pick.id)
+    rules.qualities.by_id(&pick.id)
 }
 
 /// Whether the quality is a Way; a mentor it brings gives both advantages.
@@ -739,7 +739,7 @@ pub(super) fn power_skill_problem(
     id: &SkillId,
     detail: Option<&Picked>,
 ) -> Option<String> {
-    let Some(skill) = rules.skills.iter().find(|s| s.id == *id) else {
+    let Some(skill) = rules.skills.by_id(id) else {
         return Some(tr!("unknown skill `{id}`", id));
     };
     if skill.specific != detail.is_some() {

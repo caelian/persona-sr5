@@ -9,7 +9,7 @@ const TITLE: &str = "choice";
 
 impl QualityPick {
     fn all_choices<'a>(&self, rules: &'a Rules) -> Option<&'a Choices> {
-        let quality = rules.qualities.iter().find(|q| q.id == self.id)?;
+        let quality = rules.qualities.by_id(&self.id)?;
         quality.choices.as_ref()
     }
 
@@ -94,7 +94,7 @@ impl Character {
                     .collect()
             }
             ChoiceOf::Options(options) => {
-                let quality = rules.qualities.iter().find(|q| q.id == pick.id);
+                let quality = rules.qualities.by_id(&pick.id);
                 let open = options.iter().filter(|o| {
                     quality.is_some_and(|q| self.meets_at(rules, q, pick, o.requires.as_ref()))
                 });

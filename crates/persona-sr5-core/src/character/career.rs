@@ -461,7 +461,7 @@ impl Character {
     /// What the step up to this rating of the skill costs in play.
     pub fn rank_price(&self, rules: &Rules, id: &SkillId, rating: u8) -> u32 {
         let rate = self.skill_cost(rules, id).karma * u32::from(rules.point_buy.active_skill);
-        let skill = rules.skills.iter().find(|s| s.id == *id);
+        let skill = rules.skills.by_id(id);
         self.discounted_rank(rules, rate, rating, |set, pick| {
             skill.is_some_and(|skill| covers(set, pick, skill))
         })

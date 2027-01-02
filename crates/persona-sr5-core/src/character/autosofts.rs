@@ -92,7 +92,7 @@ impl GearPick {
             Some(_) if !named => tr!("takes no model").to_owned(),
             None if named => tr!("needs a model").to_owned(),
             None => return Vec::new(),
-            Some(id) => match rules.gear.iter().find(|g| g.id == *id) {
+            Some(id) => match rules.gear.by_id(id) {
                 None => tr!("unknown model `{id}`", id),
                 Some(model) if !gear.allows_model(model) => tr!("not made for `{id}`", id),
                 Some(_) if !gear.runs_for(id, host) => {
@@ -266,6 +266,6 @@ fn without_autosoft(rules: &Rules, skill: Option<&SkillId>) -> Option<i32> {
     let Some(id) = skill else {
         return Some(0);
     };
-    let skill = rules.skills.iter().find(|s| s.id == *id)?;
+    let skill = rules.skills.by_id(id)?;
     skill.defaultable.then_some(-1)
 }

@@ -30,7 +30,7 @@ pub fn edit_at(
 /// The pick at another rating, without the choices of the levels it loses.
 pub fn at_rating(rules: &Rules, pick: &QualityPick, rating: u8) -> QualityPick {
     let mut pick = pick.clone();
-    let quality = rules.qualities.iter().find(|q| q.id == pick.id);
+    let quality = rules.qualities.by_id(&pick.id);
     let choices = quality.and_then(|q| q.choices.as_ref());
     if choices.is_some_and(|c| matches!(c.count, ChoiceCount::PerLevel)) {
         pick.choices.truncate(rating.into());
@@ -69,7 +69,7 @@ pub fn add(rules: &Rules, c: &mut Character, pick: QualityPick, repeatable: Repe
 }
 
 fn gear_with<'a>(rules: &'a Rules, pick: &QualityPick) -> &'a [GearPick] {
-    let quality = rules.qualities.iter().find(|q| q.id == pick.id);
+    let quality = rules.qualities.by_id(&pick.id);
     quality.map_or(&[], |q| &q.gear)
 }
 

@@ -134,7 +134,7 @@ fn typed_choices() {
     assert!(!has(&c, "quality/spirit-bane", "spirit/air"));
     // Another choice replaces the exotic skill with its detail.
     let exotic = offer(&rules, &c, "quality/loss-of-confidence").unwrap();
-    let quality = rules.qualities.iter().find(|q| q.id == exotic.id).unwrap();
+    let quality = rules.qualities.by_id(&exotic.id).unwrap();
     let options = typed_picks(&rules, &c, quality, &exotic).unwrap();
     let law = options.last().unwrap();
     assert_eq!((&law.skill, &law.detail), (&None, &None));
@@ -255,11 +255,8 @@ fn a_draft_names_what_is_missing() {
     // Not kept for a quality that names nothing.
     assert_eq!(finish(&c, "quality/catlike", "x").unwrap().detail, None);
     // Never begins with an option of a book that is not allowed.
-    let quality = rules
-        .qualities
-        .iter_mut()
-        .find(|q| *q.id == *honor)
-        .unwrap();
+    let mut qualities = rules.qualities.iter_mut();
+    let quality = qualities.find(|q| *q.id == *honor).unwrap();
     quality.karma_parts.get_mut("code").unwrap()[0].book = Some("book/rf".into());
     let quality = rules.qualities.iter().find(|q| *q.id == *honor).unwrap();
     let code = |c: &Character| new_pick(&rules, c, quality).unwrap().parts["code"].clone();

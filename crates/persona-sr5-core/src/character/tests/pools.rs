@@ -1664,8 +1664,7 @@ fn mentor_points_split() {
     );
     let pain_resistance = rules
         .adept_powers
-        .iter()
-        .find(|p| p.id == "adept-power/pain-resistance")
+        .by_id("adept-power/pain-resistance")
         .unwrap();
     let left = half.mentor_powers(&rules).1;
     assert_eq!(left[0].levels(pain_resistance), [Some(1)]);

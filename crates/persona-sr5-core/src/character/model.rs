@@ -445,7 +445,7 @@ pub struct PowerPick {
 
 impl PowerPick {
     pub fn power<'a>(&self, rules: &'a Rules) -> Option<&'a AdeptPower> {
-        rules.adept_powers.iter().find(|p| p.id == self.id)
+        rules.adept_powers.by_id(&self.id)
     }
 
     /// Whether both pick the same power and choice, at any level and cost.

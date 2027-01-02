@@ -525,7 +525,7 @@ pub fn quality_label(rules: &Rules, pick: &QualityPick) -> String {
 
 /// What the quality does with the choices made for it; that of its mentor is in `mentor_texts`.
 pub fn quality_texts(rules: &Rules, pick: &QualityPick) -> Vec<String> {
-    let quality = rules.qualities.iter().find(|q| q.id == pick.id);
+    let quality = rules.qualities.by_id(&pick.id);
     let effects = quality.map_or(&[][..], |q| &q.effects);
     let mut texts = effect_texts(rules, effects, Source::Quality(pick), &[]);
     if let Some(quality) = quality {

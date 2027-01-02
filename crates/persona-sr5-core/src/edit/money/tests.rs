@@ -21,7 +21,7 @@ fn paid() -> (Rules, Character) {
 }
 
 fn knife(rules: &Rules) -> GearPick {
-    let knife = rules.gear.iter().find(|g| g.id == "weapon/knife");
+    let knife = rules.gear.by_id("weapon/knife");
     gear::new_pick(knife.unwrap())
 }
 

@@ -518,7 +518,7 @@ fn grants(rules: &Rules, effects: &[Effect], id: &QualityId) -> bool {
         let Effect::Grant { quality, .. } = e else {
             return false;
         };
-        let granted = rules.qualities.iter().find(|q| q.id == *quality);
+        let granted = rules.qualities.by_id(quality);
         quality == id || granted.is_some_and(|q| grants(rules, &q.effects, id))
     })
 }

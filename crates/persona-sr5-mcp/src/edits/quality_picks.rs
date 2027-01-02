@@ -117,7 +117,7 @@ fn plain_quality<'a>(
     place: Option<usize>,
 ) -> Result<&'a Quality, String> {
     let id = &pick.id;
-    let quality = rules.qualities.iter().find(|q| q.id == *id);
+    let quality = rules.qualities.by_id(id);
     let quality = quality.ok_or_else(|| format!("no `{id}` in qualities"))?;
     is_listed(pick.unknown_detail(rules))?;
     let own_edit = if is_way(rules, pick) {
