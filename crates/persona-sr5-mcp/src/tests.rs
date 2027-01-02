@@ -1,6 +1,7 @@
 use std::io::{Read as _, Write as _};
 use std::net::TcpStream;
 use std::sync::MutexGuard;
+use std::time::Duration;
 
 use persona_sr5_core::character::{
     CreationMethod, KnowledgeKind, Level, LifestylePick, Picked, Profile, SkillPick,
@@ -1683,17 +1684,20 @@ fn an_old_revision_is_refused() {
     assert!(desk.replace(Some(1), seen, false, same).is_err());
 }
 
-/// The status and the body of the answer to a request with these header lines.
+/// The status and the body of the answer to a request with these header lines. Its body comes
+/// after its head, as agents may send it: a refusal has to arrive all the same.
 fn post(port: u16, headers: &str, body: &Value) -> (u16, String) {
     let body = body.to_string();
     let mut stream = TcpStream::connect(("127.0.0.1", port)).unwrap();
     write!(
         stream,
         "POST /mcp HTTP/1.1\r\nConnection: close\r\nContent-Type: application/json\r\n\
-         Accept: application/json, text/event-stream\r\nContent-Length: {}\r\n{headers}\r\n{body}",
+         Accept: application/json, text/event-stream\r\nContent-Length: {}\r\n{headers}\r\n",
         body.len()
     )
     .unwrap();
+    std::thread::sleep(Duration::from_millis(20));
+    stream.write_all(body.as_bytes()).unwrap();
     let mut answer = String::new();
     stream.read_to_string(&mut answer).unwrap();
     let (head, body) = answer.split_once("\r\n\r\n").unwrap();

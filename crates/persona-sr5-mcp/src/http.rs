@@ -14,10 +14,16 @@ use hyper::{HeaderMap, Response, StatusCode};
 use hyper_util::rt::{TokioIo, TokioTimer};
 use rmcp::transport::streamable_http_server::session::never::NeverSessionManager;
 use rmcp::transport::{StreamableHttpServerConfig, StreamableHttpService};
+use tokio::io::{AsyncReadExt, AsyncWriteExt};
+use tokio::net::TcpStream;
 use tokio::sync::mpsc::{UnboundedReceiver, unbounded_channel};
 use tokio::sync::oneshot;
 
 use crate::{Call, Server};
+
+/// How much of a refused request is still read, and for how long.
+const REST_BYTES: u64 = 4 * 1024 * 1024;
+const REST_TIME: Duration = Duration::from_secs(5);
 
 /// Serves on a thread of its own until it is dropped, which frees the port.
 pub struct Listener {
@@ -92,13 +98,26 @@ async fn serve(listener: TcpListener, token: Arc<str>, server: Server) -> io::Re
         });
         tokio::spawn(async move {
             // It ends with an error when the agent just goes away.
-            http1::Builder::new()
+            let served = http1::Builder::new()
                 .timer(TokioTimer::new())
                 .serve_connection(TokioIo::new(stream), service)
-                .await
-                .ok();
+                .without_shutdown()
+                .await;
+            if let Ok(served) = served {
+                close(served.io.into_inner()).await;
+            }
         });
     }
+}
+
+/// Reads what is left of a request that was refused by its head: closing a connection with
+/// unread data resets it, and the agent never sees the answer.
+async fn close(mut stream: TcpStream) {
+    stream.shutdown().await.ok();
+    let mut rest = stream.take(REST_BYTES);
+    let mut nowhere = tokio::io::sink();
+    let read = tokio::io::copy(&mut rest, &mut nowhere);
+    tokio::time::timeout(REST_TIME, read).await.ok();
 }
 
 fn has_token(headers: &HeaderMap, token: &str) -> bool {

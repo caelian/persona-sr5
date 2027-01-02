@@ -15,8 +15,7 @@ rmcp = { workspace = true, features = ["transport-io", "transport-streamable-htt
 schemars.workspace = true
 serde.workspace = true
 serde_json.workspace = true
-tokio = { workspace = true, features = ["macros", "net", "rt-multi-thread", "time"] }
+tokio = { workspace = true, features = ["io-util", "macros", "net", "rt-multi-thread", "time"] }
 
 [dev-dependencies]
 rmcp = { workspace = true, features = ["client"] }
-tokio = { workspace = true, features = ["io-util"] }
