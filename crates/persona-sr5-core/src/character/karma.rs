@@ -135,7 +135,115 @@ impl Character {
     ) -> SkillPlan {
         let rate = rules.point_buy.active_skill;
         let free_rating = |g: &str| free.filter(|&(f, _)| f == g).map_or(0, |(_, r)| r);
-        let candidates: Vec<(&str, u8)> = rules
+        let candidates = self.groups_to_buy(rules, free);
+        let group_of = |pick: &SkillPick| {
+            let skill = rules.skills.by_id(&pick.id)?;
+            skill.group.as_deref().filter(|_| pick.detail.is_none())
+        };
+
+        // Each skill with the group that may cover it.
+        let skills: Vec<(&SkillPick, CostFactors, Option<&str>)> = self
+            .skills
+            .iter()
+            .map(|pick| (pick, self.skill_cost(rules, &pick.id), group_of(pick)))
+            .collect();
+        // What points can cover of a skill whose group is given or bought at `base`.
+        let options = |&(pick, cost, _): &(&SkillPick, CostFactors, _), base: u8| {
+            // Members of a bought or free group take no points (Core p.88, ruling A7).
+            if base > 0 {
+                return vec![(0, cost.karma * steps(0, base, rate))];
+            }
+            (0..=pick.rating)
+                .flat_map(|p| {
+                    (0..=pick.specialization_count()).map(move |q| {
+                        let karma = cost.karma * steps(0, p, rate)
+                            + q as u32
+                                * u32::from(rules.point_buy.specialization)
+                                * cost.specializations;
+                        let points =
+                            u32::from(p) * cost.points + q as u32 * cost.specialization_points;
+                        (points as usize, karma)
+                    })
+                })
+                .collect()
+        };
+
+        // The most Karma covered by each number of group points and of skill points, with a bit
+        // for each group bought for it. On a tie, a later group is rather not bought.
+        type Covered = (u32, Reverse<u32>);
+        let with = |row: &[Covered], group: Option<&str>, base: u8| {
+            let members = skills.iter().filter(|(.., g)| *g == group);
+            members.fold(row.to_vec(), |row, skill| {
+                with_item(&row, &options(skill, base), |(value, groups), more| {
+                    (value + more, groups)
+                })
+            })
+        };
+        let mut others: BTreeSet<Option<&str>> = skills.iter().map(|(.., g)| *g).collect();
+        for (group, _) in &candidates {
+            others.remove(&Some(*group));
+        }
+        let nothing = vec![(0, Reverse(0)); usize::from(points) + 1];
+        let row = others.into_iter().fold(nothing, |row, group| {
+            with(&row, group, group.map_or(0, free_rating))
+        });
+        let mut best = vec![row; usize::from(group_points) + 1];
+        for (i, &(group, rating)) in candidates.iter().enumerate() {
+            let free = free_rating(group);
+            let price = u32::from(rating - free) * self.group_cost(rules, group).points;
+            best = (0..best.len())
+                .map(|budget| {
+                    let apart = with(&best[budget], Some(group), free);
+                    let Some(rest) = budget.checked_sub(price as usize) else {
+                        return apart;
+                    };
+                    let bought = with(&best[rest], Some(group), rating)
+                        .into_iter()
+                        .map(|(value, Reverse(groups))| (value, Reverse(groups | 1 << i)));
+                    apart
+                        .into_iter()
+                        .zip(bought)
+                        .map(|(a, b)| a.max(b))
+                        .collect()
+                })
+                .collect();
+        }
+        let (_, Reverse(groups)) = best[usize::from(group_points)][usize::from(points)];
+        let bought: BTreeMap<&str, u8> = (0..candidates.len())
+            .filter(|i| groups & 1 << i != 0)
+            .map(|i| candidates[i])
+            .collect();
+
+        let items: Vec<_> = skills
+            .iter()
+            .map(|skill| {
+                let base = skill.2.map_or(0, |g| {
+                    bought.get(g).copied().unwrap_or_else(|| free_rating(g))
+                });
+                options(skill, base)
+            })
+            .collect();
+        let (value, chosen) = knapsack(&items, usize::from(points));
+        SkillPlan {
+            value,
+            groups: bought.iter().map(|(&g, &r)| (g.to_string(), r)).collect(),
+            points: self
+                .skills
+                .iter()
+                .zip(chosen)
+                .map(|(pick, o)| {
+                    let specs = pick.specialization_count() + 1;
+                    ((o / specs) as u8, (o % specs) as u8)
+                })
+                .collect(),
+        }
+    }
+
+    /// The groups that group points can buy, each at its lowest member's rating: those with every
+    /// member listed, above the rating the `free` one has.
+    fn groups_to_buy<'a>(&self, rules: &'a Rules, free: Option<(&str, u8)>) -> Vec<(&'a str, u8)> {
+        let free_rating = |g: &str| free.filter(|&(f, _)| f == g).map_or(0, |(_, r)| r);
+        rules
             .skill_groups
             .iter()
             .filter_map(|g| {
@@ -153,75 +261,7 @@ impl Character {
                 (lowest > free_rating(&g.id) && self.group_available(rules, &g.id))
                     .then_some((g.id.as_str(), lowest))
             })
-            .collect();
-        let group_of = |pick: &SkillPick| {
-            let skill = rules.skills.by_id(&pick.id)?;
-            skill.group.as_deref().filter(|_| pick.detail.is_none())
-        };
-
-        // ponytail: every subset of complete groups, 2^n; fine while n stays small.
-        let mut best = SkillPlan::default();
-        for mask in 0..1u32 << candidates.len() {
-            let bought: Vec<(&str, u8)> = (0..candidates.len())
-                .filter(|i| mask & 1 << i != 0)
-                .map(|i| candidates[i])
-                .collect();
-            let cost: u32 = bought
-                .iter()
-                .map(|&(g, r)| u32::from(r - free_rating(g)) * self.group_cost(rules, g).points)
-                .sum();
-            if cost > u32::from(group_points) {
-                continue;
-            }
-            let mut value = 0;
-            let items: Vec<Vec<(usize, u32)>> = self
-                .skills
-                .iter()
-                .map(|pick| {
-                    let cost = self.skill_cost(rules, &pick.id);
-                    // Members of a bought or free group take no points (Core p.88, ruling A7).
-                    if let Some(g) = group_of(pick) {
-                        let bought = bought.iter().find(|&&(b, _)| b == g).map(|&(_, r)| r);
-                        let base = bought.unwrap_or(free_rating(g));
-                        if base > 0 {
-                            value += cost.karma * steps(0, base, rate);
-                            return vec![(0, 0)];
-                        }
-                    }
-                    let specs = pick.specialization_count();
-                    (0..=pick.rating)
-                        .flat_map(|p| {
-                            (0..=specs).map(move |q| {
-                                let karma = cost.karma * steps(0, p, rate)
-                                    + q as u32
-                                        * u32::from(rules.point_buy.specialization)
-                                        * cost.specializations;
-                                let points = u32::from(p) * cost.points
-                                    + q as u32 * cost.specialization_points;
-                                (points as usize, karma)
-                            })
-                        })
-                        .collect()
-                })
-                .collect();
-            let (covered, options) = knapsack(&items, usize::from(points));
-            if mask == 0 || value + covered > best.value {
-                best = SkillPlan {
-                    value: value + covered,
-                    groups: bought.iter().map(|&(g, r)| (g.to_string(), r)).collect(),
-                    points: self
-                        .skills
-                        .iter()
-                        .zip(options)
-                        .map(|(pick, o)| {
-                            let specs = pick.specialization_count() + 1;
-                            ((o / specs) as u8, (o % specs) as u8)
-                        })
-                        .collect(),
-                };
-            }
-        }
-        best
+            .collect()
     }
 
     /// Karma per line at the advancement rates (Core p.103-107). Ranks from points
@@ -626,7 +666,7 @@ impl CostFactors {
 }
 
 /// Where `Character::skill_plan` puts the points, and the Karma they cover.
-#[derive(Debug, Default)]
+#[derive(Debug, Default, PartialEq)]
 pub(super) struct SkillPlan {
     pub(super) value: u32,
     /// Group id -> rating bought with group points.
@@ -636,22 +676,13 @@ pub(super) struct SkillPlan {
 }
 
 /// Multiple-choice knapsack: one (cost, value) option per item, total cost at
-/// most `budget`. Each item's first option must be (0, 0). Returns the best
+/// most `budget`. Each item's first option must cost nothing. Returns the best
 /// value and the chosen option index per item.
 pub(super) fn knapsack(items: &[Vec<(usize, u32)>], budget: usize) -> (u32, Vec<usize>) {
     let mut best = vec![vec![0; budget + 1]];
     for options in items {
         let prev = best.last().expect("starts non-empty");
-        let row = (0..=budget)
-            .map(|b| {
-                options
-                    .iter()
-                    .filter(|(cost, _)| *cost <= b)
-                    .map(|(cost, value)| prev[b - cost] + value)
-                    .max()
-                    .unwrap_or(0)
-            })
-            .collect();
+        let row = with_item(prev, options, |value, more| value + more);
         best.push(row);
     }
     let mut b = budget;
@@ -660,14 +691,34 @@ pub(super) fn knapsack(items: &[Vec<(usize, u32)>], budget: usize) -> (u32, Vec<
         let o = options
             .iter()
             .position(|&(cost, value)| cost <= b && best[i][b - cost] + value == best[i + 1][b])
-            .expect("the (0, 0) option always fits");
+            .expect("the first option always fits");
         picks[i] = o;
         b -= options[o].0;
     }
     (best[items.len()][budget], picks)
 }
 
+/// The best for each budget with one more item, from the best without it.
+fn with_item<T: Copy + Ord>(
+    before: &[T],
+    options: &[(usize, u32)],
+    plus: impl Fn(T, u32) -> T,
+) -> Vec<T> {
+    (0..before.len())
+        .map(|budget| {
+            let fitting = options.iter().filter(|(cost, _)| *cost <= budget);
+            fitting
+                .map(|&(cost, value)| plus(before[budget - cost], value))
+                .max()
+                .expect("the first option costs nothing")
+        })
+        .collect()
+}
+
 /// Raising `from` to `to` at new rating x `rate` per step.
 pub(super) fn steps(from: u8, to: u8, rate: u16) -> u32 {
     (u32::from(from) + 1..=u32::from(to)).sum::<u32>() * u32::from(rate)
 }
+
+#[cfg(test)]
+mod tests;
