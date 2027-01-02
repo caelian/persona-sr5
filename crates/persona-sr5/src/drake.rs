@@ -150,7 +150,7 @@ pub(super) fn drake(
     };
     let quality = pick.id.clone();
     let kinds = drake_type_chooser(rules, character, pick, cx);
-    let listed = rules.qualities.iter().find(|q| q.id == quality);
+    let listed = rules.qualities.by_id(&quality);
     let price = listed.and_then(|q| q.karma).unwrap_or(0);
     let id = quality.clone();
     let owed = stepper(

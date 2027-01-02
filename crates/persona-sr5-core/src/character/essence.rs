@@ -109,7 +109,7 @@ impl Character {
 
     fn picked_qualities<'a>(&self, rules: &'a Rules) -> impl Iterator<Item = &'a Quality> {
         let picks = self.qualities.iter();
-        picks.filter_map(|p| rules.qualities.iter().find(|q| q.id == p.id))
+        picks.filter_map(|p| rules.qualities.by_id(&p.id))
     }
 
     /// What the implants cost as they are now.

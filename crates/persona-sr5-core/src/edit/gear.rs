@@ -360,7 +360,7 @@ fn add_factory_parts(rules: &Rules, pick: &mut GearPick) {
     }
     let parts = pick.gear(rules).into_iter().flat_map(Gear::factory_parts);
     let parts = parts.filter_map(|part| {
-        let gear = rules.gear.iter().find(|g| g.id == part.id)?;
+        let gear = rules.gear.by_id(part.id)?;
         Some(GearPick {
             rating: part.rating,
             model: part.model.map(str::to_owned),

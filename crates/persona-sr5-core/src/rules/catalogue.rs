@@ -1,67 +1,120 @@
-use std::collections::BTreeSet;
-use std::path::{Path, PathBuf};
-
-use toml::{Table, Value};
+use std::collections::HashMap;
+use std::ops::Deref;
 
 use super::*;
 
-/// The data entries as authored, for readers who want all of one, and where they are.
-impl Rules {
-    /// The kinds of entries there are, named like their data file or folder.
-    pub fn categories(&self) -> BTreeSet<&str> {
-        let names = self.files.keys().filter(|f| !f.starts_with("lang/"));
-        names
-            .map(|f| f.split(['/', '.']).next().unwrap_or(f))
-            .collect()
+pub trait HasId {
+    /// What its ids are kept as.
+    type Id: ?Sized + AsRef<str>;
+
+    fn id(&self) -> &str;
+}
+
+macro_rules! has_id {
+    ($id:ty: $($t:ty),*) => {
+        $(impl HasId for $t {
+            type Id = $id;
+
+            fn id(&self) -> &str {
+                &self.id
+            }
+        })*
+    };
+}
+
+has_id!(QualityId: Quality);
+has_id!(SkillId: Skill);
+has_id!(
+    str: Book,
+    Metatype,
+    MagicType,
+    SkillGroup,
+    KnowledgeSkill,
+    ContactRole,
+    Organization,
+    Condition,
+    MatrixAction,
+    ResonanceAction,
+    Spell,
+    Ritual,
+    Metamagic,
+    Technique,
+    MagicalSociety,
+    Currency,
+    SpellRule,
+    RuleCard,
+    ComplexForm,
+    Sprite,
+    SpritePower,
+    AdeptPower,
+    Element,
+    DrakeType,
+    DrakePower,
+    CritterPower,
+    Spirit,
+    Tradition,
+    MentorSpirit,
+    GearFeature,
+    Gear,
+    Addictive,
+    Lifestyle,
+    LifestyleOption,
+    Entertainment,
+    Ruleset
+);
+
+/// The entries of a long table in the order of its file, found by id without going through them.
+#[derive(Debug)]
+pub struct Catalogue<T> {
+    entries: Vec<T>,
+    /// The place of each id.
+    places: HashMap<Box<str>, usize>,
+}
+
+impl<T: HasId> Catalogue<T> {
+    /// The entry with the id, the first one if the file has it twice.
+    pub fn by_id(&self, id: &T::Id) -> Option<&T> {
+        let place = *self.places.get(id.as_ref())?;
+        Some(&self.entries[place])
     }
 
-    /// Id and values of every entry in a category, with the options played by applied.
-    /// A category with a folder has one entry per file.
-    pub fn entries(&self, category: &str) -> Vec<(String, Table)> {
-        // The load check vouches for the files.
-        let read = |text: &String| toml::from_str::<Table>(text).unwrap_or_default();
-        if let Some(text) = self.file(&format!("{category}.toml")) {
-            let lists = read(text).into_iter().filter_map(|(_, list)| match list {
-                Value::Array(entries) => Some(entries),
-                _ => None,
-            });
-            return lists
-                .flatten()
-                .filter_map(|entry| match entry {
-                    Value::Table(mut entry) => match entry.remove("id")? {
-                        Value::String(id) => Some((id, entry)),
-                        _ => None,
-                    },
-                    _ => None,
-                })
-                .collect();
-        }
-        let files = self.files.keys();
-        files
-            .filter_map(|file| {
-                let id = rule_id(category, file)?;
-                Some((id, read(self.file(file)?)))
-            })
-            .collect()
-    }
-
-    /// The text of a data file, with the options played by applied.
-    fn file(&self, name: &str) -> Option<&String> {
-        self.patched.get(name).or_else(|| self.files.get(name))
+    #[cfg(test)]
+    pub fn push(&mut self, entry: T) {
+        self.entries.push(entry);
+        *self = std::mem::take(&mut self.entries).into();
     }
 }
 
-/// The rules folder: `data` beside the program or, for a build in `target`, that of the repository.
-pub fn data_dir() -> PathBuf {
-    data_of(&std::env::current_exe().unwrap_or_default())
+impl<T: HasId> From<Vec<T>> for Catalogue<T> {
+    fn from(entries: Vec<T>) -> Self {
+        let places = entries.iter().enumerate().rev();
+        let places = places.map(|(place, entry)| (entry.id().into(), place));
+        let places = places.collect();
+        Self { entries, places }
+    }
 }
 
-fn data_of(exe: &Path) -> PathBuf {
-    let beside = exe.with_file_name("data");
-    let target = exe.ancestors().find(|folder| folder.ends_with("target"));
-    match target {
-        Some(target) if !beside.is_dir() => target.with_file_name("data"),
-        _ => beside,
+impl<T> Deref for Catalogue<T> {
+    type Target = [T];
+
+    fn deref(&self) -> &[T] {
+        &self.entries
+    }
+}
+
+/// Only tests change entries, and never an id: `by_id` would still know the old one.
+impl<T> std::ops::DerefMut for Catalogue<T> {
+    fn deref_mut(&mut self) -> &mut [T] {
+        &mut self.entries
+    }
+}
+
+impl<'a, T> IntoIterator for &'a Catalogue<T> {
+    type Item = &'a T;
+    type IntoIter = std::slice::Iter<'a, T>;
+
+    fn into_iter(self) -> Self::IntoIter {
+        self.entries.iter()
     }
 }
 

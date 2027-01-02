@@ -115,7 +115,7 @@ impl Advance {
                 }
             }
             Advance::Specialization { skill, name, .. } => {
-                let skill = rules.skills.iter().find(|s| s.id == *skill);
+                let skill = rules.skills.by_id(skill);
                 let listed = |id: &String| skill.is_some_and(|s| s.specializations.contains(id));
                 if let Picked::Listed(text) = name
                     && !listed(text)

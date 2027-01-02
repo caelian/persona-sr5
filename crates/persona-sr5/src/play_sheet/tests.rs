@@ -706,7 +706,7 @@ fn cyberlimbs_change_the_dice_and_penalties_can_take_all() {
     character.attributes = NATURAL.map(|a| (a, 1)).into();
     let none = told(&rules, &character);
     assert!(none["limb_tests"].as_array().unwrap().is_empty());
-    let arm = rules.gear.iter().find(|g| g.id == "cyber/obvious-full-arm");
+    let arm = rules.gear.by_id("cyber/obvious-full-arm");
     let mut arm = persona_sr5_core::edit::gear::new_pick(arm.unwrap());
     arm.side = Some(Side::Left);
     character.gear = vec![arm];

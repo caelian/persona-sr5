@@ -41,6 +41,12 @@ macro_rules! ids {
             }
         }
 
+        impl AsRef<str> for $id {
+            fn as_ref(&self) -> &str {
+                self
+            }
+        }
+
         impl fmt::Display for $id {
             fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
                 f.write_str(self)

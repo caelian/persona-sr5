@@ -6,7 +6,7 @@ use persona_sr5_core::language::Language;
 fn a_keyword_is_named_by_its_category() {
     let (rules, _) = rules_and_human();
     let keywords = |id: &str| {
-        let spell = rules.spells.iter().find(|s| s.id == id).unwrap();
+        let spell = rules.spells.by_id(id).unwrap();
         keyword_text(&rules, &spell.keywords, |rule| rule.applies_to(spell)).unwrap()
     };
     let mut area = rules.spells.iter();

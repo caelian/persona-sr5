@@ -148,7 +148,7 @@ fn buy_gear(
         pick.model = gear::new_part(rules, gear, host).model;
     }
     if let Some(model) = &pick.model {
-        let model = rules.gear.iter().find(|g| g.id == *model);
+        let model = rules.gear.by_id(model);
         if !model.is_some_and(|m| gear.allows_model(m)) {
             return Err(format!("gear `{}` is not made for that `model`", pick.id));
         }

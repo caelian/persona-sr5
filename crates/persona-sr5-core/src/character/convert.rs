@@ -205,7 +205,7 @@ impl Character {
             .skills
             .iter()
             .map(|pick| {
-                let skill = rules.skills.iter().find(|s| s.id == pick.id)?;
+                let skill = rules.skills.by_id(&pick.id)?;
                 let rating = self.group_rating(rules, skill.group.as_ref()?);
                 (rating > 0).then_some(rating)
             })

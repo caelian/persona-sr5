@@ -27,7 +27,7 @@ impl Metamagic {
 
     fn gear<'a>(&self, rules: &'a Rules) -> Option<&'a Gear> {
         let id = self.gear.as_ref()?;
-        rules.gear.iter().find(|g| g.id == *id)
+        rules.gear.by_id(id)
     }
 
     /// The program it copies.

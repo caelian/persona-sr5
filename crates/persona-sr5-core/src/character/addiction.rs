@@ -55,7 +55,7 @@ impl Character {
 
     /// The addiction, if the quality is one.
     pub fn addiction<'a>(&self, rules: &Rules, pick: &'a QualityPick) -> Option<Habit<'a>> {
-        let quality = rules.qualities.iter().find(|q| q.id == pick.id)?;
+        let quality = rules.qualities.by_id(&pick.id)?;
         let listed = pick.detail.as_ref().and_then(Picked::id);
         chooses_dependency(&quality.effects).then(|| Habit {
             pick: Some(pick),
@@ -127,7 +127,7 @@ fn addictive<'a>(rules: &'a Rules, id: &str) -> Option<&'a Addictive> {
 }
 
 fn addiction(rules: &Rules, id: &str) -> Option<Addiction> {
-    let gear = rules.gear.iter().find(|g| g.id == id);
+    let gear = rules.gear.by_id(id);
     let gear = gear.and_then(|g| g.addiction);
     gear.or_else(|| addictive(rules, id).map(|a| a.addiction))
 }

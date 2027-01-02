@@ -37,7 +37,7 @@ fn tab_of(rules: &Rules, area: &Area, shown: &[Tab]) -> Tab {
         Area::Skills | Area::Knowledge => [Tab::Skills; 2],
         Area::Qualities => [Tab::Qualities; 2],
         Area::Quality(id) => {
-            let quality = rules.qualities.iter().find(|q| q.id == *id);
+            let quality = rules.qualities.by_id(id);
             let tab = quality.and_then(|q| picked_on(rules, q));
             [tab.unwrap_or(Tab::Qualities), Tab::Qualities]
         }

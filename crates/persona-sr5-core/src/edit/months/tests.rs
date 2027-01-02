@@ -320,7 +320,7 @@ fn debts_are_paid_back() {
 #[test]
 fn symbiotes_starve_and_groups_miss_their_dues() {
     let (rules, mut c) = living(&["lifestyle/low"]);
-    let symbiotes = rules.gear.iter().find(|g| g.id == "bio/symbiotes").unwrap();
+    let symbiotes = rules.gear.by_id("bio/symbiotes").unwrap();
     c.gear = vec![gear::new_pick(symbiotes)];
     c.gear[0].rating = Some(2);
     let group = MagicalGroup {

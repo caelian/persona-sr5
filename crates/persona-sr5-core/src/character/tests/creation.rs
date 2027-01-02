@@ -325,11 +325,7 @@ fn incompetent_skill_group() {
         c.dice_pool(&rules, &SkillId::new("skill/pistols"), None)
             .is_some()
     );
-    let computer = rules
-        .skills
-        .iter()
-        .find(|s| s.id == SkillId::new("skill/computer"))
-        .unwrap();
+    let computer = rules.skills.by_id(&SkillId::new("skill/computer")).unwrap();
     assert!(!c.skill_available(&rules, computer));
 
     let c = incompetent(

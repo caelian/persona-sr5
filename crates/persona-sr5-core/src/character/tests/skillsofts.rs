@@ -198,8 +198,7 @@ fn exotic_activesofts_are_listed_with_their_detail() {
     let c = wired(&rules, vec![whip]);
     let skill = rules
         .skills
-        .iter()
-        .find(|s| s.id == SkillId::new("skill/exotic-melee-weapon"));
+        .by_id(&SkillId::new("skill/exotic-melee-weapon"));
     let details = c.skill_details(&rules, skill.unwrap());
     assert_eq!(details, [Some(detail.clone())]);
     let pool = c.dice_pool(

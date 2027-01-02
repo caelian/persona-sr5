@@ -52,7 +52,7 @@ fn set_skill(rules: &Rules, c: &mut Character, edit: &Edit) -> Result<(), String
     else {
         unreachable!("only called for its own edit")
     };
-    let skill = rules.skills.iter().find(|s| s.id == *id);
+    let skill = rules.skills.by_id(id);
     let skill = skill.ok_or_else(|| format!("no `{id}` in skills"))?;
     let detail = detail.as_ref();
     match (skill.specific, detail) {

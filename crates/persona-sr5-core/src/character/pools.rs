@@ -82,7 +82,7 @@ impl Character {
         rules: &'a Rules,
         mut visit: impl FnMut(&'a Effect, Source<'a>),
     ) {
-        let quality = |id: &QualityId| rules.qualities.iter().find(|q| q.id == *id);
+        let quality = |id: &QualityId| rules.qualities.by_id(id);
         let metatype = rules.metatypes.iter().filter(|m| m.id == self.metatype);
         let mut pending: Vec<(&[Effect], Source)> = metatype
             .map(|m| {
@@ -223,7 +223,7 @@ impl Character {
         skill: &SkillId,
         detail: Option<&Picked>,
     ) -> Option<DicePool<'a>> {
-        let s = rules.skills.iter().find(|s| s.id == *skill)?;
+        let s = rules.skills.by_id(skill)?;
         self.skill_pool(rules, s, detail, s.attribute, None)
     }
 
@@ -236,7 +236,7 @@ impl Character {
         detail: Option<&Picked>,
         specializations: &[String],
     ) -> Option<DicePool<'a>> {
-        let s = rules.skills.iter().find(|s| s.id == *skill)?;
+        let s = rules.skills.by_id(skill)?;
         let attack = Against::Attack(specializations);
         self.skill_pool(rules, s, detail, s.attribute, Some(attack))
     }
@@ -250,7 +250,7 @@ impl Character {
         detail: Option<&Picked>,
         specializations: &[String],
     ) -> Option<DicePool<'a>> {
-        let s = rules.skills.iter().find(|s| s.id == *skill)?;
+        let s = rules.skills.by_id(skill)?;
         let against = Some(Against::Attack(specializations));
         self.skill_pool(rules, s, detail, Attribute::Reaction, against)
     }
@@ -263,7 +263,7 @@ impl Character {
         weapon: &Weapon,
         by_hand: bool,
     ) -> Option<DicePool<'a>> {
-        let s = rules.skills.iter().find(|s| s.id == GUNNERY)?;
+        let s = rules.skills.by_id(&GUNNERY)?;
         let attribute = match by_hand {
             true => s.attribute,
             false => Attribute::Logic,
@@ -283,7 +283,7 @@ impl Character {
         skill: &SkillId,
         category: SpellCategory,
     ) -> Option<DicePool<'a>> {
-        let s = rules.skills.iter().find(|s| s.id == *skill)?;
+        let s = rules.skills.by_id(skill)?;
         self.skill_pool(rules, s, None, s.attribute, Some(Against::Spell(category)))
     }
 
@@ -303,7 +303,7 @@ impl Character {
         let a = rules.matrix_actions.iter().find(|a| a.id == action)?;
         let test = a.test.as_ref()?;
         self.attributes.get(&test.attribute)?;
-        let s = rules.skills.iter().find(|s| s.id == test.skill)?;
+        let s = rules.skills.by_id(&test.skill)?;
         let against = Some(Against::Action(action));
         let mut pool = self.skill_pool(rules, s, None, test.attribute, against)?;
         pool.bonuses.extend(self.persona_bonuses(rules, action));
@@ -332,7 +332,7 @@ impl Character {
         self.living_persona(rules)?;
         let a = rules.resonance_actions.iter().find(|a| a.id == action)?;
         let test = a.test.as_ref()?;
-        let s = rules.skills.iter().find(|s| s.id == test.skill)?;
+        let s = rules.skills.by_id(&test.skill)?;
         let pool = self.skill_pool(rules, s, None, Attribute::Resonance, Some(against))?;
         Some(match test.limit {
             Some(_) => pool,

@@ -13,7 +13,7 @@ fn lines(texts: Vec<AttackText>) -> Vec<Vec<String>> {
 fn weapons_read_like_the_book_tables() {
     let (rules, mut human) = rules_and_human();
     human.attributes = NATURAL.map(|a| (a, 4)).into();
-    let pick = |id: &str| new_pick(rules.gear.iter().find(|g| g.id == id).unwrap());
+    let pick = |id: &str| new_pick(rules.gear.by_id(id).unwrap());
     // Lines without a smartlink, and with one after this.
     let unlinked = |id: &str| lines(weapon_texts(&rules, &human, &pick(id), None))[0][0].clone();
     assert_eq!(
@@ -105,7 +105,7 @@ fn weapons_read_like_the_book_tables() {
 #[test]
 fn mounted_weapons_show_how_they_are_fired() {
     let (rules, mut c) = rules_and_human();
-    let pick = |id: &str| new_pick(rules.gear.iter().find(|g| g.id == id).unwrap());
+    let pick = |id: &str| new_pick(rules.gear.by_id(id).unwrap());
     let boat = pick("vehicle/morgan-cutlass");
     persona_sr5_core::edit::gear::buy(&rules, &mut c, &vec![], boat);
     c.gear[0].with[0].with.push(pick("weapon/stoner-ares-m202"));
@@ -126,7 +126,7 @@ fn mounted_weapons_show_how_they_are_fired() {
 fn what_is_loaded_shows() {
     let (rules, mut human) = rules_and_human();
     let pick = |id: &str, class| {
-        let gear = rules.gear.iter().find(|g| g.id == id).unwrap();
+        let gear = rules.gear.by_id(id).unwrap();
         let pick = new_pick(gear);
         GearPick { class, ..pick }
     };
@@ -148,7 +148,7 @@ fn what_is_loaded_shows() {
 #[test]
 fn toxins_show_what_they_do() {
     let (rules, human) = rules_and_human();
-    let pick = |id: &str| new_pick(rules.gear.iter().find(|g| g.id == id).unwrap());
+    let pick = |id: &str| new_pick(rules.gear.by_id(id).unwrap());
     let holding = |id: &str, dose: &str| GearPick {
         with: vec![pick(dose)],
         ..pick(id)
@@ -210,7 +210,7 @@ fn powers_change_the_attacks_with_their_skill() {
         power("adept-power/missile-mastery", None, None),
     ];
     assert_eq!(adept.check(&rules), Vec::new());
-    let pick = |id: &str| new_pick(rules.gear.iter().find(|g| g.id == id).unwrap());
+    let pick = |id: &str| new_pick(rules.gear.by_id(id).unwrap());
     let texts = |id: &str| {
         let pick = pick(id);
         let texts = weapon_texts(&rules, &adept, &pick, None);

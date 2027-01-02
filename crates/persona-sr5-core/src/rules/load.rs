@@ -94,14 +94,14 @@ impl Rules {
             metatypes: list(&mut files, "metatypes.toml", "metatype", &mut errors),
             magic_types: list(&mut files, "magic-types.toml", "magic-type", &mut errors),
             skill_groups: list(&mut files, "skill-groups.toml", "skill-group", &mut errors),
-            skills: list(&mut files, "skills.toml", "skill", &mut errors),
+            skills: list(&mut files, "skills.toml", "skill", &mut errors).into(),
             knowledge_skills: list(
                 &mut files,
                 "knowledge-skills.toml",
                 "knowledge-skill",
                 &mut errors,
             ),
-            qualities: list(&mut files, "qualities.toml", "quality", &mut errors),
+            qualities: list(&mut files, "qualities.toml", "quality", &mut errors).into(),
             contact_roles: list(
                 &mut files,
                 "contact-roles.toml",
@@ -127,7 +127,7 @@ impl Rules {
                 "resonance-action",
                 &mut errors,
             ),
-            spells: list(&mut files, "spells.toml", "spell", &mut errors),
+            spells: list(&mut files, "spells.toml", "spell", &mut errors).into(),
             rituals: list(&mut files, "rituals.toml", "ritual", &mut errors),
             metamagics: list(&mut files, "metamagics.toml", "metamagic", &mut errors),
             echoes: list(&mut files, "echoes.toml", "echo", &mut errors),
@@ -155,7 +155,7 @@ impl Rules {
                 "sprite-power",
                 &mut errors,
             ),
-            adept_powers: list(&mut files, "adept-powers.toml", "adept-power", &mut errors),
+            adept_powers: list(&mut files, "adept-powers.toml", "adept-power", &mut errors).into(),
             critter_powers: list(
                 &mut files,
                 "critter-powers.toml",
@@ -174,7 +174,7 @@ impl Rules {
                 "gear-feature",
                 &mut errors,
             ),
-            gear: list(&mut files, "gear.toml", "gear", &mut errors),
+            gear: list(&mut files, "gear.toml", "gear", &mut errors).into(),
             addictions: list(&mut files, "addictions.toml", "addiction", &mut errors),
             lifestyles: list(&mut files, "lifestyles.toml", "lifestyle", &mut errors),
             lifestyle_options: list(
@@ -944,13 +944,13 @@ impl Rules {
                 require(index, Category::Gear, id, &mut problems);
             }
             for id in &item.conflicts {
-                let other = self.gear.iter().find(|g| g.id == *id);
+                let other = self.gear.by_id(id);
                 if other.is_some_and(|g| !g.conflicts.contains(&item.id)) {
                     problems.push(format!("`{id}` does not list it in `conflicts`"));
                 }
             }
             if let Some(id) = &item.wifi_with {
-                let other = self.gear.iter().find(|g| g.id == *id);
+                let other = self.gear.by_id(id);
                 if other.is_some_and(|g| g.wifi_with.as_ref() != Some(&item.id)) {
                     problems.push(format!("`{id}` does not list it in `wifi-with`"));
                 }
@@ -1476,7 +1476,7 @@ impl Rules {
         narrows: [(bool, PowerChoice); 2],
         problems: &mut Vec<String>,
     ) -> Option<&AdeptPower> {
-        let power = self.adept_powers.iter().find(|p| p.id == id);
+        let power = self.adept_powers.by_id(id);
         match power {
             None => problems.push(format!("unknown adept power `{id}`")),
             Some(p) if narrows.iter().any(|&(set, c)| set && p.choice != Some(c)) => {
@@ -1531,7 +1531,7 @@ impl Rules {
             else {
                 continue;
             };
-            let Some(q) = self.qualities.iter().find(|q| q.id == *quality) else {
+            let Some(q) = self.qualities.by_id(quality) else {
                 continue;
             };
             if !parts.is_empty() && !q.parts_valid(parts) {
@@ -1897,61 +1897,6 @@ fn requirement_problems(requirement: &Requirement, index: &Index, problems: &mut
         | Requirement::Unavailable => {}
     }
 }
-
-pub(super) trait HasId {
-    fn id(&self) -> &str;
-}
-
-macro_rules! has_id {
-    ($($t:ty),*) => {
-        $(impl HasId for $t {
-            fn id(&self) -> &str {
-                &self.id
-            }
-        })*
-    };
-}
-
-has_id!(
-    Book,
-    Metatype,
-    MagicType,
-    SkillGroup,
-    Skill,
-    KnowledgeSkill,
-    Quality,
-    ContactRole,
-    Organization,
-    Condition,
-    MatrixAction,
-    ResonanceAction,
-    Spell,
-    Ritual,
-    Metamagic,
-    Technique,
-    MagicalSociety,
-    Currency,
-    SpellRule,
-    RuleCard,
-    ComplexForm,
-    Sprite,
-    SpritePower,
-    AdeptPower,
-    Element,
-    DrakeType,
-    DrakePower,
-    CritterPower,
-    Spirit,
-    Tradition,
-    MentorSpirit,
-    GearFeature,
-    Gear,
-    Addictive,
-    Lifestyle,
-    LifestyleOption,
-    Entertainment,
-    Ruleset
-);
 
 /// Parses `file`, which must hold only `[[key]]` tables with unique ids.
 fn list<T: DeserializeOwned + HasId>(

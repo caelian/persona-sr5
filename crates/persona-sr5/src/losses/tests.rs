@@ -55,7 +55,7 @@ fn asks_for_the_change_by_name() {
     c.creation = Creation::SumToTen { level, priorities };
     assert_eq!(title(&c, &letter), "Change the Magic priority to B?");
 
-    let gear = |id| new_pick(rules.gear.iter().find(|g| g.id == id).unwrap());
+    let gear = |id| new_pick(rules.gear.by_id(id).unwrap());
     let part = gear("device/sim-module");
     let part_name = gear_label(&rules, &part);
     c.gear = vec![gear("device/renraku-sensei")];

@@ -64,7 +64,7 @@ pub(crate) fn found_losses(rules: &Rules, before: &Character, after: &Character)
         let Some(new) = after.qualities.iter().find(|q| q.id == old.id) else {
             let displaced = old.id == MENTOR_SPIRIT
                 && after.qualities.iter().any(|q| {
-                    let listed = rules.qualities.iter().find(|l| l.id == q.id);
+                    let listed = rules.qualities.by_id(&q.id);
                     listed.is_some_and(|l| l.mentor.is_some())
                 });
             if displaced || old.knowledge.as_ref().is_some_and(|k| !knows(k)) {

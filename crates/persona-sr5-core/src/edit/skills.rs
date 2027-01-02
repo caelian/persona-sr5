@@ -171,7 +171,7 @@ fn edit_listed(
         return;
     }
     // Core p.88: a member of a rated group takes no points.
-    let skill = rules.skills.iter().find(|s| s.id == *id);
+    let skill = rules.skills.by_id(id);
     let group = skill.and_then(|s| s.group.as_ref());
     if group.is_some_and(|g| character.group_rating(rules, g) > 0) {
         return;

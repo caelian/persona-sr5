@@ -202,7 +202,7 @@ fn jacks_work_as_a_pair() {
 #[test]
 fn only_what_has_a_capacity_cost_goes_into_a_limb() {
     let rules = rules();
-    let gear = |id: &str| rules.gear.iter().find(|g| g.id == id).unwrap();
+    let gear = |id: &str| rules.gear.by_id(id).unwrap();
     let (arm, leg, skull) = (
         gear("cyber/obvious-hand"),
         gear("cyber/obvious-foot"),

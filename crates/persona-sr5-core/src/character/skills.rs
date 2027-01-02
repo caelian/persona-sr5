@@ -20,7 +20,7 @@ impl Character {
             &self.magic,
             self.magic_option(rules)
                 .and_then(|o| o.free_skills.as_ref()),
-            rules.skills.iter().find(|s| s.id == *id),
+            rules.skills.by_id(id),
         ) else {
             return false;
         };
@@ -39,7 +39,7 @@ impl Character {
 
     /// `skill_available` by id; false for an unknown id.
     pub fn skill_id_available(&self, rules: &Rules, id: &SkillId) -> bool {
-        let skill = rules.skills.iter().find(|s| s.id == *id);
+        let skill = rules.skills.by_id(id);
         skill.is_some_and(|s| self.skill_available(rules, s))
     }
 
@@ -178,8 +178,7 @@ impl Character {
         }
         rules
             .skills
-            .iter()
-            .find(|s| s.id == *id)
+            .by_id(id)
             .and_then(|s| s.group.as_ref())
             .map_or(0, |g| self.group_rating(rules, g))
     }

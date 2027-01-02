@@ -156,7 +156,7 @@ pub(super) fn gear_area_of(rules: &Rules, problem: &Area) -> Option<GearArea> {
         Area::Essence => Some(GearArea::Implants),
         Area::Foci => Some(GearArea::Magical),
         Area::Item(id) => {
-            let gear = rules.gear.iter().find(|g| g.id == *id);
+            let gear = rules.gear.by_id(id);
             Some(gear.map_or(GearArea::General, |g| GearArea::of(g.category)))
         }
         _ => None,
