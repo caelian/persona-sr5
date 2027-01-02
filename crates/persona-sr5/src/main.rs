@@ -187,6 +187,7 @@ struct Persona {
     /// The character as in its file, or as created.
     saved: Option<Character>,
     trail: Trail,
+    judged: Option<Judged>,
     tab: Tab,
     magic: MagicView,
     qualities: QualitiesView,
@@ -289,6 +290,7 @@ impl Persona {
             file: None,
             saved: None,
             trail: Trail::default(),
+            judged: None,
             tab: Tab::first(None),
             magic: MagicView::default(),
             qualities: QualitiesView::default(),
@@ -742,9 +744,12 @@ impl Render for Persona {
                 if !shown.contains(&self.tab) {
                     self.tab = Tab::Overview;
                 }
-                let problems = problems(rules, character, &shown);
+                let judged = self.judged.take();
+                let judged = judged.filter(|j| j.holds(rules, character));
+                let judged = judged.unwrap_or_else(|| Judged::new(rules, character, &shown));
+                let problems = &self.judged.insert(judged).problems;
                 let errors = problems.iter().any(|p| p.error);
-                tabs = Some(tab_bar(shown, self.tab, &problems, cx));
+                tabs = Some(tab_bar(shown, self.tab, problems, cx));
                 side = Some(panel(rules, character, problems, cx));
                 if self.tab != Tab::Contacts {
                     self.contacts.order = contact_order(character);

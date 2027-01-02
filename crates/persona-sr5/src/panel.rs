@@ -10,8 +10,34 @@ pub(super) struct Problem {
     text: String,
 }
 
+/// The problems of a character, kept until something they come from changes: to look for them
+/// can take as long as to draw a tab.
+pub(super) struct Judged {
+    character: Character,
+    rules: Arc<Rules>,
+    language: Language,
+    pub(super) problems: Vec<Problem>,
+}
+
+impl Judged {
+    pub(super) fn new(rules: &Arc<Rules>, character: &Character, shown: &[Tab]) -> Self {
+        Judged {
+            character: character.clone(),
+            rules: rules.clone(),
+            language: Language::in_use(),
+            problems: problems(rules, character, shown),
+        }
+    }
+
+    pub(super) fn holds(&self, rules: &Arc<Rules>, character: &Character) -> bool {
+        Arc::ptr_eq(&self.rules, rules)
+            && self.language == Language::in_use()
+            && self.character == *character
+    }
+}
+
 /// What [`Character::problems`] finds, each with its tab.
-pub(super) fn problems(rules: &Rules, character: &Character, shown: &[Tab]) -> Vec<Problem> {
+fn problems(rules: &Rules, character: &Character, shown: &[Tab]) -> Vec<Problem> {
     let CreationReport { errors, warnings } = character.problems(rules);
     let problem = |error| {
         move |persona_sr5_core::character::Problem { area, text }| Problem {
@@ -59,7 +85,7 @@ fn tab_of(rules: &Rules, area: &Area, shown: &[Tab]) -> Tab {
 pub(super) fn panel(
     rules: &Rules,
     character: &Character,
-    problems: Vec<Problem>,
+    problems: &[Problem],
     cx: &mut Context<Persona>,
 ) -> impl IntoElement + use<> {
     let border = cx.theme().sidebar_border;
@@ -254,12 +280,12 @@ fn points(rules: &Rules, character: &Character, cx: &App) -> Option<Div> {
 }
 
 /// The problems, errors first; a click opens the tab each is on.
-fn to_fix(rules: &Rules, problems: Vec<Problem>, cx: &mut Context<Persona>) -> Div {
+fn to_fix(rules: &Rules, problems: &[Problem], cx: &mut Context<Persona>) -> Div {
     let section = div().v_flex().gap_1().child(heading(tr!("To fix"), cx));
     if problems.is_empty() {
         return section.child(muted(tr!("Nothing left to fix."), cx));
     }
-    let rows = problems.into_iter().enumerate().map(|(i, problem)| {
+    let rows = problems.iter().enumerate().map(|(i, problem)| {
         let area = gear_area_of(rules, &problem.area);
         let theme = cx.theme();
         let (icon, color) = if problem.error {
