@@ -164,3 +164,28 @@ fn assert_drawn(tab: Tab, control: &str, cx: &mut VisualTestContext) {
     let name = tab.name();
     assert!(labels.iter().any(|l| l == control), "{name}: {labels:?}");
 }
+
+#[gpui::test]
+fn problems_are_looked_for_again_only_after_a_change(cx: &mut TestAppContext) {
+    let (rules, human) = rules_and_human();
+    let again = Arc::new(rules_and_human().0);
+    let mut window = window_with(rules, human, Tab::Overview, cx);
+    // How many are shown once `change` is made, after all were taken away.
+    let mut shown_after = |change: &dyn Fn(&mut Persona)| {
+        drawn(&mut window);
+        with_persona(&mut window, |this| {
+            this.judged.as_mut().unwrap().problems.clear();
+            change(this);
+        });
+        drawn(&mut window);
+        with_persona(&mut window, |this| {
+            this.judged.as_ref().unwrap().problems.len()
+        })
+    };
+    assert_eq!(shown_after(&|_| ()), 0);
+    assert_eq!(shown_after(&|this| this.tab = Tab::Gear), 0);
+    let edit = |this: &mut Persona| this.character.as_mut().unwrap().name = "B".into();
+    assert_ne!(shown_after(&edit), 0);
+    assert_ne!(shown_after(&|this| this.rules = Ok(again.clone())), 0);
+    assert_ne!(shown_after(&|_| Language::German.use_here()), 0);
+}

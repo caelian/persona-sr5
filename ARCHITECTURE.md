@@ -27,6 +27,8 @@ Two functions judge a character. An edit only keeps its own value in range:
 
 `Character::problems` runs them in this order. Each `Problem` names its `Area`, the part of the character to change.
 
+Values are worked out anew whenever they are asked for, so they are never out of date, but hundreds of them collect all effects (`each_effect`) to draw one tab. That has to stay cheap: a test counts its lookups (`character/tests/work.rs`), and long tables are `Catalogue`s, searched with `by_id`. Only the app keeps something, the problems, until the character, the rules or the language change (`Judged`).
+
 ## The rules are data
 
 `Rules::load` reads all of `data/` and checks it: an unknown id, a missing English text or an option that changes nothing is reported at the start, instead of giving wrong dice later.
