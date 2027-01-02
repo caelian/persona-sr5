@@ -30,7 +30,8 @@ impl Character {
     ) -> Vec<(&'a GearPick, &'a Drug, DrugPhase)> {
         let mut taken: Vec<(&GearPick, &Drug, DrugPhase)> = Vec::new();
         for pick in self.gear.iter().flat_map(GearPick::all) {
-            if let (Some(phase), Some(drug)) = (pick.taken, pick.drug(rules))
+            if let Some(phase) = pick.taken
+                && let Some(drug) = pick.drug(rules)
                 && taken.iter().all(|(p, ..)| p.id != pick.id)
             {
                 taken.push((pick, drug, phase));

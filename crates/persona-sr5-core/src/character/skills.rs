@@ -74,13 +74,8 @@ impl Character {
         group: &str,
     ) -> Option<&'a str> {
         self.quality_with(rules, |e, pick| {
-            matches!(e, Effect::ForbidGroups(set)
+            matches!(e, Effect::ForbidGroups(set) | Effect::ForbidSkills(set)
                 if rules.members(group).any(|s| covers(set, pick, s)))
-        })
-        .or_else(|| {
-            rules
-                .members(group)
-                .find_map(|s| self.forbidden_by(rules, s))
         })
     }
 

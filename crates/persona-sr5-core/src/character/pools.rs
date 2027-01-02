@@ -120,7 +120,8 @@ impl Character {
             }
         }
         let mut outdone: Vec<&PowerPick> = Vec::new();
-        let powers = self.active_powers(rules);
+        let worn = self.worn_gear(rules);
+        let powers = self.powers_among(rules, &worn);
         let divines = self.divines_danger(&powers);
         for (effects, source) in self.initiate_effects(rules) {
             let divined =
@@ -140,7 +141,7 @@ impl Character {
                 }
             }
         }
-        for (pick, host) in self.worn_gear(rules) {
+        for (pick, host) in worn {
             if let Some(gear) = pick.gear(rules) {
                 let device = !gear.is_bioware();
                 let source = Source::Gear { pick, host, device };
@@ -980,8 +981,10 @@ impl Character {
     /// for more.
     pub(super) fn frail(&self, rules: &Rules, attribute: Attribute, value: u8) -> u8 {
         let physical = AttributeKind::Physical.attributes().contains(&attribute);
-        let frail = physical && self.stat_bonus(rules, Stat::Frail) > 0;
-        let max = self.attribute_max(rules, attribute).filter(|_| frail);
+        if !physical || self.stat_bonus(rules, Stat::Frail) <= 0 {
+            return value;
+        }
+        let max = self.attribute_max(rules, attribute);
         max.map_or(value, |max| value.min(max))
     }
 

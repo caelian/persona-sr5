@@ -71,9 +71,18 @@ pub struct Catalogue<T> {
     places: HashMap<Box<str>, usize>,
 }
 
+#[cfg(test)]
+thread_local! {
+    /// How many entries were looked up on this thread: a measure of work that is the same on every
+    /// computer.
+    pub static LOOKUPS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}
+
 impl<T: HasId> Catalogue<T> {
     /// The entry with the id, the first one if the file has it twice.
     pub fn by_id(&self, id: &T::Id) -> Option<&T> {
+        #[cfg(test)]
+        LOOKUPS.set(LOOKUPS.get() + 1);
         let place = *self.places.get(id.as_ref())?;
         Some(&self.entries[place])
     }

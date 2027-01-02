@@ -1,3 +1,4 @@
+use super::gear::Hosted;
 use super::*;
 use crate::rules::Ritual;
 
@@ -213,14 +214,27 @@ impl Character {
     /// is there already (GRW p.318). A focus only works while the prerequisites of its power
     /// do, own or from another focus (ruling, user 2026-12-24).
     pub fn active_powers<'a>(&'a self, rules: &Rules) -> Vec<ActivePower<'a>> {
+        self.powers_among(rules, &self.worn_gear(rules))
+    }
+
+    /// The same with the foci of this worn gear.
+    pub(super) fn powers_among<'a>(
+        &'a self,
+        rules: &Rules,
+        worn: &[Hosted<'a>],
+    ) -> Vec<ActivePower<'a>> {
         let mut powers = self.own_powers();
-        if !self.is_adept() || self.magic_left(rules) == 0 {
+        let mut waiting: Vec<_> = worn
+            .iter()
+            .filter_map(|&(focus, _)| Some((focus, focus.power.as_ref()?)))
+            .collect();
+        if !self.is_adept() || waiting.is_empty() {
             return powers;
         }
-        let worn = self.worn_gear(rules).into_iter();
-        let mut waiting: Vec<_> = worn
-            .filter_map(|(focus, _)| Some((focus, focus.power.as_ref()?)))
-            .collect();
+        let magic = self.natural(rules, Attribute::Magic);
+        if magic <= self.stricture_loss(Attribute::Magic) {
+            return powers;
+        }
         let works = |pick: &PowerPick, powers: &[ActivePower]| {
             let power = pick.power(rules);
             power.is_none_or(|p| self.meets_beside(rules, p, powers))
@@ -234,7 +248,8 @@ impl Character {
                 None => None,
                 Some(level) => {
                     let levels = same.map(|p| p.level.unwrap_or(0));
-                    let left = levels.fold(self.power_level_cap(rules, pick), u8::saturating_sub);
+                    let left =
+                        levels.fold(self.power_level_cap(rules, pick, magic), u8::saturating_sub);
                     Some(level.saturating_mul(focus.quantity).min(left))
                 }
             };
@@ -252,14 +267,14 @@ impl Character {
         let others = self
             .stacked_level(pick)
             .saturating_sub(pick.level.unwrap_or(0));
-        let cap = self.power_level_cap(rules, pick);
+        let magic = self.natural(rules, Attribute::Magic);
+        let cap = self.power_level_cap(rules, pick, magic);
         cap.saturating_sub(others).max(1)
     }
 
     /// The highest level of a power from all sources: Magic, the power's level table or
     /// `max-level` if it has one, and for Improved Ability the skill's cap.
-    fn power_level_cap(&self, rules: &Rules, pick: &PowerPick) -> u8 {
-        let magic = self.natural(rules, Attribute::Magic);
+    fn power_level_cap(&self, rules: &Rules, pick: &PowerPick, magic: u8) -> u8 {
         let table = pick
             .power(rules)
             .and_then(AdeptPower::level_cap)
