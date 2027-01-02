@@ -40,7 +40,25 @@ velopack = "=1.2.161"
 windows = { version = "0.62", features = ["Win32_UI_Shell"] }
 windows-registry = "0.6.1"
 
-# Unoptimized a layout would run into its time limit.
+# Unoptimized, layouts take much longer to draw.
+[profile.dev.package.rune-alloc]
+opt-level = 2
+
+[profile.dev.package.rune-core]
+opt-level = 2
+
+[profile.dev.package.ttf-parser]
+opt-level = 2
+
+[profile.dev.package.subsetter]
+opt-level = 2
+
+[profile.dev.package.miniz_oxide]
+opt-level = 2
+
+[profile.dev.package.flate2]
+opt-level = 2
+
 [profile.dev.package.rune]
 opt-level = 2
 
