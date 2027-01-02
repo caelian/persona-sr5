@@ -61,20 +61,23 @@ pub const ESSENCE_MAX: Essence = Essence::points(6);
 impl Character {
     /// What the implant costs the character; its parts use its Capacity instead if it has any.
     pub fn essence_cost(&self, rules: &Rules, pick: &GearPick) -> Essence {
-        let gear = pick.gear(rules);
         let standard = standard_essence(rules, pick);
+        // Most of what is carried, and every value of the character asks for all of it.
+        if standard == 0 {
+            return Essence::default();
+        }
         // Cyberware and bioware alike (SG p.177, SG-DE p.208). All that a character is created
         // with counts (ruling, user 2026-12-31), in play what came on the Way.
-        let burnout = match self.career {
+        let burnout = || match self.career {
             Some(_) => pick.burnout,
             None => self.standard_as_alphaware(rules),
         };
         let grade = match pick.grade {
-            Grade::Standard if burnout => Grade::Alphaware,
+            Grade::Standard if burnout() => Grade::Alphaware,
             grade => grade,
         };
         let mut cost = i64::from(standard) * i64::from(grade.essence_percent());
-        if !gear.is_some_and(Gear::is_bioware) {
+        if !pick.gear(rules).is_some_and(Gear::is_bioware) {
             for quality in self.picked_qualities(rules) {
                 for effect in &quality.effects {
                     if let Effect::CyberwareEssence(factor) = effect {

@@ -565,17 +565,14 @@ impl Character {
                 .is_some_and(|g| g.has_switch() || g.is_implant())
                 || p.with.iter().any(|part| part.bonded)
         };
-        let on = || {
-            self.gear
-                .iter()
-                .filter(|p| !p.stowed && !p.dead)
-                .filter(wearable)
-        };
-        let best = on()
-            .filter(|p| p.armor(rules).is_some())
-            .max_by_key(|p| p.armor(rules));
-        on().filter(|p| p.armor(rules).is_none() || best.is_some_and(|b| std::ptr::eq(b, *p)))
-            .flat_map(|p| p.worn(rules, None))
+        let on = self.gear.iter().filter(|p| !p.stowed && !p.dead);
+        let on = on.filter(wearable).map(|p| (p, p.armor(rules)));
+        let on: Vec<_> = on.collect();
+        let armor = on.iter().filter(|(_, armor)| armor.is_some());
+        let best = armor.max_by_key(|(_, armor)| armor).map(|(p, _)| *p);
+        on.into_iter()
+            .filter(|(p, armor)| armor.is_none() || best.is_some_and(|b| std::ptr::eq(b, *p)))
+            .flat_map(|(p, _)| p.worn(rules, None))
             .filter(|(p, _)| {
                 // A program works for the persona, see `MatrixPersona`.
                 p.gear(rules).is_some_and(|g| {

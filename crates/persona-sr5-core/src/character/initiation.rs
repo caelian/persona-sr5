@@ -189,12 +189,11 @@ impl Character {
 
     /// The echo that works like a control rig, for the ratings above that of a real one.
     fn echoed_control_rig<'a>(&self, rules: &'a Rules) -> Option<(&'a [Effect], Source<'a>)> {
+        let mut echoes = self.metamagics(rules);
+        let echo = echoes.find(|m| m.gear.as_deref() == Some(CONTROL_RIG))?;
         let real = self.control_rigs(rules).filter_map(|p| p.rating).max();
         let more = self.echoed_rating(rules, CONTROL_RIG);
-        let more = more.saturating_sub(real.unwrap_or(0));
-        let mut echoes = self.metamagics(rules);
-        let echo = echoes.find(|m| m.gear.as_deref() == Some(CONTROL_RIG));
-        let echo = echo.filter(|_| more > 0)?;
+        let more = more.checked_sub(real.unwrap_or(0)).filter(|&m| m > 0)?;
         let source = Source::learned(echo.category(), &echo.id, more);
         Some((&echo.gear(rules)?.effects, source))
     }

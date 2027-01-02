@@ -29,6 +29,7 @@ mod toxins;
 mod traits;
 mod vehicles;
 mod weapons;
+mod work;
 
 trait Texts {
     fn texts(&self) -> Vec<String>;

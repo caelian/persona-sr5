@@ -751,7 +751,9 @@ fn extra_offers(
         let mut newer = rules.entertainments.iter();
         new && has(e) && !newer.any(|other| other.replaces.as_ref() == Some(&e.id) && has(other))
     });
-    let entertainments = entertainments.map(|e| entertainment_offer(rules, character, i, pick, e));
+    let left = nuyen_left(rules, character);
+    let entertainments =
+        entertainments.map(|e| entertainment_offer(rules, character, left, i, pick, e));
     options.chain(entertainments).collect()
 }
 
@@ -800,6 +802,7 @@ fn option_offer(
 fn entertainment_offer(
     rules: &Rules,
     character: &Character,
+    left: i64,
     i: usize,
     pick: &LifestylePick,
     entertainment: &Entertainment,
@@ -813,7 +816,7 @@ fn entertainment_offer(
         pick.entertainment_cost(rules, &new),
         pick.points_for(rules, &new),
     );
-    let pays = i64::from(cost) <= nuyen_left(rules, character);
+    let pays = i64::from(cost) <= left;
     let affordable = pays && fits(&new);
     let month = match (cost, &entertainment.free_from) {
         (0, _) => tr!("included").to_owned(),
