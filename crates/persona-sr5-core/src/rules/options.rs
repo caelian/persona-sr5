@@ -1,4 +1,5 @@
 use std::collections::BTreeMap;
+use std::sync::PoisonError;
 
 use serde::Deserialize;
 use toml::{Table, Value};
@@ -92,7 +93,8 @@ impl Rules {
         if choices.is_empty() {
             return Ok(self.clone());
         }
-        let mut copies = self.copies.lock().unwrap();
+        // A panic leaves the copies whole: one is added only once it is built.
+        let mut copies = self.copies.lock().unwrap_or_else(PoisonError::into_inner);
         copies.retain(|_, copy| copy.strong_count() > 0);
         if let Some(copy) = copies.get(&choices).and_then(Weak::upgrade) {
             return Ok(copy);

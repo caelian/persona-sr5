@@ -222,3 +222,17 @@ fn the_same_choices_share_a_copy_until_nobody_plays_by_it() {
     assert!(copy.upgrade().is_none());
     assert!(rules.playing(&choose("option/test", "nope")).is_err());
 }
+
+#[test]
+fn a_panic_while_building_a_copy_does_not_stop_the_next() {
+    let rules = Arc::new(Rules::from_files(with_option(OPTION)).unwrap());
+    let panicked = std::thread::scope(|s| {
+        let building = s.spawn(|| {
+            let _copies = rules.copies.lock();
+            panic!("while building a copy");
+        });
+        building.join().is_err()
+    });
+    assert!(panicked && rules.copies.is_poisoned());
+    assert!(rules.playing(&choose("option/test", "karma-only")).is_ok());
+}
