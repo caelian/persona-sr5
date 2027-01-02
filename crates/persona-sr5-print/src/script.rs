@@ -30,7 +30,8 @@ struct Limits {
 }
 
 const LIMITS: Limits = Limits {
-    time: Duration::from_secs(30),
+    // A development build draws much slower, and its tests share the processor.
+    time: Duration::from_secs(if cfg!(debug_assertions) { 300 } else { 30 }),
     steps: 1_000_000_000,
     memory: 256 << 20,
     drawn: 128 << 20,
